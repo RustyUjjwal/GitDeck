@@ -1,0 +1,969 @@
+import React, { useRef, useState } from 'react';
+import {
+  ArrowDown,
+  ArrowUp,
+  CheckCircle2,
+  Disc3,
+  AlertCircle,
+  Loader2,
+  Plus,
+  RefreshCw,
+  Trash2,
+  Upload,
+  X,
+} from 'lucide-react';
+import {
+  LANGUAGE_COLOR_MAP,
+  MixtapeConfig,
+  THEME_PRESETS,
+  ThemePresetId,
+} from '../types/mixtape';
+
+type EditorTab = 'profile' | 'tracks' | 'genres' | 'activity' | 'style';
+
+interface InspectorPanelProps {
+  config: MixtapeConfig;
+  onChange: (updater: (prev: MixtapeConfig) => MixtapeConfig) => void;
+  onSyncGitHub: (username: string) => Promise<void>;
+  syncing: boolean;
+  syncError: string | null;
+  syncSuccess: string | null;
+  onResetDefault: () => void;
+}
+
+const INPUT_CLASS =
+  'w-full rounded-md border border-slate-700/80 bg-[#11151d] px-3 py-2 text-sm text-slate-100 placeholder:text-slate-500 focus:border-sky-500 focus:outline-none focus:ring-1 focus:ring-sky-500 transition-colors';
+
+const LABEL_CLASS = 'block text-xs font-medium text-slate-400 mb-1.5';
+
+export const InspectorPanel: React.FC<InspectorPanelProps> = ({
+  config,
+  onChange,
+  onSyncGitHub,
+  syncing,
+  syncError,
+  syncSuccess,
+  onResetDefault,
+}) => {
+  const [activeTab, setActiveTab] = useState<EditorTab>('profile');
+  const [syncInput, setSyncInput] = useState(config.username);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const handleSyncSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!syncInput.trim() || syncing) return;
+    onSyncGitHub(syncInput.trim());
+  };
+
+  const handleAvatarUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (file.size > 1.5 * 1024 * 1024) {
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === 'string') {
+        const result = reader.result;
+        onChange((prev) => ({ ...prev, avatarDataUri: result }));
+      }
+    };
+    reader.readAsDataURL(file);
+    e.target.value = '';
+  };
+
+  const tabs: { id: EditorTab; label: string }[] = [
+    { id: 'profile', label: 'Profile' },
+    { id: 'tracks', label: 'Tracks' },
+    { id: 'genres', label: 'Genres' },
+    { id: 'activity', label: 'Activity' },
+    { id: 'style', label: 'Style' },
+  ];
+
+  const moveTrack = (index: number, direction: -1 | 1) => {
+    const target = index + direction;
+    if (target < 0 || target >= config.tracks.length) return;
+    onChange((prev) => {
+      const next = [...prev.tracks];
+      const [item] = next.splice(index, 1);
+      next.splice(target, 0, item);
+      let nextNowPlaying = prev.nowPlayingIndex;
+      if (prev.nowPlayingIndex === index) nextNowPlaying = target;
+      else if (prev.nowPlayingIndex === target) nextNowPlaying = index;
+      return { ...prev, tracks: next, nowPlayingIndex: nextNowPlaying };
+    });
+  };
+
+  const addTrack = () => {
+    onChange((prev) => ({
+      ...prev,
+      tracks: [
+        ...prev.tracks,
+        {
+          id: `track-${Date.now()}`,
+          name: 'new-repository',
+          description: 'Short description of your repository',
+          stars: 0,
+          language: 'TypeScript',
+          languageColor: '#3178c6',
+          url: `https://github.com/${prev.username}/new-repository`,
+        },
+      ],
+    }));
+  };
+
+  const normalizeGenres = () => {
+    onChange((prev) => {
+      const total = prev.genres.reduce((s, g) => s + Math.max(0, g.percent), 0);
+      if (total <= 0) return prev;
+      const scaled = prev.genres.map((g) => ({
+        ...g,
+        percent: Math.max(1, Math.round((g.percent / total) * 100)),
+      }));
+      return { ...prev, genres: scaled };
+    });
+  };
+
+  const applyBarPreset = (pattern: 'steady' | 'ramp' | 'peaks') => {
+    const next = Array.from({ length: 52 }, (_, i) => {
+      if (pattern === 'steady') return Math.max(1, Math.round(4 + Math.sin(i * 0.45) * 3));
+      if (pattern === 'ramp') return Math.round(((i + 2) / 52) * 10 + ((i * 7) % 3));
+      return i % 5 === 0 ? 11 : i % 3 === 0 ? 6 : i % 2 === 0 ? 3 : 1;
+    });
+    onChange((prev) => ({ ...prev, weeklyBars: next }));
+  };
+
+  return (
+    <aside className="flex flex-col border-b lg:border-b-0 lg:border-r border-slate-800/90 bg-[#0d1117] lg:w-[400px] xl:w-[420px] shrink-0 lg:h-[calc(100vh-57px)]">
+      {/* GitHub Sync Header Block */}
+      <div className="p-4 border-b border-slate-800/80">
+        <label htmlFor="gh-sync-input" className="block text-xs font-semibold text-slate-300 mb-2">
+          Sync Live GitHub Profile
+        </label>
+        <form onSubmit={handleSyncSubmit} className="flex items-center gap-2">
+          <div className="relative flex-1">
+            <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 font-mono text-xs text-slate-500">
+              @
+            </span>
+            <input
+              id="gh-sync-input"
+              type="text"
+              value={syncInput}
+              onChange={(e) => setSyncInput(e.target.value)}
+              placeholder="GitHub username"
+              className="w-full rounded-md border border-slate-700/80 bg-[#11151d] pl-7 pr-3 py-2 text-sm font-mono text-slate-100 placeholder:text-slate-500 focus:border-sky-500 focus:outline-none focus:ring-1 focus:ring-sky-500"
+            />
+          </div>
+          <button
+            type="submit"
+            disabled={syncing || !syncInput.trim()}
+            className="inline-flex items-center justify-center gap-1.5 rounded-md bg-sky-500 px-3.5 py-2 text-xs font-semibold text-slate-950 hover:bg-sky-400 disabled:opacity-50 disabled:cursor-not-allowed transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+          >
+            {syncing ? (
+              <>
+                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                Syncing
+              </>
+            ) : (
+              <>
+                <RefreshCw className="h-3.5 w-3.5" />
+                Sync
+              </>
+            )}
+          </button>
+        </form>
+
+        {syncError && (
+          <div className="mt-2.5 flex items-start gap-2 rounded-md border border-rose-500/30 bg-rose-500/10 px-2.5 py-2 text-xs text-rose-300">
+            <AlertCircle className="h-3.5 w-3.5 mt-0.5 shrink-0" />
+            <span>{syncError}</span>
+          </div>
+        )}
+        {syncSuccess && !syncError && (
+          <div className="mt-2.5 flex items-start gap-2 rounded-md border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-2 text-xs text-emerald-300">
+            <CheckCircle2 className="h-3.5 w-3.5 mt-0.5 shrink-0" />
+            <span>{syncSuccess}</span>
+          </div>
+        )}
+      </div>
+
+      {/* Editor Section Tabs */}
+      <div className="px-4 pt-3 pb-2 border-b border-slate-800/80">
+        <div
+          role="tablist"
+          aria-label="Mixtape sections"
+          className="grid grid-cols-5 gap-1 rounded-lg bg-[#141923] p-1"
+        >
+          {tabs.map((tab) => {
+            const active = activeTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                role="tab"
+                aria-selected={active}
+                type="button"
+                onClick={() => setActiveTab(tab.id)}
+                className={`rounded-md py-1.5 text-xs font-medium transition-colors whitespace-nowrap cursor-pointer ${
+                  active
+                    ? 'bg-slate-800 text-slate-100 shadow-xs'
+                    : 'text-slate-400 hover:text-slate-200'
+                }`}
+              >
+                {tab.label}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Scrollable Editor Fields */}
+      <div className="flex-1 overflow-y-auto p-4 space-y-5">
+        {activeTab === 'profile' && (
+          <>
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <label className={LABEL_CLASS} htmlFor="field-name">
+                  Display Name
+                </label>
+                <input
+                  id="field-name"
+                  type="text"
+                  value={config.displayName}
+                  onChange={(e) =>
+                    onChange((prev) => ({ ...prev, displayName: e.target.value }))
+                  }
+                  className={INPUT_CLASS}
+                />
+              </div>
+              <div>
+                <label className={LABEL_CLASS} htmlFor="field-username">
+                  GitHub Handle
+                </label>
+                <input
+                  id="field-username"
+                  type="text"
+                  value={config.username}
+                  onChange={(e) =>
+                    onChange((prev) => ({ ...prev, username: e.target.value }))
+                  }
+                  className={`${INPUT_CLASS} font-mono`}
+                />
+              </div>
+            </div>
+
+            <div>
+              <label className={LABEL_CLASS} htmlFor="field-bio">
+                Bio / Liner Notes
+              </label>
+              <textarea
+                id="field-bio"
+                rows={2}
+                value={config.bio}
+                onChange={(e) => onChange((prev) => ({ ...prev, bio: e.target.value }))}
+                className={`${INPUT_CLASS} resize-none`}
+              />
+            </div>
+
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <label className={LABEL_CLASS} htmlFor="field-edition">
+                  Cassette Label Tag
+                </label>
+                <input
+                  id="field-edition"
+                  type="text"
+                  value={config.tapeEdition}
+                  onChange={(e) =>
+                    onChange((prev) => ({ ...prev, tapeEdition: e.target.value }))
+                  }
+                  className={`${INPUT_CLASS} font-mono`}
+                />
+              </div>
+              <div>
+                <label className={LABEL_CLASS} htmlFor="field-location">
+                  Location
+                </label>
+                <input
+                  id="field-location"
+                  type="text"
+                  value={config.location}
+                  onChange={(e) =>
+                    onChange((prev) => ({ ...prev, location: e.target.value }))
+                  }
+                  className={INPUT_CLASS}
+                />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <label className={LABEL_CLASS} htmlFor="field-role">
+                  Role / Status
+                </label>
+                <input
+                  id="field-role"
+                  type="text"
+                  value={config.role}
+                  onChange={(e) => onChange((prev) => ({ ...prev, role: e.target.value }))}
+                  className={INPUT_CLASS}
+                />
+              </div>
+              <div>
+                <label className={LABEL_CLASS} htmlFor="field-website">
+                  Website URL
+                </label>
+                <input
+                  id="field-website"
+                  type="url"
+                  value={config.website}
+                  placeholder="https://..."
+                  onChange={(e) =>
+                    onChange((prev) => ({ ...prev, website: e.target.value }))
+                  }
+                  className={INPUT_CLASS}
+                />
+              </div>
+            </div>
+
+            <div className="pt-2 border-t border-slate-800/80">
+              <span className="block text-xs font-medium text-slate-400 mb-2">
+                Profile Stats
+              </span>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className={LABEL_CLASS} htmlFor="field-followers">
+                    Followers
+                  </label>
+                  <input
+                    id="field-followers"
+                    type="number"
+                    min={0}
+                    value={config.followers}
+                    onChange={(e) =>
+                      onChange((prev) => ({
+                        ...prev,
+                        followers: Math.max(0, parseInt(e.target.value, 10) || 0),
+                      }))
+                    }
+                    className={`${INPUT_CLASS} font-mono tabular-nums`}
+                  />
+                </div>
+                <div>
+                  <label className={LABEL_CLASS} htmlFor="field-repos">
+                    Repositories
+                  </label>
+                  <input
+                    id="field-repos"
+                    type="number"
+                    min={0}
+                    value={config.repoCount}
+                    onChange={(e) =>
+                      onChange((prev) => ({
+                        ...prev,
+                        repoCount: Math.max(0, parseInt(e.target.value, 10) || 0),
+                      }))
+                    }
+                    className={`${INPUT_CLASS} font-mono tabular-nums`}
+                  />
+                </div>
+                <div>
+                  <label className={LABEL_CLASS} htmlFor="field-stars">
+                    Total Stars
+                  </label>
+                  <input
+                    id="field-stars"
+                    type="number"
+                    min={0}
+                    value={config.totalStars}
+                    onChange={(e) =>
+                      onChange((prev) => ({
+                        ...prev,
+                        totalStars: Math.max(0, parseInt(e.target.value, 10) || 0),
+                      }))
+                    }
+                    className={`${INPUT_CLASS} font-mono tabular-nums`}
+                  />
+                </div>
+                <div>
+                  <label className={LABEL_CLASS} htmlFor="field-years">
+                    Years on GitHub
+                  </label>
+                  <input
+                    id="field-years"
+                    type="number"
+                    min={1}
+                    max={25}
+                    value={config.yearsActive}
+                    onChange={(e) =>
+                      onChange((prev) => ({
+                        ...prev,
+                        yearsActive: Math.max(1, parseInt(e.target.value, 10) || 1),
+                      }))
+                    }
+                    className={`${INPUT_CLASS} font-mono tabular-nums`}
+                  />
+                </div>
+              </div>
+            </div>
+
+            <div className="pt-2 border-t border-slate-800/80">
+              <span className="block text-xs font-medium text-slate-400 mb-2">
+                Liner Notes Avatar
+              </span>
+              <div className="flex items-center gap-3">
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept="image/png,image/jpeg,image/webp"
+                  onChange={handleAvatarUpload}
+                  className="hidden"
+                />
+                <button
+                  type="button"
+                  onClick={() => fileInputRef.current?.click()}
+                  className="inline-flex items-center gap-1.5 rounded-md border border-slate-700 bg-[#141923] px-3 py-2 text-xs font-medium text-slate-200 hover:bg-slate-800 transition-colors cursor-pointer"
+                >
+                  <Upload className="h-3.5 w-3.5" />
+                  Upload Image
+                </button>
+                {config.avatarDataUri && (
+                  <button
+                    type="button"
+                    onClick={() => onChange((prev) => ({ ...prev, avatarDataUri: '' }))}
+                    className="inline-flex items-center gap-1 rounded-md px-2.5 py-2 text-xs text-slate-400 hover:text-rose-300 transition-colors cursor-pointer"
+                  >
+                    <X className="h-3.5 w-3.5" />
+                    Remove
+                  </button>
+                )}
+              </div>
+              <p className="mt-1.5 text-[11px] text-slate-500">
+                Embedded directly as base64 inside liner-notes.svg so GitHub always displays it cleanly.
+              </p>
+            </div>
+          </>
+        )}
+
+        {activeTab === 'tracks' && (
+          <div className="space-y-3">
+            <div className="flex items-center justify-between">
+              <p className="text-xs text-slate-400">
+                Top 8 appear on the Cassette Deck; top 6 appear in Side B.
+              </p>
+              <button
+                type="button"
+                onClick={addTrack}
+                className="inline-flex items-center gap-1 rounded-md border border-slate-700 bg-[#141923] px-2.5 py-1.5 text-xs font-medium text-slate-200 hover:bg-slate-800 transition-colors cursor-pointer shrink-0"
+              >
+                <Plus className="h-3.5 w-3.5" />
+                Add Track
+              </button>
+            </div>
+
+            {config.tracks.map((track, idx) => {
+              const isPlaying = idx === config.nowPlayingIndex;
+              return (
+                <div
+                  key={track.id}
+                  className={`rounded-lg border p-3 space-y-2.5 transition-colors ${
+                    isPlaying
+                      ? 'border-amber-500/40 bg-amber-500/[0.04]'
+                      : 'border-slate-800 bg-[#11151d]/70'
+                  }`}
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2">
+                      <span className="font-mono text-xs font-semibold text-slate-500 tabular-nums">
+                        {String(idx + 1).padStart(2, '0')}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          onChange((prev) => ({ ...prev, nowPlayingIndex: idx }))
+                        }
+                        className={`inline-flex items-center gap-1 rounded px-2 py-0.5 text-[11px] font-medium transition-colors cursor-pointer ${
+                          isPlaying
+                            ? 'bg-amber-500/20 text-amber-300'
+                            : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800'
+                        }`}
+                      >
+                        <Disc3 className="h-3 w-3" />
+                        {isPlaying ? 'Now Spinning' : 'Set Spinning'}
+                      </button>
+                    </div>
+                    <div className="flex items-center gap-1">
+                      <button
+                        type="button"
+                        aria-label="Move track up"
+                        disabled={idx === 0}
+                        onClick={() => moveTrack(idx, -1)}
+                        className="p-1 text-slate-400 hover:text-slate-100 disabled:opacity-30 cursor-pointer"
+                      >
+                        <ArrowUp className="h-3.5 w-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        aria-label="Move track down"
+                        disabled={idx === config.tracks.length - 1}
+                        onClick={() => moveTrack(idx, 1)}
+                        className="p-1 text-slate-400 hover:text-slate-100 disabled:opacity-30 cursor-pointer"
+                      >
+                        <ArrowDown className="h-3.5 w-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        aria-label="Delete track"
+                        disabled={config.tracks.length <= 1}
+                        onClick={() =>
+                          onChange((prev) => {
+                            const next = prev.tracks.filter((_, i) => i !== idx);
+                            return {
+                              ...prev,
+                              tracks: next,
+                              nowPlayingIndex: Math.min(
+                                prev.nowPlayingIndex,
+                                Math.max(0, next.length - 1)
+                              ),
+                            };
+                          })
+                        }
+                        className="p-1 text-slate-400 hover:text-rose-400 disabled:opacity-30 cursor-pointer"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
+                  </div>
+
+                  <input
+                    type="text"
+                    value={track.name}
+                    placeholder="Repository name"
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      onChange((prev) => ({
+                        ...prev,
+                        tracks: prev.tracks.map((t, i) =>
+                          i === idx ? { ...t, name: val } : t
+                        ),
+                      }));
+                    }}
+                    className={`${INPUT_CLASS} py-1.5 text-xs font-semibold`}
+                  />
+
+                  <input
+                    type="text"
+                    value={track.description}
+                    placeholder="Short description"
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      onChange((prev) => ({
+                        ...prev,
+                        tracks: prev.tracks.map((t, i) =>
+                          i === idx ? { ...t, description: val } : t
+                        ),
+                      }));
+                    }}
+                    className={`${INPUT_CLASS} py-1.5 text-xs`}
+                  />
+
+                  <div className="grid grid-cols-3 gap-2">
+                    <div className="col-span-2">
+                      <select
+                        value={track.language}
+                        onChange={(e) => {
+                          const lang = e.target.value;
+                          const color = LANGUAGE_COLOR_MAP[lang] || '#8b949e';
+                          onChange((prev) => ({
+                            ...prev,
+                            tracks: prev.tracks.map((t, i) =>
+                              i === idx ? { ...t, language: lang, languageColor: color } : t
+                            ),
+                          }));
+                        }}
+                        className={`${INPUT_CLASS} py-1.5 text-xs`}
+                      >
+                        {Object.keys(LANGUAGE_COLOR_MAP).map((lang) => (
+                          <option key={lang} value={lang}>
+                            {lang}
+                          </option>
+                        ))}
+                        {!LANGUAGE_COLOR_MAP[track.language] && (
+                          <option value={track.language}>{track.language}</option>
+                        )}
+                      </select>
+                    </div>
+                    <div className="relative">
+                      <span className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-[11px] text-amber-400">
+                        ★
+                      </span>
+                      <input
+                        type="number"
+                        min={0}
+                        value={track.stars}
+                        onChange={(e) => {
+                          const stars = Math.max(0, parseInt(e.target.value, 10) || 0);
+                          onChange((prev) => ({
+                            ...prev,
+                            tracks: prev.tracks.map((t, i) =>
+                              i === idx ? { ...t, stars } : t
+                            ),
+                          }));
+                        }}
+                        className={`${INPUT_CLASS} py-1.5 pl-6 text-xs font-mono tabular-nums`}
+                      />
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+
+        {activeTab === 'genres' && (
+          <div className="space-y-3">
+            <div className="flex items-center justify-between gap-2">
+              <button
+                type="button"
+                onClick={normalizeGenres}
+                className="text-xs font-medium text-sky-400 hover:text-sky-300 transition-colors cursor-pointer"
+              >
+                Normalize to 100%
+              </button>
+              <button
+                type="button"
+                onClick={() =>
+                  onChange((prev) => ({
+                    ...prev,
+                    genres: [
+                      ...prev.genres,
+                      { name: 'Python', percent: 10, color: '#3572a5' },
+                    ],
+                  }))
+                }
+                className="inline-flex items-center gap-1 rounded-md border border-slate-700 bg-[#141923] px-2.5 py-1.5 text-xs font-medium text-slate-200 hover:bg-slate-800 transition-colors cursor-pointer"
+              >
+                <Plus className="h-3.5 w-3.5" />
+                Add Language
+              </button>
+            </div>
+
+            {config.genres.map((genre, idx) => (
+              <div
+                key={`${genre.name}-${idx}`}
+                className="flex items-center gap-2 rounded-lg border border-slate-800 bg-[#11151d]/70 p-2.5"
+              >
+                <input
+                  type="color"
+                  aria-label={`${genre.name} color`}
+                  value={genre.color}
+                  onChange={(e) => {
+                    const color = e.target.value;
+                    onChange((prev) => ({
+                      ...prev,
+                      genres: prev.genres.map((g, i) =>
+                        i === idx ? { ...g, color } : g
+                      ),
+                    }));
+                  }}
+                  className="h-7 w-7 shrink-0 cursor-pointer rounded border border-slate-700 bg-transparent p-0.5"
+                />
+                <input
+                  type="text"
+                  value={genre.name}
+                  onChange={(e) => {
+                    const name = e.target.value;
+                    onChange((prev) => ({
+                      ...prev,
+                      genres: prev.genres.map((g, i) =>
+                        i === idx
+                          ? {
+                              ...g,
+                              name,
+                              color: LANGUAGE_COLOR_MAP[name] || g.color,
+                            }
+                          : g
+                      ),
+                    }));
+                  }}
+                  className={`${INPUT_CLASS} py-1.5 text-xs flex-1`}
+                />
+                <div className="relative w-20 shrink-0">
+                  <input
+                    type="number"
+                    min={1}
+                    max={100}
+                    value={genre.percent}
+                    onChange={(e) => {
+                      const percent = Math.min(
+                        100,
+                        Math.max(1, parseInt(e.target.value, 10) || 1)
+                      );
+                      onChange((prev) => ({
+                        ...prev,
+                        genres: prev.genres.map((g, i) =>
+                          i === idx ? { ...g, percent } : g
+                        ),
+                      }));
+                    }}
+                    className={`${INPUT_CLASS} py-1.5 pr-6 text-xs font-mono tabular-nums`}
+                  />
+                  <span className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-xs text-slate-500">
+                    %
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  aria-label="Remove language"
+                  disabled={config.genres.length <= 1}
+                  onClick={() =>
+                    onChange((prev) => ({
+                      ...prev,
+                      genres: prev.genres.filter((_, i) => i !== idx),
+                    }))
+                  }
+                  className="p-1.5 text-slate-400 hover:text-rose-400 disabled:opacity-30 cursor-pointer"
+                >
+                  <Trash2 className="h-3.5 w-3.5" />
+                </button>
+              </div>
+            ))}
+          </div>
+        )}
+
+        {activeTab === 'activity' && (
+          <div className="space-y-4">
+            <div className="grid grid-cols-3 gap-2.5">
+              <div>
+                <label className={LABEL_CLASS} htmlFor="field-streak">
+                  On Repeat
+                </label>
+                <input
+                  id="field-streak"
+                  type="number"
+                  min={0}
+                  value={config.currentStreak}
+                  onChange={(e) =>
+                    onChange((prev) => ({
+                      ...prev,
+                      currentStreak: Math.max(0, parseInt(e.target.value, 10) || 0),
+                    }))
+                  }
+                  className={`${INPUT_CLASS} font-mono tabular-nums`}
+                />
+              </div>
+              <div>
+                <label className={LABEL_CLASS} htmlFor="field-longest">
+                  Longest Play
+                </label>
+                <input
+                  id="field-longest"
+                  type="number"
+                  min={0}
+                  value={config.longestStreak}
+                  onChange={(e) =>
+                    onChange((prev) => ({
+                      ...prev,
+                      longestStreak: Math.max(0, parseInt(e.target.value, 10) || 0),
+                    }))
+                  }
+                  className={`${INPUT_CLASS} font-mono tabular-nums`}
+                />
+              </div>
+              <div>
+                <label className={LABEL_CLASS} htmlFor="field-total">
+                  Plays / Year
+                </label>
+                <input
+                  id="field-total"
+                  type="number"
+                  min={0}
+                  value={config.totalContributions}
+                  onChange={(e) =>
+                    onChange((prev) => ({
+                      ...prev,
+                      totalContributions: Math.max(0, parseInt(e.target.value, 10) || 0),
+                    }))
+                  }
+                  className={`${INPUT_CLASS} font-mono tabular-nums`}
+                />
+              </div>
+            </div>
+
+            <div className="pt-2 border-t border-slate-800/80 space-y-2.5">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-medium text-slate-400">
+                  52-Week Equalizer Curve
+                </span>
+                <div className="flex items-center gap-2 text-[11px]">
+                  <button
+                    type="button"
+                    onClick={() => applyBarPreset('ramp')}
+                    className="text-sky-400 hover:text-sky-300 cursor-pointer"
+                  >
+                    Rising
+                  </button>
+                  <span className="text-slate-600">·</span>
+                  <button
+                    type="button"
+                    onClick={() => applyBarPreset('steady')}
+                    className="text-sky-400 hover:text-sky-300 cursor-pointer"
+                  >
+                    Steady
+                  </button>
+                  <span className="text-slate-600">·</span>
+                  <button
+                    type="button"
+                    onClick={() => applyBarPreset('peaks')}
+                    className="text-sky-400 hover:text-sky-300 cursor-pointer"
+                  >
+                    Spikes
+                  </button>
+                </div>
+              </div>
+
+              <p className="text-[11px] text-slate-500">
+                Click any week bar below to cycle its intensity, or sync your GitHub username above to pull your real 52-week calendar.
+              </p>
+
+              <div className="flex items-end gap-[2px] h-20 rounded-lg border border-slate-800 bg-[#11151d] p-2">
+                {config.weeklyBars.map((val, i) => {
+                  const maxVal = Math.max(1, ...config.weeklyBars);
+                  const pct = Math.max(8, Math.round((val / maxVal) * 100));
+                  return (
+                    <button
+                      key={i}
+                      type="button"
+                      title={`Week ${i + 1}: ${val}`}
+                      onClick={() =>
+                        onChange((prev) => ({
+                          ...prev,
+                          weeklyBars: prev.weeklyBars.map((v, idx) =>
+                            idx === i ? (v >= 10 ? 0 : v + 3) : v
+                          ),
+                        }))
+                      }
+                      className="flex-1 h-full flex items-end group cursor-pointer"
+                    >
+                      <span
+                        style={{ height: `${pct}%` }}
+                        className="w-full rounded-t-[1px] bg-sky-400/75 group-hover:bg-amber-400 transition-colors"
+                      />
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+        )}
+
+        {activeTab === 'style' && (
+          <div className="space-y-4">
+            <div>
+              <span className="block text-xs font-medium text-slate-400 mb-2">
+                Cassette Stock & Palette
+              </span>
+              <div className="space-y-2">
+                {(Object.keys(THEME_PRESETS) as ThemePresetId[]).map((id) => {
+                  const preset = THEME_PRESETS[id];
+                  const selected = config.themeId === id;
+                  return (
+                    <button
+                      key={id}
+                      type="button"
+                      onClick={() => onChange((prev) => ({ ...prev, themeId: id }))}
+                      className={`w-full text-left rounded-lg border p-3 transition-colors cursor-pointer ${
+                        selected
+                          ? 'border-sky-500 bg-sky-500/10'
+                          : 'border-slate-800 bg-[#11151d]/70 hover:border-slate-700'
+                      }`}
+                    >
+                      <div className="flex items-center justify-between">
+                        <span className="text-xs font-semibold text-slate-100">
+                          {preset.label}
+                        </span>
+                        <div className="flex items-center gap-1">
+                          <span
+                            className="h-3 w-3 rounded-xs border border-black/30"
+                            style={{ backgroundColor: preset.cardPaper }}
+                          />
+                          <span
+                            className="h-3 w-3 rounded-xs border border-black/30"
+                            style={{ backgroundColor: preset.headerBand }}
+                          />
+                          <span
+                            className="h-3 w-3 rounded-xs border border-black/30"
+                            style={{ backgroundColor: preset.barFill }}
+                          />
+                          <span
+                            className="h-3 w-3 rounded-xs border border-black/30"
+                            style={{ backgroundColor: preset.stripe1 }}
+                          />
+                        </div>
+                      </div>
+                      <p className="mt-1 text-[11px] text-slate-400 leading-relaxed">
+                        {preset.description}
+                      </p>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="pt-3 border-t border-slate-800/80 space-y-2.5">
+              <span className="block text-xs font-medium text-slate-400">
+                SVG Motion & Cards
+              </span>
+
+              <label className="flex items-center justify-between gap-3 py-1 cursor-pointer">
+                <span className="text-xs text-slate-300">Animate spinning cassette reels</span>
+                <input
+                  type="checkbox"
+                  checked={config.animateReels}
+                  onChange={(e) =>
+                    onChange((prev) => ({ ...prev, animateReels: e.target.checked }))
+                  }
+                  className="h-4 w-4 accent-sky-500 rounded cursor-pointer"
+                />
+              </label>
+
+              <label className="flex items-center justify-between gap-3 py-1 cursor-pointer">
+                <span className="text-xs text-slate-300">Show dark tracklist spine bar</span>
+                <input
+                  type="checkbox"
+                  checked={config.showSpine}
+                  onChange={(e) =>
+                    onChange((prev) => ({ ...prev, showSpine: e.target.checked }))
+                  }
+                  className="h-4 w-4 accent-sky-500 rounded cursor-pointer"
+                />
+              </label>
+
+              <label className="flex items-center justify-between gap-3 py-1 cursor-pointer">
+                <span className="text-xs text-slate-300">Animate scrolling spine ticker</span>
+                <input
+                  type="checkbox"
+                  disabled={!config.showSpine}
+                  checked={config.animateSpine}
+                  onChange={(e) =>
+                    onChange((prev) => ({ ...prev, animateSpine: e.target.checked }))
+                  }
+                  className="h-4 w-4 accent-sky-500 rounded cursor-pointer disabled:opacity-40"
+                />
+              </label>
+            </div>
+
+            <div className="pt-3 border-t border-slate-800/80">
+              <button
+                type="button"
+                onClick={onResetDefault}
+                className="w-full rounded-md border border-slate-700/80 bg-[#141923] px-3 py-2 text-xs font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition-colors cursor-pointer"
+              >
+                Reset to Original Reference Template
+              </button>
+            </div>
+          </div>
+        )}
+      </div>
+    </aside>
+  );
+};
