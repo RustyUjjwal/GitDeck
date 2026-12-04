@@ -147,7 +147,7 @@ export function generateCassetteHeroSvg(config: MixtapeConfig): string {
   const reelSpokes = [0, 60, 120, 180, 240, 300]
     .map(
       (deg) =>
-        `<rect x="-2.4" y="-14.5" width="4.8" height="6.8" rx="0.8" fill="#f3efe6" transform="rotate(${deg})" />`
+        `<rect x="-1.8" y="-10.6" width="3.6" height="4.8" rx="0.6" fill="#f3efe6" transform="rotate(${deg})" />`
     )
     .join('');
 
@@ -383,32 +383,34 @@ export function generateCassetteHeroSvg(config: MixtapeConfig): string {
       <line x1="64" y1="125" x2="396" y2="125" stroke="#ded8ca" stroke-width="1" />
     </g>
 
-    <!-- Dark Capsule Tape Window with 2 Equal Spinning White Reels -->
+    <!-- Dark Capsule Tape Window with 2 Equal Spinning White Reels & Visible Brown Outer Rings -->
     <rect x="112" y="132" width="236" height="42" rx="21" fill="#13171d" stroke="#2d3643" stroke-width="1.5" />
     <g clip-path="url(#pillWindowClip)">
-      <!-- Equal-sized dark magnetic tape pancakes behind both reels -->
-      <circle cx="152" cy="153" r="26" fill="#231c18" stroke="#332822" stroke-width="1" />
-      <circle cx="308" cy="153" r="26" fill="#231c18" stroke="#332822" stroke-width="1" />
+      <!-- Equal-sized warm brown magnetic-tape outer rings behind both reels -->
+      <circle cx="152" cy="153" r="18.5" fill="#4e301e" stroke="#6d472e" stroke-width="1.2" />
+      <circle cx="152" cy="153" r="15" fill="none" stroke="#3a2315" stroke-width="0.9" opacity="0.8" />
+      <circle cx="308" cy="153" r="18.5" fill="#4e301e" stroke="#6d472e" stroke-width="1.2" />
+      <circle cx="308" cy="153" r="15" fill="none" stroke="#3a2315" stroke-width="0.9" opacity="0.8" />
 
       <!-- Center horizontal tape viewing window bridge with moving tape feed -->
       <rect x="192" y="142" width="76" height="22" rx="3" fill="#0d1116" stroke="#2c3542" stroke-width="1" />
-      <line class="tape-feed" x1="200" y1="153" x2="260" y2="153" stroke="#5c6d82" stroke-width="1.2" stroke-dasharray="3 3" opacity="0.65" />
+      <line class="tape-feed" x1="200" y1="153" x2="260" y2="153" stroke="#7d563c" stroke-width="1.3" stroke-dasharray="3 3" opacity="0.75" />
 
       <!-- Left Equal Spinning Reel -->
       <g transform="translate(152, 153)">
         <g class="reel-spin">
-          <circle cx="0" cy="0" r="15" fill="#181d24" stroke="#f3efe6" stroke-width="2" />
+          <circle cx="0" cy="0" r="11" fill="#181d24" stroke="#f3efe6" stroke-width="1.8" />
           ${reelSpokes}
-          <circle cx="0" cy="0" r="6.5" fill="#101419" />
+          <circle cx="0" cy="0" r="4.8" fill="#101419" />
         </g>
       </g>
 
       <!-- Right Equal Spinning Reel -->
       <g transform="translate(308, 153)">
         <g class="reel-spin">
-          <circle cx="0" cy="0" r="15" fill="#181d24" stroke="#f3efe6" stroke-width="2" />
+          <circle cx="0" cy="0" r="11" fill="#181d24" stroke="#f3efe6" stroke-width="1.8" />
           ${reelSpokes}
-          <circle cx="0" cy="0" r="6.5" fill="#101419" />
+          <circle cx="0" cy="0" r="4.8" fill="#101419" />
         </g>
       </g>
     </g>
