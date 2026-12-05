@@ -62,10 +62,111 @@ const SANS_STACK =
 const MONO_STACK =
   "'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace";
 
+interface SignalPalette {
+  bgStart: string;
+  bgEnd: string;
+  cardBg: string;
+  border: string;
+  gridLine: string;
+  divider: string;
+  dividerFaint: string;
+  accent: string;
+  accentLight: string;
+  accentBright: string;
+  accentRing: string;
+  accentRule: string;
+  inkPrimary: string;
+  inkSecondary: string;
+  inkBody: string;
+  inkMuted: string;
+  inkSubtle: string;
+  dotHighlight: string;
+  dotBase: string;
+  tintMatrix: string;
+  badgeFill: string;
+  badgeStroke: string;
+  nodeFill: string;
+  nodeBg: string;
+  barTrack: string;
+  energyLevels: [string, string, string, string, string];
+  energyHalo: string;
+}
+
+function getSignalPalette(config: MixtapeConfig): SignalPalette {
+  const isEmerald = config.signalStyleId === 'radar-emerald';
+  if (isEmerald) {
+    return {
+      bgStart: '#06110e',
+      bgEnd: '#091b16',
+      cardBg: '#071411',
+      border: '#193d32',
+      gridLine: '#122f26',
+      divider: '#1a3f34',
+      dividerFaint: '#16342b',
+      accent: '#34d399',
+      accentLight: '#5eead4',
+      accentBright: '#6ee7b7',
+      accentRing: '#225949',
+      accentRule: '#296e59',
+      inkPrimary: '#f2faf7',
+      inkSecondary: '#e5f5ef',
+      inkBody: '#8eb5a7',
+      inkMuted: '#689485',
+      inkSubtle: '#547d6f',
+      dotHighlight: '#6ee7b7',
+      dotBase: '#2d7a62',
+      tintMatrix:
+        '0.22 0.28 0.16 0 0.02  0.22 0.48 0.28 0 0.08  0.16 0.34 0.32 0 0.05  0 0 0 1 0',
+      badgeFill: '#12332a',
+      badgeStroke: '#2d7a62',
+      nodeFill: '#246652',
+      nodeBg: '#091c17',
+      barTrack: '#132e26',
+      energyLevels: ['#122922', '#1a4235', '#246651', '#2e9e79', '#6ee7b7'],
+      energyHalo: '#34d399',
+    };
+  }
+  return {
+    bgStart: '#060a16',
+    bgEnd: '#091024',
+    cardBg: '#070b18',
+    border: '#1b2a4a',
+    gridLine: '#14203b',
+    divider: '#1c2c52',
+    dividerFaint: '#182545',
+    accent: '#4c82f7',
+    accentLight: '#60a5fa',
+    accentBright: '#93c5fd',
+    accentRing: '#263f73',
+    accentRule: '#2c4987',
+    inkPrimary: '#ffffff',
+    inkSecondary: '#f1f5f9',
+    inkBody: '#8b9cc2',
+    inkMuted: '#6b7da6',
+    inkSubtle: '#5e729e',
+    dotHighlight: '#93c5fd',
+    dotBase: '#3b5998',
+    tintMatrix:
+      '0.32 0.26 0.14 0 0.03  0.22 0.36 0.24 0 0.05  0.18 0.32 0.56 0 0.12  0 0 0 1 0',
+    badgeFill: '#18284a',
+    badgeStroke: '#3b5ea8',
+    nodeFill: '#3b5ea8',
+    nodeBg: '#0a1329',
+    barTrack: '#17233f',
+    energyLevels: ['#16213d', '#203361', '#2e4e94', '#4c82f7', '#7aa8ff'],
+    energyHalo: '#60a5fa',
+  };
+}
+
 /**
  * Generates a procedural dot-matrix halftone portrait fallback when no avatar photo is uploaded
  */
-function renderDotMatrixFallback(x: number, y: number, size: number): string {
+function renderDotMatrixFallback(
+  x: number,
+  y: number,
+  size: number,
+  pal: SignalPalette
+): string {
   const cols = 30;
   const rows = 30;
   const step = size / cols;
@@ -91,7 +192,7 @@ function renderDotMatrixFallback(x: number, y: number, size: number): string {
         );
       } else {
         const radius = isHighlight ? '1.35' : '0.95';
-        const fill = isHighlight ? '#93c5fd' : '#3b5998';
+        const fill = isHighlight ? pal.dotHighlight : pal.dotBase;
         const op = isHighlight ? '0.72' : '0.42';
         dots.push(`<circle cx="${dotX}" cy="${dotY}" r="${radius}" fill="${fill}" opacity="${op}" />`);
       }
@@ -105,6 +206,7 @@ function renderDotMatrixFallback(x: number, y: number, size: number): string {
  * 1. Living Identity Blueprint Hero Card (signal-hero.svg)
  */
 export function generateSignalHeroSvg(config: MixtapeConfig): string {
+  const pal = getSignalPalette(config);
   const width = 860;
   const height = 436;
   const pad = 2;
@@ -113,12 +215,12 @@ export function generateSignalHeroSvg(config: MixtapeConfig): string {
   const gridLines: string[] = [];
   for (let gx = 32; gx < width; gx += 32) {
     gridLines.push(
-      `<line x1="${gx}" y1="0" x2="${gx}" y2="${height}" stroke="#14203b" stroke-width="0.7" opacity="0.55" />`
+      `<line x1="${gx}" y1="0" x2="${gx}" y2="${height}" stroke="${pal.gridLine}" stroke-width="0.7" opacity="0.55" />`
     );
   }
   for (let gy = 32; gy < height; gy += 32) {
     gridLines.push(
-      `<line x1="0" y1="${gy}" x2="${width}" y2="${gy}" stroke="#14203b" stroke-width="0.7" opacity="0.55" />`
+      `<line x1="0" y1="${gy}" x2="${width}" y2="${gy}" stroke="${pal.gridLine}" stroke-width="0.7" opacity="0.55" />`
     );
   }
 
@@ -137,7 +239,7 @@ export function generateSignalHeroSvg(config: MixtapeConfig): string {
         <rect x="${px}" y="${py}" width="${pSize}" height="${pSize}" fill="url(#sigHalftoneGrid)" />
       </g>`
     : `<g clip-path="url(#sigPortraitClip)">
-        ${renderDotMatrixFallback(px, py, pSize)}
+        ${renderDotMatrixFallback(px, py, pSize, pal)}
       </g>`;
 
   const animCss = config.animateReels
@@ -175,9 +277,9 @@ export function generateSignalHeroSvg(config: MixtapeConfig): string {
       const dotX = x + colW - 22;
       const delay = config.animateReels ? ` style="animation-delay:-${(idx * 0.7).toFixed(1)}s"` : '';
       return `<g>
-      <text x="${x.toFixed(1)}" y="370" font-family="${MONO_STACK}" font-size="9.5" font-weight="600" letter-spacing="1.6" fill="#6d7fa8">${s.label}</text>
-      <circle class="sig-kpi-dot"${delay} cx="${dotX.toFixed(1)}" cy="366.5" r="2.8" fill="#4c82f7" />
-      <text x="${x.toFixed(1)}" y="402" font-family="${SANS_STACK}" font-size="22" font-weight="800" fill="#ffffff">${escapeXml(
+      <text x="${x.toFixed(1)}" y="370" font-family="${MONO_STACK}" font-size="9.5" font-weight="600" letter-spacing="1.6" fill="${pal.inkMuted}">${s.label}</text>
+      <circle class="sig-kpi-dot"${delay} cx="${dotX.toFixed(1)}" cy="366.5" r="2.8" fill="${pal.accent}" />
+      <text x="${x.toFixed(1)}" y="402" font-family="${SANS_STACK}" font-size="22" font-weight="800" fill="${pal.inkPrimary}">${escapeXml(
         s.value
       )}</text>
     </g>`;
@@ -189,8 +291,8 @@ export function generateSignalHeroSvg(config: MixtapeConfig): string {
   )} Living Identity">
   <defs>
     <linearGradient id="sigBg" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#060a16" />
-      <stop offset="100%" stop-color="#091024" />
+      <stop offset="0%" stop-color="${pal.bgStart}" />
+      <stop offset="100%" stop-color="${pal.bgEnd}" />
     </linearGradient>
     <clipPath id="sigOuterClip">
       <rect x="${pad}" y="${pad}" width="${width - pad * 2}" height="${height - pad * 2}" rx="18" />
@@ -199,47 +301,47 @@ export function generateSignalHeroSvg(config: MixtapeConfig): string {
       <rect x="${px}" y="${py}" width="${pSize}" height="${pSize}" rx="12" />
     </clipPath>
     <pattern id="sigHalftoneGrid" width="7" height="7" patternUnits="userSpaceOnUse">
-      <rect width="7" height="7" fill="#060a16" fill-opacity="0.45" />
-      <circle cx="3.5" cy="3.5" r="2.3" fill="none" stroke="#060a16" stroke-width="2.1" />
+      <rect width="7" height="7" fill="${pal.bgStart}" fill-opacity="0.45" />
+      <circle cx="3.5" cy="3.5" r="2.3" fill="none" stroke="${pal.bgStart}" stroke-width="2.1" />
     </pattern>
     <filter id="sigBlueTint">
-      <feColorMatrix type="matrix" values="0.32 0.26 0.14 0 0.03  0.22 0.36 0.24 0 0.05  0.18 0.32 0.56 0 0.12  0 0 0 1 0" />
+      <feColorMatrix type="matrix" values="${pal.tintMatrix}" />
     </filter>
     <linearGradient id="sigScanGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-      <stop offset="0%" stop-color="#60a5fa" stop-opacity="0" />
-      <stop offset="20%" stop-color="#60a5fa" stop-opacity="0.85" />
-      <stop offset="80%" stop-color="#60a5fa" stop-opacity="0.85" />
-      <stop offset="100%" stop-color="#60a5fa" stop-opacity="0" />
+      <stop offset="0%" stop-color="${pal.accentLight}" stop-opacity="0" />
+      <stop offset="20%" stop-color="${pal.accentLight}" stop-opacity="0.85" />
+      <stop offset="80%" stop-color="${pal.accentLight}" stop-opacity="0.85" />
+      <stop offset="100%" stop-color="${pal.accentLight}" stop-opacity="0" />
     </linearGradient>
   </defs>
   ${animCss}
 
-  <rect x="${pad}" y="${pad}" width="${width - pad * 2}" height="${height - pad * 2}" rx="18" fill="url(#sigBg)" stroke="#1b2a4a" stroke-width="1.4" />
+  <rect x="${pad}" y="${pad}" width="${width - pad * 2}" height="${height - pad * 2}" rx="18" fill="url(#sigBg)" stroke="${pal.border}" stroke-width="1.4" />
 
   <g clip-path="url(#sigOuterClip)">
     ${gridLines.join('\n    ')}
 
     <!-- Top header labels -->
-    <text x="32" y="38" font-family="${MONO_STACK}" font-size="10.5" font-weight="600" letter-spacing="2.2" fill="#6b7da6">SIGNAL / LIVING IDENTITY</text>
-    <text x="${width - 32}" y="38" text-anchor="end" font-family="${MONO_STACK}" font-size="11" font-weight="600" fill="#7c92c2">@${escapeXml(
+    <text x="32" y="38" font-family="${MONO_STACK}" font-size="10.5" font-weight="600" letter-spacing="2.2" fill="${pal.inkMuted}">SIGNAL / LIVING IDENTITY</text>
+    <text x="${width - 32}" y="38" text-anchor="end" font-family="${MONO_STACK}" font-size="11" font-weight="600" fill="${pal.inkBody}">@${escapeXml(
       truncate(config.username || 'username', 20)
     )}</text>
 
     <!-- Left subtle identity title -->
-    <text x="32" y="176" font-family="${SANS_STACK}" font-size="34" font-weight="800" fill="#f8fafc">${escapeXml(
+    <text x="32" y="176" font-family="${SANS_STACK}" font-size="34" font-weight="800" fill="${pal.inkPrimary}">${escapeXml(
       truncate(config.displayName, 22)
     )}</text>
-    <text x="32" y="206" font-family="${MONO_STACK}" font-size="12.5" fill="#7f94c4">${escapeXml(
+    <text x="32" y="206" font-family="${MONO_STACK}" font-size="12.5" fill="${pal.inkBody}">${escapeXml(
       truncate(config.role || 'Developer', 34)
     )}</text>
-    <line x1="32" y1="226" x2="148" y2="226" stroke="#2c4987" stroke-width="1.4" />
-    <text x="32" y="250" font-family="${MONO_STACK}" font-size="11" fill="#5e729e">${escapeXml(
+    <line x1="32" y1="226" x2="148" y2="226" stroke="${pal.accentRule}" stroke-width="1.4" />
+    <text x="32" y="250" font-family="${MONO_STACK}" font-size="11" fill="${pal.inkSubtle}">${escapeXml(
       truncate(config.location || 'Worldwide', 34)
     )}</text>
 
     <!-- Rotating concentric orbital blueprint rings behind portrait -->
-    <circle class="sig-ring-cw" cx="${pcx}" cy="${pcy}" r="144" fill="none" stroke="#263f73" stroke-width="1.1" stroke-dasharray="28 14 8 14" />
-    <circle class="sig-ring-ccw" cx="${pcx}" cy="${pcy}" r="134" fill="none" stroke="#4c82f7" stroke-opacity="0.35" stroke-width="1" stroke-dasharray="60 30" />
+    <circle class="sig-ring-cw" cx="${pcx}" cy="${pcy}" r="144" fill="none" stroke="${pal.accentRing}" stroke-width="1.1" stroke-dasharray="28 14 8 14" />
+    <circle class="sig-ring-ccw" cx="${pcx}" cy="${pcy}" r="134" fill="none" stroke="${pal.accent}" stroke-opacity="0.35" stroke-width="1" stroke-dasharray="60 30" />
 
     <!-- Dot-matrix / halftone portrait -->
     ${portraitContent}
@@ -250,7 +352,7 @@ export function generateSignalHeroSvg(config: MixtapeConfig): string {
     </g>
 
     <!-- Bottom divider + 4 KPI columns -->
-    <line x1="32" y1="340" x2="${width - 32}" y2="340" stroke="#182545" stroke-width="1" />
+    <line x1="32" y1="340" x2="${width - 32}" y2="340" stroke="${pal.dividerFaint}" stroke-width="1" />
     ${kpiSvg}
   </g>
 </svg>`;
@@ -260,12 +362,13 @@ export function generateSignalHeroSvg(config: MixtapeConfig): string {
  * 2. Current Focus — Ideas Taking Shape (signal-focus.svg)
  */
 export function generateSignalFocusSvg(config: MixtapeConfig): string {
+  const pal = getSignalPalette(config);
   const width = 860;
   const height = 278;
   const pad = 2;
   const focusLangs = config.genres.slice(0, 3);
   while (focusLangs.length < 3) {
-    focusLangs.push({ name: 'Open Source', percent: 10, color: '#60a5fa' });
+    focusLangs.push({ name: 'Open Source', percent: 10, color: pal.accentLight });
   }
 
   const colW = (width - 64 - 48) / 3;
@@ -275,21 +378,21 @@ export function generateSignalFocusSvg(config: MixtapeConfig): string {
       const num = String(idx + 1).padStart(2, '0');
       const status = idx === 0 ? 'Current focus' : 'In the build queue';
       return `<g transform="translate(${x.toFixed(1)}, 114)">
-      <text x="0" y="28" font-family="${MONO_STACK}" font-size="28" font-weight="700" fill="#4c82f7">${num}</text>
-      <line x1="0" y1="48" x2="${(colW - 12).toFixed(1)}" y2="48" stroke="#1c2c52" stroke-width="1" />
-      <text x="0" y="82" font-family="${MONO_STACK}" font-size="14.5" font-weight="700" fill="#f1f5f9">${escapeXml(
+      <text x="0" y="28" font-family="${MONO_STACK}" font-size="28" font-weight="700" fill="${pal.accent}">${num}</text>
+      <line x1="0" y1="48" x2="${(colW - 12).toFixed(1)}" y2="48" stroke="${pal.divider}" stroke-width="1" />
+      <text x="0" y="82" font-family="${MONO_STACK}" font-size="14.5" font-weight="700" fill="${pal.inkSecondary}">${escapeXml(
         truncate(g.name, 18)
       )}</text>
-      <text x="0" y="106" font-family="${MONO_STACK}" font-size="11" fill="#6b7da6">${status}</text>
+      <text x="0" y="106" font-family="${MONO_STACK}" font-size="11" fill="${pal.inkMuted}">${status}</text>
     </g>`;
     })
     .join('\n  ');
 
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img" aria-label="Current Focus — Ideas taking shape">
-  <rect x="${pad}" y="${pad}" width="${width - pad * 2}" height="${height - pad * 2}" rx="18" fill="#070b18" stroke="#1b2a4a" stroke-width="1.4" />
-  <text x="32" y="40" font-family="${MONO_STACK}" font-size="9.5" font-weight="600" letter-spacing="2" fill="#6b7da6">CURRENT FOCUS</text>
-  <text x="32" y="72" font-family="${MONO_STACK}" font-size="20" font-weight="600" fill="#f1f5f9">Ideas taking shape</text>
-  <line x1="32" y1="96" x2="${width - 32}" y2="96" stroke="#1c2c52" stroke-width="1" stroke-dasharray="4 10" />
+  <rect x="${pad}" y="${pad}" width="${width - pad * 2}" height="${height - pad * 2}" rx="18" fill="${pal.cardBg}" stroke="${pal.border}" stroke-width="1.4" />
+  <text x="32" y="40" font-family="${MONO_STACK}" font-size="9.5" font-weight="600" letter-spacing="2" fill="${pal.inkMuted}">CURRENT FOCUS</text>
+  <text x="32" y="72" font-family="${MONO_STACK}" font-size="20" font-weight="600" fill="${pal.inkSecondary}">Ideas taking shape</text>
+  <line x1="32" y1="96" x2="${width - 32}" y2="96" stroke="${pal.divider}" stroke-width="1" stroke-dasharray="4 10" />
   ${colsSvg}
 </svg>`;
 }
@@ -298,6 +401,7 @@ export function generateSignalFocusSvg(config: MixtapeConfig): string {
  * 3. Technology Spectrum — The Tools Behind the Work (signal-spectrum.svg)
  */
 export function generateSignalSpectrumSvg(config: MixtapeConfig): string {
+  const pal = getSignalPalette(config);
   const width = 860;
   const pad = 2;
   const langs = config.genres.slice(0, 8);
@@ -327,21 +431,21 @@ export function generateSignalSpectrumSvg(config: MixtapeConfig): string {
       <text x="12" y="15.5" text-anchor="middle" font-family="${MONO_STACK}" font-size="9.5" font-weight="800" fill="${escapeXml(
         g.color
       )}">${escapeXml(badge)}</text>
-      <text x="0" y="45" font-family="${MONO_STACK}" font-size="13" font-weight="700" fill="#f1f5f9">${escapeXml(
+      <text x="0" y="45" font-family="${MONO_STACK}" font-size="13" font-weight="700" fill="${pal.inkSecondary}">${escapeXml(
         truncate(g.name, 14)
       )}</text>
-      <text x="0" y="63" font-family="${MONO_STACK}" font-size="10.5" fill="#6b7da6">${pct}% of public code</text>
-      <rect x="0" y="76" width="${barW.toFixed(1)}" height="2.4" rx="1.2" fill="#17233f" />
+      <text x="0" y="63" font-family="${MONO_STACK}" font-size="10.5" fill="${pal.inkMuted}">${pct}% of public code</text>
+      <rect x="0" y="76" width="${barW.toFixed(1)}" height="2.4" rx="1.2" fill="${pal.barTrack}" />
       <rect x="0" y="76" width="${fillW}" height="2.4" rx="1.2" fill="${escapeXml(g.color)}" />
     </g>`;
     })
     .join('\n  ');
 
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img" aria-label="Technology Spectrum — The tools behind the work">
-  <rect x="${pad}" y="${pad}" width="${width - pad * 2}" height="${height - pad * 2}" rx="18" fill="#070b18" stroke="#1b2a4a" stroke-width="1.4" />
-  <text x="32" y="40" font-family="${MONO_STACK}" font-size="9.5" font-weight="600" letter-spacing="2" fill="#6b7da6">TECHNOLOGY SPECTRUM</text>
-  <text x="32" y="72" font-family="${MONO_STACK}" font-size="20" font-weight="600" fill="#f1f5f9">The tools behind the work</text>
-  <line x1="32" y1="96" x2="${width - 32}" y2="96" stroke="#1c2c52" stroke-width="1" stroke-dasharray="4 10" />
+  <rect x="${pad}" y="${pad}" width="${width - pad * 2}" height="${height - pad * 2}" rx="18" fill="${pal.cardBg}" stroke="${pal.border}" stroke-width="1.4" />
+  <text x="32" y="40" font-family="${MONO_STACK}" font-size="9.5" font-weight="600" letter-spacing="2" fill="${pal.inkMuted}">TECHNOLOGY SPECTRUM</text>
+  <text x="32" y="72" font-family="${MONO_STACK}" font-size="20" font-weight="600" fill="${pal.inkSecondary}">The tools behind the work</text>
+  <line x1="32" y1="96" x2="${width - 32}" y2="96" stroke="${pal.divider}" stroke-width="1" stroke-dasharray="4 10" />
   ${tilesSvg}
 </svg>`;
 }
@@ -350,6 +454,7 @@ export function generateSignalSpectrumSvg(config: MixtapeConfig): string {
  * 4. Project Constellation — A Universe of Work (signal-constellation.svg)
  */
 export function generateSignalConstellationSvg(config: MixtapeConfig): string {
+  const pal = getSignalPalette(config);
   const width = 860;
   const height = 390;
   const pad = 2;
@@ -379,31 +484,31 @@ export function generateSignalConstellationSvg(config: MixtapeConfig): string {
       const p = positions[i + 1];
       const mx = (p0.cx + p.cx) / 2;
       const my = (p0.cy + p.cy) / 2 - (i === 2 ? -18 : 16);
-      return `<path d="M ${p0.cx} ${p0.cy} Q ${mx} ${my} ${p.cx} ${p.cy}" fill="none" stroke="#243a6b" stroke-width="1.2" stroke-dasharray="3 7" />`;
+      return `<path d="M ${p0.cx} ${p0.cy} Q ${mx} ${my} ${p.cx} ${p.cy}" fill="none" stroke="${pal.accentRing}" stroke-width="1.2" stroke-dasharray="3 7" />`;
     })
     .join('\n  ');
 
   const nodesSvg = featured
     .map((track, idx) => {
       const pos = positions[idx];
-      const color = track.languageColor || '#4c82f7';
+      const color = track.languageColor || pal.accent;
       const badge = getLangShortBadge(track.language);
       const labelY = pos.cy + pos.ringR + 18;
       const metaY = labelY + 16;
 
       return `<g>
-      <circle class="const-ring" style="transform-origin:${pos.cx}px ${pos.cy}px" cx="${pos.cx}" cy="${pos.cy}" r="${pos.ringR}" fill="none" stroke="#294378" stroke-width="1" stroke-dasharray="8 6" />
+      <circle class="const-ring" style="transform-origin:${pos.cx}px ${pos.cy}px" cx="${pos.cx}" cy="${pos.cy}" r="${pos.ringR}" fill="none" stroke="${pal.accentRing}" stroke-width="1" stroke-dasharray="8 6" />
       <circle cx="${pos.cx}" cy="${pos.cy}" r="${pos.r}" fill="${escapeXml(color)}" fill-opacity="0.16" stroke="${escapeXml(
         color
       )}" stroke-opacity="0.58" stroke-width="1.3" />
       <rect x="${pos.cx - 12}" y="${pos.cy - 12}" width="24" height="24" rx="5" fill="${escapeXml(color)}" />
-      <text x="${pos.cx}" y="${pos.cy + 4}" text-anchor="middle" font-family="${MONO_STACK}" font-size="10" font-weight="800" fill="#070b18">${escapeXml(
+      <text x="${pos.cx}" y="${pos.cy + 4}" text-anchor="middle" font-family="${MONO_STACK}" font-size="10" font-weight="800" fill="${pal.cardBg}">${escapeXml(
         badge
       )}</text>
-      <text x="${pos.cx}" y="${labelY}" text-anchor="middle" font-family="${MONO_STACK}" font-size="13.5" font-weight="700" fill="#f8fafc">${escapeXml(
+      <text x="${pos.cx}" y="${labelY}" text-anchor="middle" font-family="${MONO_STACK}" font-size="13.5" font-weight="700" fill="${pal.inkPrimary}">${escapeXml(
         truncate(track.name, 20)
       )}</text>
-      <text x="${pos.cx}" y="${metaY}" text-anchor="middle" font-family="${MONO_STACK}" font-size="10" fill="#6b7da6">${escapeXml(
+      <text x="${pos.cx}" y="${metaY}" text-anchor="middle" font-family="${MONO_STACK}" font-size="10" fill="${pal.inkMuted}">${escapeXml(
         truncate(track.language, 12)
       )} · ${track.stars.toLocaleString()} stars</text>
     </g>`;
@@ -412,10 +517,10 @@ export function generateSignalConstellationSvg(config: MixtapeConfig): string {
 
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img" aria-label="Project Constellation — A universe of work">
   ${animCss}
-  <rect x="${pad}" y="${pad}" width="${width - pad * 2}" height="${height - pad * 2}" rx="18" fill="#070b18" stroke="#1b2a4a" stroke-width="1.4" />
-  <text x="32" y="40" font-family="${MONO_STACK}" font-size="9.5" font-weight="600" letter-spacing="2" fill="#6b7da6">PROJECT CONSTELLATION</text>
-  <text x="32" y="72" font-family="${MONO_STACK}" font-size="20" font-weight="600" fill="#f1f5f9">A universe of work</text>
-  <line x1="32" y1="96" x2="${width - 32}" y2="96" stroke="#1c2c52" stroke-width="1" stroke-dasharray="4 10" />
+  <rect x="${pad}" y="${pad}" width="${width - pad * 2}" height="${height - pad * 2}" rx="18" fill="${pal.cardBg}" stroke="${pal.border}" stroke-width="1.4" />
+  <text x="32" y="40" font-family="${MONO_STACK}" font-size="9.5" font-weight="600" letter-spacing="2" fill="${pal.inkMuted}">PROJECT CONSTELLATION</text>
+  <text x="32" y="72" font-family="${MONO_STACK}" font-size="20" font-weight="600" fill="${pal.inkSecondary}">A universe of work</text>
+  <line x1="32" y1="96" x2="${width - 32}" y2="96" stroke="${pal.divider}" stroke-width="1" stroke-dasharray="4 10" />
   ${arcsSvg}
   ${nodesSvg}
 </svg>`;
@@ -425,6 +530,7 @@ export function generateSignalConstellationSvg(config: MixtapeConfig): string {
  * 5. Project Launch Sequence — Where the Work Went Next (signal-sequence.svg)
  */
 export function generateSignalSequenceSvg(config: MixtapeConfig): string {
+  const pal = getSignalPalette(config);
   const width = 860;
   const height = 396;
   const pad = 2;
@@ -451,41 +557,41 @@ export function generateSignalSequenceSvg(config: MixtapeConfig): string {
     .map((track, idx) => {
       const cx = startX + idx * stepX;
       const above = idx % 2 === 0;
-      const color = track.languageColor || '#4c82f7';
+      const color = track.languageColor || pal.accent;
       const badge = getLangShortBadge(track.language);
       const stepLabel = `${String(idx + 1).padStart(2, '0')} / ${year}`;
       const r = idx === 0 ? 22 : 18;
 
       const textBlock = above
-        ? `<text x="${cx.toFixed(1)}" y="142" text-anchor="middle" font-family="${MONO_STACK}" font-size="9.5" fill="#6b7da6">${stepLabel}</text>
-      <text x="${cx.toFixed(1)}" y="162" text-anchor="middle" font-family="${MONO_STACK}" font-size="13.5" font-weight="700" fill="#f8fafc">${escapeXml(
+        ? `<text x="${cx.toFixed(1)}" y="142" text-anchor="middle" font-family="${MONO_STACK}" font-size="9.5" fill="${pal.inkMuted}">${stepLabel}</text>
+      <text x="${cx.toFixed(1)}" y="162" text-anchor="middle" font-family="${MONO_STACK}" font-size="13.5" font-weight="700" fill="${pal.inkPrimary}">${escapeXml(
         truncate(track.name, 16)
       )}</text>
-      <text x="${cx.toFixed(1)}" y="179" text-anchor="middle" font-family="${SANS_STACK}" font-size="10.5" fill="#8b9cc2">${escapeXml(
+      <text x="${cx.toFixed(1)}" y="179" text-anchor="middle" font-family="${SANS_STACK}" font-size="10.5" fill="${pal.inkBody}">${escapeXml(
         truncate(track.description || 'Featured repository', 26)
       )}</text>
-      <text x="${cx.toFixed(1)}" y="195" text-anchor="middle" font-family="${MONO_STACK}" font-size="9.5" fill="#4c82f7">${escapeXml(
+      <text x="${cx.toFixed(1)}" y="195" text-anchor="middle" font-family="${MONO_STACK}" font-size="9.5" fill="${pal.accent}">${escapeXml(
         truncate(track.language, 11)
       )} · ${track.stars.toLocaleString()} stars</text>`
-        : `<text x="${cx.toFixed(1)}" y="270" text-anchor="middle" font-family="${MONO_STACK}" font-size="13.5" font-weight="700" fill="#f8fafc">${escapeXml(
+        : `<text x="${cx.toFixed(1)}" y="270" text-anchor="middle" font-family="${MONO_STACK}" font-size="13.5" font-weight="700" fill="${pal.inkPrimary}">${escapeXml(
             truncate(track.name, 16)
           )}</text>
-      <text x="${cx.toFixed(1)}" y="287" text-anchor="middle" font-family="${SANS_STACK}" font-size="10.5" fill="#8b9cc2">${escapeXml(
+      <text x="${cx.toFixed(1)}" y="287" text-anchor="middle" font-family="${SANS_STACK}" font-size="10.5" fill="${pal.inkBody}">${escapeXml(
         truncate(track.description || 'Featured repository', 26)
       )}</text>
-      <text x="${cx.toFixed(1)}" y="303" text-anchor="middle" font-family="${MONO_STACK}" font-size="9.5" fill="#4c82f7">${escapeXml(
+      <text x="${cx.toFixed(1)}" y="303" text-anchor="middle" font-family="${MONO_STACK}" font-size="9.5" fill="${pal.accent}">${escapeXml(
         truncate(track.language, 11)
       )} · ${track.stars.toLocaleString()} stars</text>
-      <text x="${cx.toFixed(1)}" y="319" text-anchor="middle" font-family="${MONO_STACK}" font-size="9.5" fill="#6b7da6">${stepLabel}</text>`;
+      <text x="${cx.toFixed(1)}" y="319" text-anchor="middle" font-family="${MONO_STACK}" font-size="9.5" fill="${pal.inkMuted}">${stepLabel}</text>`;
 
       return `<g>
-      <circle cx="${cx.toFixed(1)}" cy="${lineY}" r="${r}" fill="#0a1329" stroke="${escapeXml(
+      <circle cx="${cx.toFixed(1)}" cy="${lineY}" r="${r}" fill="${pal.nodeBg}" stroke="${escapeXml(
         color
       )}" stroke-width="1.5" stroke-dasharray="6 4" />
       <rect x="${(cx - 10).toFixed(1)}" y="${lineY - 10}" width="20" height="20" rx="4" fill="${escapeXml(
         color
       )}" />
-      <text x="${cx.toFixed(1)}" y="${lineY + 3.5}" text-anchor="middle" font-family="${MONO_STACK}" font-size="9" font-weight="800" fill="#070b18">${escapeXml(
+      <text x="${cx.toFixed(1)}" y="${lineY + 3.5}" text-anchor="middle" font-family="${MONO_STACK}" font-size="9" font-weight="800" fill="${pal.cardBg}">${escapeXml(
         badge
       )}</text>
       ${textBlock}
@@ -495,22 +601,22 @@ export function generateSignalSequenceSvg(config: MixtapeConfig): string {
 
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img" aria-label="Project Launch Sequence — Where the work went next">
   ${animCss}
-  <rect x="${pad}" y="${pad}" width="${width - pad * 2}" height="${height - pad * 2}" rx="18" fill="#070b18" stroke="#1b2a4a" stroke-width="1.4" />
-  <text x="32" y="40" font-family="${MONO_STACK}" font-size="9.5" font-weight="600" letter-spacing="2" fill="#6b7da6">PROJECT LAUNCH SEQUENCE</text>
-  <text x="32" y="72" font-family="${MONO_STACK}" font-size="20" font-weight="600" fill="#f1f5f9">Where the work went next</text>
+  <rect x="${pad}" y="${pad}" width="${width - pad * 2}" height="${height - pad * 2}" rx="18" fill="${pal.cardBg}" stroke="${pal.border}" stroke-width="1.4" />
+  <text x="32" y="40" font-family="${MONO_STACK}" font-size="9.5" font-weight="600" letter-spacing="2" fill="${pal.inkMuted}">PROJECT LAUNCH SEQUENCE</text>
+  <text x="32" y="72" font-family="${MONO_STACK}" font-size="20" font-weight="600" fill="${pal.inkSecondary}">Where the work went next</text>
 
   <!-- Sequence rail -->
-  <line x1="68" y1="${lineY}" x2="${width - 68}" y2="${lineY}" stroke="#263e73" stroke-width="1.5" stroke-dasharray="6 8" />
+  <line x1="68" y1="${lineY}" x2="${width - 68}" y2="${lineY}" stroke="${pal.accentRing}" stroke-width="1.5" stroke-dasharray="6 8" />
   ${
     config.animateReels
-      ? `<circle class="seq-traveler" cx="${startX}" cy="${lineY}" r="4" fill="#60a5fa" />`
+      ? `<circle class="seq-traveler" cx="${startX}" cy="${lineY}" r="4" fill="${pal.accentLight}" />`
       : ''
   }
 
   ${stopsSvg}
 
-  <line x1="32" y1="348" x2="${width - 32}" y2="348" stroke="#182545" stroke-width="1" stroke-dasharray="2 10" />
-  <text x="32" y="372" font-family="${MONO_STACK}" font-size="10.5" fill="#7c90bd">${featured.length} featured repositories · follow the line from first signal to latest motion</text>
+  <line x1="32" y1="348" x2="${width - 32}" y2="348" stroke="${pal.dividerFaint}" stroke-width="1" stroke-dasharray="2 10" />
+  <text x="32" y="372" font-family="${MONO_STACK}" font-size="10.5" fill="${pal.inkBody}">${featured.length} featured repositories · follow the line from first signal to latest motion</text>
 </svg>`;
 }
 
@@ -518,6 +624,7 @@ export function generateSignalSequenceSvg(config: MixtapeConfig): string {
  * 6. Profile Signal — Momentum, Made Visible (signal-momentum.svg)
  */
 export function generateSignalMomentumSvg(config: MixtapeConfig): string {
+  const pal = getSignalPalette(config);
   const width = 860;
   const height = 310;
   const pad = 2;
@@ -546,22 +653,22 @@ export function generateSignalMomentumSvg(config: MixtapeConfig): string {
       const x = 32 + idx * colW;
       const delay = config.animateReels ? ` style="animation-delay:-${(idx * 0.65).toFixed(2)}s"` : '';
       return `<g transform="translate(${x.toFixed(1)}, 148)">
-      <text x="0" y="28" font-family="${MONO_STACK}" font-size="23" font-weight="700" fill="#ffffff">${escapeXml(
+      <text x="0" y="28" font-family="${MONO_STACK}" font-size="23" font-weight="700" fill="${pal.inkPrimary}">${escapeXml(
         m.value
       )}</text>
-      <text x="0" y="52" font-family="${MONO_STACK}" font-size="9.5" font-weight="600" letter-spacing="1.4" fill="#6b7da6">${m.label}</text>
-      <circle class="mom-node"${delay} cx="10" cy="96" r="8" fill="#3b5ea8" fill-opacity="0.35" stroke="#60a5fa" stroke-width="1.2" />
-      <line x1="28" y1="96" x2="${(colW - 36).toFixed(1)}" y2="96" stroke="#233763" stroke-width="1.2" stroke-dasharray="6 10" />
+      <text x="0" y="52" font-family="${MONO_STACK}" font-size="9.5" font-weight="600" letter-spacing="1.4" fill="${pal.inkMuted}">${m.label}</text>
+      <circle class="mom-node"${delay} cx="10" cy="96" r="8" fill="${pal.nodeFill}" fill-opacity="0.35" stroke="${pal.accentLight}" stroke-width="1.2" />
+      <line x1="28" y1="96" x2="${(colW - 36).toFixed(1)}" y2="96" stroke="${pal.accentRing}" stroke-width="1.2" stroke-dasharray="6 10" />
     </g>`;
     })
     .join('\n  ');
 
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img" aria-label="Profile Signal — Momentum, made visible">
   ${animCss}
-  <rect x="${pad}" y="${pad}" width="${width - pad * 2}" height="${height - pad * 2}" rx="18" fill="#070b18" stroke="#1b2a4a" stroke-width="1.4" />
-  <text x="32" y="40" font-family="${MONO_STACK}" font-size="9.5" font-weight="600" letter-spacing="2" fill="#6b7da6">PROFILE SIGNAL</text>
-  <text x="32" y="72" font-family="${MONO_STACK}" font-size="20" font-weight="600" fill="#f1f5f9">Momentum, made visible</text>
-  <line x1="32" y1="96" x2="${width - 32}" y2="96" stroke="#1c2c52" stroke-width="1" stroke-dasharray="4 10" />
+  <rect x="${pad}" y="${pad}" width="${width - pad * 2}" height="${height - pad * 2}" rx="18" fill="${pal.cardBg}" stroke="${pal.border}" stroke-width="1.4" />
+  <text x="32" y="40" font-family="${MONO_STACK}" font-size="9.5" font-weight="600" letter-spacing="2" fill="${pal.inkMuted}">PROFILE SIGNAL</text>
+  <text x="32" y="72" font-family="${MONO_STACK}" font-size="20" font-weight="600" fill="${pal.inkSecondary}">Momentum, made visible</text>
+  <line x1="32" y1="96" x2="${width - 32}" y2="96" stroke="${pal.divider}" stroke-width="1" stroke-dasharray="4 10" />
   ${colsSvg}
 </svg>`;
 }
@@ -570,6 +677,7 @@ export function generateSignalMomentumSvg(config: MixtapeConfig): string {
  * 7. Contribution Energy — Every Day Leaves a Trace (signal-energy.svg)
  */
 export function generateSignalEnergySvg(config: MixtapeConfig): string {
+  const pal = getSignalPalette(config);
   const width = 860;
   const height = 342;
   const pad = 2;
@@ -601,16 +709,7 @@ export function generateSignalEnergySvg(config: MixtapeConfig): string {
       const cx = (startX + col * stepX).toFixed(1);
       const cy = (startY + row * stepY).toFixed(1);
       const r = level === 4 ? '5.4' : level === 3 ? '3.8' : level === 2 ? '2.8' : level === 1 ? '2.2' : '1.7';
-      const fill =
-        level === 4
-          ? '#7aa8ff'
-          : level === 3
-          ? '#4c82f7'
-          : level === 2
-          ? '#2e4e94'
-          : level === 1
-          ? '#203361'
-          : '#16213d';
+      const fill = pal.energyLevels[level];
 
       const twinkle = config.animateReels && level >= 3 ? ' en-star' : '';
       const delay =
@@ -620,7 +719,7 @@ export function generateSignalEnergySvg(config: MixtapeConfig): string {
 
       if (level === 4) {
         dots.push(
-          `<circle cx="${cx}" cy="${cy}" r="9.5" fill="#60a5fa" opacity="0.18" />`
+          `<circle cx="${cx}" cy="${cy}" r="9.5" fill="${pal.energyHalo}" opacity="0.18" />`
         );
       }
       dots.push(`<circle class="${twinkle}"${delay} cx="${cx}" cy="${cy}" r="${r}" fill="${fill}" />`);
@@ -639,15 +738,15 @@ export function generateSignalEnergySvg(config: MixtapeConfig): string {
 
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img" aria-label="Contribution Energy — Every day leaves a trace">
   ${animCss}
-  <rect x="${pad}" y="${pad}" width="${width - pad * 2}" height="${height - pad * 2}" rx="18" fill="#070b18" stroke="#1b2a4a" stroke-width="1.4" />
-  <text x="32" y="40" font-family="${MONO_STACK}" font-size="9.5" font-weight="600" letter-spacing="2" fill="#6b7da6">CONTRIBUTION ENERGY</text>
-  <text x="32" y="72" font-family="${MONO_STACK}" font-size="20" font-weight="600" fill="#f1f5f9">Every day leaves a trace</text>
-  <line x1="32" y1="96" x2="${width - 32}" y2="96" stroke="#1c2c52" stroke-width="1" stroke-dasharray="4 10" />
+  <rect x="${pad}" y="${pad}" width="${width - pad * 2}" height="${height - pad * 2}" rx="18" fill="${pal.cardBg}" stroke="${pal.border}" stroke-width="1.4" />
+  <text x="32" y="40" font-family="${MONO_STACK}" font-size="9.5" font-weight="600" letter-spacing="2" fill="${pal.inkMuted}">CONTRIBUTION ENERGY</text>
+  <text x="32" y="72" font-family="${MONO_STACK}" font-size="20" font-weight="600" fill="${pal.inkSecondary}">Every day leaves a trace</text>
+  <line x1="32" y1="96" x2="${width - 32}" y2="96" stroke="${pal.divider}" stroke-width="1" stroke-dasharray="4 10" />
 
   ${dots.join('\n  ')}
 
-  <rect x="86" y="280" width="66" height="2.4" rx="1.2" fill="#4c82f7" />
-  <text x="32" y="314" font-family="${MONO_STACK}" font-size="11" fill="#7c90bd">${config.totalContributions.toLocaleString()} contributions · brighter stars mark busier days</text>
+  <rect x="86" y="280" width="66" height="2.4" rx="1.2" fill="${pal.accent}" />
+  <text x="32" y="314" font-family="${MONO_STACK}" font-size="11" fill="${pal.inkBody}">${config.totalContributions.toLocaleString()} contributions · brighter stars mark busier days</text>
 </svg>`;
 }
 
@@ -655,6 +754,7 @@ export function generateSignalEnergySvg(config: MixtapeConfig): string {
  * 8. Open Channel — Build the Next Chapter (signal-channel.svg)
  */
 export function generateSignalChannelSvg(config: MixtapeConfig): string {
+  const pal = getSignalPalette(config);
   const width = 860;
   const height = 248;
   const pad = 2;
@@ -672,34 +772,34 @@ export function generateSignalChannelSvg(config: MixtapeConfig): string {
 
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img" aria-label="Open Channel — Build the next chapter">
   ${animCss}
-  <rect x="${pad}" y="${pad}" width="${width - pad * 2}" height="${height - pad * 2}" rx="18" fill="#070b18" stroke="#1b2a4a" stroke-width="1.4" />
-  <text x="32" y="40" font-family="${MONO_STACK}" font-size="9.5" font-weight="600" letter-spacing="2" fill="#6b7da6">OPEN CHANNEL</text>
-  <text x="32" y="72" font-family="${MONO_STACK}" font-size="20" font-weight="600" fill="#f1f5f9">Build the next chapter</text>
-  <line x1="32" y1="96" x2="${width - 32}" y2="96" stroke="#1c2c52" stroke-width="1" stroke-dasharray="4 10" />
+  <rect x="${pad}" y="${pad}" width="${width - pad * 2}" height="${height - pad * 2}" rx="18" fill="${pal.cardBg}" stroke="${pal.border}" stroke-width="1.4" />
+  <text x="32" y="40" font-family="${MONO_STACK}" font-size="9.5" font-weight="600" letter-spacing="2" fill="${pal.inkMuted}">OPEN CHANNEL</text>
+  <text x="32" y="72" font-family="${MONO_STACK}" font-size="20" font-weight="600" fill="${pal.inkSecondary}">Build the next chapter</text>
+  <line x1="32" y1="96" x2="${width - 32}" y2="96" stroke="${pal.divider}" stroke-width="1" stroke-dasharray="4 10" />
 
   <!-- GitHub channel row -->
   <g transform="translate(36, 128)">
-    <circle cx="11" cy="11" r="10.5" fill="#18284a" stroke="#4c82f7" stroke-width="1.1" />
-    <text x="11" y="14.5" text-anchor="middle" font-family="${MONO_STACK}" font-size="9.5" font-weight="800" fill="#93c5fd">GH</text>
-    <text x="38" y="15" font-family="${MONO_STACK}" font-size="9.5" font-weight="600" letter-spacing="1.4" fill="#6b7da6">GITHUB</text>
-    <text x="148" y="15" font-family="${MONO_STACK}" font-size="12.5" font-weight="700" fill="#f8fafc">@${escapeXml(
+    <circle cx="11" cy="11" r="10.5" fill="${pal.badgeFill}" stroke="${pal.accent}" stroke-width="1.1" />
+    <text x="11" y="14.5" text-anchor="middle" font-family="${MONO_STACK}" font-size="9.5" font-weight="800" fill="${pal.accentBright}">GH</text>
+    <text x="38" y="15" font-family="${MONO_STACK}" font-size="9.5" font-weight="600" letter-spacing="1.4" fill="${pal.inkMuted}">GITHUB</text>
+    <text x="148" y="15" font-family="${MONO_STACK}" font-size="12.5" font-weight="700" fill="${pal.inkPrimary}">@${escapeXml(
       truncate(config.username || 'username', 26)
     )}</text>
   </g>
 
   <!-- Website channel row -->
   <g transform="translate(36, 174)">
-    <rect x="0.5" y="0.5" width="21" height="21" rx="6" fill="#18284a" stroke="#3b5ea8" stroke-width="1.1" />
-    <path d="M8 14L14 8M9.5 8H14V12.5" fill="none" stroke="#93c5fd" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
-    <text x="38" y="15" font-family="${MONO_STACK}" font-size="9.5" font-weight="600" letter-spacing="1.4" fill="#6b7da6">WEBSITE</text>
-    <text x="148" y="15" font-family="${MONO_STACK}" font-size="12.5" font-weight="700" fill="#f8fafc">${escapeXml(
+    <rect x="0.5" y="0.5" width="21" height="21" rx="6" fill="${pal.badgeFill}" stroke="${pal.badgeStroke}" stroke-width="1.1" />
+    <path d="M8 14L14 8M9.5 8H14V12.5" fill="none" stroke="${pal.accentBright}" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
+    <text x="38" y="15" font-family="${MONO_STACK}" font-size="9.5" font-weight="600" letter-spacing="1.4" fill="${pal.inkMuted}">WEBSITE</text>
+    <text x="148" y="15" font-family="${MONO_STACK}" font-size="12.5" font-weight="700" fill="${pal.inkPrimary}">${escapeXml(
       truncate(domain, 34)
     )}</text>
   </g>
 
   <!-- Right radar rings emblem -->
-  <circle cx="706" cy="158" r="64" fill="#1a2a4f" fill-opacity="0.35" stroke="#3c5896" stroke-width="1.3" />
-  <circle class="ch-orbit" cx="706" cy="158" r="48" fill="none" stroke="#4c82f7" stroke-opacity="0.45" stroke-width="1.1" stroke-dasharray="22 14" />
+  <circle cx="706" cy="158" r="64" fill="${pal.badgeFill}" fill-opacity="0.4" stroke="${pal.accentRule}" stroke-width="1.3" />
+  <circle class="ch-orbit" cx="706" cy="158" r="48" fill="none" stroke="${pal.accent}" stroke-opacity="0.45" stroke-width="1.1" stroke-dasharray="22 14" />
 </svg>`;
 }
 

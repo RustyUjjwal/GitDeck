@@ -1,9 +1,651 @@
 import {
+  AnimeStyleId,
+  AnimeStylePreset,
+  ApolloStyleId,
+  AviationStyleId,
+  BotanicalStyleId,
+  BroadsheetStyleId,
+  CadStyleId,
+  ChronoStyleId,
+  CinemaStyleId,
   CircuitStyleId,
   CircuitStylePreset,
+  ClassicOsStyleId,
+  ConcreteValorantRankId,
+  DualStylePreset,
+  F1StyleId,
+  GalaxyStyleId,
+  GrimoireStyleId,
+  GtaViStyleId,
+  GtaViStylePreset,
+  HoloStyleId,
+  MetroStyleId,
+  MixtapeConfig,
+  PixelStyleId,
+  SignalStyleId,
+  SolarStyleId,
   ThemePalette,
   ThemePresetId,
+  UkiyoeStyleId,
+  ValorantRankMeta,
+  ValorantStyleId,
+  ValorantStylePreset,
+  VinylStyleId,
 } from '../types/studio';
+
+export const CHRONO_STYLE_PRESETS: Record<ChronoStyleId, DualStylePreset<ChronoStyleId>> = {
+  'slate-steel': {
+    id: 'slate-steel',
+    label: 'Slate Steel',
+    description:
+      'Brushed anthracite steel watch dial with champagne brass hands, machined subdials, and crisp silver indices',
+    swatches: ['#101318', '#171c24', '#d4af70', '#8fa3b8'],
+  },
+  'ivory-dial': {
+    id: 'ivory-dial',
+    label: 'Ivory Dress Dial',
+    description:
+      'Warm enamel ivory horology dial with thermally blued steel hands, bronze tracks, and deep slate numerals',
+    swatches: ['#f5f1e8', '#ece6d9', '#2b4d7d', '#9c6e3b'],
+  },
+};
+
+export const UKIYOE_STYLE_PRESETS: Record<UkiyoeStyleId, DualStylePreset<UkiyoeStyleId>> = {
+  'washi-vermilion': {
+    id: 'washi-vermilion',
+    label: 'Washi Vermilion',
+    description:
+      'Handmade archival washi paper with sumi-ink mountain lines, Prussian wave blue, and traditional hanko vermilion seals',
+    swatches: ['#f4ede0', '#1d1c1a', '#b93b2f', '#31526d'],
+  },
+  'sumi-indigo': {
+    id: 'sumi-indigo',
+    label: 'Sumi Indigo',
+    description:
+      'Moonlit indigo woodblock print with mist-silver ink, muted persimmon seal accents, and calm sage-jade highlights',
+    swatches: ['#101724', '#182234', '#c9654a', '#63a692'],
+  },
+};
+
+export const CAD_STYLE_PRESETS: Record<CadStyleId, DualStylePreset<CadStyleId>> = {
+  'prussian-blue': {
+    id: 'prussian-blue',
+    label: 'Prussian Blueprint',
+    description:
+      'Classic cyanotype architectural blueprint with chalk-white linework, orthographic grids, and amber dimension callouts',
+    swatches: ['#0e2642', '#143356', '#72bde8', '#e2a656'],
+  },
+  'graphite-vellum': {
+    id: 'graphite-vellum',
+    label: 'Graphite Vellum',
+    description:
+      'Drafting-table vellum sheet with technical-pen charcoal lines, architectural slate blue, and subtle crimson revision marks',
+    swatches: ['#f4f0e6', '#eae4d7', '#2b5582', '#b3433a'],
+  },
+};
+
+export const BOTANICAL_STYLE_PRESETS: Record<
+  BotanicalStyleId,
+  DualStylePreset<BotanicalStyleId>
+> = {
+  'archival-linen': {
+    id: 'archival-linen',
+    label: 'Archival Linen',
+    description:
+      'Pressed herbarium journal on warm linen stock with botanical forest ink, sage washes, and dried ochre annotations',
+    swatches: ['#f4efe3', '#ebe4d3', '#497354', '#b37a3a'],
+  },
+  'night-conservatory': {
+    id: 'night-conservatory',
+    label: 'Night Conservatory',
+    description:
+      'Botanical glasshouse at dusk with deep moss slate, soft fern green accents, warm bone ink, and muted marigold notes',
+    swatches: ['#101915', '#17241e', '#6ea87e', '#d19854'],
+  },
+};
+
+export const CINEMA_STYLE_PRESETS: Record<CinemaStyleId, DualStylePreset<CinemaStyleId>> = {
+  'noir-silver': {
+    id: 'noir-silver',
+    label: 'Noir Silver',
+    description:
+      '35mm darkroom silver-gelatin film stock with sprocket perforations, studio slate frames, and projector amber highlights',
+    swatches: ['#101216', '#181b21', '#d89b4e', '#94a0b2'],
+  },
+  'warm-kodak': {
+    id: 'warm-kodak',
+    label: 'Warm Kodak',
+    description:
+      'Vintage cinema print stock in rich espresso-charcoal with warm film gold, parchment captions, and muted cinema crimson',
+    swatches: ['#181412', '#231d19', '#dfa44a', '#c25748'],
+  },
+};
+
+export const AVIATION_STYLE_PRESETS: Record<AviationStyleId, DualStylePreset<AviationStyleId>> = {
+  'terminal-dark': {
+    id: 'terminal-dark',
+    label: 'Terminal Dark',
+    description:
+      'Departure-lounge split-flap board in deep charcoal slate with warm boarding amber, runway teal, and crisp white flight codes',
+    swatches: ['#0f141c', '#171f2b', '#e2a848', '#4faea8'],
+  },
+  'lounge-cream': {
+    id: 'lounge-cream',
+    label: 'Lounge Cream',
+    description:
+      'First-class archival paper boarding pass with deep aviation navy ink, boarding-gate crimson, and brushed brass trim',
+    swatches: ['#f6f2e8', '#ebe5d7', '#1c314f', '#b84239'],
+  },
+};
+
+export const HOLO_STYLE_PRESETS: Record<HoloStyleId, DualStylePreset<HoloStyleId>> = {
+  'prismatic-dark': {
+    id: 'prismatic-dark',
+    label: 'Prismatic Obsidian',
+    description:
+      'Midnight obsidian collector card with iridescent rainbow foil borders, diagonal shimmer, and gem-lit power readouts',
+    swatches: ['#0d0b18', '#131020', '#38bdf8', '#c084fc'],
+  },
+  'pearl-foil': {
+    id: 'pearl-foil',
+    label: 'Pearl Edition',
+    description:
+      'Gallery-grade pearl ivory collector stock with soft prismatic foil trim, crisp obsidian ink, and refined jewel accents',
+    swatches: ['#f6f4ef', '#ffffff', '#0284c7', '#a855f7'],
+  },
+};
+
+export const METRO_STYLE_PRESETS: Record<MetroStyleId, DualStylePreset<MetroStyleId>> = {
+  'night-transit': {
+    id: 'night-transit',
+    label: 'Night Transit',
+    description:
+      'Dark underground transit schematic with glowing subway tracks, crisp station stops, and cool transit-blue timetables',
+    swatches: ['#0b0f16', '#0e131b', '#3b82f6', '#38bdf8'],
+  },
+  'daylight-map': {
+    id: 'daylight-map',
+    label: 'Daylight Map',
+    description:
+      'Classic archival paper subway diagram in warm ivory stock, high-contrast charcoal stations, and crisp color-coded lines',
+    swatches: ['#f6f3eb', '#fbfaf6', '#141923', '#2563eb'],
+  },
+};
+
+export const SOLAR_STYLE_PRESETS: Record<SolarStyleId, DualStylePreset<SolarStyleId>> = {
+  'deep-space': {
+    id: 'deep-space',
+    label: 'Deep Space',
+    description:
+      'Midnight cosmos starfield with glowing golden sun corona, orbiting language planets, and blue-to-gold orbit heatmap',
+    swatches: ['#070a14', '#0a0f1c', '#fbbf24', '#38bdf8'],
+  },
+  'observatory-chart': {
+    id: 'observatory-chart',
+    label: 'Celestial Atlas',
+    description:
+      'Antique astronomical star chart on warm archival parchment with indigo ink orbits, antique brass sun rings, and slate stars',
+    swatches: ['#f4efe2', '#faf7ef', '#162033', '#b87324'],
+  },
+};
+
+export const GALAXY_STYLE_PRESETS: Record<GalaxyStyleId, DualStylePreset<GalaxyStyleId>> = {
+  'nebula-aurora': {
+    id: 'nebula-aurora',
+    label: 'Nebula Aurora',
+    description:
+      'Deep indigo starfield with luminous violet-teal aurora glows, spiral language arms, and frosted dark terminal cards',
+    swatches: ['#070a1b', '#090d22', '#818cf8', '#14b8a6'],
+  },
+  'solar-dust': {
+    id: 'solar-dust',
+    label: 'Amber Supernova',
+    description:
+      'Warm obsidian-espresso cosmos with champagne-gold galactic core, copper nebula clouds, and calm bronze terminal framing',
+    swatches: ['#120e0c', '#1a1411', '#e0a458', '#c96f53'],
+  },
+};
+
+export const PIXEL_STYLE_PRESETS: Record<PixelStyleId, DualStylePreset<PixelStyleId>> = {
+  'midnight-room': {
+    id: 'midnight-room',
+    label: 'Midnight Room',
+    description:
+      'Cozy late-night pixel studio with indigo striped wallpaper, moonlit window, and classic phosphor-green commit CRT',
+    swatches: ['#171f33', '#11151d', '#4ade80', '#f7d969'],
+  },
+  'amber-crt': {
+    id: 'amber-crt',
+    label: 'Amber Terminal',
+    description:
+      'Warm vintage 1980s study with espresso-umber walls, twilight dusk window, and rich amber-phosphor monitor & activity grid',
+    swatches: ['#1f1916', '#161311', '#e5a54b', '#d97757'],
+  },
+};
+
+export const SIGNAL_STYLE_PRESETS: Record<SignalStyleId, DualStylePreset<SignalStyleId>> = {
+  'midnight-blueprint': {
+    id: 'midnight-blueprint',
+    label: 'Midnight Blueprint',
+    description:
+      'Deep cobalt architectural telemetry blueprint with rotating radar rings, sky-blue scanner sweep, and luminous star dots',
+    swatches: ['#060a16', '#070b18', '#4c82f7', '#60a5fa'],
+  },
+  'radar-emerald': {
+    id: 'radar-emerald',
+    label: 'Radar Emerald',
+    description:
+      'Calm dark-forest telemetry console with jade grid lines, soft mint radar rings, and emerald contribution starlight',
+    swatches: ['#07120f', '#091713', '#34d399', '#5eead4'],
+  },
+};
+
+export const F1_STYLE_PRESETS: Record<F1StyleId, DualStylePreset<F1StyleId>> = {
+  'carbon-telemetry': {
+    id: 'carbon-telemetry',
+    label: 'Carbon Telemetry',
+    description:
+      'Dark pit-wall carbon chassis with racing crimson sector markers, purple fastest-lap highlights, and pit telemetry readouts',
+    swatches: ['#0d1015', '#171c24', '#dc2626', '#a855f7'],
+  },
+  'heritage-racing': {
+    id: 'heritage-racing',
+    label: 'Heritage Racing',
+    description:
+      'Classic British racing green and warm cream livery with brass timing ticks and vintage paddock stripes',
+    swatches: ['#0d1f19', '#163027', '#d4a853', '#ede6d6'],
+  },
+};
+
+export const CLASSICOS_STYLE_PRESETS: Record<
+  ClassicOsStyleId,
+  DualStylePreset<ClassicOsStyleId>
+> = {
+  'mac-classic': {
+    id: 'mac-classic',
+    label: 'Macintosh Classic',
+    description:
+      'Crisp 1984 desktop chrome with warm platinum window bars, pinstripe title frames, crisp black pixel borders, and retro icons',
+    swatches: ['#e8e4db', '#ffffff', '#18181b', '#4b5563'],
+  },
+  'phosphor-crt': {
+    id: 'phosphor-crt',
+    label: 'Phosphor CRT',
+    description:
+      'Late-80s workstation monitor with dark charcoal bezel, soft amber-mint phosphor windows, and clean bitmap framing',
+    swatches: ['#101513', '#17211d', '#6ee7b7', '#d9a45b'],
+  },
+};
+
+export const VINYL_STYLE_PRESETS: Record<VinylStyleId, DualStylePreset<VinylStyleId>> = {
+  'warm-walnut': {
+    id: 'warm-walnut',
+    label: 'Warm Walnut',
+    description:
+      'Analog hi-fi walnut plinth with warm archival cream liner notes, deep vinyl grooves, and copper tonearm accents',
+    swatches: ['#1a1410', '#2b2019', '#c9854b', '#ede5d8'],
+  },
+  'midnight-pressing': {
+    id: 'midnight-pressing',
+    label: 'Midnight Pressing',
+    description:
+      'Matte charcoal audiophile deck with slate-blue vinyl sheen, brushed silver platter markings, and crisp white sleeve labels',
+    swatches: ['#0e1116', '#181d26', '#6da8c9', '#e5e7eb'],
+  },
+};
+
+export const GRIMOIRE_STYLE_PRESETS: Record<
+  GrimoireStyleId,
+  DualStylePreset<GrimoireStyleId>
+> = {
+  'obsidian-slate': {
+    id: 'obsidian-slate',
+    label: 'Obsidian Slate',
+    description:
+      'Dark-fantasy carved stone codex with weathered antique gold filigree, ember-red quest seals, and arcane rune crests',
+    swatches: ['#111014', '#1b1920', '#c8a45d', '#b84a4a'],
+  },
+  'parchment-ink': {
+    id: 'parchment-ink',
+    label: 'Parchment Ink',
+    description:
+      'Illuminated medieval manuscript with warm vellum paper, espresso iron-gall ink borders, and crimson wax-seal markers',
+    swatches: ['#efe7d6', '#e4d8c0', '#231c16', '#9e3832'],
+  },
+};
+
+export const BROADSHEET_STYLE_PRESETS: Record<
+  BroadsheetStyleId,
+  DualStylePreset<BroadsheetStyleId>
+> = {
+  'archival-newsprint': {
+    id: 'archival-newsprint',
+    label: 'Archival Newsprint',
+    description:
+      'Swiss editorial front-page print on warm newsprint stock with heavy masthead rules, vermilion stamp, and sharp column grids',
+    swatches: ['#f3eee4', '#e8e0d2', '#171614', '#b83c2f'],
+  },
+  'noir-edition': {
+    id: 'noir-edition',
+    label: 'Noir Edition',
+    description:
+      'Late-night architectural monograph in matte charcoal ink, bone typography, hairline brass rules, and muted crimson accents',
+    swatches: ['#121213', '#1c1c1e', '#ebe6dc', '#c95649'],
+  },
+};
+
+export const APOLLO_STYLE_PRESETS: Record<ApolloStyleId, DualStylePreset<ApolloStyleId>> = {
+  'flight-deck': {
+    id: 'flight-deck',
+    label: 'Flight Deck',
+    description:
+      'Vintage NASA mission control console in matte aerospace graphite, orbital amber readouts, telemetry teal, and patch gold',
+    swatches: ['#0f141a', '#182029', '#e09f45', '#52b2bf'],
+  },
+  blueprint: {
+    id: 'blueprint',
+    label: 'Technical Blueprint',
+    description:
+      'Prussian aerospace drafting sheet with precision white schematics, mission-orange callouts, and orbital coordinate grids',
+    swatches: ['#10223b', '#173052', '#e8f1fa', '#e07a47'],
+  },
+};
+
+export const GTAVI_STYLE_PRESETS: Record<GtaViStyleId, GtaViStylePreset> = {
+  'vice-sunset': {
+    id: 'vice-sunset',
+    label: 'Vice Sunset',
+    description:
+      'Cinematic Leonida dusk palette with muted rose skies, warm terracotta horizon, swaying palm silhouettes, and champagne gold accents',
+    swatches: ['#14101c', '#7a425b', '#cf8264', '#d9b16e'],
+  },
+  'leonida-night': {
+    id: 'leonida-night',
+    label: 'Leonida Night',
+    description:
+      'Moody midnight Ocean Drive palette with deep slate-indigo, soft seafoam teal, muted rose accents, and understated Art Deco trim',
+    swatches: ['#0e1018', '#272442', '#5cb3c4', '#c9648e'],
+  },
+};
+
+export const VALORANT_STYLE_PRESETS: Record<ValorantStyleId, ValorantStylePreset> = {
+  'protocol-crimson': {
+    id: 'protocol-crimson',
+    label: 'Protocol Crimson',
+    description:
+      'Dark tactical HUD slate with Valorant crimson slashes, radianite mint telemetry, chamfered frames, and reticle crosshairs',
+    swatches: ['#0f1923', '#162432', '#ff4655', '#2ee8c2'],
+  },
+  'radianite-light': {
+    id: 'radianite-light',
+    label: 'Radianite Light',
+    description:
+      'Editorial warm bone-ivory Valorant briefing dossier with deep obsidian ink, sharp crimson callouts, and tactical grid lines',
+    swatches: ['#ece8e1', '#0f1923', '#ff4655', '#1b7a6e'],
+  },
+  'rank-edition': {
+    id: 'rank-edition',
+    label: 'Rank Prestige',
+    description:
+      'Dynamic HUD palette sculpted around your selected Competitive Rank — adapts surfaces, slashes, telemetry bars, and heatmap to your tier',
+    swatches: ['#151021', '#a97be8', '#2eb886', '#e6be63'],
+  },
+};
+
+export const VALORANT_RANKS: Record<ConcreteValorantRankId, ValorantRankMeta> = {
+  iron: {
+    id: 'iron',
+    label: 'Iron',
+    title: 'IRON III',
+    tier: 'RR 45',
+    bg: '#121518',
+    surface: '#191d22',
+    surfaceAlt: '#21272e',
+    border: '#2e353e',
+    borderStrong: '#46505c',
+    gridLine: '#1b2026',
+    watermark: '#191e24',
+    primary: '#9aa3ad',
+    primaryDim: '#6f7882',
+    secondary: '#cbd3dc',
+    secondaryDim: '#89939e',
+    gold: '#c7b897',
+    ink: '#eceef0',
+    inkMuted: '#a2acb6',
+    inkSubtle: '#6d7782',
+    barTrack: '#222830',
+    heat: ['#1a1f25', '#343c45', '#55606d', '#7d8997', '#b6c0cb'],
+  },
+  bronze: {
+    id: 'bronze',
+    label: 'Bronze',
+    title: 'BRONZE III',
+    tier: 'RR 68',
+    bg: '#17120e',
+    surface: '#211913',
+    surfaceAlt: '#2b2119',
+    border: '#3d2f24',
+    borderStrong: '#5b4534',
+    gridLine: '#211a14',
+    watermark: '#211812',
+    primary: '#c48654',
+    primaryDim: '#966138',
+    secondary: '#e2b58b',
+    secondaryDim: '#ad8059',
+    gold: '#e0bc75',
+    ink: '#f2ebe3',
+    inkMuted: '#baa99a',
+    inkSubtle: '#827163',
+    barTrack: '#2b211a',
+    heat: ['#201813', '#493121', '#785035', '#a87048', '#d9a473'],
+  },
+  silver: {
+    id: 'silver',
+    label: 'Silver',
+    title: 'SILVER III',
+    tier: 'RR 82',
+    bg: '#11161c',
+    surface: '#181f28',
+    surfaceAlt: '#202935',
+    border: '#2d3948',
+    borderStrong: '#47596e',
+    gridLine: '#19222c',
+    watermark: '#18202a',
+    primary: '#b4c4d4',
+    primaryDim: '#8495a8',
+    secondary: '#dde8f2',
+    secondaryDim: '#96a8ba',
+    gold: '#d8cfa8',
+    ink: '#f1f5f9',
+    inkMuted: '#a4b3c2',
+    inkSubtle: '#6c7c8e',
+    barTrack: '#222c38',
+    heat: ['#18202a', '#354454', '#586e85', '#87a0b8', '#c6d6e6'],
+  },
+  gold: {
+    id: 'gold',
+    label: 'Gold',
+    title: 'GOLD III',
+    tier: 'RR 94',
+    bg: '#16130d',
+    surface: '#201b12',
+    surfaceAlt: '#2a2417',
+    border: '#3e3522',
+    borderStrong: '#5e4f30',
+    gridLine: '#211c13',
+    watermark: '#201b11',
+    primary: '#dba944',
+    primaryDim: '#ad8129',
+    secondary: '#f2d385',
+    secondaryDim: '#c29c49',
+    gold: '#f5d787',
+    ink: '#f5f0e4',
+    inkMuted: '#bfb49a',
+    inkSubtle: '#857a62',
+    barTrack: '#2a2418',
+    heat: ['#1f1a11', '#4b3c1c', '#7e6328', '#b88d35', '#ecc464'],
+  },
+  platinum: {
+    id: 'platinum',
+    label: 'Platinum',
+    title: 'PLATINUM III',
+    tier: 'RR 115',
+    bg: '#0c161c',
+    surface: '#122029',
+    surfaceAlt: '#182a36',
+    border: '#243d4d',
+    borderStrong: '#385d75',
+    gridLine: '#14232d',
+    watermark: '#13212b',
+    primary: '#43b3cc',
+    primaryDim: '#2b869c',
+    secondary: '#8adbe9',
+    secondaryDim: '#4ea0b5',
+    gold: '#d9c482',
+    ink: '#ebf4f7',
+    inkMuted: '#99b6c2',
+    inkSubtle: '#607e8c',
+    barTrack: '#192b36',
+    heat: ['#122029', '#1e4252', '#2b6a82', '#3d98b3', '#7bd3e6'],
+  },
+  diamond: {
+    id: 'diamond',
+    label: 'Diamond',
+    title: 'DIAMOND III',
+    tier: 'RR 160',
+    bg: '#130f1e',
+    surface: '#1b162b',
+    surfaceAlt: '#241d38',
+    border: '#352b52',
+    borderStrong: '#52427d',
+    gridLine: '#1d172e',
+    watermark: '#1c162c',
+    primary: '#ad80eb',
+    primaryDim: '#8257bd',
+    secondary: '#d9bdfc',
+    secondaryDim: '#9a72cc',
+    gold: '#e6c57a',
+    ink: '#f2eef9',
+    inkMuted: '#b2a6c9',
+    inkSubtle: '#776b91',
+    barTrack: '#251f3a',
+    heat: ['#1b162b', '#382a59', '#5e4391', '#8b62c9', '#c9a6f7'],
+  },
+  ascendant: {
+    id: 'ascendant',
+    label: 'Ascendant',
+    title: 'ASCENDANT III',
+    tier: 'RR 235',
+    bg: '#0b1713',
+    surface: '#11221c',
+    surfaceAlt: '#172e26',
+    border: '#234237',
+    borderStrong: '#366655',
+    gridLine: '#13251e',
+    watermark: '#12231d',
+    primary: '#34bd8b',
+    primaryDim: '#228f67',
+    secondary: '#7de3bc',
+    secondaryDim: '#47a884',
+    gold: '#e0c26e',
+    ink: '#eaf5f0',
+    inkMuted: '#96b8aa',
+    inkSubtle: '#5e8073',
+    barTrack: '#182e26',
+    heat: ['#11221c', '#1c4738', '#257056', '#31a178', '#74deb6'],
+  },
+  immortal: {
+    id: 'immortal',
+    label: 'Immortal',
+    title: 'IMMORTAL III',
+    tier: 'RR 360',
+    bg: '#180f14',
+    surface: '#23151d',
+    surfaceAlt: '#2e1c26',
+    border: '#452838',
+    borderStrong: '#693c54',
+    gridLine: '#25171f',
+    watermark: '#24161e',
+    primary: '#dc4b66',
+    primaryDim: '#aa3249',
+    secondary: '#f093a5',
+    secondaryDim: '#be5c70',
+    gold: '#e8c16b',
+    ink: '#f6ecef',
+    inkMuted: '#c2a3ae',
+    inkSubtle: '#856772',
+    barTrack: '#2e1d27',
+    heat: ['#22151c', '#4d2131', '#822e46', '#ba3d58', '#eb8397'],
+  },
+  radiant: {
+    id: 'radiant',
+    label: 'Radiant',
+    title: 'RADIANT',
+    tier: 'TOP 500',
+    bg: '#151410',
+    surface: '#1f1d17',
+    surfaceAlt: '#29261e',
+    border: '#3e382b',
+    borderStrong: '#63583f',
+    gridLine: '#211f18',
+    watermark: '#201e17',
+    primary: '#e6c067',
+    primaryDim: '#b89340',
+    secondary: '#f7e5b0',
+    secondaryDim: '#cab06c',
+    gold: '#f5dc93',
+    ink: '#f8f5ec',
+    inkMuted: '#c2baa6',
+    inkSubtle: '#877f6c',
+    barTrack: '#2b271e',
+    heat: ['#1e1c16', '#4a4024', '#826d35', '#bf9c48', '#f5db8c'],
+  },
+};
+
+export const VALORANT_RANK_LIST: ValorantRankMeta[] = [
+  VALORANT_RANKS.iron,
+  VALORANT_RANKS.bronze,
+  VALORANT_RANKS.silver,
+  VALORANT_RANKS.gold,
+  VALORANT_RANKS.platinum,
+  VALORANT_RANKS.diamond,
+  VALORANT_RANKS.ascendant,
+  VALORANT_RANKS.immortal,
+  VALORANT_RANKS.radiant,
+];
+
+export function resolveValorantRank(config: MixtapeConfig): ValorantRankMeta {
+  if (config.valorantRankId && config.valorantRankId !== 'auto' && VALORANT_RANKS[config.valorantRankId]) {
+    return VALORANT_RANKS[config.valorantRankId];
+  }
+  const c = config.totalContributions;
+  if (c >= 600) return VALORANT_RANKS.radiant;
+  if (c >= 300) return VALORANT_RANKS.immortal;
+  if (c >= 150) return VALORANT_RANKS.ascendant;
+  if (c >= 80) return VALORANT_RANKS.diamond;
+  if (c >= 40) return VALORANT_RANKS.platinum;
+  if (c >= 20) return VALORANT_RANKS.gold;
+  if (c >= 10) return VALORANT_RANKS.silver;
+  if (c >= 3) return VALORANT_RANKS.bronze;
+  return VALORANT_RANKS.iron;
+}
+
+export const ANIME_STYLE_PRESETS: Record<AnimeStyleId, AnimeStylePreset> = {
+  'sakura-night': {
+    id: 'sakura-night',
+    label: 'Sakura Night',
+    description:
+      'Twilight anime cel palette with deep indigo skies, crimson torii accents, lantern gold, and drifting cherry blossoms',
+    swatches: ['#0c0e24', '#1a1b3a', '#f43f5e', '#f9a8d4'],
+  },
+  'manga-ink': {
+    id: 'manga-ink',
+    label: 'Manga Ink',
+    description:
+      'Classic shonen manga manuscript with crisp cream paper, jet-black India ink panels, halftone screentones, and vermilion stamps',
+    swatches: ['#f7f4ec', '#141416', '#dc2626', '#6b7280'],
+  },
+};
 
 export const CIRCUIT_STYLE_PRESETS: Record<CircuitStyleId, CircuitStylePreset> = {
   cyberpunk: {

@@ -103,7 +103,34 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
             </div>
           </div>
 
+          <div>
+            <label className={LABEL_CLASS} htmlFor="field-role">
+              Role / Status
+            </label>
+            <input
+              id="field-role"
+              type="text"
+              value={config.role}
+              onChange={(e) => onChange((prev) => ({ ...prev, role: e.target.value }))}
+              className={INPUT_CLASS}
+            />
+          </div>
+        </>
+      ) : (
+        uiMeta.showLocationRole && (
           <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label className={LABEL_CLASS} htmlFor="field-location">
+                Location
+              </label>
+              <input
+                id="field-location"
+                type="text"
+                value={config.location}
+                onChange={(e) => onChange((prev) => ({ ...prev, location: e.target.value }))}
+                className={INPUT_CLASS}
+              />
+            </div>
             <div>
               <label className={LABEL_CLASS} htmlFor="field-role">
                 Role / Status
@@ -116,52 +143,13 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
                 className={INPUT_CLASS}
               />
             </div>
-            <div>
-              <label className={LABEL_CLASS} htmlFor="field-website">
-                Website URL
-              </label>
-              <input
-                id="field-website"
-                type="url"
-                value={config.website}
-                placeholder="https://..."
-                onChange={(e) => onChange((prev) => ({ ...prev, website: e.target.value }))}
-                className={INPUT_CLASS}
-              />
-            </div>
           </div>
-        </>
-      ) : (
-        <>
-          {uiMeta.showLocationRole && (
-            <div className="grid grid-cols-2 gap-3">
-              <div>
-                <label className={LABEL_CLASS} htmlFor="field-location">
-                  Location
-                </label>
-                <input
-                  id="field-location"
-                  type="text"
-                  value={config.location}
-                  onChange={(e) => onChange((prev) => ({ ...prev, location: e.target.value }))}
-                  className={INPUT_CLASS}
-                />
-              </div>
-              <div>
-                <label className={LABEL_CLASS} htmlFor="field-role">
-                  Role / Status
-                </label>
-                <input
-                  id="field-role"
-                  type="text"
-                  value={config.role}
-                  onChange={(e) => onChange((prev) => ({ ...prev, role: e.target.value }))}
-                  className={INPUT_CLASS}
-                />
-              </div>
-            </div>
-          )}
+        )
+      )}
 
+      <div className="pt-2 border-t border-slate-800/80 space-y-3">
+        <span className="block text-xs font-medium text-slate-400">Social Links</span>
+        <div className="grid grid-cols-2 gap-3">
           <div>
             <label className={LABEL_CLASS} htmlFor="field-website">
               Website URL
@@ -175,8 +163,47 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
               className={INPUT_CLASS}
             />
           </div>
-        </>
-      )}
+          <div>
+            <label className={LABEL_CLASS} htmlFor="field-linkedin">
+              LinkedIn
+            </label>
+            <input
+              id="field-linkedin"
+              type="text"
+              value={config.linkedin}
+              placeholder="handle or URL"
+              onChange={(e) => onChange((prev) => ({ ...prev, linkedin: e.target.value }))}
+              className={INPUT_CLASS}
+            />
+          </div>
+          <div>
+            <label className={LABEL_CLASS} htmlFor="field-twitter">
+              X / Twitter
+            </label>
+            <input
+              id="field-twitter"
+              type="text"
+              value={config.twitter}
+              placeholder="@handle or URL"
+              onChange={(e) => onChange((prev) => ({ ...prev, twitter: e.target.value }))}
+              className={INPUT_CLASS}
+            />
+          </div>
+          <div>
+            <label className={LABEL_CLASS} htmlFor="field-email">
+              Email
+            </label>
+            <input
+              id="field-email"
+              type="email"
+              value={config.email}
+              placeholder="you@domain.com"
+              onChange={(e) => onChange((prev) => ({ ...prev, email: e.target.value }))}
+              className={INPUT_CLASS}
+            />
+          </div>
+        </div>
+      </div>
 
       <div className="pt-2 border-t border-slate-800/80">
         <span className="block text-xs font-medium text-slate-400 mb-2">Profile Stats</span>
@@ -344,7 +371,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
         </div>
       )}
 
-      {config.templateId !== 'mixtape' && config.templateId !== 'circuit' && (
+      {!uiMeta.tabs.some((tab) => tab.id === 'style') && (
         <div className="pt-3 border-t border-slate-800/80 space-y-3">
           <label className="flex items-center justify-between gap-3 py-1 cursor-pointer">
             <span className="text-xs text-slate-300">{uiMeta.motionLabel}</span>

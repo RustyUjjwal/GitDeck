@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Check, Copy, Download } from 'lucide-react';
+import { formatSocialLinks, isCardVisible } from '../../config/defaults';
 import { TEMPLATE_REGISTRY } from '../../config/templates';
 import { downloadSingleSvg } from '../../export/bundle';
 import { toSvgDataUri } from '../../templates';
@@ -30,7 +31,7 @@ export const SvgFilesView: React.FC<SvgFilesViewProps> = ({
   };
 
   const baseItems = Object.entries(activeSvgs)
-    .filter(([filename]) => !(config.templateId === 'mixtape' && filename === 'spine.svg' && !config.showSpine))
+    .filter(([filename]) => isCardVisible(config, filename))
     .map(([filename, content]) => ({
       filename,
       content,
@@ -39,27 +40,15 @@ export const SvgFilesView: React.FC<SvgFilesViewProps> = ({
       compact: false,
     }));
 
-  const items = [
-    ...baseItems,
-    {
-      filename: 'link-github.svg',
-      content: linkButtons['link-github.svg'],
-      title: 'GitHub Link Button',
-      subtitle: 'Theme-matched clickable SVG button linking to your GitHub profile',
-      compact: true,
-    },
-    ...(config.website.trim()
-      ? [
-          {
-            filename: 'link-website.svg',
-            content: linkButtons['link-website.svg'],
-            title: 'Website Link Button',
-            subtitle: 'Theme-matched clickable SVG button linking to your website',
-            compact: true,
-          },
-        ]
-      : []),
-  ];
+  const linkItems = formatSocialLinks(config).map((link) => ({
+    filename: link.filename,
+    content: linkButtons[link.filename],
+    title: `${link.label} Link Button`,
+    subtitle: `Theme-matched clickable SVG button linking to your ${link.label}`,
+    compact: true,
+  }));
+
+  const items = [...baseItems, ...linkItems];
 
   return (
     <div className="w-full max-w-[920px] mx-auto space-y-5">

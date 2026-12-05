@@ -1,11 +1,13 @@
 import { useEffect, useMemo, useState } from 'react';
 import { MarkdownExportView } from './components/export/MarkdownExportView';
 import { SvgFilesView } from './components/export/SvgFilesView';
+import { WorkflowView } from './components/export/WorkflowView';
 import { InspectorPanel } from './components/inspector/InspectorPanel';
 import { StudioHeader } from './components/layout/StudioHeader';
 import { ReadmePreview } from './components/preview/ReadmePreview';
 import {
   clearSavedConfig,
+  decodeConfigFromHash,
   DEFAULT_MIXTAPE_CONFIG,
   loadInitialConfig,
   saveConfig,
@@ -31,6 +33,19 @@ export default function App() {
   useEffect(() => {
     saveConfig(config);
   }, [config]);
+
+  useEffect(() => {
+    const handleHashChange = () => {
+      if (window.location.hash.includes('preset=')) {
+        const fromHash = decodeConfigFromHash(window.location.hash);
+        if (fromHash) {
+          setConfig(fromHash);
+        }
+      }
+    };
+    window.addEventListener('hashchange', handleHashChange);
+    return () => window.removeEventListener('hashchange', handleHashChange);
+  }, []);
 
   const activeSvgs = useMemo(() => generateActiveTemplateSvgs(config), [config]);
   const linkButtons = useMemo(() => generateThemeLinkButtons(config), [config]);
@@ -131,6 +146,14 @@ export default function App() {
               config={config}
               activeSvgs={activeSvgs}
               linkButtons={linkButtons}
+            />
+          )}
+
+          {view === 'workflow' && (
+            <WorkflowView
+              config={config}
+              onChange={setConfig}
+              onDownloadZip={handleDownloadZip}
             />
           )}
         </main>

@@ -90,10 +90,144 @@ const SANS_STACK =
 const MONO_STACK =
   "'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace";
 
+interface GalaxyPalette {
+  bgA: string;
+  bgB: string;
+  bgC: string;
+  panelBg: string;
+  cardBg: string;
+  borderA: string;
+  borderB: string;
+  borderC: string;
+  outerBorder: string;
+  cardBorder: string;
+  divider: string;
+  starFill: string;
+  coreA: string;
+  coreB: string;
+  coreC: string;
+  coreRingFill: string;
+  coreRingStroke: string;
+  coreInnerFill: string;
+  nebulaTop: string;
+  nebulaBottom: string;
+  nebulaRight: string;
+  nebulaElemRight: string;
+  accent: string;
+  accentSoft: string;
+  accentMuted: string;
+  inkPrimary: string;
+  inkSecondary: string;
+  inkMuted: string;
+  inkSubtle: string;
+  tagBg: string;
+  tagBorder: string;
+  tagText: string;
+  gaugeTrack: string;
+  barTrack: string;
+  pillBg: string;
+  pillBorderA: string;
+  pillBorderB: string;
+  pillBorderC: string;
+  pillCircleBg: string;
+  pillCircleBorder: string;
+}
+
+function getGalaxyPalette(config: MixtapeConfig): GalaxyPalette {
+  const isAmber = config.galaxyStyleId === 'solar-dust';
+  if (isAmber) {
+    return {
+      bgA: '#120e0c',
+      bgB: '#18120e',
+      bgC: '#0e0b09',
+      panelBg: '#16110e',
+      cardBg: '#17120f',
+      borderA: '#6b4d37',
+      borderB: '#493527',
+      borderC: '#7a583f',
+      outerBorder: '#573f2e',
+      cardBorder: '#433124',
+      divider: '#37281e',
+      starFill: '#f3dfc1',
+      coreA: '#fff1d6',
+      coreB: '#e0a458',
+      coreC: '#c96f53',
+      coreRingFill: '#e0a458',
+      coreRingStroke: '#f0c482',
+      coreInnerFill: '#fae3be',
+      nebulaTop: '#d98a45',
+      nebulaBottom: '#b85c47',
+      nebulaRight: '#a66b38',
+      nebulaElemRight: '#9e4b3d',
+      accent: '#e0a458',
+      accentSoft: '#f0c482',
+      accentMuted: '#b89a7c',
+      inkPrimary: '#faf5ee',
+      inkSecondary: '#ede3d5',
+      inkMuted: '#baa896',
+      inkSubtle: '#8f7c6b',
+      tagBg: '#231a14',
+      tagBorder: '#4f3a2b',
+      tagText: '#d9c4ad',
+      gaugeTrack: '#31241b',
+      barTrack: '#2d231c',
+      pillBg: '#1c1511',
+      pillBorderA: '#f5d8a8',
+      pillBorderB: '#e0a458',
+      pillBorderC: '#c96f53',
+      pillCircleBg: '#2b2019',
+      pillCircleBorder: '#6b4d37',
+    };
+  }
+  return {
+    bgA: '#070a1b',
+    bgB: '#090d22',
+    bgC: '#050814',
+    panelBg: '#090d1c',
+    cardBg: '#090d1c',
+    borderA: '#43538c',
+    borderB: '#2c3a68',
+    borderC: '#4c5d99',
+    outerBorder: '#354473',
+    cardBorder: '#28355c',
+    divider: '#2c3a66',
+    starFill: '#c7d2fe',
+    coreA: '#e0e7ff',
+    coreB: '#818cf8',
+    coreC: '#3b82f6',
+    coreRingFill: '#818cf8',
+    coreRingStroke: '#a5b4fc',
+    coreInnerFill: '#c7d2fe',
+    nebulaTop: '#6366f1',
+    nebulaBottom: '#14b8a6',
+    nebulaRight: '#a855f7',
+    nebulaElemRight: '#be185d',
+    accent: '#818cf8',
+    accentSoft: '#a5b4fc',
+    accentMuted: '#93a8dc',
+    inkPrimary: '#ffffff',
+    inkSecondary: '#f1f5f9',
+    inkMuted: '#8fa3d4',
+    inkSubtle: '#7080a8',
+    tagBg: '#131a30',
+    tagBorder: '#2d3b63',
+    tagText: '#9fb0dc',
+    gaugeTrack: '#1f2a48',
+    barTrack: '#23293c',
+    pillBg: '#0c1124',
+    pillBorderA: '#c7d2fe',
+    pillBorderB: '#818cf8',
+    pillBorderC: '#38bdf8',
+    pillCircleBg: '#1e2640',
+    pillCircleBorder: '#475580',
+  };
+}
+
 /**
  * 1. Repo Galaxy Hero SVG (galaxy-hero.svg)
  */
 export function generateGalaxyHeroSvg(config: MixtapeConfig): string {
+  const pal = getGalaxyPalette(config);
   const width = 860;
   const height = 408;
   const pad = 2;
@@ -122,7 +256,7 @@ export function generateGalaxyHeroSvg(config: MixtapeConfig): string {
         ? ` style="animation-delay:-${((i * 0.9) % 5).toFixed(1)}s"`
         : '';
     bgStars.push(
-      `<circle class="bg-dot${twinkle}"${delay} cx="${sx}" cy="${sy}" r="${r}" fill="#c7d2fe" opacity="${op}" />`
+      `<circle class="bg-dot${twinkle}"${delay} cx="${sx}" cy="${sy}" r="${r}" fill="${pal.starFill}" opacity="${op}" />`
     );
   }
 
@@ -190,9 +324,9 @@ export function generateGalaxyHeroSvg(config: MixtapeConfig): string {
       <circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(Number(coreR) * 0.45).toFixed(1)}" fill="#ffffff" />
       ${
         showLabel
-          ? `<text x="${labelX.toFixed(1)}" y="${(y + 4).toFixed(1)}" text-anchor="${textAnchor}" font-family="${SANS_STACK}" font-size="11.5" font-weight="700" fill="#f1f5f9">${escapeXml(
+          ? `<text x="${labelX.toFixed(1)}" y="${(y + 4).toFixed(1)}" text-anchor="${textAnchor}" font-family="${SANS_STACK}" font-size="11.5" font-weight="700" fill="${pal.inkSecondary}">${escapeXml(
               labelText
-            )} <tspan font-family="${MONO_STACK}" font-size="10.5" font-weight="600" fill="#93a8dc">★ ${escapeXml(
+            )} <tspan font-family="${MONO_STACK}" font-size="10.5" font-weight="600" fill="${pal.accentMuted}">★ ${escapeXml(
               starStr
             )}</tspan></text>`
           : ''
@@ -207,10 +341,10 @@ export function generateGalaxyHeroSvg(config: MixtapeConfig): string {
       const y = 264 + idx * 24;
       return `<g transform="translate(34, ${y})">
       <circle cx="5" cy="-4" r="4.5" fill="${escapeXml(g.color)}" />
-      <text x="18" y="0" font-family="${SANS_STACK}" font-size="12.5" font-weight="700" fill="#f1f5f9">${escapeXml(
+      <text x="18" y="0" font-family="${SANS_STACK}" font-size="12.5" font-weight="700" fill="${pal.inkSecondary}">${escapeXml(
         truncate(g.name, 14)
       )}</text>
-      <text x="152" y="0" text-anchor="end" font-family="${MONO_STACK}" font-size="11.5" font-weight="600" fill="#8fa3d4">${g.percent}%</text>
+      <text x="152" y="0" text-anchor="end" font-family="${MONO_STACK}" font-size="11.5" font-weight="600" fill="${pal.inkMuted}">${g.percent}%</text>
     </g>`;
     })
     .join('\n  ');
@@ -240,20 +374,20 @@ export function generateGalaxyHeroSvg(config: MixtapeConfig): string {
   )} Repo Galaxy">
   <defs>
     <linearGradient id="galaxyHeroBg" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#070a1b" />
-      <stop offset="55%" stop-color="#090d22" />
-      <stop offset="100%" stop-color="#050814" />
+      <stop offset="0%" stop-color="${pal.bgA}" />
+      <stop offset="55%" stop-color="${pal.bgB}" />
+      <stop offset="100%" stop-color="${pal.bgC}" />
     </linearGradient>
     <radialGradient id="galaxyCoreGlow" cx="50%" cy="50%" r="50%">
-      <stop offset="0%" stop-color="#e0e7ff" stop-opacity="0.7" />
-      <stop offset="28%" stop-color="#818cf8" stop-opacity="0.28" />
-      <stop offset="68%" stop-color="#3b82f6" stop-opacity="0.08" />
-      <stop offset="100%" stop-color="#070a1b" stop-opacity="0" />
+      <stop offset="0%" stop-color="${pal.coreA}" stop-opacity="0.7" />
+      <stop offset="28%" stop-color="${pal.coreB}" stop-opacity="0.28" />
+      <stop offset="68%" stop-color="${pal.coreC}" stop-opacity="0.08" />
+      <stop offset="100%" stop-color="${pal.bgA}" stop-opacity="0" />
     </radialGradient>
     <linearGradient id="galaxyBorderGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#43538c" />
-      <stop offset="50%" stop-color="#2c3a68" />
-      <stop offset="100%" stop-color="#4c5d99" />
+      <stop offset="0%" stop-color="${pal.borderA}" />
+      <stop offset="50%" stop-color="${pal.borderB}" />
+      <stop offset="100%" stop-color="${pal.borderC}" />
     </linearGradient>
     <clipPath id="galaxyHeroClip">
       <rect x="${pad}" y="${pad}" width="${width - pad * 2}" height="${height - pad * 2}" rx="16" />
@@ -276,8 +410,8 @@ export function generateGalaxyHeroSvg(config: MixtapeConfig): string {
     </g>
 
     <!-- Elliptical galactic core rings -->
-    <ellipse cx="${gcx}" cy="${gcy}" rx="42" ry="22" fill="#818cf8" fill-opacity="0.14" stroke="#a5b4fc" stroke-opacity="0.24" stroke-width="1" />
-    <ellipse cx="${gcx}" cy="${gcy}" rx="22" ry="11" fill="#c7d2fe" fill-opacity="0.22" />
+    <ellipse cx="${gcx}" cy="${gcy}" rx="42" ry="22" fill="${pal.coreRingFill}" fill-opacity="0.14" stroke="${pal.coreRingStroke}" stroke-opacity="0.24" stroke-width="1" />
+    <ellipse cx="${gcx}" cy="${gcy}" rx="22" ry="11" fill="${pal.coreInnerFill}" fill-opacity="0.22" />
     <circle cx="${gcx}" cy="${gcy}" r="4.2" fill="#ffffff" />
 
     <!-- Luminous repository stars -->
@@ -285,16 +419,16 @@ export function generateGalaxyHeroSvg(config: MixtapeConfig): string {
   </g>
 
   <!-- Left Info Column -->
-  <text x="34" y="56" font-family="${MONO_STACK}" font-size="11.5" font-weight="700" letter-spacing="2.2" fill="#818cf8">REPO GALAXY</text>
-  <text x="34" y="92" font-family="${SANS_STACK}" font-size="27" font-weight="800" fill="#ffffff">@${escapeXml(
+  <text x="34" y="56" font-family="${MONO_STACK}" font-size="11.5" font-weight="700" letter-spacing="2.2" fill="${pal.accent}">REPO GALAXY</text>
+  <text x="34" y="92" font-family="${SANS_STACK}" font-size="27" font-weight="800" fill="${pal.inkPrimary}">@${escapeXml(
     truncate(config.username || 'username', 18)
   )}</text>
-  <text x="34" y="118" font-family="${SANS_STACK}" font-size="13.5" font-weight="600" fill="#a5b4fc">${escapeXml(
+  <text x="34" y="118" font-family="${SANS_STACK}" font-size="13.5" font-weight="600" fill="${pal.accentSoft}">${escapeXml(
     formatCompactCount(config.totalStars)
   )} stars · ${config.repoCount.toLocaleString()} repositories</text>
-  <text x="34" y="142" font-family="${SANS_STACK}" font-size="11.5" fill="#7080a8">Each star is a repository, sized by its stars.</text>
+  <text x="34" y="142" font-family="${SANS_STACK}" font-size="11.5" fill="${pal.inkSubtle}">Each star is a repository, sized by its stars.</text>
 
-  <text x="34" y="238" font-family="${MONO_STACK}" font-size="10.5" font-weight="700" letter-spacing="1.6" fill="#7889b8">ARMS</text>
+  <text x="34" y="238" font-family="${MONO_STACK}" font-size="10.5" font-weight="700" letter-spacing="1.6" fill="${pal.inkMuted}">ARMS</text>
   ${armsLegendSvg}
 </svg>`;
 }
@@ -303,6 +437,7 @@ export function generateGalaxyHeroSvg(config: MixtapeConfig): string {
  * 2. Brightest Stars — PROJECTS.LIST 2x2 Grid SVG (galaxy-projects.svg)
  */
 export function generateGalaxyProjectsSvg(config: MixtapeConfig): string {
+  const pal = getGalaxyPalette(config);
   const width = 860;
   const pad = 2;
   const featured = config.tracks.slice(0, 4);
@@ -346,8 +481,8 @@ export function generateGalaxyProjectsSvg(config: MixtapeConfig): string {
         .map((tag) => {
           const w = Math.max(38, tag.length * 6.4 + 16);
           const el = `<g transform="translate(${tagCursor}, 105)">
-            <rect x="0" y="0" width="${w.toFixed(0)}" height="18" rx="9" fill="#131a30" stroke="#2d3b63" stroke-width="1" />
-            <text x="${(w / 2).toFixed(1)}" y="12" text-anchor="middle" font-family="${MONO_STACK}" font-size="9.5" fill="#9fb0dc">${escapeXml(
+            <rect x="0" y="0" width="${w.toFixed(0)}" height="18" rx="9" fill="${pal.tagBg}" stroke="${pal.tagBorder}" stroke-width="1" />
+            <text x="${(w / 2).toFixed(1)}" y="12" text-anchor="middle" font-family="${MONO_STACK}" font-size="9.5" fill="${pal.tagText}">${escapeXml(
               tag
             )}</text>
           </g>`;
@@ -357,27 +492,27 @@ export function generateGalaxyProjectsSvg(config: MixtapeConfig): string {
         .join('');
 
       return `<g transform="translate(${x.toFixed(1)}, ${y})">
-      <rect x="0" y="0" width="${cardW.toFixed(1)}" height="${cardH}" rx="12" fill="#090d1c" fill-opacity="0.92" stroke="#28355c" stroke-width="1.2" />
+      <rect x="0" y="0" width="${cardW.toFixed(1)}" height="${cardH}" rx="12" fill="${pal.cardBg}" fill-opacity="0.92" stroke="${pal.cardBorder}" stroke-width="1.2" />
       <!-- Mini terminal titlebar -->
-      <circle cx="16" cy="17" r="2.2" fill="#6366f1" />
-      <text x="25" y="20.5" font-family="${MONO_STACK}" font-size="10.5" fill="#93a4d4">${escapeXml(
+      <circle cx="16" cy="17" r="2.2" fill="${pal.accent}" />
+      <text x="25" y="20.5" font-family="${MONO_STACK}" font-size="10.5" fill="${pal.accentMuted}">${escapeXml(
         truncate(track.name, 26)
       )}</text>
       <circle cx="${(cardW - 16).toFixed(1)}" cy="17" r="3.2" fill="#22c55e" />
-      <line x1="1" y1="31" x2="${(cardW - 1).toFixed(1)}" y2="31" stroke="#1e2948" stroke-width="1" />
+      <line x1="1" y1="31" x2="${(cardW - 1).toFixed(1)}" y2="31" stroke="${pal.divider}" stroke-width="1" />
 
       <!-- Repo heading + cursor -->
-      <text x="16" y="56" font-family="${SANS_STACK}" font-size="16" font-weight="800" fill="#ffffff">${escapeXml(
+      <text x="16" y="56" font-family="${SANS_STACK}" font-size="16" font-weight="800" fill="${pal.inkPrimary}">${escapeXml(
         truncate(track.name, 20)
-      )} <tspan font-family="${MONO_STACK}" font-size="14" font-weight="700" fill="#6366f1">_</tspan></text>
+      )} <tspan font-family="${MONO_STACK}" font-size="14" font-weight="700" fill="${pal.accent}">_</tspan></text>
 
       <!-- Description -->
-      <text x="16" y="76" font-family="${MONO_STACK}" font-size="10.5" fill="#a2b0d4">${escapeXml(
+      <text x="16" y="76" font-family="${MONO_STACK}" font-size="10.5" fill="${pal.inkMuted}">${escapeXml(
         desc1
       )}</text>
       ${
         desc2
-          ? `<text x="16" y="91" font-family="${MONO_STACK}" font-size="10.5" fill="#a2b0d4">${escapeXml(
+          ? `<text x="16" y="91" font-family="${MONO_STACK}" font-size="10.5" fill="${pal.inkMuted}">${escapeXml(
               desc2
             )}</text>`
           : ''
@@ -388,21 +523,21 @@ export function generateGalaxyProjectsSvg(config: MixtapeConfig): string {
 
       <!-- Donut percentage gauge -->
       <g transform="translate(${gaugeCx.toFixed(1)}, ${gaugeCy})">
-        <circle cx="0" cy="0" r="${gaugeR}" fill="none" stroke="#1f2a48" stroke-width="5.5" />
+        <circle cx="0" cy="0" r="${gaugeR}" fill="none" stroke="${pal.gaugeTrack}" stroke-width="5.5" />
         <circle cx="0" cy="0" r="${gaugeR}" fill="none" stroke="${escapeXml(
           accent
         )}" stroke-width="5.5" stroke-linecap="round" stroke-dasharray="${dashLen} ${circumference.toFixed(
         1
       )}" transform="rotate(-90)" />
-        <text x="0" y="4" text-anchor="middle" font-family="${MONO_STACK}" font-size="10.5" font-weight="700" fill="#f1f5f9">${pct}%</text>
+        <text x="0" y="4" text-anchor="middle" font-family="${MONO_STACK}" font-size="10.5" font-weight="700" fill="${pal.inkSecondary}">${pct}%</text>
       </g>
 
       <!-- Bottom metadata -->
-      <text x="16" y="144" font-family="${MONO_STACK}" font-size="10.5" font-weight="600" fill="#cbd5e1">★ ${escapeXml(
+      <text x="16" y="144" font-family="${MONO_STACK}" font-size="10.5" font-weight="600" fill="${pal.inkSecondary}">★ ${escapeXml(
         formatCompactCount(track.stars)
       )}</text>
       <circle cx="88" cy="140.5" r="3.5" fill="${escapeXml(accent)}" />
-      <text x="97" y="144" font-family="${MONO_STACK}" font-size="10.5" fill="#7c8db8">${escapeXml(
+      <text x="97" y="144" font-family="${MONO_STACK}" font-size="10.5" fill="${pal.inkSubtle}">${escapeXml(
         truncate(track.language, 16)
       )}</text>
     </g>`;
@@ -412,28 +547,28 @@ export function generateGalaxyProjectsSvg(config: MixtapeConfig): string {
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img" aria-label="Brightest Stars — Projects List">
   <defs>
     <linearGradient id="gpOuterBg" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#080b1c" />
-      <stop offset="50%" stop-color="#0b1024" />
-      <stop offset="100%" stop-color="#070a18" />
+      <stop offset="0%" stop-color="${pal.bgA}" />
+      <stop offset="50%" stop-color="${pal.bgB}" />
+      <stop offset="100%" stop-color="${pal.bgC}" />
     </linearGradient>
     <radialGradient id="gpNebulaTop" cx="22%" cy="0%" r="55%">
-      <stop offset="0%" stop-color="#6366f1" stop-opacity="0.34" />
-      <stop offset="100%" stop-color="#6366f1" stop-opacity="0" />
+      <stop offset="0%" stop-color="${pal.nebulaTop}" stop-opacity="0.32" />
+      <stop offset="100%" stop-color="${pal.nebulaTop}" stop-opacity="0" />
     </radialGradient>
     <radialGradient id="gpNebulaBottom" cx="65%" cy="100%" r="52%">
-      <stop offset="0%" stop-color="#14b8a6" stop-opacity="0.26" />
-      <stop offset="100%" stop-color="#14b8a6" stop-opacity="0" />
+      <stop offset="0%" stop-color="${pal.nebulaBottom}" stop-opacity="0.24" />
+      <stop offset="100%" stop-color="${pal.nebulaBottom}" stop-opacity="0" />
     </radialGradient>
     <radialGradient id="gpNebulaRight" cx="100%" cy="45%" r="42%">
-      <stop offset="0%" stop-color="#a855f7" stop-opacity="0.22" />
-      <stop offset="100%" stop-color="#a855f7" stop-opacity="0" />
+      <stop offset="0%" stop-color="${pal.nebulaRight}" stop-opacity="0.2" />
+      <stop offset="100%" stop-color="${pal.nebulaRight}" stop-opacity="0" />
     </radialGradient>
     <clipPath id="gpClip">
       <rect x="${pad}" y="${pad}" width="${width - pad * 2}" height="${height - pad * 2}" rx="16" />
     </clipPath>
   </defs>
 
-  <rect x="${pad}" y="${pad}" width="${width - pad * 2}" height="${height - pad * 2}" rx="16" fill="url(#gpOuterBg)" stroke="#354473" stroke-width="1.4" />
+  <rect x="${pad}" y="${pad}" width="${width - pad * 2}" height="${height - pad * 2}" rx="16" fill="url(#gpOuterBg)" stroke="${pal.outerBorder}" stroke-width="1.4" />
   <g clip-path="url(#gpClip)">
     <rect x="0" y="0" width="${width}" height="${height}" fill="url(#gpNebulaTop)" />
     <rect x="0" y="0" width="${width}" height="${height}" fill="url(#gpNebulaBottom)" />
@@ -441,12 +576,12 @@ export function generateGalaxyProjectsSvg(config: MixtapeConfig): string {
   </g>
 
   <!-- Header bar -->
-  <text x="24" y="37" font-family="${MONO_STACK}" font-size="12" font-weight="700" letter-spacing="1.8" fill="#818cf8">PROJECTS.LIST</text>
-  <text x="160" y="37" font-family="${MONO_STACK}" font-size="11.5" fill="#94a3b8">./projects.sh --all</text>
-  <text x="${width - 24}" y="37" text-anchor="end" font-family="${MONO_STACK}" font-size="11.5" fill="#7c8db8">${featured.length} ${
+  <text x="24" y="37" font-family="${MONO_STACK}" font-size="12" font-weight="700" letter-spacing="1.8" fill="${pal.accent}">PROJECTS.LIST</text>
+  <text x="160" y="37" font-family="${MONO_STACK}" font-size="11.5" fill="${pal.inkMuted}">./projects.sh --all</text>
+  <text x="${width - 24}" y="37" text-anchor="end" font-family="${MONO_STACK}" font-size="11.5" fill="${pal.inkSubtle}">${featured.length} ${
     featured.length === 1 ? 'project' : 'projects'
   }</text>
-  <line x1="22" y1="50" x2="${width - 22}" y2="50" stroke="#2c3a66" stroke-width="1" />
+  <line x1="22" y1="50" x2="${width - 22}" y2="50" stroke="${pal.divider}" stroke-width="1" />
 
   ${cardsSvg}
 </svg>`;
@@ -456,6 +591,7 @@ export function generateGalaxyProjectsSvg(config: MixtapeConfig): string {
  * 3. Elements — Language Stack SVG (galaxy-elements.svg)
  */
 export function generateGalaxyElementsSvg(config: MixtapeConfig): string {
+  const pal = getGalaxyPalette(config);
   const width = 860;
   const pad = 2;
   const genres = config.genres.slice(0, 5);
@@ -474,13 +610,13 @@ export function generateGalaxyElementsSvg(config: MixtapeConfig): string {
 
       return `<g transform="translate(0, ${y})">
       <circle cx="48" cy="-4" r="4.5" fill="${escapeXml(g.color)}" />
-      <text x="64" y="0" font-family="${SANS_STACK}" font-size="13.5" font-weight="700" fill="#f8fafc">${escapeXml(
+      <text x="64" y="0" font-family="${SANS_STACK}" font-size="13.5" font-weight="700" fill="${pal.inkPrimary}">${escapeXml(
         truncate(g.name, 16)
       )}</text>
       <text x="284" y="0" text-anchor="end" font-family="${MONO_STACK}" font-size="12.5" font-weight="700" fill="${escapeXml(
         g.color
       )}">${pct}%</text>
-      <rect x="${barX}" y="-9.5" width="${barW}" height="9" rx="4.5" fill="#23293c" />
+      <rect x="${barX}" y="-9.5" width="${barW}" height="9" rx="4.5" fill="${pal.barTrack}" />
       <rect x="${barX}" y="-9.5" width="${fillW}" height="9" rx="4.5" fill="${escapeXml(g.color)}" />
     </g>`;
     })
@@ -489,27 +625,27 @@ export function generateGalaxyElementsSvg(config: MixtapeConfig): string {
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img" aria-label="Elements — Language Stack">
   <defs>
     <linearGradient id="geOuterBg" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#080b1c" />
-      <stop offset="100%" stop-color="#070a18" />
+      <stop offset="0%" stop-color="${pal.bgA}" />
+      <stop offset="100%" stop-color="${pal.bgC}" />
     </linearGradient>
     <radialGradient id="geNebulaTop" cx="18%" cy="0%" r="55%">
-      <stop offset="0%" stop-color="#6366f1" stop-opacity="0.34" />
-      <stop offset="100%" stop-color="#6366f1" stop-opacity="0" />
+      <stop offset="0%" stop-color="${pal.nebulaTop}" stop-opacity="0.32" />
+      <stop offset="100%" stop-color="${pal.nebulaTop}" stop-opacity="0" />
     </radialGradient>
     <radialGradient id="geNebulaBottom" cx="62%" cy="100%" r="52%">
-      <stop offset="0%" stop-color="#14b8a6" stop-opacity="0.28" />
-      <stop offset="100%" stop-color="#14b8a6" stop-opacity="0" />
+      <stop offset="0%" stop-color="${pal.nebulaBottom}" stop-opacity="0.26" />
+      <stop offset="100%" stop-color="${pal.nebulaBottom}" stop-opacity="0" />
     </radialGradient>
     <radialGradient id="geNebulaRight" cx="98%" cy="55%" r="42%">
-      <stop offset="0%" stop-color="#be185d" stop-opacity="0.24" />
-      <stop offset="100%" stop-color="#be185d" stop-opacity="0" />
+      <stop offset="0%" stop-color="${pal.nebulaElemRight}" stop-opacity="0.22" />
+      <stop offset="100%" stop-color="${pal.nebulaElemRight}" stop-opacity="0" />
     </radialGradient>
     <clipPath id="geClip">
       <rect x="${pad}" y="${pad}" width="${width - pad * 2}" height="${height - pad * 2}" rx="16" />
     </clipPath>
   </defs>
 
-  <rect x="${pad}" y="${pad}" width="${width - pad * 2}" height="${height - pad * 2}" rx="16" fill="url(#geOuterBg)" stroke="#354473" stroke-width="1.4" />
+  <rect x="${pad}" y="${pad}" width="${width - pad * 2}" height="${height - pad * 2}" rx="16" fill="url(#geOuterBg)" stroke="${pal.outerBorder}" stroke-width="1.4" />
   <g clip-path="url(#geClip)">
     <rect x="0" y="0" width="${width}" height="${height}" fill="url(#geNebulaTop)" />
     <rect x="0" y="0" width="${width}" height="${height}" fill="url(#geNebulaBottom)" />
@@ -517,11 +653,11 @@ export function generateGalaxyElementsSvg(config: MixtapeConfig): string {
   </g>
 
   <!-- Inner cosmic glass panel -->
-  <rect x="22" y="${innerTop}" width="${width - 44}" height="${innerH}" rx="12" fill="#090d1c" fill-opacity="0.88" stroke="#2c3a66" stroke-width="1.2" />
+  <rect x="22" y="${innerTop}" width="${width - 44}" height="${innerH}" rx="12" fill="${pal.panelBg}" fill-opacity="0.88" stroke="${pal.divider}" stroke-width="1.2" />
 
-  <text x="42" y="${innerTop + 34}" font-family="${SANS_STACK}" font-size="22" font-weight="800" fill="#ffffff">Language Stack</text>
-  <text x="42" y="${innerTop + 54}" font-family="${SANS_STACK}" font-size="12" font-weight="600" fill="#8fa3d4">Repository-weighted technologies</text>
-  <text x="${width - 42}" y="${innerTop + 34}" text-anchor="end" font-family="${MONO_STACK}" font-size="12" font-weight="600" fill="#818cf8">&gt; stack.scan _</text>
+  <text x="42" y="${innerTop + 34}" font-family="${SANS_STACK}" font-size="22" font-weight="800" fill="${pal.inkPrimary}">Language Stack</text>
+  <text x="42" y="${innerTop + 54}" font-family="${SANS_STACK}" font-size="12" font-weight="600" fill="${pal.inkMuted}">Repository-weighted technologies</text>
+  <text x="${width - 42}" y="${innerTop + 34}" text-anchor="end" font-family="${MONO_STACK}" font-size="12" font-weight="600" fill="${pal.accent}">&gt; stack.scan _</text>
 
   ${rowsSvg}
 </svg>`;
@@ -531,6 +667,7 @@ export function generateGalaxyElementsSvg(config: MixtapeConfig): string {
  * 4. Transmission — Contact Signal Pill SVG (galaxy-transmission.svg)
  */
 export function generateGalaxyTransmissionSvg(config: MixtapeConfig): string {
+  const pal = getGalaxyPalette(config);
   const width = 860;
   const height = 132;
   const pad = 2;
@@ -543,42 +680,42 @@ export function generateGalaxyTransmissionSvg(config: MixtapeConfig): string {
   )}">
   <defs>
     <linearGradient id="gtOuterBg" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#080b1c" />
-      <stop offset="100%" stop-color="#070a18" />
+      <stop offset="0%" stop-color="${pal.bgA}" />
+      <stop offset="100%" stop-color="${pal.bgC}" />
     </linearGradient>
     <radialGradient id="gtNebulaTop" cx="22%" cy="0%" r="55%">
-      <stop offset="0%" stop-color="#6366f1" stop-opacity="0.34" />
-      <stop offset="100%" stop-color="#6366f1" stop-opacity="0" />
+      <stop offset="0%" stop-color="${pal.nebulaTop}" stop-opacity="0.32" />
+      <stop offset="100%" stop-color="${pal.nebulaTop}" stop-opacity="0" />
     </radialGradient>
     <radialGradient id="gtNebulaBottom" cx="62%" cy="100%" r="52%">
-      <stop offset="0%" stop-color="#14b8a6" stop-opacity="0.26" />
-      <stop offset="100%" stop-color="#14b8a6" stop-opacity="0" />
+      <stop offset="0%" stop-color="${pal.nebulaBottom}" stop-opacity="0.24" />
+      <stop offset="100%" stop-color="${pal.nebulaBottom}" stop-opacity="0" />
     </radialGradient>
     <linearGradient id="gtPillBorder" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#c7d2fe" stop-opacity="0.85" />
-      <stop offset="50%" stop-color="#818cf8" stop-opacity="0.6" />
-      <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.45" />
+      <stop offset="0%" stop-color="${pal.pillBorderA}" stop-opacity="0.85" />
+      <stop offset="50%" stop-color="${pal.pillBorderB}" stop-opacity="0.6" />
+      <stop offset="100%" stop-color="${pal.pillBorderC}" stop-opacity="0.45" />
     </linearGradient>
     <clipPath id="gtClip">
       <rect x="${pad}" y="${pad}" width="${width - pad * 2}" height="${height - pad * 2}" rx="16" />
     </clipPath>
   </defs>
 
-  <rect x="${pad}" y="${pad}" width="${width - pad * 2}" height="${height - pad * 2}" rx="16" fill="url(#gtOuterBg)" stroke="#354473" stroke-width="1.4" />
+  <rect x="${pad}" y="${pad}" width="${width - pad * 2}" height="${height - pad * 2}" rx="16" fill="url(#gtOuterBg)" stroke="${pal.outerBorder}" stroke-width="1.4" />
   <g clip-path="url(#gtClip)">
     <rect x="0" y="0" width="${width}" height="${height}" fill="url(#gtNebulaTop)" />
     <rect x="0" y="0" width="${width}" height="${height}" fill="url(#gtNebulaBottom)" />
   </g>
 
-  <rect x="22" y="20" width="${width - 44}" height="${height - 40}" rx="12" fill="#090d1c" fill-opacity="0.88" stroke="#2c3a66" stroke-width="1.2" />
+  <rect x="22" y="20" width="${width - 44}" height="${height - 40}" rx="12" fill="${pal.panelBg}" fill-opacity="0.88" stroke="${pal.divider}" stroke-width="1.2" />
 
   <!-- Glowing Transmission Pill -->
   <g transform="translate(${pillX.toFixed(1)}, 40)">
-    <rect x="0" y="0" width="${pillW}" height="52" rx="26" fill="#0c1124" stroke="url(#gtPillBorder)" stroke-width="1.5" />
-    <circle cx="28" cy="26" r="14" fill="#1e2640" stroke="#475580" stroke-width="1" />
-    <text x="28" y="30.5" text-anchor="middle" font-family="${SANS_STACK}" font-size="13" font-weight="800" fill="#f8fafc">G</text>
-    <text x="52" y="22" font-family="${MONO_STACK}" font-size="10" font-weight="600" fill="#93a4d4">GitHub</text>
-    <text x="52" y="38" font-family="${SANS_STACK}" font-size="14" font-weight="800" fill="#ffffff">${escapeXml(
+    <rect x="0" y="0" width="${pillW}" height="52" rx="26" fill="${pal.pillBg}" stroke="url(#gtPillBorder)" stroke-width="1.5" />
+    <circle cx="28" cy="26" r="14" fill="${pal.pillCircleBg}" stroke="${pal.pillCircleBorder}" stroke-width="1" />
+    <text x="28" y="30.5" text-anchor="middle" font-family="${SANS_STACK}" font-size="13" font-weight="800" fill="${pal.inkPrimary}">G</text>
+    <text x="52" y="22" font-family="${MONO_STACK}" font-size="10" font-weight="600" fill="${pal.accentMuted}">GitHub</text>
+    <text x="52" y="38" font-family="${SANS_STACK}" font-size="14" font-weight="800" fill="${pal.inkPrimary}">${escapeXml(
       handle
     )}</text>
   </g>

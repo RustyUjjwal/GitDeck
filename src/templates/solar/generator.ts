@@ -57,12 +57,101 @@ function renderSolarPortraitFallback(cx: number, cy: number, r: number, initials
   </g>`;
 }
 
+interface SolarPalette {
+  isAtlas: boolean;
+  heroBg: string;
+  heroBorder: string;
+  cardBg: string;
+  cardBorder: string;
+  divider: string;
+  starFill: string;
+  orbitRing: string;
+  sunGlowA: string;
+  sunGlowB: string;
+  sunRing: string;
+  sunRingInner: string;
+  sunRingOuter: string;
+  accent: string;
+  inkPrimary: string;
+  inkSecondary: string;
+  inkBody: string;
+  inkMuted: string;
+  inkSubtle: string;
+  planetRingStroke: string;
+  planetStroke: string;
+  moonHalo: string;
+  moonCore: string;
+  trackBg: string;
+  levelColors: [string, string, string, string, string];
+}
+
+function getSolarPalette(config: MixtapeConfig): SolarPalette {
+  const isAtlas = config.solarStyleId === 'observatory-chart';
+  if (isAtlas) {
+    return {
+      isAtlas: true,
+      heroBg: '#f4efe2',
+      heroBorder: '#cfc4ad',
+      cardBg: '#faf7ef',
+      cardBorder: '#d6ccb6',
+      divider: '#e3dac8',
+      starFill: '#64748b',
+      orbitRing: '#b5b0a2',
+      sunGlowA: '#d99a38',
+      sunGlowB: '#b87324',
+      sunRing: '#b87324',
+      sunRingInner: '#d99a38',
+      sunRingOuter: '#9a5b18',
+      accent: '#a8641c',
+      inkPrimary: '#162033',
+      inkSecondary: '#2d3b52',
+      inkBody: '#4b5a72',
+      inkMuted: '#637186',
+      inkSubtle: '#7b8799',
+      planetRingStroke: '#475569',
+      planetStroke: '#162033',
+      moonHalo: '#64748b',
+      moonCore: '#1e293b',
+      trackBg: '#e6dfd0',
+      levelColors: ['#e8e1d1', '#cbd5e1', '#64748b', '#c6832c', '#9a5414'],
+    };
+  }
+  return {
+    isAtlas: false,
+    heroBg: '#070a14',
+    heroBorder: '#1b2438',
+    cardBg: '#0a0f1c',
+    cardBorder: '#1e293b',
+    divider: '#182235',
+    starFill: '#e2e8f0',
+    orbitRing: '#1e293b',
+    sunGlowA: '#fde047',
+    sunGlowB: '#f59e0b',
+    sunRing: '#fbbf24',
+    sunRingInner: '#fde047',
+    sunRingOuter: '#f59e0b',
+    accent: '#fbbf24',
+    inkPrimary: '#ffffff',
+    inkSecondary: '#e2e8f0',
+    inkBody: '#94a3b8',
+    inkMuted: '#64748b',
+    inkSubtle: '#475569',
+    planetRingStroke: '#e2e8f0',
+    planetStroke: '#ffffff',
+    moonHalo: '#94a3b8',
+    moonCore: '#e2e8f0',
+    trackBg: '#141c2f',
+    levelColors: ['#131a2c', '#1e3358', '#3b6ea5', '#f59e0b', '#fde047'],
+  };
+}
+
 /**
  * 1. Animated Solar System Orrery Hero SVG (solar-hero.svg)
  * Central glowing sun = GitHub owner avatar, orbiting planets = languages (with upright counter-rotated labels),
  * orbiting moons = projects/repositories.
  */
 export function generateSolarHeroSvg(config: MixtapeConfig): string {
+  const pal = getSolarPalette(config);
   const width = 860;
   const height = 402;
   const cx = 430;
@@ -83,14 +172,14 @@ export function generateSolarHeroSvg(config: MixtapeConfig): string {
     const sx = 24 + (h % (width - 48));
     const sy = 26 + ((h >> 8) % (height - 56));
     const sr = i % 7 === 0 ? 1.5 : i % 3 === 0 ? 1.1 : 0.8;
-    const op = i % 5 === 0 ? '0.75' : '0.35';
+    const op = i % 5 === 0 ? (pal.isAtlas ? '0.45' : '0.75') : pal.isAtlas ? '0.24' : '0.35';
     const twinkle = config.animateReels && i % 6 === 0 ? ' star-twinkle' : '';
     const delay =
       config.animateReels && i % 6 === 0
         ? ` style="animation-delay: -${((i * 0.43) % 3.5).toFixed(2)}s"`
         : '';
     stars.push(
-      `<circle class="${twinkle.trim()}"${delay} cx="${sx}" cy="${sy}" r="${sr}" fill="#e2e8f0" opacity="${op}" />`
+      `<circle class="${twinkle.trim()}"${delay} cx="${sx}" cy="${sy}" r="${sr}" fill="${pal.starFill}" opacity="${op}" />`
     );
   }
 
@@ -124,20 +213,20 @@ export function generateSolarHeroSvg(config: MixtapeConfig): string {
               <!-- Planet glow halo -->
               <circle cx="0" cy="0" r="${(o.size + 4.5).toFixed(1)}" fill="${escapeXml(
                 g.color
-              )}" opacity="0.22" />
+              )}" opacity="${pal.isAtlas ? '0.16' : '0.22'}" />
               ${
                 o.ringed
                   ? `<ellipse cx="0" cy="0" rx="${(o.size + 6.5).toFixed(
                       1
-                    )}" ry="4.5" fill="none" stroke="#e2e8f0" stroke-opacity="0.55" stroke-width="1.2" transform="rotate(-18)" />`
+                    )}" ry="4.5" fill="none" stroke="${pal.planetRingStroke}" stroke-opacity="0.55" stroke-width="1.2" transform="rotate(-18)" />`
                   : ''
               }
               <circle cx="0" cy="0" r="${o.size}" fill="${escapeXml(
                 g.color
-              )}" stroke="#ffffff" stroke-opacity="0.45" stroke-width="1" />
+              )}" stroke="${pal.planetStroke}" stroke-opacity="${pal.isAtlas ? '0.35' : '0.45'}" stroke-width="1" />
               <text x="0" y="${(o.size + 13).toFixed(
                 1
-              )}" text-anchor="middle" font-family="${MONO_STACK}" font-size="9.5" font-weight="700" fill="#e2e8f0">${escapeXml(
+              )}" text-anchor="middle" font-family="${MONO_STACK}" font-size="9.5" font-weight="700" fill="${pal.inkSecondary}">${escapeXml(
         label
       )}</text>
             </g>
@@ -175,11 +264,11 @@ export function generateSolarHeroSvg(config: MixtapeConfig): string {
         <g class="${config.animateReels ? 'orbit-ccw' : ''}" ${orbitStyle}>
           <g transform="translate(${m.r}, 0)">
             <g class="${config.animateReels ? 'counter-ccw' : ''}" ${counterStyle}>
-              <circle cx="0" cy="0" r="6" fill="#94a3b8" opacity="0.16" />
-              <circle cx="0" cy="0" r="3.2" fill="#e2e8f0" stroke="${escapeXml(
+              <circle cx="0" cy="0" r="6" fill="${pal.moonHalo}" opacity="0.16" />
+              <circle cx="0" cy="0" r="3.2" fill="${pal.moonCore}" stroke="${escapeXml(
                 track.languageColor || '#94a3b8'
               )}" stroke-width="1.2" />
-              <text x="0" y="13.5" text-anchor="middle" font-family="${MONO_STACK}" font-size="8.5" font-weight="500" fill="#94a3b8">${escapeXml(
+              <text x="0" y="13.5" text-anchor="middle" font-family="${MONO_STACK}" font-size="8.5" font-weight="500" fill="${pal.inkBody}">${escapeXml(
         name
       )}</text>
             </g>
@@ -239,9 +328,9 @@ export function generateSolarHeroSvg(config: MixtapeConfig): string {
   <defs>
     <style>${animCss}</style>
     <radialGradient id="sunGlow" cx="50%" cy="50%" r="50%">
-      <stop offset="0%" stop-color="#fde047" stop-opacity="0.65" />
-      <stop offset="45%" stop-color="#f59e0b" stop-opacity="0.28" />
-      <stop offset="100%" stop-color="#f59e0b" stop-opacity="0" />
+      <stop offset="0%" stop-color="${pal.sunGlowA}" stop-opacity="${pal.isAtlas ? '0.45' : '0.65'}" />
+      <stop offset="45%" stop-color="${pal.sunGlowB}" stop-opacity="${pal.isAtlas ? '0.2' : '0.28'}" />
+      <stop offset="100%" stop-color="${pal.sunGlowB}" stop-opacity="0" />
     </radialGradient>
     <clipPath id="solarCanvasClip">
       <rect x="1.5" y="1.5" width="${width - 3}" height="${height - 3}" rx="12" />
@@ -252,19 +341,19 @@ export function generateSolarHeroSvg(config: MixtapeConfig): string {
   </defs>
 
   <g clip-path="url(#solarCanvasClip)">
-    <!-- Deep Space Canvas -->
-    <rect x="0" y="0" width="${width}" height="${height}" fill="#070a14" />
+    <!-- Orrery Canvas -->
+    <rect x="0" y="0" width="${width}" height="${height}" fill="${pal.heroBg}" />
 
     <!-- Starfield -->
     <g>${stars.join('')}</g>
 
     <!-- Header Label -->
-    <text x="26" y="30" font-family="${MONO_STACK}" font-size="9.5" font-weight="700" fill="#64748b" letter-spacing="1.6">SOLAR SYSTEM  ·  @${escapeXml(
+    <text x="26" y="30" font-family="${MONO_STACK}" font-size="9.5" font-weight="700" fill="${pal.inkMuted}" letter-spacing="1.6">SOLAR SYSTEM  ·  @${escapeXml(
       config.username.toUpperCase()
     )}</text>
 
     <!-- Concentric Orbital Rings -->
-    <g fill="none" stroke="#1e293b" stroke-width="1">
+    <g fill="none" stroke="${pal.orbitRing}" stroke-width="1">
       <circle cx="${cx}" cy="${cy}" r="74" stroke-dasharray="3 4" opacity="0.85" />
       <circle cx="${cx}" cy="${cy}" r="112" stroke-dasharray="3 4" opacity="0.75" />
       <circle cx="${cx}" cy="${cy}" r="146" stroke-dasharray="3 4" opacity="0.65" />
@@ -280,17 +369,17 @@ export function generateSolarHeroSvg(config: MixtapeConfig): string {
     <!-- Central Glowing Sun = GitHub Owner -->
     <g transform="translate(${cx}, ${cy})">
       <circle class="${config.animateReels ? 'sun-corona' : ''}" cx="0" cy="0" r="56" fill="url(#sunGlow)" />
-      <circle cx="0" cy="0" r="32" fill="#070a14" stroke="#fbbf24" stroke-width="2.4" />
+      <circle cx="0" cy="0" r="32" fill="${pal.heroBg}" stroke="${pal.sunRing}" stroke-width="2.4" />
     </g>
     ${sunAvatar}
-    <circle cx="${cx}" cy="${cy}" r="28" fill="none" stroke="#fde047" stroke-opacity="0.65" stroke-width="1.2" />
+    <circle cx="${cx}" cy="${cy}" r="28" fill="none" stroke="${pal.sunRingInner}" stroke-opacity="0.65" stroke-width="1.2" />
 
     <!-- Bottom Legend -->
-    <text x="26" y="382" font-family="${MONO_STACK}" font-size="9" fill="#475569">solar-system</text>
-    <text x="834" y="382" text-anchor="end" font-family="${MONO_STACK}" font-size="9" fill="#64748b">sun = you  ·  planets = languages  ·  moons = repos</text>
+    <text x="26" y="382" font-family="${MONO_STACK}" font-size="9" fill="${pal.inkSubtle}">solar-system</text>
+    <text x="834" y="382" text-anchor="end" font-family="${MONO_STACK}" font-size="9" fill="${pal.inkMuted}">sun = you  ·  planets = languages  ·  moons = repos</text>
   </g>
 
-  <rect x="1.5" y="1.5" width="${width - 3}" height="${height - 3}" rx="12" fill="none" stroke="#1b2438" stroke-width="1.5" />
+  <rect x="1.5" y="1.5" width="${width - 3}" height="${height - 3}" rx="12" fill="none" stroke="${pal.heroBorder}" stroke-width="1.5" />
 </svg>`;
 }
 
@@ -298,6 +387,7 @@ export function generateSolarHeroSvg(config: MixtapeConfig): string {
  * 2. "THE SUN" Profile Card SVG (solar-sun.svg)
  */
 export function generateSolarSunSvg(config: MixtapeConfig): string {
+  const pal = getSolarPalette(config);
   const width = 860;
   const height = 162;
 
@@ -330,8 +420,8 @@ export function generateSolarSunSvg(config: MixtapeConfig): string {
   )} The Sun">
   <defs>
     <radialGradient id="sunCardGlow" cx="50%" cy="50%" r="50%">
-      <stop offset="0%" stop-color="#fbbf24" stop-opacity="0.32" />
-      <stop offset="100%" stop-color="#fbbf24" stop-opacity="0" />
+      <stop offset="0%" stop-color="${pal.sunRing}" stop-opacity="${pal.isAtlas ? '0.22' : '0.32'}" />
+      <stop offset="100%" stop-color="${pal.sunRing}" stop-opacity="0" />
     </radialGradient>
     <clipPath id="solarSunCardClip">
       <rect x="1.5" y="1.5" width="${width - 3}" height="${height - 3}" rx="10" />
@@ -342,30 +432,30 @@ export function generateSolarSunSvg(config: MixtapeConfig): string {
   </defs>
 
   <g clip-path="url(#solarSunCardClip)">
-    <rect x="0" y="0" width="${width}" height="${height}" fill="#0a0f1c" />
+    <rect x="0" y="0" width="${width}" height="${height}" fill="${pal.cardBg}" />
     <circle cx="782" cy="81" r="76" fill="url(#sunCardGlow)" />
 
-    <text x="28" y="34" font-family="${MONO_STACK}" font-size="9.5" font-weight="700" fill="#fbbf24" letter-spacing="1.6">THE SUN</text>
+    <text x="28" y="34" font-family="${MONO_STACK}" font-size="9.5" font-weight="700" fill="${pal.accent}" letter-spacing="1.6">THE SUN</text>
 
-    <text x="28" y="70" font-family="${SANS_STACK}" font-size="27" font-weight="800" fill="#ffffff" letter-spacing="-0.4">${escapeXml(
+    <text x="28" y="70" font-family="${SANS_STACK}" font-size="27" font-weight="800" fill="${pal.inkPrimary}" letter-spacing="-0.4">${escapeXml(
       truncate(config.displayName, 34)
     )}</text>
-    <text x="28" y="96" font-family="${SANS_STACK}" font-size="13.5" font-weight="400" fill="#94a3b8">${escapeXml(
+    <text x="28" y="96" font-family="${SANS_STACK}" font-size="13.5" font-weight="400" fill="${pal.inkBody}">${escapeXml(
       truncate(config.bio, 80)
     )}</text>
 
-    <line x1="28" y1="117" x2="708" y2="117" stroke="#1a2438" stroke-width="1" />
-    <text x="28" y="139" font-family="${MONO_STACK}" font-size="11" font-weight="500" fill="#64748b">${escapeXml(
+    <line x1="28" y1="117" x2="708" y2="117" stroke="${pal.divider}" stroke-width="1" />
+    <text x="28" y="139" font-family="${MONO_STACK}" font-size="11" font-weight="500" fill="${pal.inkMuted}">${escapeXml(
       truncate(metaLine, 88)
     )}</text>
 
     <!-- Glowing Golden Sun-Ringed Avatar -->
     ${avatarContent}
-    <circle cx="782" cy="81" r="40" fill="none" stroke="#fbbf24" stroke-width="2.5" />
-    <circle cx="782" cy="81" r="45" fill="none" stroke="#f59e0b" stroke-opacity="0.35" stroke-width="1.2" stroke-dasharray="3 3" />
+    <circle cx="782" cy="81" r="40" fill="none" stroke="${pal.sunRing}" stroke-width="2.5" />
+    <circle cx="782" cy="81" r="45" fill="none" stroke="${pal.sunRingOuter}" stroke-opacity="0.35" stroke-width="1.2" stroke-dasharray="3 3" />
   </g>
 
-  <rect x="1.5" y="1.5" width="${width - 3}" height="${height - 3}" rx="10" fill="none" stroke="#1e293b" stroke-width="1.5" />
+  <rect x="1.5" y="1.5" width="${width - 3}" height="${height - 3}" rx="10" fill="none" stroke="${pal.cardBorder}" stroke-width="1.5" />
 </svg>`;
 }
 
@@ -373,6 +463,7 @@ export function generateSolarSunSvg(config: MixtapeConfig): string {
  * 3. 2x2 Grid of "MOON 01".."MOON 04" Cards (solar-moons.svg)
  */
 export function generateSolarMoonsSvg(config: MixtapeConfig): string {
+  const pal = getSolarPalette(config);
   const width = 860;
   const featured = config.tracks.slice(0, 4);
   const rows = Math.max(1, Math.ceil(featured.length / 2));
@@ -392,36 +483,36 @@ export function generateSolarMoonsSvg(config: MixtapeConfig): string {
 
       return `
       <g transform="translate(${x}, ${y})">
-        <rect x="0" y="0" width="${cardW}" height="${cardH}" rx="10" fill="#0a0f1c" stroke="#1e293b" stroke-width="1.5" />
+        <rect x="0" y="0" width="${cardW}" height="${cardH}" rx="10" fill="${pal.cardBg}" stroke="${pal.cardBorder}" stroke-width="1.5" />
 
-        <circle cx="24" cy="24" r="3.5" fill="${escapeXml(track.languageColor || '#fbbf24')}" />
-        <text x="35" y="27.5" font-family="${MONO_STACK}" font-size="9.5" font-weight="700" fill="#fbbf24" letter-spacing="1.4">MOON 0${
+        <circle cx="24" cy="24" r="3.5" fill="${escapeXml(track.languageColor || pal.accent)}" />
+        <text x="35" y="27.5" font-family="${MONO_STACK}" font-size="9.5" font-weight="700" fill="${pal.accent}" letter-spacing="1.4">MOON 0${
           idx + 1
         }</text>
-        <text x="${cardW - 20}" y="27" text-anchor="end" font-size="11" fill="#64748b">☾</text>
+        <text x="${cardW - 20}" y="27" text-anchor="end" font-size="11" fill="${pal.inkMuted}">☾</text>
 
-        <text x="20" y="54" font-family="${SANS_STACK}" font-size="15.5" font-weight="800" fill="#ffffff">${escapeXml(
+        <text x="20" y="54" font-family="${SANS_STACK}" font-size="15.5" font-weight="800" fill="${pal.inkPrimary}">${escapeXml(
           truncate(track.name, 33)
         )}</text>
 
-        <text x="20" y="75" font-family="${SANS_STACK}" font-size="11.5" font-weight="400" fill="#8b9bb0">${escapeXml(
+        <text x="20" y="75" font-family="${SANS_STACK}" font-size="11.5" font-weight="400" fill="${pal.inkBody}">${escapeXml(
           line1
         )}</text>
         ${
           line2
-            ? `<text x="20" y="92" font-family="${SANS_STACK}" font-size="11.5" font-weight="400" fill="#8b9bb0">${escapeXml(
+            ? `<text x="20" y="92" font-family="${SANS_STACK}" font-size="11.5" font-weight="400" fill="${pal.inkBody}">${escapeXml(
                 line2
               )}</text>`
             : ''
         }
 
-        <line x1="20" y1="106" x2="${cardW - 20}" y2="106" stroke="#172033" stroke-width="1" />
+        <line x1="20" y1="106" x2="${cardW - 20}" y2="106" stroke="${pal.divider}" stroke-width="1" />
 
-        <text x="20" y="124" font-family="${MONO_STACK}" font-size="10.5" font-weight="600" fill="#64748b">★ ${
+        <text x="20" y="124" font-family="${MONO_STACK}" font-size="10.5" font-weight="600" fill="${pal.inkMuted}">★ ${
           track.stars
         }</text>
         <circle cx="72" cy="120" r="3.8" fill="${escapeXml(track.languageColor || '#38bdf8')}" />
-        <text x="82" y="124" font-family="${MONO_STACK}" font-size="10.5" font-weight="600" fill="#cbd5e1">${escapeXml(
+        <text x="82" y="124" font-family="${MONO_STACK}" font-size="10.5" font-weight="600" fill="${pal.inkSecondary}">${escapeXml(
           truncate(track.language, 16)
         )}</text>
       </g>`;
@@ -437,6 +528,7 @@ export function generateSolarMoonsSvg(config: MixtapeConfig): string {
  * 4. "PLANETS" Language Breakdown Card SVG (solar-planets.svg)
  */
 export function generateSolarPlanetsSvg(config: MixtapeConfig): string {
+  const pal = getSolarPalette(config);
   const width = 860;
   const genres = config.genres.slice(0, 6);
   const rowH = 34;
@@ -455,16 +547,16 @@ export function generateSolarPlanetsSvg(config: MixtapeConfig): string {
       <g transform="translate(0, ${y})">
         <circle cx="34" cy="8.5" r="7.5" fill="${escapeXml(g.color)}" opacity="0.2" />
         <circle cx="34" cy="8.5" r="4.8" fill="${escapeXml(g.color)}" />
-        <text x="50" y="13" font-family="${SANS_STACK}" font-size="13" font-weight="700" fill="#f1f5f9">${escapeXml(
+        <text x="50" y="13" font-family="${SANS_STACK}" font-size="13" font-weight="700" fill="${pal.inkPrimary}">${escapeXml(
           truncate(g.name, 16)
         )}</text>
 
-        <rect x="${trackX}" y="3.5" width="${trackW}" height="9.5" rx="4.75" fill="#141c2f" />
+        <rect x="${trackX}" y="3.5" width="${trackW}" height="9.5" rx="4.75" fill="${pal.trackBg}" />
         <rect x="${trackX}" y="3.5" width="${fillW}" height="9.5" rx="4.75" fill="${escapeXml(
           g.color
         )}" />
 
-        <text x="830" y="13" text-anchor="end" font-family="${MONO_STACK}" font-size="12" font-weight="700" fill="#cbd5e1">${
+        <text x="830" y="13" text-anchor="end" font-family="${MONO_STACK}" font-size="12" font-weight="700" fill="${pal.inkSecondary}">${
           g.percent
         }%</text>
       </g>`;
@@ -472,8 +564,8 @@ export function generateSolarPlanetsSvg(config: MixtapeConfig): string {
     .join('');
 
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img" aria-label="Solar System Planets">
-  <rect x="1.5" y="1.5" width="${width - 3}" height="${height - 3}" rx="10" fill="#0a0f1c" stroke="#1e293b" stroke-width="1.5" />
-  <text x="28" y="32" font-family="${MONO_STACK}" font-size="9.5" font-weight="700" fill="#fbbf24" letter-spacing="1.6">PLANETS</text>
+  <rect x="1.5" y="1.5" width="${width - 3}" height="${height - 3}" rx="10" fill="${pal.cardBg}" stroke="${pal.cardBorder}" stroke-width="1.5" />
+  <text x="28" y="32" font-family="${MONO_STACK}" font-size="9.5" font-weight="700" fill="${pal.accent}" letter-spacing="1.6">PLANETS</text>
   ${rowsSvg}
 </svg>`;
 }
@@ -482,6 +574,7 @@ export function generateSolarPlanetsSvg(config: MixtapeConfig): string {
  * 5. "ORBIT LOG · 26 WEEKS" Cosmic Heatmap & Orbit Streaks SVG (solar-orbit-log.svg)
  */
 export function generateSolarOrbitLogSvg(config: MixtapeConfig): string {
+  const pal = getSolarPalette(config);
   const width = 860;
   const height = 212;
 
@@ -494,8 +587,8 @@ export function generateSolarOrbitLogSvg(config: MixtapeConfig): string {
   const startX = 28;
   const startY = 56;
 
-  // Deep-space night blue -> cerulean -> glowing solar amber/gold peaks
-  const levelColors = ['#131a2c', '#1e3358', '#3b6ea5', '#f59e0b', '#fde047'];
+  // Deep-space night blue -> cerulean -> glowing solar amber/gold peaks (or archival atlas tones)
+  const levelColors = pal.levelColors;
   const cells: string[] = [];
 
   for (let col = 0; col < 26; col++) {
@@ -547,30 +640,30 @@ export function generateSolarOrbitLogSvg(config: MixtapeConfig): string {
     <style>${animCss}</style>
   </defs>
 
-  <rect x="1.5" y="1.5" width="${width - 3}" height="${height - 3}" rx="10" fill="#0a0f1c" stroke="#1e293b" stroke-width="1.5" />
-  <text x="28" y="32" font-family="${MONO_STACK}" font-size="9.5" font-weight="700" fill="#fbbf24" letter-spacing="1.6">ORBIT LOG  ·  26 WEEKS</text>
+  <rect x="1.5" y="1.5" width="${width - 3}" height="${height - 3}" rx="10" fill="${pal.cardBg}" stroke="${pal.cardBorder}" stroke-width="1.5" />
+  <text x="28" y="32" font-family="${MONO_STACK}" font-size="9.5" font-weight="700" fill="${pal.accent}" letter-spacing="1.6">ORBIT LOG  ·  26 WEEKS</text>
 
   <!-- 26x7 Cosmic Contribution Heatmap -->
   <g id="solar-grid">
     ${cells.join('')}
   </g>
 
-  <line x1="478" y1="50" x2="478" y2="178" stroke="#182235" stroke-width="1" />
+  <line x1="478" y1="50" x2="478" y2="178" stroke="${pal.divider}" stroke-width="1" />
 
   <!-- Right Stacked Orbital Metrics -->
   <g transform="translate(516, 52)">
-    <text x="0" y="10" font-family="${MONO_STACK}" font-size="9.5" font-weight="600" fill="#64748b" letter-spacing="1.1">DAYS IN ORBIT</text>
-    <text x="0" y="34" font-family="${SANS_STACK}" font-size="22" font-weight="800" fill="#ffffff">${config.currentStreak} ${
+    <text x="0" y="10" font-family="${MONO_STACK}" font-size="9.5" font-weight="600" fill="${pal.inkMuted}" letter-spacing="1.1">DAYS IN ORBIT</text>
+    <text x="0" y="34" font-family="${SANS_STACK}" font-size="22" font-weight="800" fill="${pal.inkPrimary}">${config.currentStreak} ${
       config.currentStreak === 1 ? 'day' : 'days'
     }</text>
 
-    <text x="0" y="66" font-family="${MONO_STACK}" font-size="9.5" font-weight="600" fill="#64748b" letter-spacing="1.1">LONGEST ORBIT</text>
-    <text x="0" y="90" font-family="${SANS_STACK}" font-size="22" font-weight="800" fill="#ffffff">${config.longestStreak} ${
+    <text x="0" y="66" font-family="${MONO_STACK}" font-size="9.5" font-weight="600" fill="${pal.inkMuted}" letter-spacing="1.1">LONGEST ORBIT</text>
+    <text x="0" y="90" font-family="${SANS_STACK}" font-size="22" font-weight="800" fill="${pal.inkPrimary}">${config.longestStreak} ${
       config.longestStreak === 1 ? 'day' : 'days'
     }</text>
 
-    <text x="0" y="122" font-family="${MONO_STACK}" font-size="9.5" font-weight="600" fill="#64748b" letter-spacing="1.1">REVOLUTIONS THIS YEAR</text>
-    <text x="0" y="146" font-family="${SANS_STACK}" font-size="22" font-weight="800" fill="#ffffff">${config.totalContributions.toLocaleString()}</text>
+    <text x="0" y="122" font-family="${MONO_STACK}" font-size="9.5" font-weight="600" fill="${pal.inkMuted}" letter-spacing="1.1">REVOLUTIONS THIS YEAR</text>
+    <text x="0" y="146" font-family="${SANS_STACK}" font-size="22" font-weight="800" fill="${pal.inkPrimary}">${config.totalContributions.toLocaleString()}</text>
   </g>
 </svg>`;
 }

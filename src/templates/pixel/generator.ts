@@ -191,10 +191,99 @@ function renderPixelPortraitFallback(x: number, y: number, size: number): string
   </g>`;
 }
 
+interface PixelPalette {
+  wallBase: string;
+  wallStripe: string;
+  winFrame: string;
+  winGlass: string;
+  moonFill: string;
+  screenTop: string;
+  screenBot: string;
+  monitorOuter: string;
+  monitorInner: string;
+  monitorStandA: string;
+  monitorStandB: string;
+  crtPrompt: string;
+  crtLineA: string;
+  crtLineB: string;
+  ledColor: string;
+  heroBorder: string;
+  cardBg: string;
+  cardBorder: string;
+  divider: string;
+  accent: string;
+  inkPrimary: string;
+  inkBody: string;
+  inkMuted: string;
+  avatarFrame: string;
+  heatPalette: [string, string, string, string, string];
+}
+
+function getPixelPalette(config: MixtapeConfig): PixelPalette {
+  const isAmber = config.pixelStyleId === 'amber-crt';
+  if (isAmber) {
+    return {
+      wallBase: '#201916',
+      wallStripe: '#29201c',
+      winFrame: '#16110f',
+      winGlass: '#36232c',
+      moonFill: '#fde4b8',
+      screenTop: '#1c140b',
+      screenBot: '#140e07',
+      monitorOuter: '#54463c',
+      monitorInner: '#3b3029',
+      monitorStandA: '#453930',
+      monitorStandB: '#5c4d42',
+      crtPrompt: '#fff0d6',
+      crtLineA: '#f0b354',
+      crtLineB: '#fcd58d',
+      ledColor: '#f0b354',
+      heroBorder: '#3d3027',
+      cardBg: '#161311',
+      cardBorder: '#382f28',
+      divider: '#332a23',
+      accent: '#e5a54b',
+      inkPrimary: '#faf4ec',
+      inkBody: '#d9cfc3',
+      inkMuted: '#9e9082',
+      avatarFrame: '#efe4d4',
+      heatPalette: ['#241e19', '#5c3b14', '#8c5818', '#c47d20', '#f0b354'],
+    };
+  }
+  return {
+    wallBase: '#171f33',
+    wallStripe: '#1d263e',
+    winFrame: '#0d1322',
+    winGlass: '#0d1b38',
+    moonFill: '#fef9c3',
+    screenTop: '#0d1724',
+    screenBot: '#09111c',
+    monitorOuter: '#3a4760',
+    monitorInner: '#273145',
+    monitorStandA: '#333e54',
+    monitorStandB: '#46546e',
+    crtPrompt: '#e2e8f0',
+    crtLineA: '#4ade80',
+    crtLineB: '#86efac',
+    ledColor: '#4ade80',
+    heroBorder: '#242e45',
+    cardBg: '#11151d',
+    cardBorder: '#262e3d',
+    divider: '#222b3a',
+    accent: '#4ade80',
+    inkPrimary: '#ffffff',
+    inkBody: '#d0d7de',
+    inkMuted: '#8b949e',
+    avatarFrame: '#e6edf3',
+    heatPalette: ['#1c2330', '#14532d', '#15803d', '#22c55e', '#4ade80'],
+  };
+}
+
 /**
  * 1. Cozy Pixel Studio Room with Continuously Scrolling Recent Commits Monitor (pixel-hero.svg)
  */
 export function generatePixelHeroSvg(config: MixtapeConfig): string {
+  const pal = getPixelPalette(config);
   const width = 860;
   const height = 412;
   const pad = 2;
@@ -203,7 +292,7 @@ export function generatePixelHeroSvg(config: MixtapeConfig): string {
   const stripes: string[] = [];
   for (let x = 0; x < width; x += 28) {
     stripes.push(
-      `<rect x="${x}" y="0" width="14" height="316" fill="#1d263e" opacity="0.55" />`
+      `<rect x="${x}" y="0" width="14" height="316" fill="${pal.wallStripe}" opacity="0.55" />`
     );
   }
 
@@ -247,7 +336,7 @@ export function generatePixelHeroSvg(config: MixtapeConfig): string {
     terminalLines
       .map((line, idx) => {
         const y = offsetY + idx * lineH;
-        const fill = line.isPrompt ? '#e2e8f0' : idx % 2 === 1 ? '#4ade80' : '#86efac';
+        const fill = line.isPrompt ? pal.crtPrompt : idx % 2 === 1 ? pal.crtLineA : pal.crtLineB;
         return `<text x="328" y="${y}" font-family="${MONO_STACK}" font-size="10.2" font-weight="${
           line.isPrompt ? '700' : '600'
         }" fill="${fill}">${escapeXml(line.text)}</text>`;
@@ -305,15 +394,15 @@ export function generatePixelHeroSvg(config: MixtapeConfig): string {
       <stop offset="100%" stop-color="#f7d969" stop-opacity="0.02" />
     </linearGradient>
     <linearGradient id="pxScreenGlow" x1="0%" y1="0%" x2="0%" y2="100%">
-      <stop offset="0%" stop-color="#0d1724" />
-      <stop offset="100%" stop-color="#09111c" />
+      <stop offset="0%" stop-color="${pal.screenTop}" />
+      <stop offset="100%" stop-color="${pal.screenBot}" />
     </linearGradient>
   </defs>
   ${animCss}
 
   <g clip-path="url(#pxRoomClip)">
     <!-- Striped Wall -->
-    <rect x="0" y="0" width="${width}" height="316" fill="#171f33" />
+    <rect x="0" y="0" width="${width}" height="316" fill="${pal.wallBase}" />
     ${stripes.join('\n    ')}
 
     <!-- Wooden Plank Floor -->
@@ -324,18 +413,18 @@ export function generatePixelHeroSvg(config: MixtapeConfig): string {
     <rect x="0" y="394" width="${width}" height="3" fill="#2c1b11" />
 
     <!-- Night Sky Window (Top Left) -->
-    <rect x="34" y="42" width="194" height="156" fill="#0d1322" />
-    <rect x="42" y="50" width="84" height="66" fill="#0d1b38" />
-    <rect x="134" y="50" width="86" height="66" fill="#0d1b38" />
-    <rect x="42" y="124" width="84" height="66" fill="#0d1b38" />
-    <rect x="134" y="124" width="86" height="66" fill="#0d1b38" />
+    <rect x="34" y="42" width="194" height="156" fill="${pal.winFrame}" />
+    <rect x="42" y="50" width="84" height="66" fill="${pal.winGlass}" />
+    <rect x="134" y="50" width="86" height="66" fill="${pal.winGlass}" />
+    <rect x="42" y="124" width="84" height="66" fill="${pal.winGlass}" />
+    <rect x="134" y="124" width="86" height="66" fill="${pal.winGlass}" />
     <!-- Pixel stars & crescent moon -->
     <rect class="win-star" x="64" y="72" width="4" height="4" fill="#ffffff" />
     <rect class="win-star" style="animation-delay:-1.4s" x="80" y="148" width="4" height="4" fill="#e2e8f0" />
     <rect class="win-star" style="animation-delay:-2.1s" x="176" y="156" width="4" height="4" fill="#93c5fd" />
     <rect x="154" y="64" width="4" height="4" fill="#cbd5e1" opacity="0.65" />
-    <rect x="166" y="72" width="8" height="22" fill="#fef9c3" />
-    <rect x="174" y="86" width="14" height="8" fill="#fef9c3" />
+    <rect x="166" y="72" width="8" height="22" fill="${pal.moonFill}" />
+    <rect x="174" y="86" width="14" height="8" fill="${pal.moonFill}" />
     <rect x="190" y="102" width="4" height="4" fill="#94a3b8" opacity="0.5" />
     <!-- Windowsill -->
     <rect x="24" y="196" width="214" height="12" fill="#6d472b" />
@@ -374,14 +463,14 @@ export function generatePixelHeroSvg(config: MixtapeConfig): string {
     <rect x="268" y="236" width="44" height="6" fill="#2c3342" />
 
     <!-- Pixel TV / Monitor Housing -->
-    <rect x="311" y="103" width="232" height="142" fill="#3a4760" />
-    <rect x="315" y="107" width="224" height="134" fill="#273145" />
+    <rect x="311" y="103" width="232" height="142" fill="${pal.monitorOuter}" />
+    <rect x="315" y="107" width="224" height="134" fill="${pal.monitorInner}" />
     <rect x="321" y="113" width="212" height="122" fill="url(#pxScreenGlow)" />
-    <!-- Subtle green power LED -->
-    <rect x="536" y="186" width="4" height="10" fill="#4ade80" opacity="0.7" />
+    <!-- Subtle power LED -->
+    <rect x="536" y="186" width="4" height="10" fill="${pal.ledColor}" opacity="0.7" />
     <!-- Monitor Stand -->
-    <rect x="406" y="245" width="42" height="12" fill="#333e54" />
-    <rect x="386" y="253" width="82" height="6" fill="#46546e" />
+    <rect x="406" y="245" width="42" height="12" fill="${pal.monitorStandA}" />
+    <rect x="386" y="253" width="82" height="6" fill="${pal.monitorStandB}" />
 
     <!-- Continuously Scrolling Commit Log on TV Screen -->
     <g clip-path="url(#pxMonitorScreenClip)">
@@ -442,7 +531,7 @@ export function generatePixelHeroSvg(config: MixtapeConfig): string {
     </g>
   </g>
 
-  <rect x="${pad}" y="${pad}" width="${width - pad * 2}" height="${height - pad * 2}" rx="14" fill="none" stroke="#242e45" stroke-width="1.4" />
+  <rect x="${pad}" y="${pad}" width="${width - pad * 2}" height="${height - pad * 2}" rx="14" fill="none" stroke="${pal.heroBorder}" stroke-width="1.4" />
 </svg>`;
 }
 
@@ -450,6 +539,7 @@ export function generatePixelHeroSvg(config: MixtapeConfig): string {
  * 2. Pixel Studio About Card (> ABOUT) (pixel-about.svg)
  */
 export function generatePixelAboutSvg(config: MixtapeConfig): string {
+  const pal = getPixelPalette(config);
   const width = 860;
   const height = 166;
   const pad = 2;
@@ -475,26 +565,26 @@ export function generatePixelAboutSvg(config: MixtapeConfig): string {
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img" aria-label="About ${escapeXml(
     config.displayName
   )}">
-  <rect x="${pad}" y="${pad}" width="${width - pad * 2}" height="${height - pad * 2}" rx="12" fill="#11151d" stroke="#262e3d" stroke-width="1.3" />
+  <rect x="${pad}" y="${pad}" width="${width - pad * 2}" height="${height - pad * 2}" rx="12" fill="${pal.cardBg}" stroke="${pal.cardBorder}" stroke-width="1.3" />
 
-  <text x="30" y="38" font-family="${MONO_STACK}" font-size="12" font-weight="700" letter-spacing="1.8" fill="#4ade80">&gt; ABOUT</text>
-  <text x="30" y="74" font-family="${SANS_STACK}" font-size="25" font-weight="800" fill="#ffffff">${escapeXml(
+  <text x="30" y="38" font-family="${MONO_STACK}" font-size="12" font-weight="700" letter-spacing="1.8" fill="${pal.accent}">&gt; ABOUT</text>
+  <text x="30" y="74" font-family="${SANS_STACK}" font-size="25" font-weight="800" fill="${pal.inkPrimary}">${escapeXml(
     truncate(config.displayName, 34)
   )}</text>
-  <text x="30" y="102" font-family="${SANS_STACK}" font-size="14" fill="#d0d7de">${escapeXml(bio1)}</text>
+  <text x="30" y="102" font-family="${SANS_STACK}" font-size="14" fill="${pal.inkBody}">${escapeXml(bio1)}</text>
   ${
     bio2
-      ? `<text x="30" y="121" font-family="${SANS_STACK}" font-size="14" fill="#d0d7de">${escapeXml(
+      ? `<text x="30" y="121" font-family="${SANS_STACK}" font-size="14" fill="${pal.inkBody}">${escapeXml(
           bio2
         )}</text>`
       : ''
   }
-  <text x="30" y="146" font-family="${MONO_STACK}" font-size="11" fill="#8b949e">${escapeXml(
+  <text x="30" y="146" font-family="${MONO_STACK}" font-size="11" fill="${pal.inkMuted}">${escapeXml(
     truncate(metaLine, 84)
   )}</text>
 
-  <!-- Crisp white-framed square pixel avatar -->
-  <rect x="${avX - 4}" y="${avY - 4}" width="${avSize + 8}" height="${avSize + 8}" fill="#e6edf3" />
+  <!-- Crisp framed square pixel avatar -->
+  <rect x="${avX - 4}" y="${avY - 4}" width="${avSize + 8}" height="${avSize + 8}" fill="${pal.avatarFrame}" />
   <rect x="${avX - 1}" y="${avY - 1}" width="${avSize + 2}" height="${avSize + 2}" fill="#0d1117" />
   ${avatarContent}
 </svg>`;
@@ -504,6 +594,7 @@ export function generatePixelAboutSvg(config: MixtapeConfig): string {
  * 3. Pixel Studio 4-Column KPI Strip (pixel-stats.svg)
  */
 export function generatePixelStatsSvg(config: MixtapeConfig): string {
+  const pal = getPixelPalette(config);
   const width = 860;
   const height = 84;
   const pad = 2;
@@ -521,10 +612,10 @@ export function generatePixelStatsSvg(config: MixtapeConfig): string {
     .map((item, idx) => {
       const x = 30 + idx * colW;
       return `<g transform="translate(${x.toFixed(1)}, 0)">
-      <text x="0" y="45" font-family="${MONO_STACK}" font-size="28" font-weight="800" letter-spacing="1.2" fill="#f8fafc">${escapeXml(
+      <text x="0" y="45" font-family="${MONO_STACK}" font-size="28" font-weight="800" letter-spacing="1.2" fill="${pal.inkPrimary}">${escapeXml(
         item.value
       )}</text>
-      <text x="0" y="67" font-family="${MONO_STACK}" font-size="11" font-weight="600" letter-spacing="1.5" fill="#8b949e">${
+      <text x="0" y="67" font-family="${MONO_STACK}" font-size="11" font-weight="600" letter-spacing="1.5" fill="${pal.inkMuted}">${
         item.label
       }</text>
     </g>`;
@@ -532,7 +623,7 @@ export function generatePixelStatsSvg(config: MixtapeConfig): string {
     .join('\n  ');
 
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img" aria-label="Developer Stats">
-  <rect x="${pad}" y="${pad}" width="${width - pad * 2}" height="${height - pad * 2}" rx="12" fill="#11151d" stroke="#262e3d" stroke-width="1.3" />
+  <rect x="${pad}" y="${pad}" width="${width - pad * 2}" height="${height - pad * 2}" rx="12" fill="${pal.cardBg}" stroke="${pal.cardBorder}" stroke-width="1.3" />
   ${colsSvg}
 </svg>`;
 }
@@ -541,6 +632,7 @@ export function generatePixelStatsSvg(config: MixtapeConfig): string {
  * 4. Pixel Studio Projects Grid (> PROJECTS) (pixel-projects.svg)
  */
 export function generatePixelProjectsSvg(config: MixtapeConfig): string {
+  const pal = getPixelPalette(config);
   const width = 860;
   const pad = 2;
   const featured = config.tracks.slice(0, 4);
@@ -562,27 +654,27 @@ export function generatePixelProjectsSvg(config: MixtapeConfig): string {
       const badge = getLangShortBadge(track.language);
 
       return `<g transform="translate(${x.toFixed(1)}, ${y})">
-      <rect x="0" y="0" width="${cardW.toFixed(1)}" height="${cardH}" rx="12" fill="#11151d" stroke="#262e3d" stroke-width="1.3" />
+      <rect x="0" y="0" width="${cardW.toFixed(1)}" height="${cardH}" rx="12" fill="${pal.cardBg}" stroke="${pal.cardBorder}" stroke-width="1.3" />
 
       <!-- Animated symmetric 8x8 pixel-art sprite -->
       ${renderPixelInvaderSprite(track.name, 16, 20, 74, color, config.animateReels, idx)}
 
-      <text x="108" y="38" font-family="${SANS_STACK}" font-size="16" font-weight="800" fill="#ffffff">${escapeXml(
+      <text x="108" y="38" font-family="${SANS_STACK}" font-size="16" font-weight="800" fill="${pal.inkPrimary}">${escapeXml(
         truncate(track.name, 22)
       )}</text>
-      <text x="108" y="59" font-family="${SANS_STACK}" font-size="12" fill="#8b949e">${escapeXml(
+      <text x="108" y="59" font-family="${SANS_STACK}" font-size="12" fill="${pal.inkMuted}">${escapeXml(
         desc1
       )}</text>
       ${
         desc2
-          ? `<text x="108" y="76" font-family="${SANS_STACK}" font-size="12" fill="#8b949e">${escapeXml(
+          ? `<text x="108" y="76" font-family="${SANS_STACK}" font-size="12" fill="${pal.inkMuted}">${escapeXml(
               desc2
             )}</text>`
           : ''
       }
 
       <!-- Bottom star count & square language icon -->
-      <text x="108" y="112" font-family="${MONO_STACK}" font-size="12.5" font-weight="700" fill="#4ade80">★ ${escapeXml(
+      <text x="108" y="112" font-family="${MONO_STACK}" font-size="12.5" font-weight="700" fill="${pal.accent}">★ ${escapeXml(
         formatCompactCount(track.stars)
       )}</text>
 
@@ -591,7 +683,7 @@ export function generatePixelProjectsSvg(config: MixtapeConfig): string {
         <text x="8" y="11.5" text-anchor="middle" font-family="${MONO_STACK}" font-size="8.5" font-weight="800" fill="#0b1018">${escapeXml(
           badge
         )}</text>
-        <text x="22" y="12.5" font-family="${MONO_STACK}" font-size="11.5" fill="#94a3b8">${escapeXml(
+        <text x="22" y="12.5" font-family="${MONO_STACK}" font-size="11.5" fill="${pal.inkMuted}">${escapeXml(
           truncate(track.language, 12)
         )}</text>
       </g>
@@ -626,8 +718,8 @@ export function generatePixelProjectsSvg(config: MixtapeConfig): string {
 
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img" aria-label="Pixel Studio Projects">
   ${animCss}
-  <text x="4" y="24" font-family="${MONO_STACK}" font-size="16" font-weight="800" letter-spacing="2" fill="#4ade80">&gt; PROJECTS</text>
-  <line x1="142" y1="19" x2="${width - 4}" y2="19" stroke="#222b3a" stroke-width="1.5" stroke-dasharray="4 6" />
+  <text x="4" y="24" font-family="${MONO_STACK}" font-size="16" font-weight="800" letter-spacing="2" fill="${pal.accent}">&gt; PROJECTS</text>
+  <line x1="142" y1="19" x2="${width - 4}" y2="19" stroke="${pal.divider}" stroke-width="1.5" stroke-dasharray="4 6" />
   ${cardsSvg}
 </svg>`;
 }
@@ -636,6 +728,7 @@ export function generatePixelProjectsSvg(config: MixtapeConfig): string {
  * 5. Pixel Studio Activity Card (> ACTIVITY) (pixel-activity.svg)
  */
 export function generatePixelActivitySvg(config: MixtapeConfig): string {
+  const pal = getPixelPalette(config);
   const width = 860;
   const height = 216;
   const pad = 2;
@@ -648,7 +741,7 @@ export function generatePixelActivitySvg(config: MixtapeConfig): string {
   const cellGap = 3.5;
   const gridStartX = 30;
   const gridStartY = 66;
-  const palette = ['#1c2330', '#14532d', '#15803d', '#22c55e', '#4ade80'];
+  const palette = pal.heatPalette;
 
   const cells: string[] = [];
   for (let col = 0; col < 26; col++) {
@@ -690,25 +783,25 @@ export function generatePixelActivitySvg(config: MixtapeConfig): string {
 
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img" aria-label="Pixel Studio Activity">
   ${animCss}
-  <rect x="${pad}" y="${pad}" width="${width - pad * 2}" height="${height - pad * 2}" rx="12" fill="#11151d" stroke="#262e3d" stroke-width="1.3" />
+  <rect x="${pad}" y="${pad}" width="${width - pad * 2}" height="${height - pad * 2}" rx="12" fill="${pal.cardBg}" stroke="${pal.cardBorder}" stroke-width="1.3" />
 
-  <text x="30" y="38" font-family="${MONO_STACK}" font-size="12" font-weight="700" letter-spacing="1.8" fill="#4ade80">&gt; ACTIVITY</text>
+  <text x="30" y="38" font-family="${MONO_STACK}" font-size="12" font-weight="700" letter-spacing="1.8" fill="${pal.accent}">&gt; ACTIVITY</text>
 
   ${cells.join('\n  ')}
 
   <g transform="translate(534, 62)">
-    <text x="0" y="14" font-family="${MONO_STACK}" font-size="10.5" font-weight="600" fill="#8b949e" letter-spacing="1.2">CURRENT STREAK</text>
-    <text x="0" y="38" font-family="${SANS_STACK}" font-size="22" font-weight="800" fill="#ffffff">${config.currentStreak} ${
+    <text x="0" y="14" font-family="${MONO_STACK}" font-size="10.5" font-weight="600" fill="${pal.inkMuted}" letter-spacing="1.2">CURRENT STREAK</text>
+    <text x="0" y="38" font-family="${SANS_STACK}" font-size="22" font-weight="800" fill="${pal.inkPrimary}">${config.currentStreak} ${
       config.currentStreak === 1 ? 'day' : 'days'
     }</text>
 
-    <text x="0" y="68" font-family="${MONO_STACK}" font-size="10.5" font-weight="600" fill="#8b949e" letter-spacing="1.2">BEST STREAK</text>
-    <text x="0" y="92" font-family="${SANS_STACK}" font-size="22" font-weight="800" fill="#ffffff">${config.longestStreak} ${
+    <text x="0" y="68" font-family="${MONO_STACK}" font-size="10.5" font-weight="600" fill="${pal.inkMuted}" letter-spacing="1.2">BEST STREAK</text>
+    <text x="0" y="92" font-family="${SANS_STACK}" font-size="22" font-weight="800" fill="${pal.inkPrimary}">${config.longestStreak} ${
       config.longestStreak === 1 ? 'day' : 'days'
     }</text>
 
-    <text x="0" y="122" font-family="${MONO_STACK}" font-size="10.5" font-weight="600" fill="#8b949e" letter-spacing="1.2">THIS YEAR</text>
-    <text x="0" y="146" font-family="${SANS_STACK}" font-size="22" font-weight="800" fill="#ffffff">${config.totalContributions.toLocaleString()}</text>
+    <text x="0" y="122" font-family="${MONO_STACK}" font-size="10.5" font-weight="600" fill="${pal.inkMuted}" letter-spacing="1.2">THIS YEAR</text>
+    <text x="0" y="146" font-family="${SANS_STACK}" font-size="22" font-weight="800" fill="${pal.inkPrimary}">${config.totalContributions.toLocaleString()}</text>
   </g>
 </svg>`;
 }

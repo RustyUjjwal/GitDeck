@@ -1,5 +1,10 @@
 import React, { useMemo } from 'react';
 import { BookOpen, Check, Copy, Moon, Sun } from 'lucide-react';
+import {
+  formatLastUpdatedLabel,
+  getOrderedCardFilenames,
+  isCardVisible,
+} from '../../config/defaults';
 import { TEMPLATE_REGISTRY } from '../../config/templates';
 import { toSvgDataUri } from '../../templates';
 import {
@@ -34,16 +39,21 @@ export const ReadmePreview: React.FC<ReadmePreviewProps> = ({
 }) => {
   const template = TEMPLATE_REGISTRY[config.templateId];
 
+  const orderedFilenames = useMemo(
+    () => getOrderedCardFilenames(config, Object.keys(template.svgMeta)),
+    [config, template.svgMeta]
+  );
+
   const svgEntries = useMemo(
     () =>
-      Object.entries(activeSvgs)
-        .filter(([filename]) => !(config.templateId === 'mixtape' && filename === 'spine.svg' && !config.showSpine))
-        .map(([filename, svg]) => ({
+      orderedFilenames
+        .filter((filename) => Boolean(activeSvgs[filename]) && isCardVisible(config, filename))
+        .map((filename) => ({
           filename,
-          uri: toSvgDataUri(svg),
+          uri: toSvgDataUri(activeSvgs[filename]),
           alt: template.svgMeta[filename]?.title || filename,
         })),
-    [activeSvgs, config.showSpine, config.templateId, template.svgMeta]
+    [activeSvgs, config, orderedFilenames, template.svgMeta]
   );
 
   const svgUris = useMemo(
@@ -56,16 +66,17 @@ export const ReadmePreview: React.FC<ReadmePreviewProps> = ({
   );
 
   const linkButtonUris = useMemo(
-    () => ({
-      github: toSvgDataUri(linkButtons['link-github.svg']),
-      website: toSvgDataUri(linkButtons['link-website.svg']),
-    }),
+    () =>
+      Object.fromEntries(
+        Object.entries(linkButtons).map(([filename, svg]) => [filename, toSvgDataUri(svg)])
+      ) as Record<string, string>,
     [linkButtons]
   );
 
   const isDark = githubBackdrop === 'dark';
   const heroCaption = template.heroCaption?.(config);
   const footerCaption = template.footerCaption?.(config);
+  const firstHeroFile = Object.keys(template.svgMeta)[0];
 
   return (
     <div className="w-full max-w-[920px] mx-auto">
@@ -162,13 +173,27 @@ export const ReadmePreview: React.FC<ReadmePreviewProps> = ({
             <SignalReadmeBody
               config={config}
               uris={svgUris}
+              orderedFilenames={orderedFilenames}
               linkButtonUris={linkButtonUris}
               isDark={isDark}
             />
           ) : config.templateId === 'galaxy' ? (
-            <GalaxyReadmeBody config={config} uris={svgUris} isDark={isDark} />
+            <GalaxyReadmeBody
+              config={config}
+              uris={svgUris}
+              orderedFilenames={orderedFilenames}
+              isDark={isDark}
+            />
+          ) : svgEntries.length === 0 ? (
+            <p
+              className={`py-10 text-center text-xs ${
+                isDark ? 'text-[#8b949e]' : 'text-[#57606a]'
+              }`}
+            >
+              All cards are hidden. Re-enable cards under Style → Visible Cards.
+            </p>
           ) : (
-            svgEntries.map((item, idx) => (
+            svgEntries.map((item) => (
               <React.Fragment key={item.filename}>
                 <img
                   src={item.uri}
@@ -176,7 +201,7 @@ export const ReadmePreview: React.FC<ReadmePreviewProps> = ({
                   referrerPolicy="no-referrer"
                   className="w-full h-auto block"
                 />
-                {idx === 0 && heroCaption && (
+                {item.filename === firstHeroFile && heroCaption && (
                   <p
                     className={`text-xs pt-0.5 pb-1 ${
                       isDark ? 'text-[#8b949e]' : 'text-[#57606a]'
@@ -195,13 +220,13 @@ export const ReadmePreview: React.FC<ReadmePreviewProps> = ({
               isDark ? 'text-[#8b949e]' : 'text-[#57606a]'
             }`}
           >
-            <LinkButtonsRow
-              username={config.username}
-              website={config.website}
-              githubUri={linkButtonUris.github}
-              websiteUri={linkButtonUris.website}
-            />
+            <LinkButtonsRow config={config} linkButtonUris={linkButtonUris} />
             {footerCaption && <p className="text-[11px] opacity-80">{footerCaption}</p>}
+            {config.workflow?.showLastUpdated && (
+              <p className="text-[11px] opacity-70">
+                Auto-updated via GitHub Actions · Last synced {formatLastUpdatedLabel(config)}
+              </p>
+            )}
           </div>
         </div>
       </div>

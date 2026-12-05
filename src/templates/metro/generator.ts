@@ -80,12 +80,101 @@ function renderMetroPortraitFallback(cx: number, cy: number, r: number, initials
   </g>`;
 }
 
+interface MetroPalette {
+  isDay: boolean;
+  heroBg: string;
+  heroBorder: string;
+  cardBg: string;
+  cardBorder: string;
+  divider: string;
+  gridDot: string;
+  inkPrimary: string;
+  inkSecondary: string;
+  inkBody: string;
+  inkMuted: string;
+  inkSubtle: string;
+  stationFill: string;
+  stationCenter: string;
+  hubRingBg: string;
+  hubRingStroke: string;
+  pillBg: string;
+  pillBorder: string;
+  pillText: string;
+  trackBg: string;
+  endCapFill: string;
+  endCapStroke: string;
+  trainColor: string;
+  trainSpurColor: string;
+  levelColors: [string, string, string, string, string];
+}
+
+function getMetroPalette(config: MixtapeConfig): MetroPalette {
+  const isDay = config.metroStyleId === 'daylight-map';
+  if (isDay) {
+    return {
+      isDay: true,
+      heroBg: '#f6f3eb',
+      heroBorder: '#d6cfc2',
+      cardBg: '#fbfaf6',
+      cardBorder: '#d8d2c6',
+      divider: '#e5dfd3',
+      gridDot: '#cfc8ba',
+      inkPrimary: '#141923',
+      inkSecondary: '#2d3748',
+      inkBody: '#4a5568',
+      inkMuted: '#64748b',
+      inkSubtle: '#7b8798',
+      stationFill: '#fbfaf6',
+      stationCenter: '#141923',
+      hubRingBg: '#fbfaf6',
+      hubRingStroke: '#141923',
+      pillBg: '#141923',
+      pillBorder: '#141923',
+      pillText: '#fbfaf6',
+      trackBg: '#e7e2d6',
+      endCapFill: '#fbfaf6',
+      endCapStroke: '#141923',
+      trainColor: '#141923',
+      trainSpurColor: '#78350f',
+      levelColors: ['#eae5da', '#bfdbfe', '#60a5fa', '#2563eb', '#1e3a8a'],
+    };
+  }
+  return {
+    isDay: false,
+    heroBg: '#0b0f16',
+    heroBorder: '#1e293b',
+    cardBg: '#0e131b',
+    cardBorder: '#1f2937',
+    divider: '#1e293b',
+    gridDot: '#233044',
+    inkPrimary: '#ffffff',
+    inkSecondary: '#cbd5e1',
+    inkBody: '#94a3b8',
+    inkMuted: '#64748b',
+    inkSubtle: '#475569',
+    stationFill: '#0d1117',
+    stationCenter: '#f8fafc',
+    hubRingBg: '#0b0f16',
+    hubRingStroke: '#f8fafc',
+    pillBg: '#111827',
+    pillBorder: '#334155',
+    pillText: '#f1f5f9',
+    trackBg: '#17202e',
+    endCapFill: '#0e131b',
+    endCapStroke: '#ffffff',
+    trainColor: '#ffffff',
+    trainSpurColor: '#fef08a',
+    levelColors: ['#151d29', '#1d3b66', '#2563eb', '#38bdf8', '#93c5fd'],
+  };
+}
+
 /**
  * 1. Commit Metro Transit Map Hero SVG (metro-hero.svg)
  * Features 4 colorful subway lines radiating from the central @username avatar hub
  * with live animated train pulses traveling along every track and stations named after repos.
  */
 export function generateMetroHeroSvg(config: MixtapeConfig): string {
+  const pal = getMetroPalette(config);
   const width = 860;
   const height = 388;
 
@@ -136,9 +225,9 @@ export function generateMetroHeroSvg(config: MixtapeConfig): string {
       const name = truncate(s.track!.name, 22);
       return `
       <g>
-        <circle cx="${s.x}" cy="${s.y}" r="6.5" fill="#0d1117" stroke="${s.color}" stroke-width="3" />
-        <circle cx="${s.x}" cy="${s.y}" r="2.2" fill="#f8fafc" />
-        <text x="${s.x}" y="${s.labelY}" text-anchor="${s.anchor}" font-family="${MONO_STACK}" font-size="9.5" font-weight="600" fill="#cbd5e1">${escapeXml(
+        <circle cx="${s.x}" cy="${s.y}" r="6.5" fill="${pal.stationFill}" stroke="${s.color}" stroke-width="3" />
+        <circle cx="${s.x}" cy="${s.y}" r="2.2" fill="${pal.stationCenter}" />
+        <text x="${s.x}" y="${s.labelY}" text-anchor="${s.anchor}" font-family="${MONO_STACK}" font-size="9.5" font-weight="600" fill="${pal.inkSecondary}">${escapeXml(
         name
       )}</text>
       </g>`;
@@ -149,7 +238,7 @@ export function generateMetroHeroSvg(config: MixtapeConfig): string {
   const gridDots: string[] = [];
   for (let gx = 40; gx <= 820; gx += 44) {
     for (let gy = 86; gy <= 350; gy += 44) {
-      gridDots.push(`<circle cx="${gx}" cy="${gy}" r="1" fill="#233044" opacity="0.55" />`);
+      gridDots.push(`<circle cx="${gx}" cy="${gy}" r="1" fill="${pal.gridDot}" opacity="${pal.isDay ? '0.75' : '0.55'}" />`);
     }
   }
 
@@ -208,34 +297,34 @@ export function generateMetroHeroSvg(config: MixtapeConfig): string {
     </clipPath>
   </defs>
 
-  <!-- Outer Dark Transit Map Canvas -->
-  <rect x="1.5" y="1.5" width="${width - 3}" height="${height - 3}" rx="12" fill="#0b0f16" stroke="#1e293b" stroke-width="1.5" />
+  <!-- Outer Transit Map Canvas -->
+  <rect x="1.5" y="1.5" width="${width - 3}" height="${height - 3}" rx="12" fill="${pal.heroBg}" stroke="${pal.heroBorder}" stroke-width="1.5" />
 
   <!-- Subtle Transit Map Grid Dots -->
   <g>${gridDots.join('')}</g>
 
   <!-- Top-Left Title Header -->
-  <text x="28" y="34" font-family="${MONO_STACK}" font-size="9.5" font-weight="700" fill="#64748b" letter-spacing="1.8">COMMIT METRO</text>
-  <text x="28" y="60" font-family="${SANS_STACK}" font-size="21" font-weight="800" fill="#f8fafc" letter-spacing="-0.3">Every line is a language, every stop a project</text>
+  <text x="28" y="34" font-family="${MONO_STACK}" font-size="9.5" font-weight="700" fill="${pal.inkMuted}" letter-spacing="1.8">COMMIT METRO</text>
+  <text x="28" y="60" font-family="${SANS_STACK}" font-size="21" font-weight="800" fill="${pal.inkPrimary}" letter-spacing="-0.3">Every line is a language, every stop a project</text>
 
   <!-- Base Subway Track Lines -->
   <g fill="none" stroke-linecap="round" stroke-linejoin="round">
-    <path d="${pathTL}" stroke="${lineColors.tl}" stroke-width="5" opacity="0.88" />
-    <path d="${pathTR}" stroke="${lineColors.tr}" stroke-width="5" opacity="0.88" />
-    <path d="${pathBL}" stroke="${lineColors.bl}" stroke-width="5" opacity="0.88" />
-    <path d="${pathBL2}" stroke="#eab308" stroke-width="4" opacity="0.82" />
-    <path d="${pathBR}" stroke="${lineColors.br}" stroke-width="5" opacity="0.88" />
+    <path d="${pathTL}" stroke="${lineColors.tl}" stroke-width="5" opacity="0.9" />
+    <path d="${pathTR}" stroke="${lineColors.tr}" stroke-width="5" opacity="0.9" />
+    <path d="${pathBL}" stroke="${lineColors.bl}" stroke-width="5" opacity="0.9" />
+    <path d="${pathBL2}" stroke="#eab308" stroke-width="4" opacity="0.86" />
+    <path d="${pathBR}" stroke="${lineColors.br}" stroke-width="5" opacity="0.9" />
   </g>
 
-  <!-- Animated Glowing Train Pulses gliding along each subway track -->
+  <!-- Animated Train Pulses gliding along each subway track -->
   ${
     config.animateReels
       ? `<g fill="none" stroke-linecap="round" stroke-linejoin="round">
-          <path class="train-1" d="${pathTL}" stroke="#ffffff" stroke-width="3.6" opacity="0.92" />
-          <path class="train-2" d="${pathTR}" stroke="#ffffff" stroke-width="3.6" opacity="0.92" />
-          <path class="train-3" d="${pathBL}" stroke="#ffffff" stroke-width="3.6" opacity="0.92" />
-          <path class="train-4" d="${pathBL2}" stroke="#fef08a" stroke-width="3" opacity="0.9" />
-          <path class="train-1" d="${pathBR}" stroke="#ffffff" stroke-width="3.6" opacity="0.92" />
+          <path class="train-1" d="${pathTL}" stroke="${pal.trainColor}" stroke-width="3.6" opacity="0.9" />
+          <path class="train-2" d="${pathTR}" stroke="${pal.trainColor}" stroke-width="3.6" opacity="0.9" />
+          <path class="train-3" d="${pathBL}" stroke="${pal.trainColor}" stroke-width="3.6" opacity="0.9" />
+          <path class="train-4" d="${pathBL2}" stroke="${pal.trainSpurColor}" stroke-width="3" opacity="0.88" />
+          <path class="train-1" d="${pathBR}" stroke="${pal.trainColor}" stroke-width="3.6" opacity="0.9" />
         </g>`
       : ''
   }
@@ -268,20 +357,20 @@ export function generateMetroHeroSvg(config: MixtapeConfig): string {
 
   <!-- Central Interchange Hub with Owner Avatar -->
   <g transform="translate(430, 206)">
-    <circle class="hub-ring-pulse" cx="0" cy="0" r="35" fill="none" stroke="#38bdf8" stroke-width="2" opacity="0.3" />
-    <circle cx="0" cy="0" r="30" fill="#0b0f16" stroke="#f8fafc" stroke-width="3" />
+    <circle class="hub-ring-pulse" cx="0" cy="0" r="35" fill="none" stroke="${pal.isDay ? '#2563eb' : '#38bdf8'}" stroke-width="2" opacity="0.3" />
+    <circle cx="0" cy="0" r="30" fill="${pal.hubRingBg}" stroke="${pal.hubRingStroke}" stroke-width="3" />
   </g>
   ${hubAvatar}
-  <circle cx="430" cy="206" r="26" fill="none" stroke="#0b0f16" stroke-width="1.5" />
+  <circle cx="430" cy="206" r="26" fill="none" stroke="${pal.hubRingBg}" stroke-width="1.5" />
 
   <!-- Central @username Hub Pill -->
-  <rect x="372" y="242" width="116" height="20" rx="10" fill="#111827" stroke="#334155" stroke-width="1" />
-  <text x="430" y="255.5" text-anchor="middle" font-family="${MONO_STACK}" font-size="10" font-weight="700" fill="#f1f5f9">@${escapeXml(
+  <rect x="372" y="242" width="116" height="20" rx="10" fill="${pal.pillBg}" stroke="${pal.pillBorder}" stroke-width="1" />
+  <text x="430" y="255.5" text-anchor="middle" font-family="${MONO_STACK}" font-size="10" font-weight="700" fill="${pal.pillText}">@${escapeXml(
     truncate(config.username, 15)
   )}</text>
 
   <!-- Subtle bottom-right watermark -->
-  <text x="830" y="368" text-anchor="end" font-family="${MONO_STACK}" font-size="9.5" fill="#475569">commit-metro</text>
+  <text x="830" y="368" text-anchor="end" font-family="${MONO_STACK}" font-size="9.5" fill="${pal.inkSubtle}">commit-metro</text>
 </svg>`;
 }
 
@@ -289,6 +378,7 @@ export function generateMetroHeroSvg(config: MixtapeConfig): string {
  * 2. "Interchange" Profile Card SVG (metro-interchange.svg)
  */
 export function generateMetroInterchangeSvg(config: MixtapeConfig): string {
+  const pal = getMetroPalette(config);
   const width = 860;
   const height = 162;
 
@@ -329,34 +419,34 @@ export function generateMetroInterchangeSvg(config: MixtapeConfig): string {
   </defs>
 
   <g clip-path="url(#metroIntClip)">
-    <rect x="0" y="0" width="${width}" height="${height}" fill="#0e131b" />
+    <rect x="0" y="0" width="${width}" height="${height}" fill="${pal.cardBg}" />
     <!-- Top Transit Blue Line Stripe -->
-    <rect x="0" y="0" width="${width}" height="4.5" fill="#3b82f6" />
+    <rect x="0" y="0" width="${width}" height="4.5" fill="#2563eb" />
 
     <!-- Interchange Header -->
-    <circle cx="32" cy="27" r="5" fill="#0e131b" stroke="#3b82f6" stroke-width="2.2" />
-    <text x="45" y="31" font-family="${SANS_STACK}" font-size="11.5" font-weight="700" fill="#cbd5e1">Interchange</text>
+    <circle cx="32" cy="27" r="5" fill="${pal.cardBg}" stroke="#2563eb" stroke-width="2.2" />
+    <text x="45" y="31" font-family="${SANS_STACK}" font-size="11.5" font-weight="700" fill="${pal.inkSecondary}">Interchange</text>
 
     <!-- Display Name & Bio -->
-    <text x="26" y="74" font-family="${SANS_STACK}" font-size="27" font-weight="800" fill="#ffffff" letter-spacing="-0.4">${escapeXml(
+    <text x="26" y="74" font-family="${SANS_STACK}" font-size="27" font-weight="800" fill="${pal.inkPrimary}" letter-spacing="-0.4">${escapeXml(
       truncate(config.displayName, 34)
     )}</text>
-    <text x="26" y="100" font-family="${SANS_STACK}" font-size="13.5" font-weight="400" fill="#94a3b8">${escapeXml(
+    <text x="26" y="100" font-family="${SANS_STACK}" font-size="13.5" font-weight="400" fill="${pal.inkBody}">${escapeXml(
       truncate(config.bio, 80)
     )}</text>
 
-    <line x1="26" y1="119" x2="712" y2="119" stroke="#1e293b" stroke-width="1" />
-    <text x="26" y="140" font-family="${MONO_STACK}" font-size="11" font-weight="500" fill="#64748b">${escapeXml(
+    <line x1="26" y1="119" x2="712" y2="119" stroke="${pal.divider}" stroke-width="1" />
+    <text x="26" y="140" font-family="${MONO_STACK}" font-size="11" font-weight="500" fill="${pal.inkMuted}">${escapeXml(
       truncate(metaLine, 88)
     )}</text>
 
     <!-- Circular Framed Avatar with Transit Ring -->
     ${avatarContent}
-    <circle cx="784" cy="86" r="40" fill="none" stroke="#3b82f6" stroke-width="3" />
-    <circle cx="784" cy="86" r="44" fill="none" stroke="#1e293b" stroke-width="1" />
+    <circle cx="784" cy="86" r="40" fill="none" stroke="#2563eb" stroke-width="3" />
+    <circle cx="784" cy="86" r="44" fill="none" stroke="${pal.divider}" stroke-width="1" />
   </g>
 
-  <rect x="1.5" y="1.5" width="${width - 3}" height="${height - 3}" rx="8" fill="none" stroke="#1f2937" stroke-width="1.5" />
+  <rect x="1.5" y="1.5" width="${width - 3}" height="${height - 3}" rx="8" fill="none" stroke="${pal.cardBorder}" stroke-width="1.5" />
 </svg>`;
 }
 
@@ -364,6 +454,7 @@ export function generateMetroInterchangeSvg(config: MixtapeConfig): string {
  * 3. 2x2 Grid of "Station 01".."Station 04" Cards (metro-stations.svg)
  */
 export function generateMetroStationsSvg(config: MixtapeConfig): string {
+  const pal = getMetroPalette(config);
   const width = 860;
   const featured = config.tracks.slice(0, 4);
   const rows = Math.max(1, Math.ceil(featured.length / 2));
@@ -393,13 +484,13 @@ export function generateMetroStationsSvg(config: MixtapeConfig): string {
       return `
       <g transform="translate(${x}, ${y})">
         <g clip-path="url(#stClip${idx})">
-          <rect x="0" y="0" width="${cardW}" height="${cardH}" fill="#0e131b" />
+          <rect x="0" y="0" width="${cardW}" height="${cardH}" fill="${pal.cardBg}" />
           <!-- Top Transit Line Color Stripe -->
           <rect x="0" y="0" width="${cardW}" height="4.5" fill="${escapeXml(lineColor)}" />
 
           <!-- Station Header -->
-          <circle cx="24" cy="26" r="4.5" fill="#0e131b" stroke="${escapeXml(lineColor)}" stroke-width="2.2" />
-          <text x="36" y="30" font-family="${SANS_STACK}" font-size="11" font-weight="700" fill="#cbd5e1">Station 0${
+          <circle cx="24" cy="26" r="4.5" fill="${pal.cardBg}" stroke="${escapeXml(lineColor)}" stroke-width="2.2" />
+          <text x="36" y="30" font-family="${SANS_STACK}" font-size="11" font-weight="700" fill="${pal.inkSecondary}">Station 0${
             idx + 1
           }</text>
 
@@ -410,33 +501,33 @@ export function generateMetroStationsSvg(config: MixtapeConfig): string {
       )}</text>
 
           <!-- Repo Title & 2-Line Description -->
-          <text x="20" y="56" font-family="${SANS_STACK}" font-size="15.5" font-weight="800" fill="#ffffff">${escapeXml(
+          <text x="20" y="56" font-family="${SANS_STACK}" font-size="15.5" font-weight="800" fill="${pal.inkPrimary}">${escapeXml(
             truncate(track.name, 33)
           )}</text>
 
-          <text x="20" y="77" font-family="${SANS_STACK}" font-size="11.5" font-weight="400" fill="#8b9bb0">${escapeXml(
+          <text x="20" y="77" font-family="${SANS_STACK}" font-size="11.5" font-weight="400" fill="${pal.inkBody}">${escapeXml(
             line1
           )}</text>
           ${
             line2
-              ? `<text x="20" y="94" font-family="${SANS_STACK}" font-size="11.5" font-weight="400" fill="#8b9bb0">${escapeXml(
+              ? `<text x="20" y="94" font-family="${SANS_STACK}" font-size="11.5" font-weight="400" fill="${pal.inkBody}">${escapeXml(
                   line2
                 )}</text>`
               : ''
           }
 
-          <line x1="20" y1="108" x2="${cardW - 20}" y2="108" stroke="#1b2433" stroke-width="1" />
+          <line x1="20" y1="108" x2="${cardW - 20}" y2="108" stroke="${pal.divider}" stroke-width="1" />
 
-          <text x="20" y="126" font-family="${MONO_STACK}" font-size="10.5" font-weight="600" fill="#64748b">★ ${
+          <text x="20" y="126" font-family="${MONO_STACK}" font-size="10.5" font-weight="600" fill="${pal.inkMuted}">★ ${
             track.stars
           }</text>
-          <circle cx="72" cy="122" r="4" fill="#0e131b" stroke="${escapeXml(lineColor)}" stroke-width="2" />
-          <text x="83" y="126" font-family="${MONO_STACK}" font-size="10.5" font-weight="600" fill="#cbd5e1">${escapeXml(
+          <circle cx="72" cy="122" r="4" fill="${pal.cardBg}" stroke="${escapeXml(lineColor)}" stroke-width="2" />
+          <text x="83" y="126" font-family="${MONO_STACK}" font-size="10.5" font-weight="600" fill="${pal.inkSecondary}">${escapeXml(
             truncate(track.language, 16)
           )}</text>
         </g>
 
-        <rect x="0" y="0" width="${cardW}" height="${cardH}" rx="8" fill="none" stroke="#1f2937" stroke-width="1.5" />
+        <rect x="0" y="0" width="${cardW}" height="${cardH}" rx="8" fill="none" stroke="${pal.cardBorder}" stroke-width="1.5" />
       </g>`;
     })
     .join('');
@@ -451,6 +542,7 @@ export function generateMetroStationsSvg(config: MixtapeConfig): string {
  * 4. "Lines" (Top Languages) Card SVG (metro-lines.svg)
  */
 export function generateMetroLinesSvg(config: MixtapeConfig): string {
+  const pal = getMetroPalette(config);
   const width = 860;
   const genres = config.genres.slice(0, 6);
   const rowH = 34;
@@ -472,19 +564,19 @@ export function generateMetroLinesSvg(config: MixtapeConfig): string {
         <text x="36" y="11" text-anchor="middle" font-family="${MONO_STACK}" font-size="8" font-weight="700" fill="#ffffff">${escapeXml(
           code
         )}</text>
-        <text x="56" y="12.5" font-family="${SANS_STACK}" font-size="13" font-weight="700" fill="#f1f5f9">${escapeXml(
+        <text x="56" y="12.5" font-family="${SANS_STACK}" font-size="13" font-weight="700" fill="${pal.inkPrimary}">${escapeXml(
           truncate(g.name, 16)
         )}</text>
 
         <!-- Subway Line Bar -->
-        <rect x="${trackX}" y="3.5" width="${trackW}" height="9.5" rx="4.75" fill="#17202e" />
+        <rect x="${trackX}" y="3.5" width="${trackW}" height="9.5" rx="4.75" fill="${pal.trackBg}" />
         <rect x="${trackX}" y="3.5" width="${fillW}" height="9.5" rx="4.75" fill="${escapeXml(
           g.color
         )}" />
         <!-- Station End Cap Dot -->
-        <circle cx="${trackX + fillW - 4}" cy="8.25" r="3" fill="#0e131b" stroke="#ffffff" stroke-width="1.4" />
+        <circle cx="${trackX + fillW - 4}" cy="8.25" r="3" fill="${pal.endCapFill}" stroke="${pal.endCapStroke}" stroke-width="1.4" />
 
-        <text x="830" y="12.5" text-anchor="end" font-family="${MONO_STACK}" font-size="12" font-weight="700" fill="#cbd5e1">${
+        <text x="830" y="12.5" text-anchor="end" font-family="${MONO_STACK}" font-size="12" font-weight="700" fill="${pal.inkSecondary}">${
           g.percent
         }%</text>
       </g>`;
@@ -499,16 +591,16 @@ export function generateMetroLinesSvg(config: MixtapeConfig): string {
   </defs>
 
   <g clip-path="url(#metroLinesClip)">
-    <rect x="0" y="0" width="${width}" height="${height}" fill="#0e131b" />
-    <rect x="0" y="0" width="${width}" height="4.5" fill="#3b82f6" />
+    <rect x="0" y="0" width="${width}" height="${height}" fill="${pal.cardBg}" />
+    <rect x="0" y="0" width="${width}" height="4.5" fill="#2563eb" />
 
-    <circle cx="32" cy="27" r="5" fill="#0e131b" stroke="#3b82f6" stroke-width="2.2" />
-    <text x="45" y="31" font-family="${SANS_STACK}" font-size="12" font-weight="700" fill="#e2e8f0">Lines</text>
+    <circle cx="32" cy="27" r="5" fill="${pal.cardBg}" stroke="#2563eb" stroke-width="2.2" />
+    <text x="45" y="31" font-family="${SANS_STACK}" font-size="12" font-weight="700" fill="${pal.inkPrimary}">Lines</text>
 
     ${rowsSvg}
   </g>
 
-  <rect x="1.5" y="1.5" width="${width - 3}" height="${height - 3}" rx="8" fill="none" stroke="#1f2937" stroke-width="1.5" />
+  <rect x="1.5" y="1.5" width="${width - 3}" height="${height - 3}" rx="8" fill="none" stroke="${pal.cardBorder}" stroke-width="1.5" />
 </svg>`;
 }
 
@@ -516,6 +608,7 @@ export function generateMetroLinesSvg(config: MixtapeConfig): string {
  * 5. "Timetable · 26 weeks" Activity Heatmap & Service Stats SVG (metro-timetable.svg)
  */
 export function generateMetroTimetableSvg(config: MixtapeConfig): string {
+  const pal = getMetroPalette(config);
   const width = 860;
   const height = 212;
 
@@ -529,7 +622,7 @@ export function generateMetroTimetableSvg(config: MixtapeConfig): string {
   const startY = 56;
 
   // Cool transit-blue intensity ladder
-  const levelColors = ['#151d29', '#1d3b66', '#2563eb', '#38bdf8', '#93c5fd'];
+  const levelColors = pal.levelColors;
   const cells: string[] = [];
 
   for (let col = 0; col < 26; col++) {
@@ -585,37 +678,37 @@ export function generateMetroTimetableSvg(config: MixtapeConfig): string {
   </defs>
 
   <g clip-path="url(#metroTtClip)">
-    <rect x="0" y="0" width="${width}" height="${height}" fill="#0e131b" />
-    <rect x="0" y="0" width="${width}" height="4.5" fill="#3b82f6" />
+    <rect x="0" y="0" width="${width}" height="${height}" fill="${pal.cardBg}" />
+    <rect x="0" y="0" width="${width}" height="4.5" fill="#2563eb" />
 
-    <circle cx="32" cy="27" r="5" fill="#0e131b" stroke="#3b82f6" stroke-width="2.2" />
-    <text x="45" y="31" font-family="${SANS_STACK}" font-size="12" font-weight="700" fill="#e2e8f0">Timetable · 26 weeks</text>
+    <circle cx="32" cy="27" r="5" fill="${pal.cardBg}" stroke="#2563eb" stroke-width="2.2" />
+    <text x="45" y="31" font-family="${SANS_STACK}" font-size="12" font-weight="700" fill="${pal.inkPrimary}">Timetable · 26 weeks</text>
 
     <!-- 26x7 Transit Timetable Activity Grid -->
     <g id="metro-grid">
       ${cells.join('')}
     </g>
 
-    <line x1="478" y1="50" x2="478" y2="178" stroke="#1e293b" stroke-width="1" />
+    <line x1="478" y1="50" x2="478" y2="178" stroke="${pal.divider}" stroke-width="1" />
 
     <!-- Right Stacked Service Metrics -->
     <g transform="translate(516, 52)">
-      <text x="0" y="10" font-family="${MONO_STACK}" font-size="9.5" font-weight="600" fill="#64748b" letter-spacing="1.1">RUNNING NOW</text>
-      <text x="0" y="34" font-family="${SANS_STACK}" font-size="22" font-weight="800" fill="#ffffff">${config.currentStreak} ${
+      <text x="0" y="10" font-family="${MONO_STACK}" font-size="9.5" font-weight="600" fill="${pal.inkMuted}" letter-spacing="1.1">RUNNING NOW</text>
+      <text x="0" y="34" font-family="${SANS_STACK}" font-size="22" font-weight="800" fill="${pal.inkPrimary}">${config.currentStreak} ${
         config.currentStreak === 1 ? 'day' : 'days'
       }</text>
 
-      <text x="0" y="66" font-family="${MONO_STACK}" font-size="9.5" font-weight="600" fill="#64748b" letter-spacing="1.1">LONGEST SERVICE</text>
-      <text x="0" y="90" font-family="${SANS_STACK}" font-size="22" font-weight="800" fill="#ffffff">${config.longestStreak} ${
+      <text x="0" y="66" font-family="${MONO_STACK}" font-size="9.5" font-weight="600" fill="${pal.inkMuted}" letter-spacing="1.1">LONGEST SERVICE</text>
+      <text x="0" y="90" font-family="${SANS_STACK}" font-size="22" font-weight="800" fill="${pal.inkPrimary}">${config.longestStreak} ${
         config.longestStreak === 1 ? 'day' : 'days'
       }</text>
 
-      <text x="0" y="122" font-family="${MONO_STACK}" font-size="9.5" font-weight="600" fill="#64748b" letter-spacing="1.1">TRIPS THIS YEAR</text>
-      <text x="0" y="146" font-family="${SANS_STACK}" font-size="22" font-weight="800" fill="#ffffff">${config.totalContributions.toLocaleString()}</text>
+      <text x="0" y="122" font-family="${MONO_STACK}" font-size="9.5" font-weight="600" fill="${pal.inkMuted}" letter-spacing="1.1">TRIPS THIS YEAR</text>
+      <text x="0" y="146" font-family="${SANS_STACK}" font-size="22" font-weight="800" fill="${pal.inkPrimary}">${config.totalContributions.toLocaleString()}</text>
     </g>
   </g>
 
-  <rect x="1.5" y="1.5" width="${width - 3}" height="${height - 3}" rx="8" fill="none" stroke="#1f2937" stroke-width="1.5" />
+  <rect x="1.5" y="1.5" width="${width - 3}" height="${height - 3}" rx="8" fill="none" stroke="${pal.cardBorder}" stroke-width="1.5" />
 </svg>`;
 }
 

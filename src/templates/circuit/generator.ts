@@ -560,9 +560,7 @@ function generateCircuitCoreSvg(config: MixtapeConfig): string {
   const statCells = stats
     .map((st, idx) => {
       const sx = 34 + idx * 164;
-      const cellOutline = t.isCyberpunk
-        ? `<polygon points="6,0 152,0 152,36 146,42 0,42 0,6" fill="${t.surface}" stroke="${t.surfaceBorder}" stroke-width="1.1" />`
-        : `<rect x="0" y="0" width="152" height="42" rx="6" fill="${t.surface}" stroke="${t.surfaceBorder}" stroke-width="1" />`;
+      const cellOutline = `<polygon points="6,0 152,0 152,36 146,42 0,42 0,6" fill="${t.surface}" stroke="${t.surfaceBorder}" stroke-width="${t.isCyberpunk ? '1.1' : '1.05'}" />`;
       return `
       <g transform="translate(${sx}, 136)">
         ${cellOutline}
@@ -573,9 +571,7 @@ function generateCircuitCoreSvg(config: MixtapeConfig): string {
     })
     .join('');
 
-  const outerShape = t.isCyberpunk
-    ? `<path d="${chamferRectPath(12, 2, W - 24, H - 4, 16)}" fill="url(#cb-core-bg)" stroke="url(#cb-core-border)" stroke-width="1.6" />`
-    : `<rect x="12" y="2" width="${W - 24}" height="${H - 4}" rx="14" fill="url(#cb-core-bg)" stroke="${t.surfaceBorder}" stroke-width="1.4" />`;
+  const outerShape = `<path d="${chamferRectPath(12, 2, W - 24, H - 4, 16)}" fill="url(#cb-core-bg)" stroke="${t.isCyberpunk ? 'url(#cb-core-border)' : t.surfaceBorder}" stroke-width="${t.isCyberpunk ? '1.6' : '1.4'}" />`;
 
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Processor Core — ${esc(displayName)}">
   <defs>
@@ -669,9 +665,7 @@ function generateCircuitModulesSvg(config: MixtapeConfig): string {
           ? `<line x1="${cx + cw}" y1="${cy + ch / 2}" x2="430" y2="${cy + ch / 2}" stroke="${accent}" stroke-width="1.5" opacity="0.7" /><circle cx="${cx + cw}" cy="${cy + ch / 2}" r="2.8" fill="${accent}" />`
           : `<line x1="430" y1="${cy + ch / 2}" x2="${cx}" y2="${cy + ch / 2}" stroke="${accent}" stroke-width="1.5" opacity="0.7" /><circle cx="${cx}" cy="${cy + ch / 2}" r="2.8" fill="${accent}" />`;
 
-      const chipShell = t.isCyberpunk
-        ? `<polygon points="10,0 ${cw},0 ${cw},${ch - 10} ${cw - 10},${ch} 0,${ch} 0,10" fill="${t.surface}" stroke="${accent}" stroke-width="1.25" stroke-opacity="0.78" />`
-        : `<rect x="0" y="0" width="${cw}" height="${ch}" rx="10" fill="${t.surface}" stroke="${t.surfaceBorder}" stroke-width="1.25" />`;
+      const chipShell = `<polygon points="10,0 ${cw},0 ${cw},${ch - 10} ${cw - 10},${ch} 0,${ch} 0,10" fill="${t.surface}" stroke="${t.isCyberpunk ? accent : t.surfaceBorder}" stroke-width="1.25" stroke-opacity="${t.isCyberpunk ? '0.78' : '1'}" />`;
 
       return `
       ${busStub}
@@ -698,9 +692,7 @@ function generateCircuitModulesSvg(config: MixtapeConfig): string {
     })
     .join('');
 
-  const outerShape = t.isCyberpunk
-    ? `<path d="${chamferRectPath(2, 2, W - 4, H - 4, 16)}" fill="url(#cb-mod-bg)" stroke="url(#cb-mod-border)" stroke-width="1.6" />`
-    : `<rect x="2" y="2" width="${W - 4}" height="${H - 4}" rx="14" fill="url(#cb-mod-bg)" stroke="${t.surfaceBorder}" stroke-width="1.4" />`;
+  const outerShape = `<path d="${chamferRectPath(2, 2, W - 4, H - 4, 16)}" fill="url(#cb-mod-bg)" stroke="${t.isCyberpunk ? 'url(#cb-mod-border)' : t.surfaceBorder}" stroke-width="${t.isCyberpunk ? '1.6' : '1.4'}" />`;
 
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Mounted Modules — Featured Repositories">
   <defs>
@@ -779,9 +771,7 @@ function generateCircuitBusSvg(config: MixtapeConfig): string {
     })
     .join('');
 
-  const outerShape = t.isCyberpunk
-    ? `<path d="${chamferRectPath(2, 2, W - 4, H - 4, 16)}" fill="url(#cb-bus-bg)" stroke="url(#cb-bus-border)" stroke-width="1.6" />`
-    : `<rect x="2" y="2" width="${W - 4}" height="${H - 4}" rx="14" fill="url(#cb-bus-bg)" stroke="${t.surfaceBorder}" stroke-width="1.4" />`;
+  const outerShape = `<path d="${chamferRectPath(2, 2, W - 4, H - 4, 16)}" fill="url(#cb-bus-bg)" stroke="${t.isCyberpunk ? 'url(#cb-bus-border)' : t.surfaceBorder}" stroke-width="${t.isCyberpunk ? '1.6' : '1.4'}" />`;
 
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Signal Bus — Languages">
   <defs>
@@ -870,14 +860,10 @@ function generateCircuitPulseSvg(config: MixtapeConfig): string {
     }
   }
 
-  const outerShape = t.isCyberpunk
-    ? `<path d="${chamferRectPath(2, 2, W - 4, H - 4, 16)}" fill="url(#cb-pulse-bg)" stroke="url(#cb-pulse-border)" stroke-width="1.6" />`
-    : `<rect x="2" y="2" width="${W - 4}" height="${H - 4}" rx="14" fill="url(#cb-pulse-bg)" stroke="${t.surfaceBorder}" stroke-width="1.4" />`;
+  const outerShape = `<path d="${chamferRectPath(2, 2, W - 4, H - 4, 16)}" fill="url(#cb-pulse-bg)" stroke="${t.isCyberpunk ? 'url(#cb-pulse-border)' : t.surfaceBorder}" stroke-width="${t.isCyberpunk ? '1.6' : '1.4'}" />`;
 
   const counterShell = (accent: string) =>
-    t.isCyberpunk
-      ? `<polygon points="7,0 204,0 204,37 197,44 0,44 0,7" fill="${t.surface}" stroke="${accent}" stroke-width="1.15" stroke-opacity="0.7" />`
-      : `<rect x="0" y="0" width="204" height="44" rx="7" fill="${t.surface}" stroke="${t.surfaceBorder}" stroke-width="1.1" />`;
+    `<polygon points="7,0 204,0 204,37 197,44 0,44 0,7" fill="${t.surface}" stroke="${t.isCyberpunk ? accent : t.surfaceBorder}" stroke-width="${t.isCyberpunk ? '1.15' : '1.1'}" stroke-opacity="${t.isCyberpunk ? '0.7' : '1'}" />`;
 
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Clock Signal — 26 Weeks Activity">
   <defs>

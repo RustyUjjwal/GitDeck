@@ -49,6 +49,119 @@ function getRarityLabel(config: MixtapeConfig): string {
   return 'COMMON';
 }
 
+interface HoloPalette {
+  isPearl: boolean;
+  bgStart: string;
+  bgEnd: string;
+  outerStroke: string;
+  ambientGlow: string;
+  ambientOpacity: string;
+  cardBg: string;
+  cardSurface: string;
+  cardSurfaceAlt: string;
+  cardBorderSubtle: string;
+  divider: string;
+  inkPrimary: string;
+  inkSecondary: string;
+  inkMuted: string;
+  inkSubtle: string;
+  labelAccent: string;
+  pwrColor: string;
+  starColor: string;
+  sparkleColor: string;
+  trackBg: string;
+  stat1: string;
+  stat2: string;
+  stat3: string;
+  stat4: string;
+  prismStops: [string, string, string, string, string];
+  border2Stops: [string, string, string];
+  border4Stops: [string, string, string];
+  border5Stops: [string, string, string];
+  cardAccents: Array<{ label: string; gradA: string; gradB: string }>;
+  levelColors: [string, string, string, string, string];
+}
+
+function getHoloPalette(config: MixtapeConfig): HoloPalette {
+  const isPearl = config.holoStyleId === 'pearl-foil';
+  if (isPearl) {
+    return {
+      isPearl: true,
+      bgStart: '#f6f4ef',
+      bgEnd: '#eeeae2',
+      outerStroke: '#d6cfe0',
+      ambientGlow: '#a855f7',
+      ambientOpacity: '0.09',
+      cardBg: '#ffffff',
+      cardSurface: '#fbfaf7',
+      cardSurfaceAlt: '#f1edf6',
+      cardBorderSubtle: '#ddd6e8',
+      divider: '#e3ddec',
+      inkPrimary: '#181526',
+      inkSecondary: '#4c4663',
+      inkMuted: '#6a6382',
+      inkSubtle: '#847d9c',
+      labelAccent: '#7c3aed',
+      pwrColor: '#0d9488',
+      starColor: '#0f766e',
+      sparkleColor: '#7c3aed',
+      trackBg: '#e8e3f0',
+      stat1: '#0284c7',
+      stat2: '#be185d',
+      stat3: '#059669',
+      stat4: '#b45309',
+      prismStops: ['#38bdf8', '#2dd4bf', '#f59e0b', '#ec4899', '#8b5cf6'],
+      border2Stops: ['#8b5cf6', '#db2777', '#0284c7'],
+      border4Stops: ['#0284c7', '#8b5cf6', '#db2777'],
+      border5Stops: ['#8b5cf6', '#0284c7', '#059669'],
+      cardAccents: [
+        { label: '#0284c7', gradA: '#38bdf8', gradB: '#8b5cf6' },
+        { label: '#be185d', gradA: '#ec4899', gradB: '#f59e0b' },
+        { label: '#059669', gradA: '#10b981', gradB: '#0284c7' },
+        { label: '#b45309', gradA: '#f59e0b', gradB: '#8b5cf6' },
+      ],
+      levelColors: ['#eae5f2', '#d8b4fe', '#a855f7', '#db2777', '#0284c7'],
+    };
+  }
+  return {
+    isPearl: false,
+    bgStart: '#0d0b18',
+    bgEnd: '#090811',
+    outerStroke: '#231d36',
+    ambientGlow: '#7c3aed',
+    ambientOpacity: '0.08',
+    cardBg: '#131020',
+    cardSurface: '#100e1c',
+    cardSurfaceAlt: '#171429',
+    cardBorderSubtle: '#2c2547',
+    divider: '#2c2445',
+    inkPrimary: '#ffffff',
+    inkSecondary: '#e8e4f5',
+    inkMuted: '#9a90b8',
+    inkSubtle: '#7d749c',
+    labelAccent: '#c084fc',
+    pwrColor: '#5eead4',
+    starColor: '#5eead4',
+    sparkleColor: '#ffffff',
+    trackBg: '#1b172e',
+    stat1: '#38bdf8',
+    stat2: '#f472b6',
+    stat3: '#34d399',
+    stat4: '#fbbf24',
+    prismStops: ['#38bdf8', '#34d399', '#fbbf24', '#f472b6', '#a855f7'],
+    border2Stops: ['#a855f7', '#ec4899', '#38bdf8'],
+    border4Stops: ['#38bdf8', '#a855f7', '#ec4899'],
+    border5Stops: ['#a855f7', '#38bdf8', '#34d399'],
+    cardAccents: [
+      { label: '#38bdf8', gradA: '#38bdf8', gradB: '#a855f7' },
+      { label: '#f472b6', gradA: '#ec4899', gradB: '#fbbf24' },
+      { label: '#34d399', gradA: '#34d399', gradB: '#38bdf8' },
+      { label: '#fbbf24', gradA: '#fbbf24', gradB: '#c084fc' },
+    ],
+    levelColors: ['#1b172c', '#4c2c7a', '#7c3aed', '#d946ef', '#22d3ee'],
+  };
+}
+
 function renderMiniGemIcon(seed: string, x: number, y: number, size: number, color: string): string {
   const h = hashSeed(seed || 'gem');
   const cell = size / 3;
@@ -100,6 +213,7 @@ function renderPortraitFallback(cx: number, cy: number, scale: number, initials:
  * 1. Holographic Collector Trading Card Hero SVG (holo-hero.svg)
  */
 export function generateHoloHeroSvg(config: MixtapeConfig): string {
+  const pal = getHoloPalette(config);
   const width = 860;
   const height = 384;
   const currentYear = new Date().getFullYear();
@@ -122,10 +236,10 @@ export function generateHoloHeroSvg(config: MixtapeConfig): string {
       return `
       <g transform="translate(54, ${y})">
         ${renderMiniGemIcon(g.name, 0, -10, 12, g.color)}
-        <text x="19" y="0" font-family="${SANS_STACK}" font-size="11.5" font-weight="700" fill="#e8e4f5">${escapeXml(
+        <text x="19" y="0" font-family="${SANS_STACK}" font-size="11.5" font-weight="700" fill="${pal.inkSecondary}">${escapeXml(
           truncate(g.name, 16)
         )}</text>
-        <text x="242" y="0" text-anchor="end" font-family="${MONO_STACK}" font-size="11" font-weight="700" fill="#5eead4">${
+        <text x="242" y="0" text-anchor="end" font-family="${MONO_STACK}" font-size="11" font-weight="700" fill="${pal.pwrColor}">${
           g.percent
         } PWR</text>
       </g>`;
@@ -174,15 +288,15 @@ export function generateHoloHeroSvg(config: MixtapeConfig): string {
   <defs>
     <style>${shimmerCss}</style>
     <linearGradient id="holoPrism" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#38bdf8" />
-      <stop offset="28%" stop-color="#34d399" />
-      <stop offset="56%" stop-color="#fbbf24" />
-      <stop offset="80%" stop-color="#f472b6" />
-      <stop offset="100%" stop-color="#a855f7" />
+      <stop offset="0%" stop-color="${pal.prismStops[0]}" />
+      <stop offset="28%" stop-color="${pal.prismStops[1]}" />
+      <stop offset="56%" stop-color="${pal.prismStops[2]}" />
+      <stop offset="80%" stop-color="${pal.prismStops[3]}" />
+      <stop offset="100%" stop-color="${pal.prismStops[4]}" />
     </linearGradient>
     <linearGradient id="holoBg" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#0d0b18" />
-      <stop offset="100%" stop-color="#090811" />
+      <stop offset="0%" stop-color="${pal.bgStart}" />
+      <stop offset="100%" stop-color="${pal.bgEnd}" />
     </linearGradient>
     <linearGradient id="holoArtBg" x1="0%" y1="0%" x2="100%" y2="100%">
       <stop offset="0%" stop-color="#d8e7f4" />
@@ -191,9 +305,9 @@ export function generateHoloHeroSvg(config: MixtapeConfig): string {
     </linearGradient>
     <linearGradient id="sheenGrad" x1="0%" y1="0%" x2="100%" y2="0%">
       <stop offset="0%" stop-color="#ffffff" stop-opacity="0" />
-      <stop offset="35%" stop-color="#38bdf8" stop-opacity="0.16" />
-      <stop offset="50%" stop-color="#ffffff" stop-opacity="0.42" />
-      <stop offset="65%" stop-color="#f472b6" stop-opacity="0.18" />
+      <stop offset="35%" stop-color="#38bdf8" stop-opacity="${pal.isPearl ? '0.12' : '0.16'}" />
+      <stop offset="50%" stop-color="#ffffff" stop-opacity="${pal.isPearl ? '0.55' : '0.42'}" />
+      <stop offset="65%" stop-color="#f472b6" stop-opacity="${pal.isPearl ? '0.12' : '0.18'}" />
       <stop offset="100%" stop-color="#ffffff" stop-opacity="0" />
     </linearGradient>
     <clipPath id="holoCardClip">
@@ -204,26 +318,26 @@ export function generateHoloHeroSvg(config: MixtapeConfig): string {
     </clipPath>
   </defs>
 
-  <!-- Outer Obsidian Canvas -->
-  <rect x="1.5" y="1.5" width="${width - 3}" height="${height - 3}" rx="12" fill="url(#holoBg)" stroke="#231d36" stroke-width="1.5" />
+  <!-- Outer Canvas -->
+  <rect x="1.5" y="1.5" width="${width - 3}" height="${height - 3}" rx="12" fill="url(#holoBg)" stroke="${pal.outerStroke}" stroke-width="1.5" />
 
   <!-- Subtle radial ambient glow behind collector card -->
-  <ellipse cx="175" cy="192" rx="160" ry="155" fill="#7c3aed" opacity="0.08" />
+  <ellipse cx="175" cy="192" rx="160" ry="155" fill="${pal.ambientGlow}" opacity="${pal.ambientOpacity}" />
 
   <!-- LEFT: Holographic Foil Collector Trading Card with subtle continuous to-and-fro motion -->
   <g transform="translate(175, 192)">
     <g class="holo-card-sway">
       <g id="trading-card" transform="translate(-175, -192)">
         <g clip-path="url(#holoCardClip)">
-          <rect x="34" y="22" width="282" height="340" fill="#131020" />
+          <rect x="34" y="22" width="282" height="340" fill="${pal.cardBg}" />
           <!-- Subtle holo top accent tint -->
-          <rect x="34" y="22" width="282" height="340" fill="url(#holoPrism)" opacity="0.07" />
+          <rect x="34" y="22" width="282" height="340" fill="url(#holoPrism)" opacity="${pal.isPearl ? '0.06' : '0.07'}" />
 
           <!-- Card Header: Name & Star Rating -->
-          <text x="52" y="48" font-family="${SANS_STACK}" font-size="16" font-weight="800" fill="#ffffff" letter-spacing="-0.2">${escapeXml(
+          <text x="52" y="48" font-family="${SANS_STACK}" font-size="16" font-weight="800" fill="${pal.inkPrimary}" letter-spacing="-0.2">${escapeXml(
             truncate(config.displayName, 18)
           )}</text>
-          <text x="298" y="48" text-anchor="end" font-family="${MONO_STACK}" font-size="11.5" font-weight="700" fill="#5eead4">★ ${
+          <text x="298" y="48" text-anchor="end" font-family="${MONO_STACK}" font-size="11.5" font-weight="700" fill="${pal.starColor}">★ ${
             config.totalStars
           }</text>
 
@@ -232,14 +346,14 @@ export function generateHoloHeroSvg(config: MixtapeConfig): string {
           <rect x="52" y="64" width="246" height="156" rx="8" fill="none" stroke="url(#holoPrism)" stroke-width="1.4" opacity="0.85" />
 
           <!-- Subtle Holo Sparkles on Portrait Corners -->
-          <text class="sparkle" x="62" y="82" font-size="11" fill="#ffffff" opacity="0.8">✦</text>
-          <text class="sparkle" x="282" y="210" font-size="10" fill="#ffffff" opacity="0.7">✦</text>
+          <text class="sparkle" x="62" y="82" font-size="11" fill="${pal.sparkleColor}" opacity="0.8">✦</text>
+          <text class="sparkle" x="282" y="210" font-size="10" fill="${pal.sparkleColor}" opacity="0.7">✦</text>
 
           <!-- Rarity & Repo Edition Line -->
-          <text x="54" y="240" font-family="${MONO_STACK}" font-size="8.5" font-weight="600" fill="#9a90b8" letter-spacing="0.9">${rarity}  ·  ${
+          <text x="54" y="240" font-family="${MONO_STACK}" font-size="8.5" font-weight="600" fill="${pal.inkMuted}" letter-spacing="0.9">${rarity}  ·  ${
             config.repoCount
           } REPOS  ·  SINCE ${sinceYear}</text>
-          <line x1="52" y1="248" x2="298" y2="248" stroke="#2c2445" stroke-width="1" />
+          <line x1="52" y1="248" x2="298" y2="248" stroke="${pal.divider}" stroke-width="1" />
 
           <!-- Top 3 Language Powers -->
           ${skillsSvg}
@@ -262,39 +376,39 @@ export function generateHoloHeroSvg(config: MixtapeConfig): string {
 
   <!-- RIGHT: Collector's Edition Stats Panel -->
   <g transform="translate(382, 56)">
-    <text x="0" y="12" font-family="${MONO_STACK}" font-size="10" font-weight="700" fill="#9a8ec0" letter-spacing="1.8">COLLECTOR&apos;S EDITION  ·  ${currentYear}</text>
+    <text x="0" y="12" font-family="${MONO_STACK}" font-size="10" font-weight="700" fill="${pal.inkMuted}" letter-spacing="1.8">COLLECTOR&apos;S EDITION  ·  ${currentYear}</text>
 
-    <text x="0" y="54" font-family="${SANS_STACK}" font-size="31" font-weight="800" fill="#ffffff" letter-spacing="-0.6">@${escapeXml(
+    <text x="0" y="54" font-family="${SANS_STACK}" font-size="31" font-weight="800" fill="${pal.inkPrimary}" letter-spacing="-0.6">@${escapeXml(
       truncate(config.username, 22)
     )}</text>
-    <text x="0" y="78" font-family="${SANS_STACK}" font-size="14" font-weight="500" fill="#8b82aa">${escapeXml(
+    <text x="0" y="78" font-family="${SANS_STACK}" font-size="14" font-weight="500" fill="${pal.inkMuted}">${escapeXml(
       truncate(topLang, 28)
     )}</text>
 
     <!-- Subtle iridescent divider -->
-    <line x1="0" y1="100" x2="430" y2="100" stroke="url(#holoPrism)" stroke-opacity="0.35" stroke-width="1.2" />
+    <line x1="0" y1="100" x2="430" y2="100" stroke="url(#holoPrism)" stroke-opacity="${pal.isPearl ? '0.45' : '0.35'}" stroke-width="1.2" />
 
     <!-- 2x2 Vibrant Collector Metric Grid -->
     <!-- Row 1 -->
     <g transform="translate(0, 148)">
-      <text x="0" y="0" font-family="${SANS_STACK}" font-size="32" font-weight="800" fill="#38bdf8">${config.totalStars.toLocaleString()}</text>
-      <text x="0" y="20" font-family="${MONO_STACK}" font-size="9.5" font-weight="600" fill="#7d749c" letter-spacing="1.2">STARS</text>
+      <text x="0" y="0" font-family="${SANS_STACK}" font-size="32" font-weight="800" fill="${pal.stat1}">${config.totalStars.toLocaleString()}</text>
+      <text x="0" y="20" font-family="${MONO_STACK}" font-size="9.5" font-weight="600" fill="${pal.inkSubtle}" letter-spacing="1.2">STARS</text>
 
-      <text x="215" y="0" font-family="${SANS_STACK}" font-size="32" font-weight="800" fill="#f472b6">${config.followers.toLocaleString()}</text>
-      <text x="215" y="20" font-family="${MONO_STACK}" font-size="9.5" font-weight="600" fill="#7d749c" letter-spacing="1.2">FOLLOWERS</text>
+      <text x="215" y="0" font-family="${SANS_STACK}" font-size="32" font-weight="800" fill="${pal.stat2}">${config.followers.toLocaleString()}</text>
+      <text x="215" y="20" font-family="${MONO_STACK}" font-size="9.5" font-weight="600" fill="${pal.inkSubtle}" letter-spacing="1.2">FOLLOWERS</text>
     </g>
 
     <!-- Row 2 -->
     <g transform="translate(0, 236)">
-      <text x="0" y="0" font-family="${SANS_STACK}" font-size="32" font-weight="800" fill="#34d399">${config.totalContributions.toLocaleString()}</text>
-      <text x="0" y="20" font-family="${MONO_STACK}" font-size="9.5" font-weight="600" fill="#7d749c" letter-spacing="1.2">CONTRIBUTIONS</text>
+      <text x="0" y="0" font-family="${SANS_STACK}" font-size="32" font-weight="800" fill="${pal.stat3}">${config.totalContributions.toLocaleString()}</text>
+      <text x="0" y="20" font-family="${MONO_STACK}" font-size="9.5" font-weight="600" fill="${pal.inkSubtle}" letter-spacing="1.2">CONTRIBUTIONS</text>
 
-      <text x="215" y="0" font-family="${SANS_STACK}" font-size="32" font-weight="800" fill="#fbbf24">${config.currentStreak}</text>
-      <text x="215" y="20" font-family="${MONO_STACK}" font-size="9.5" font-weight="600" fill="#7d749c" letter-spacing="1.2">DAY STREAK</text>
+      <text x="215" y="0" font-family="${SANS_STACK}" font-size="32" font-weight="800" fill="${pal.stat4}">${config.currentStreak}</text>
+      <text x="215" y="20" font-family="${MONO_STACK}" font-size="9.5" font-weight="600" fill="${pal.inkSubtle}" letter-spacing="1.2">DAY STREAK</text>
     </g>
   </g>
 
-  <text x="826" y="362" text-anchor="end" font-family="${MONO_STACK}" font-size="9.5" fill="#524a6e">holo-card</text>
+  <text x="826" y="362" text-anchor="end" font-family="${MONO_STACK}" font-size="9.5" fill="${pal.inkSubtle}">holo-card</text>
 </svg>`;
 }
 
@@ -302,6 +416,7 @@ export function generateHoloHeroSvg(config: MixtapeConfig): string {
  * 2. Collector Card Bio Header SVG (holo-profile.svg)
  */
 export function generateHoloProfileSvg(config: MixtapeConfig): string {
+  const pal = getHoloPalette(config);
   const width = 860;
   const height = 160;
 
@@ -335,29 +450,29 @@ export function generateHoloProfileSvg(config: MixtapeConfig): string {
   )} Collector Profile">
   <defs>
     <linearGradient id="holoBorder2" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#a855f7" />
-      <stop offset="50%" stop-color="#ec4899" />
-      <stop offset="100%" stop-color="#38bdf8" />
+      <stop offset="0%" stop-color="${pal.border2Stops[0]}" />
+      <stop offset="50%" stop-color="${pal.border2Stops[1]}" />
+      <stop offset="100%" stop-color="${pal.border2Stops[2]}" />
     </linearGradient>
     <clipPath id="holoProfAvatar">
       <rect x="742" y="38" width="84" height="84" rx="12" />
     </clipPath>
   </defs>
 
-  <rect x="1.5" y="1.5" width="${width - 3}" height="${height - 3}" rx="10" fill="#100e1c" stroke="url(#holoBorder2)" stroke-width="1.5" />
+  <rect x="1.5" y="1.5" width="${width - 3}" height="${height - 3}" rx="10" fill="${pal.cardSurface}" stroke="url(#holoBorder2)" stroke-width="1.5" />
 
-  <text x="28" y="34" font-family="${MONO_STACK}" font-size="9.5" font-weight="700" fill="#c084fc" letter-spacing="1.5">COLLECTOR CARD</text>
+  <text x="28" y="34" font-family="${MONO_STACK}" font-size="9.5" font-weight="700" fill="${pal.labelAccent}" letter-spacing="1.5">COLLECTOR CARD</text>
 
-  <text x="28" y="68" font-family="${SANS_STACK}" font-size="25" font-weight="800" fill="#ffffff" letter-spacing="-0.4">${escapeXml(
+  <text x="28" y="68" font-family="${SANS_STACK}" font-size="25" font-weight="800" fill="${pal.inkPrimary}" letter-spacing="-0.4">${escapeXml(
     truncate(config.displayName, 34)
   )}</text>
-  <text x="28" y="94" font-family="${SANS_STACK}" font-size="13.5" font-weight="400" fill="#a8a0c2">${escapeXml(
+  <text x="28" y="94" font-family="${SANS_STACK}" font-size="13.5" font-weight="400" fill="${pal.inkMuted}">${escapeXml(
     truncate(config.bio, 78)
   )}</text>
 
   <!-- Subtle metadata bar -->
-  <rect x="28" y="112" width="680" height="28" rx="6" fill="#171429" stroke="#2c2547" stroke-width="1" />
-  <text x="40" y="130" font-family="${MONO_STACK}" font-size="11" font-weight="500" fill="#9c93ba">${escapeXml(
+  <rect x="28" y="112" width="680" height="28" rx="6" fill="${pal.cardSurfaceAlt}" stroke="${pal.cardBorderSubtle}" stroke-width="1" />
+  <text x="40" y="130" font-family="${MONO_STACK}" font-size="11" font-weight="500" fill="${pal.inkMuted}">${escapeXml(
     truncate(metaLine, 84)
   )}</text>
 
@@ -371,6 +486,7 @@ export function generateHoloProfileSvg(config: MixtapeConfig): string {
  * 3. 2x2 Grid of Collector Repository Cards (holo-cards.svg)
  */
 export function generateHoloCardsSvg(config: MixtapeConfig): string {
+  const pal = getHoloPalette(config);
   const width = 860;
   const featured = config.tracks.slice(0, 4);
   const rows = Math.max(1, Math.ceil(featured.length / 2));
@@ -380,12 +496,7 @@ export function generateHoloCardsSvg(config: MixtapeConfig): string {
   const cardH = 136;
   const height = rows * cardH + (rows - 1) * gap + pad * 2;
 
-  const cardAccents = [
-    { label: '#38bdf8', gradA: '#38bdf8', gradB: '#a855f7' },
-    { label: '#f472b6', gradA: '#ec4899', gradB: '#fbbf24' },
-    { label: '#34d399', gradA: '#34d399', gradB: '#38bdf8' },
-    { label: '#fbbf24', gradA: '#fbbf24', gradB: '#c084fc' },
-  ];
+  const cardAccents = pal.cardAccents;
 
   const defsGrads = cardAccents
     .map(
@@ -408,7 +519,7 @@ export function generateHoloCardsSvg(config: MixtapeConfig): string {
 
       return `
       <g transform="translate(${x}, ${y})">
-        <rect x="0" y="0" width="${cardW}" height="${cardH}" rx="10" fill="#100e1c" stroke="url(#cardGrad${
+        <rect x="0" y="0" width="${cardW}" height="${cardH}" rx="10" fill="${pal.cardSurface}" stroke="url(#cardGrad${
           idx % 4
         })" stroke-width="1.5" />
 
@@ -419,29 +530,29 @@ export function generateHoloCardsSvg(config: MixtapeConfig): string {
           accent.label
         }" opacity="0.65">✦</text>
 
-        <text x="20" y="52" font-family="${SANS_STACK}" font-size="15.5" font-weight="800" fill="#ffffff">${escapeXml(
+        <text x="20" y="52" font-family="${SANS_STACK}" font-size="15.5" font-weight="800" fill="${pal.inkPrimary}">${escapeXml(
           truncate(track.name, 34)
         )}</text>
 
-        <text x="20" y="73" font-family="${SANS_STACK}" font-size="11.5" font-weight="400" fill="#9a92b6">${escapeXml(
+        <text x="20" y="73" font-family="${SANS_STACK}" font-size="11.5" font-weight="400" fill="${pal.inkMuted}">${escapeXml(
           line1
         )}</text>
         ${
           line2
-            ? `<text x="20" y="90" font-family="${SANS_STACK}" font-size="11.5" font-weight="400" fill="#9a92b6">${escapeXml(
+            ? `<text x="20" y="90" font-family="${SANS_STACK}" font-size="11.5" font-weight="400" fill="${pal.inkMuted}">${escapeXml(
                 line2
               )}</text>`
             : ''
         }
 
-        <line x1="20" y1="104" x2="${cardW - 20}" y2="104" stroke="#221c38" stroke-width="1" />
+        <line x1="20" y1="104" x2="${cardW - 20}" y2="104" stroke="${pal.divider}" stroke-width="1" />
 
-        <text x="20" y="122" font-family="${MONO_STACK}" font-size="10.5" font-weight="600" fill="#8b83a8">★ ${
+        <text x="20" y="122" font-family="${MONO_STACK}" font-size="10.5" font-weight="600" fill="${pal.inkSubtle}">★ ${
           track.stars
         }</text>
         <g transform="translate(76, 112)">
           ${renderMiniGemIcon(track.language, 0, 0, 11, track.languageColor)}
-          <text x="17" y="10" font-family="${MONO_STACK}" font-size="10.5" font-weight="600" fill="#c7c0e0">${escapeXml(
+          <text x="17" y="10" font-family="${MONO_STACK}" font-size="10.5" font-weight="600" fill="${pal.inkSecondary}">${escapeXml(
             truncate(track.language, 16)
           )}</text>
         </g>
@@ -461,6 +572,7 @@ export function generateHoloCardsSvg(config: MixtapeConfig): string {
  * 4. "POWERS" Language Breakdown Card SVG (holo-powers.svg)
  */
 export function generateHoloPowersSvg(config: MixtapeConfig): string {
+  const pal = getHoloPalette(config);
   const width = 860;
   const genres = config.genres.slice(0, 6);
   const rowH = 34;
@@ -497,16 +609,16 @@ export function generateHoloPowersSvg(config: MixtapeConfig): string {
       return `
       <g transform="translate(0, ${y})">
         ${renderMiniGemIcon(g.name, 28, 2, 13, g.color)}
-        <text x="50" y="13" font-family="${SANS_STACK}" font-size="13" font-weight="700" fill="#f1eefc">${escapeXml(
+        <text x="50" y="13" font-family="${SANS_STACK}" font-size="13" font-weight="700" fill="${pal.inkPrimary}">${escapeXml(
           truncate(g.name, 16)
         )}</text>
 
-        <rect x="${trackX}" y="3.5" width="${trackW}" height="10" rx="5" fill="#1b172e" />
+        <rect x="${trackX}" y="3.5" width="${trackW}" height="10" rx="5" fill="${pal.trackBg}" />
         <rect x="${trackX}" y="3.5" width="${fillW}" height="10" rx="5" fill="url(#pwrBar${
           idx % barGradients.length
         })" />
 
-        <text x="830" y="13" text-anchor="end" font-family="${MONO_STACK}" font-size="12" font-weight="700" fill="#d8d1f0">${
+        <text x="830" y="13" text-anchor="end" font-family="${MONO_STACK}" font-size="12" font-weight="700" fill="${pal.inkSecondary}">${
           g.percent
         }%</text>
       </g>`;
@@ -516,15 +628,15 @@ export function generateHoloPowersSvg(config: MixtapeConfig): string {
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img" aria-label="Powers Language Breakdown">
   <defs>
     <linearGradient id="holoBorder4" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#38bdf8" />
-      <stop offset="50%" stop-color="#a855f7" />
-      <stop offset="100%" stop-color="#ec4899" />
+      <stop offset="0%" stop-color="${pal.border4Stops[0]}" />
+      <stop offset="50%" stop-color="${pal.border4Stops[1]}" />
+      <stop offset="100%" stop-color="${pal.border4Stops[2]}" />
     </linearGradient>
     ${defsGrads}
   </defs>
 
-  <rect x="1.5" y="1.5" width="${width - 3}" height="${height - 3}" rx="10" fill="#100e1c" stroke="url(#holoBorder4)" stroke-width="1.5" />
-  <text x="28" y="32" font-family="${MONO_STACK}" font-size="9.5" font-weight="700" fill="#c084fc" letter-spacing="1.5">POWERS</text>
+  <rect x="1.5" y="1.5" width="${width - 3}" height="${height - 3}" rx="10" fill="${pal.cardSurface}" stroke="url(#holoBorder4)" stroke-width="1.5" />
+  <text x="28" y="32" font-family="${MONO_STACK}" font-size="9.5" font-weight="700" fill="${pal.labelAccent}" letter-spacing="1.5">POWERS</text>
 
   ${rowsSvg}
 </svg>`;
@@ -534,6 +646,7 @@ export function generateHoloPowersSvg(config: MixtapeConfig): string {
  * 5. "SEASON · 26 WEEKS" Holographic Heatmap & Streak Card SVG (holo-season.svg)
  */
 export function generateHoloSeasonSvg(config: MixtapeConfig): string {
+  const pal = getHoloPalette(config);
   const width = 860;
   const height = 210;
 
@@ -547,7 +660,7 @@ export function generateHoloSeasonSvg(config: MixtapeConfig): string {
   const startY = 54;
 
   // Deterministic 26x7 daily heatmap derived from weekly contribution intensities
-  const levelColors = ['#1b172c', '#4c2c7a', '#7c3aed', '#d946ef', '#22d3ee'];
+  const levelColors = pal.levelColors;
   const cells: string[] = [];
 
   for (let col = 0; col < 26; col++) {
@@ -596,14 +709,14 @@ export function generateHoloSeasonSvg(config: MixtapeConfig): string {
   <defs>
     <style>${animCss}</style>
     <linearGradient id="holoBorder5" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#a855f7" />
-      <stop offset="50%" stop-color="#38bdf8" />
-      <stop offset="100%" stop-color="#34d399" />
+      <stop offset="0%" stop-color="${pal.border5Stops[0]}" />
+      <stop offset="50%" stop-color="${pal.border5Stops[1]}" />
+      <stop offset="100%" stop-color="${pal.border5Stops[2]}" />
     </linearGradient>
   </defs>
 
-  <rect x="1.5" y="1.5" width="${width - 3}" height="${height - 3}" rx="10" fill="#100e1c" stroke="url(#holoBorder5)" stroke-width="1.5" />
-  <text x="28" y="32" font-family="${MONO_STACK}" font-size="9.5" font-weight="700" fill="#c084fc" letter-spacing="1.5">SEASON · 26 WEEKS</text>
+  <rect x="1.5" y="1.5" width="${width - 3}" height="${height - 3}" rx="10" fill="${pal.cardSurface}" stroke="url(#holoBorder5)" stroke-width="1.5" />
+  <text x="28" y="32" font-family="${MONO_STACK}" font-size="9.5" font-weight="700" fill="${pal.labelAccent}" letter-spacing="1.5">SEASON · 26 WEEKS</text>
 
   <!-- 26x7 Holographic Contribution Matrix -->
   <g id="holo-heatmap">
@@ -611,22 +724,22 @@ export function generateHoloSeasonSvg(config: MixtapeConfig): string {
   </g>
 
   <!-- Vertical divider -->
-  <line x1="478" y1="48" x2="478" y2="176" stroke="#241e3c" stroke-width="1" />
+  <line x1="478" y1="48" x2="478" y2="176" stroke="${pal.divider}" stroke-width="1" />
 
   <!-- Right Stacked Streak & Total Readouts -->
   <g transform="translate(516, 48)">
-    <text x="0" y="10" font-family="${MONO_STACK}" font-size="9.5" font-weight="600" fill="#8b82aa" letter-spacing="1.1">CURRENT STREAK</text>
-    <text x="0" y="34" font-family="${SANS_STACK}" font-size="22" font-weight="800" fill="#ffffff">${config.currentStreak} ${
+    <text x="0" y="10" font-family="${MONO_STACK}" font-size="9.5" font-weight="600" fill="${pal.inkMuted}" letter-spacing="1.1">CURRENT STREAK</text>
+    <text x="0" y="34" font-family="${SANS_STACK}" font-size="22" font-weight="800" fill="${pal.inkPrimary}">${config.currentStreak} ${
       config.currentStreak === 1 ? 'day' : 'days'
     }</text>
 
-    <text x="0" y="66" font-family="${MONO_STACK}" font-size="9.5" font-weight="600" fill="#8b82aa" letter-spacing="1.1">LONGEST STREAK</text>
-    <text x="0" y="90" font-family="${SANS_STACK}" font-size="22" font-weight="800" fill="#ffffff">${config.longestStreak} ${
+    <text x="0" y="66" font-family="${MONO_STACK}" font-size="9.5" font-weight="600" fill="${pal.inkMuted}" letter-spacing="1.1">LONGEST STREAK</text>
+    <text x="0" y="90" font-family="${SANS_STACK}" font-size="22" font-weight="800" fill="${pal.inkPrimary}">${config.longestStreak} ${
       config.longestStreak === 1 ? 'day' : 'days'
     }</text>
 
-    <text x="0" y="122" font-family="${MONO_STACK}" font-size="9.5" font-weight="600" fill="#8b82aa" letter-spacing="1.1">THIS YEAR</text>
-    <text x="0" y="146" font-family="${SANS_STACK}" font-size="22" font-weight="800" fill="#ffffff">${config.totalContributions.toLocaleString()}</text>
+    <text x="0" y="122" font-family="${MONO_STACK}" font-size="9.5" font-weight="600" fill="${pal.inkMuted}" letter-spacing="1.1">THIS YEAR</text>
+    <text x="0" y="146" font-family="${SANS_STACK}" font-size="22" font-weight="800" fill="${pal.inkPrimary}">${config.totalContributions.toLocaleString()}</text>
   </g>
 </svg>`;
 }

@@ -22,7 +22,22 @@ export type ReadmeTemplateId =
   | 'galaxy'
   | 'pixel'
   | 'signal'
-  | 'circuit';
+  | 'circuit'
+  | 'anime'
+  | 'valorant'
+  | 'gtavi'
+  | 'f1'
+  | 'classicos'
+  | 'vinyl'
+  | 'grimoire'
+  | 'broadsheet'
+  | 'apollo'
+  | 'chrono'
+  | 'ukiyoe'
+  | 'cad'
+  | 'botanical'
+  | 'cinema'
+  | 'aviation';
 
 export type CircuitStyleId = 'cyberpunk' | 'obsidian';
 
@@ -32,6 +47,97 @@ export interface CircuitStylePreset {
   description: string;
   swatches: [string, string, string, string];
 }
+
+export type AnimeStyleId = 'sakura-night' | 'manga-ink';
+
+export interface AnimeStylePreset {
+  id: AnimeStyleId;
+  label: string;
+  description: string;
+  swatches: [string, string, string, string];
+}
+
+export type ValorantStyleId = 'protocol-crimson' | 'radianite-light' | 'rank-edition';
+
+export type ValorantRankId =
+  | 'auto'
+  | 'iron'
+  | 'bronze'
+  | 'silver'
+  | 'gold'
+  | 'platinum'
+  | 'diamond'
+  | 'ascendant'
+  | 'immortal'
+  | 'radiant';
+
+export type ConcreteValorantRankId = Exclude<ValorantRankId, 'auto'>;
+
+export interface ValorantRankMeta {
+  id: ConcreteValorantRankId;
+  label: string;
+  title: string;
+  tier: string;
+  bg: string;
+  surface: string;
+  surfaceAlt: string;
+  border: string;
+  borderStrong: string;
+  gridLine: string;
+  watermark: string;
+  primary: string;
+  primaryDim: string;
+  secondary: string;
+  secondaryDim: string;
+  gold: string;
+  ink: string;
+  inkMuted: string;
+  inkSubtle: string;
+  barTrack: string;
+  heat: [string, string, string, string, string];
+}
+
+export interface ValorantStylePreset {
+  id: ValorantStyleId;
+  label: string;
+  description: string;
+  swatches: [string, string, string, string];
+}
+
+export type GtaViStyleId = 'vice-sunset' | 'leonida-night';
+
+export interface GtaViStylePreset {
+  id: GtaViStyleId;
+  label: string;
+  description: string;
+  swatches: [string, string, string, string];
+}
+
+export interface DualStylePreset<T extends string> {
+  id: T;
+  label: string;
+  description: string;
+  swatches: [string, string, string, string];
+}
+
+export type F1StyleId = 'carbon-telemetry' | 'heritage-racing';
+export type ClassicOsStyleId = 'mac-classic' | 'phosphor-crt';
+export type VinylStyleId = 'warm-walnut' | 'midnight-pressing';
+export type GrimoireStyleId = 'obsidian-slate' | 'parchment-ink';
+export type BroadsheetStyleId = 'archival-newsprint' | 'noir-edition';
+export type ApolloStyleId = 'flight-deck' | 'blueprint';
+export type HoloStyleId = 'prismatic-dark' | 'pearl-foil';
+export type MetroStyleId = 'night-transit' | 'daylight-map';
+export type SolarStyleId = 'deep-space' | 'observatory-chart';
+export type GalaxyStyleId = 'nebula-aurora' | 'solar-dust';
+export type PixelStyleId = 'midnight-room' | 'amber-crt';
+export type SignalStyleId = 'midnight-blueprint' | 'radar-emerald';
+export type ChronoStyleId = 'slate-steel' | 'ivory-dial';
+export type UkiyoeStyleId = 'washi-vermilion' | 'sumi-indigo';
+export type CadStyleId = 'prussian-blue' | 'graphite-vellum';
+export type BotanicalStyleId = 'archival-linen' | 'night-conservatory';
+export type CinemaStyleId = 'noir-silver' | 'warm-kodak';
+export type AviationStyleId = 'terminal-dark' | 'lounge-cream';
 
 export type ThemePresetId = 'classic' | 'chrome' | 'crimson' | 'studio-mono';
 
@@ -69,6 +175,9 @@ export interface MixtapeConfig {
   location: string;
   role: string;
   website: string;
+  linkedin: string;
+  twitter: string;
+  email: string;
   followers: number;
   repoCount: number;
   totalStars: number;
@@ -85,20 +194,71 @@ export interface MixtapeConfig {
   weeklyBars: number[];
   themeId: ThemePresetId;
   circuitStyleId: CircuitStyleId;
+  animeStyleId: AnimeStyleId;
+  valorantStyleId: ValorantStyleId;
+  valorantRankId: ValorantRankId;
+  valorantFontDataUri?: string;
+  valorantFontName?: string;
+  valorantFontScope?: 'display' | 'all';
+  gtaViStyleId: GtaViStyleId;
+  f1StyleId: F1StyleId;
+  classicOsStyleId: ClassicOsStyleId;
+  vinylStyleId: VinylStyleId;
+  grimoireStyleId: GrimoireStyleId;
+  broadsheetStyleId: BroadsheetStyleId;
+  apolloStyleId: ApolloStyleId;
+  holoStyleId: HoloStyleId;
+  metroStyleId: MetroStyleId;
+  solarStyleId: SolarStyleId;
+  galaxyStyleId: GalaxyStyleId;
+  pixelStyleId: PixelStyleId;
+  signalStyleId: SignalStyleId;
+  chronoStyleId: ChronoStyleId;
+  ukiyoeStyleId: UkiyoeStyleId;
+  cadStyleId: CadStyleId;
+  botanicalStyleId: BotanicalStyleId;
+  cinemaStyleId: CinemaStyleId;
+  aviationStyleId: AviationStyleId;
+  hiddenCards: Record<string, boolean>;
+  cardOrder: Partial<Record<ReadmeTemplateId, string[]>>;
+  lastUpdatedAt?: string;
+  workflow: WorkflowSettings;
   animateReels: boolean;
   animateSpine: boolean;
   showSpine: boolean;
 }
 
-export type WorkspaceView = 'preview' | 'markdown' | 'svgs';
+export type WorkflowSchedule = '6h' | '12h' | 'daily' | 'weekly';
 
-export type EditorTab = 'profile' | 'tracks' | 'genres' | 'activity' | 'style';
+export interface WorkflowSettings {
+  enabled: boolean;
+  schedule: WorkflowSchedule;
+  syncStats: boolean;
+  syncTracks: boolean;
+  syncLanguages: boolean;
+  syncCommits: boolean;
+  useGraphQL: boolean;
+  usePinnedRepos: boolean;
+  syncAvatar: boolean;
+  rotateThemes: boolean;
+  rotationPool: ReadmeTemplateId[];
+  branch: string;
+  commitMessage: string;
+  showLastUpdated: boolean;
+}
+
+export type WorkspaceView = 'preview' | 'markdown' | 'svgs' | 'workflow';
+
+export type EditorTab = 'profile' | 'tracks' | 'genres' | 'activity' | 'style' | 'presets';
 
 export type GeneratedSvgMap = Record<string, string>;
 
 export interface GeneratedLinkButtonsBundle {
   'link-github.svg': string;
   'link-website.svg': string;
+  'link-linkedin.svg': string;
+  'link-twitter.svg': string;
+  'link-email.svg': string;
 }
 
 export interface TemplateSvgFileMeta {

@@ -13,6 +13,7 @@ const NAV_ITEMS: ReadonlyArray<{ id: WorkspaceView; label: string }> = [
   { id: 'preview', label: 'Preview' },
   { id: 'markdown', label: 'Markdown' },
   { id: 'svgs', label: 'SVG Files' },
+  { id: 'workflow', label: 'Auto-Update' },
 ];
 
 export const StudioHeader: React.FC<StudioHeaderProps> = ({

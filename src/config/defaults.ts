@@ -30,6 +30,9 @@ export const DEFAULT_MIXTAPE_CONFIG: MixtapeConfig = {
   location: 'India',
   role: 'Student',
   website: 'https://github.com/rustyujjwal',
+  linkedin: '',
+  twitter: '',
+  email: '',
   followers: 1,
   repoCount: 9,
   totalStars: 0,
@@ -139,6 +142,49 @@ export const DEFAULT_MIXTAPE_CONFIG: MixtapeConfig = {
   ],
   themeId: 'classic',
   circuitStyleId: 'cyberpunk',
+  animeStyleId: 'sakura-night',
+  valorantStyleId: 'protocol-crimson',
+  valorantRankId: 'auto',
+  valorantFontDataUri: '',
+  valorantFontName: '',
+  valorantFontScope: 'display',
+  gtaViStyleId: 'vice-sunset',
+  f1StyleId: 'carbon-telemetry',
+  classicOsStyleId: 'mac-classic',
+  vinylStyleId: 'warm-walnut',
+  grimoireStyleId: 'obsidian-slate',
+  broadsheetStyleId: 'archival-newsprint',
+  apolloStyleId: 'flight-deck',
+  holoStyleId: 'prismatic-dark',
+  metroStyleId: 'night-transit',
+  solarStyleId: 'deep-space',
+  galaxyStyleId: 'nebula-aurora',
+  pixelStyleId: 'midnight-room',
+  signalStyleId: 'midnight-blueprint',
+  chronoStyleId: 'slate-steel',
+  ukiyoeStyleId: 'washi-vermilion',
+  cadStyleId: 'prussian-blue',
+  botanicalStyleId: 'archival-linen',
+  cinemaStyleId: 'noir-silver',
+  aviationStyleId: 'terminal-dark',
+  hiddenCards: {},
+  cardOrder: {},
+  workflow: {
+    enabled: true,
+    schedule: 'daily',
+    syncStats: true,
+    syncTracks: true,
+    syncLanguages: true,
+    syncCommits: true,
+    useGraphQL: true,
+    usePinnedRepos: true,
+    syncAvatar: true,
+    rotateThemes: false,
+    rotationPool: ['mixtape', 'valorant', 'circuit'],
+    branch: 'main',
+    commitMessage: 'chore(readme): refresh live GitHub stats & SVGs',
+    showLastUpdated: false,
+  },
   animateReels: true,
   animateSpine: true,
   showSpine: true,
@@ -153,6 +199,21 @@ const VALID_TEMPLATE_IDS: ReadonlySet<string> = new Set<ReadmeTemplateId>([
   'pixel',
   'signal',
   'circuit',
+  'anime',
+  'valorant',
+  'gtavi',
+  'f1',
+  'classicos',
+  'vinyl',
+  'grimoire',
+  'broadsheet',
+  'apollo',
+  'chrono',
+  'ukiyoe',
+  'cad',
+  'botanical',
+  'cinema',
+  'aviation',
 ]);
 
 function parseTemplateId(val: unknown): ReadmeTemplateId {
@@ -161,40 +222,407 @@ function parseTemplateId(val: unknown): ReadmeTemplateId {
     : 'mixtape';
 }
 
+export function sanitizeConfig(parsed: Partial<MixtapeConfig>): MixtapeConfig {
+  return {
+    ...DEFAULT_MIXTAPE_CONFIG,
+    ...parsed,
+    templateId: parseTemplateId(parsed.templateId),
+    linkedin: typeof parsed.linkedin === 'string' ? parsed.linkedin : '',
+    twitter: typeof parsed.twitter === 'string' ? parsed.twitter : '',
+    email: typeof parsed.email === 'string' ? parsed.email : '',
+    hiddenCards:
+      parsed.hiddenCards && typeof parsed.hiddenCards === 'object' && !Array.isArray(parsed.hiddenCards)
+        ? Object.fromEntries(
+            Object.entries(parsed.hiddenCards).filter(([, v]) => v === true)
+          )
+        : {},
+    cardOrder:
+      parsed.cardOrder && typeof parsed.cardOrder === 'object' && !Array.isArray(parsed.cardOrder)
+        ? Object.fromEntries(
+            Object.entries(parsed.cardOrder)
+              .filter(([k, v]) => VALID_TEMPLATE_IDS.has(k) && Array.isArray(v))
+              .map(([k, v]) => [
+                k,
+                (v as unknown[]).filter((item): item is string => typeof item === 'string'),
+              ])
+          )
+        : {},
+    lastUpdatedAt:
+      typeof parsed.lastUpdatedAt === 'string' && parsed.lastUpdatedAt.trim()
+        ? parsed.lastUpdatedAt.trim()
+        : undefined,
+    workflow: {
+      enabled:
+        typeof parsed.workflow?.enabled === 'boolean'
+          ? parsed.workflow.enabled
+          : DEFAULT_MIXTAPE_CONFIG.workflow.enabled,
+      schedule:
+        parsed.workflow?.schedule === '6h' ||
+        parsed.workflow?.schedule === '12h' ||
+        parsed.workflow?.schedule === 'daily' ||
+        parsed.workflow?.schedule === 'weekly'
+          ? parsed.workflow.schedule
+          : DEFAULT_MIXTAPE_CONFIG.workflow.schedule,
+      syncStats:
+        typeof parsed.workflow?.syncStats === 'boolean'
+          ? parsed.workflow.syncStats
+          : DEFAULT_MIXTAPE_CONFIG.workflow.syncStats,
+      syncTracks:
+        typeof parsed.workflow?.syncTracks === 'boolean'
+          ? parsed.workflow.syncTracks
+          : DEFAULT_MIXTAPE_CONFIG.workflow.syncTracks,
+      syncLanguages:
+        typeof parsed.workflow?.syncLanguages === 'boolean'
+          ? parsed.workflow.syncLanguages
+          : DEFAULT_MIXTAPE_CONFIG.workflow.syncLanguages,
+      syncCommits:
+        typeof parsed.workflow?.syncCommits === 'boolean'
+          ? parsed.workflow.syncCommits
+          : DEFAULT_MIXTAPE_CONFIG.workflow.syncCommits,
+      useGraphQL:
+        typeof parsed.workflow?.useGraphQL === 'boolean'
+          ? parsed.workflow.useGraphQL
+          : DEFAULT_MIXTAPE_CONFIG.workflow.useGraphQL,
+      usePinnedRepos:
+        typeof parsed.workflow?.usePinnedRepos === 'boolean'
+          ? parsed.workflow.usePinnedRepos
+          : DEFAULT_MIXTAPE_CONFIG.workflow.usePinnedRepos,
+      syncAvatar:
+        typeof parsed.workflow?.syncAvatar === 'boolean'
+          ? parsed.workflow.syncAvatar
+          : DEFAULT_MIXTAPE_CONFIG.workflow.syncAvatar,
+      rotateThemes:
+        typeof parsed.workflow?.rotateThemes === 'boolean'
+          ? parsed.workflow.rotateThemes
+          : DEFAULT_MIXTAPE_CONFIG.workflow.rotateThemes,
+      rotationPool: Array.isArray(parsed.workflow?.rotationPool)
+        ? Array.from(
+            new Set(
+              parsed.workflow.rotationPool.filter(
+                (id): id is ReadmeTemplateId =>
+                  typeof id === 'string' && VALID_TEMPLATE_IDS.has(id)
+              )
+            )
+          )
+        : DEFAULT_MIXTAPE_CONFIG.workflow.rotationPool,
+      branch:
+        typeof parsed.workflow?.branch === 'string' && parsed.workflow.branch.trim()
+          ? parsed.workflow.branch.trim().replace(/[^a-zA-Z0-9._/-]/g, '') || 'main'
+          : DEFAULT_MIXTAPE_CONFIG.workflow.branch,
+      commitMessage:
+        typeof parsed.workflow?.commitMessage === 'string' && parsed.workflow.commitMessage.trim()
+          ? parsed.workflow.commitMessage.replace(/[\r\n]+/g, ' ').trim().slice(0, 120)
+          : DEFAULT_MIXTAPE_CONFIG.workflow.commitMessage,
+      showLastUpdated:
+        typeof parsed.workflow?.showLastUpdated === 'boolean'
+          ? parsed.workflow.showLastUpdated
+          : DEFAULT_MIXTAPE_CONFIG.workflow.showLastUpdated,
+    },
+    tracks:
+      Array.isArray(parsed.tracks) && parsed.tracks.length > 0
+        ? parsed.tracks
+        : DEFAULT_MIXTAPE_CONFIG.tracks,
+    genres:
+      Array.isArray(parsed.genres) && parsed.genres.length > 0
+        ? parsed.genres
+        : DEFAULT_MIXTAPE_CONFIG.genres,
+    weeklyBars:
+      Array.isArray(parsed.weeklyBars) && parsed.weeklyBars.length === 52
+        ? parsed.weeklyBars
+        : DEFAULT_MIXTAPE_CONFIG.weeklyBars,
+    recentCommits:
+      Array.isArray(parsed.recentCommits) && parsed.recentCommits.length > 0
+        ? parsed.recentCommits
+        : DEFAULT_MIXTAPE_CONFIG.recentCommits,
+    pullRequests:
+      typeof parsed.pullRequests === 'number'
+        ? parsed.pullRequests
+        : DEFAULT_MIXTAPE_CONFIG.pullRequests,
+    circuitStyleId:
+      parsed.circuitStyleId === 'obsidian' || parsed.circuitStyleId === 'cyberpunk'
+        ? parsed.circuitStyleId
+        : DEFAULT_MIXTAPE_CONFIG.circuitStyleId,
+    animeStyleId:
+      parsed.animeStyleId === 'sakura-night' || parsed.animeStyleId === 'manga-ink'
+        ? parsed.animeStyleId
+        : DEFAULT_MIXTAPE_CONFIG.animeStyleId,
+    valorantStyleId:
+      parsed.valorantStyleId === 'protocol-crimson' ||
+      parsed.valorantStyleId === 'radianite-light' ||
+      parsed.valorantStyleId === 'rank-edition'
+        ? parsed.valorantStyleId
+        : DEFAULT_MIXTAPE_CONFIG.valorantStyleId,
+    valorantRankId:
+      parsed.valorantRankId === 'auto' ||
+      parsed.valorantRankId === 'iron' ||
+      parsed.valorantRankId === 'bronze' ||
+      parsed.valorantRankId === 'silver' ||
+      parsed.valorantRankId === 'gold' ||
+      parsed.valorantRankId === 'platinum' ||
+      parsed.valorantRankId === 'diamond' ||
+      parsed.valorantRankId === 'ascendant' ||
+      parsed.valorantRankId === 'immortal' ||
+      parsed.valorantRankId === 'radiant'
+        ? parsed.valorantRankId
+        : DEFAULT_MIXTAPE_CONFIG.valorantRankId,
+    valorantFontDataUri:
+      typeof parsed.valorantFontDataUri === 'string' &&
+      /^data:(?:font\/[a-z0-9.+-]+|application\/(?:x-font-[a-z0-9.+-]+|font-[a-z0-9.+-]+|octet-stream));base64,[A-Za-z0-9+/=]+$/i.test(
+        parsed.valorantFontDataUri.trim()
+      )
+        ? parsed.valorantFontDataUri.trim()
+        : '',
+    valorantFontName:
+      typeof parsed.valorantFontName === 'string'
+        ? parsed.valorantFontName.replace(/[\r\n<>"]/g, '').trim().slice(0, 80)
+        : '',
+    valorantFontScope: parsed.valorantFontScope === 'all' ? 'all' : 'display',
+    gtaViStyleId:
+      parsed.gtaViStyleId === 'vice-sunset' || parsed.gtaViStyleId === 'leonida-night'
+        ? parsed.gtaViStyleId
+        : DEFAULT_MIXTAPE_CONFIG.gtaViStyleId,
+    f1StyleId:
+      parsed.f1StyleId === 'carbon-telemetry' || parsed.f1StyleId === 'heritage-racing'
+        ? parsed.f1StyleId
+        : DEFAULT_MIXTAPE_CONFIG.f1StyleId,
+    classicOsStyleId:
+      parsed.classicOsStyleId === 'mac-classic' || parsed.classicOsStyleId === 'phosphor-crt'
+        ? parsed.classicOsStyleId
+        : DEFAULT_MIXTAPE_CONFIG.classicOsStyleId,
+    vinylStyleId:
+      parsed.vinylStyleId === 'warm-walnut' || parsed.vinylStyleId === 'midnight-pressing'
+        ? parsed.vinylStyleId
+        : DEFAULT_MIXTAPE_CONFIG.vinylStyleId,
+    grimoireStyleId:
+      parsed.grimoireStyleId === 'obsidian-slate' || parsed.grimoireStyleId === 'parchment-ink'
+        ? parsed.grimoireStyleId
+        : DEFAULT_MIXTAPE_CONFIG.grimoireStyleId,
+    broadsheetStyleId:
+      parsed.broadsheetStyleId === 'archival-newsprint' ||
+      parsed.broadsheetStyleId === 'noir-edition'
+        ? parsed.broadsheetStyleId
+        : DEFAULT_MIXTAPE_CONFIG.broadsheetStyleId,
+    apolloStyleId:
+      parsed.apolloStyleId === 'flight-deck' || parsed.apolloStyleId === 'blueprint'
+        ? parsed.apolloStyleId
+        : DEFAULT_MIXTAPE_CONFIG.apolloStyleId,
+    holoStyleId:
+      parsed.holoStyleId === 'prismatic-dark' || parsed.holoStyleId === 'pearl-foil'
+        ? parsed.holoStyleId
+        : DEFAULT_MIXTAPE_CONFIG.holoStyleId,
+    metroStyleId:
+      parsed.metroStyleId === 'night-transit' || parsed.metroStyleId === 'daylight-map'
+        ? parsed.metroStyleId
+        : DEFAULT_MIXTAPE_CONFIG.metroStyleId,
+    solarStyleId:
+      parsed.solarStyleId === 'deep-space' || parsed.solarStyleId === 'observatory-chart'
+        ? parsed.solarStyleId
+        : DEFAULT_MIXTAPE_CONFIG.solarStyleId,
+    galaxyStyleId:
+      parsed.galaxyStyleId === 'nebula-aurora' || parsed.galaxyStyleId === 'solar-dust'
+        ? parsed.galaxyStyleId
+        : DEFAULT_MIXTAPE_CONFIG.galaxyStyleId,
+    pixelStyleId:
+      parsed.pixelStyleId === 'midnight-room' || parsed.pixelStyleId === 'amber-crt'
+        ? parsed.pixelStyleId
+        : DEFAULT_MIXTAPE_CONFIG.pixelStyleId,
+    signalStyleId:
+      parsed.signalStyleId === 'midnight-blueprint' || parsed.signalStyleId === 'radar-emerald'
+        ? parsed.signalStyleId
+        : DEFAULT_MIXTAPE_CONFIG.signalStyleId,
+    chronoStyleId:
+      parsed.chronoStyleId === 'slate-steel' || parsed.chronoStyleId === 'ivory-dial'
+        ? parsed.chronoStyleId
+        : DEFAULT_MIXTAPE_CONFIG.chronoStyleId,
+    ukiyoeStyleId:
+      parsed.ukiyoeStyleId === 'washi-vermilion' || parsed.ukiyoeStyleId === 'sumi-indigo'
+        ? parsed.ukiyoeStyleId
+        : DEFAULT_MIXTAPE_CONFIG.ukiyoeStyleId,
+    cadStyleId:
+      parsed.cadStyleId === 'prussian-blue' || parsed.cadStyleId === 'graphite-vellum'
+        ? parsed.cadStyleId
+        : DEFAULT_MIXTAPE_CONFIG.cadStyleId,
+    botanicalStyleId:
+      parsed.botanicalStyleId === 'archival-linen' || parsed.botanicalStyleId === 'night-conservatory'
+        ? parsed.botanicalStyleId
+        : DEFAULT_MIXTAPE_CONFIG.botanicalStyleId,
+    cinemaStyleId:
+      parsed.cinemaStyleId === 'noir-silver' || parsed.cinemaStyleId === 'warm-kodak'
+        ? parsed.cinemaStyleId
+        : DEFAULT_MIXTAPE_CONFIG.cinemaStyleId,
+    aviationStyleId:
+      parsed.aviationStyleId === 'terminal-dark' || parsed.aviationStyleId === 'lounge-cream'
+        ? parsed.aviationStyleId
+        : DEFAULT_MIXTAPE_CONFIG.aviationStyleId,
+  };
+}
+
+export function encodeConfigToShareUrl(config: MixtapeConfig): string {
+  const {
+    avatarDataUri: _omitAvatar,
+    valorantFontDataUri: _omitFont,
+    ...shareable
+  } = config;
+  const json = JSON.stringify(shareable);
+  const bytes = new TextEncoder().encode(json);
+  let binary = '';
+  bytes.forEach((b) => {
+    binary += String.fromCharCode(b);
+  });
+  const base64Url = btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  const base = `${window.location.origin}${window.location.pathname}`;
+  return `${base}#preset=${base64Url}`;
+}
+
+export function decodeConfigFromHash(hash: string): MixtapeConfig | null {
+  try {
+    const match = hash.match(/preset=([A-Za-z0-9_-]+)/);
+    if (!match) return null;
+    const base64 = match[1].replace(/-/g, '+').replace(/_/g, '/');
+    const padded = base64 + '='.repeat((4 - (base64.length % 4)) % 4);
+    const binary = atob(padded);
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i++) {
+      bytes[i] = binary.charCodeAt(i);
+    }
+    const json = new TextDecoder().decode(bytes);
+    const parsed = JSON.parse(json) as Partial<MixtapeConfig>;
+    return sanitizeConfig(parsed);
+  } catch {
+    return null;
+  }
+}
+
+export function isCardVisible(config: MixtapeConfig, filename: string): boolean {
+  if (config.templateId === 'mixtape' && filename === 'spine.svg' && !config.showSpine) {
+    return false;
+  }
+  return !config.hiddenCards?.[filename];
+}
+
+export function getOrderedCardFilenames(
+  config: MixtapeConfig,
+  defaultOrder: string[]
+): string[] {
+  const custom = config.cardOrder?.[config.templateId];
+  if (!Array.isArray(custom) || custom.length === 0) {
+    return defaultOrder;
+  }
+  const validSet = new Set(defaultOrder);
+  const seen = new Set<string>();
+  const ordered: string[] = [];
+  for (const filename of custom) {
+    if (validSet.has(filename) && !seen.has(filename)) {
+      ordered.push(filename);
+      seen.add(filename);
+    }
+  }
+  for (const filename of defaultOrder) {
+    if (!seen.has(filename)) {
+      ordered.push(filename);
+    }
+  }
+  return ordered;
+}
+
+export function formatLastUpdatedLabel(config: MixtapeConfig): string {
+  const parsed = config.lastUpdatedAt ? new Date(config.lastUpdatedAt) : new Date();
+  const date = Number.isNaN(parsed.getTime()) ? new Date() : parsed;
+  const isoDate = date.toISOString().slice(0, 10);
+  const isoTime = date.toISOString().slice(11, 16);
+  return `${isoDate} ${isoTime} UTC`;
+}
+
+export function formatSocialLinks(config: MixtapeConfig): {
+  kind: 'github' | 'website' | 'linkedin' | 'twitter' | 'email';
+  filename:
+    | 'link-github.svg'
+    | 'link-website.svg'
+    | 'link-linkedin.svg'
+    | 'link-twitter.svg'
+    | 'link-email.svg';
+  label: string;
+  href: string;
+}[] {
+  const username = config.username.trim() || 'username';
+  const links: {
+    kind: 'github' | 'website' | 'linkedin' | 'twitter' | 'email';
+    filename:
+      | 'link-github.svg'
+      | 'link-website.svg'
+      | 'link-linkedin.svg'
+      | 'link-twitter.svg'
+      | 'link-email.svg';
+    label: string;
+    href: string;
+  }[] = [
+    {
+      kind: 'github',
+      filename: 'link-github.svg',
+      label: 'GitHub',
+      href: `https://github.com/${username}`,
+    },
+  ];
+
+  const website = config.website.trim();
+  if (website) {
+    links.push({
+      kind: 'website',
+      filename: 'link-website.svg',
+      label: 'Website',
+      href: /^https?:\/\//i.test(website) ? website : `https://${website}`,
+    });
+  }
+
+  const linkedin = config.linkedin.trim();
+  if (linkedin) {
+    const href = /^https?:\/\//i.test(linkedin)
+      ? linkedin
+      : `https://linkedin.com/in/${linkedin.replace(/^@/, '').replace(/^in\//, '')}`;
+    links.push({
+      kind: 'linkedin',
+      filename: 'link-linkedin.svg',
+      label: 'LinkedIn',
+      href,
+    });
+  }
+
+  const twitter = config.twitter.trim();
+  if (twitter) {
+    const href = /^https?:\/\//i.test(twitter)
+      ? twitter
+      : `https://x.com/${twitter.replace(/^@/, '')}`;
+    links.push({
+      kind: 'twitter',
+      filename: 'link-twitter.svg',
+      label: 'X / Twitter',
+      href,
+    });
+  }
+
+  const email = config.email.trim();
+  if (email) {
+    links.push({
+      kind: 'email',
+      filename: 'link-email.svg',
+      label: 'Email',
+      href: email.startsWith('mailto:') ? email : `mailto:${email}`,
+    });
+  }
+
+  return links;
+}
+
 export function loadInitialConfig(): MixtapeConfig {
   try {
+    if (typeof window !== 'undefined' && window.location.hash.includes('preset=')) {
+      const fromHash = decodeConfigFromHash(window.location.hash);
+      if (fromHash) return fromHash;
+    }
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return DEFAULT_MIXTAPE_CONFIG;
     const parsed = JSON.parse(raw) as Partial<MixtapeConfig>;
-    return {
-      ...DEFAULT_MIXTAPE_CONFIG,
-      ...parsed,
-      templateId: parseTemplateId(parsed.templateId),
-      tracks:
-        Array.isArray(parsed.tracks) && parsed.tracks.length > 0
-          ? parsed.tracks
-          : DEFAULT_MIXTAPE_CONFIG.tracks,
-      genres:
-        Array.isArray(parsed.genres) && parsed.genres.length > 0
-          ? parsed.genres
-          : DEFAULT_MIXTAPE_CONFIG.genres,
-      weeklyBars:
-        Array.isArray(parsed.weeklyBars) && parsed.weeklyBars.length === 52
-          ? parsed.weeklyBars
-          : DEFAULT_MIXTAPE_CONFIG.weeklyBars,
-      recentCommits:
-        Array.isArray(parsed.recentCommits) && parsed.recentCommits.length > 0
-          ? parsed.recentCommits
-          : DEFAULT_MIXTAPE_CONFIG.recentCommits,
-      pullRequests:
-        typeof parsed.pullRequests === 'number'
-          ? parsed.pullRequests
-          : DEFAULT_MIXTAPE_CONFIG.pullRequests,
-      circuitStyleId:
-        parsed.circuitStyleId === 'obsidian' || parsed.circuitStyleId === 'cyberpunk'
-          ? parsed.circuitStyleId
-          : DEFAULT_MIXTAPE_CONFIG.circuitStyleId,
-    };
+    return sanitizeConfig(parsed);
   } catch {
     return DEFAULT_MIXTAPE_CONFIG;
   }

@@ -1,8 +1,15 @@
 import JSZip from 'jszip';
+import { formatSocialLinks, isCardVisible } from '../config/defaults';
 import { TEMPLATE_REGISTRY } from '../config/templates';
 import { generateActiveTemplateSvgs, generateThemeLinkButtons } from '../templates';
 import { MixtapeConfig } from '../types/studio';
 import { generateReadmeMarkdown } from './markdown';
+import {
+  generateStudioConfigJson,
+  generateWorkflowYaml,
+  getWorkflowScheduleOption,
+  getWorkflowUpdaterScript,
+} from './workflow';
 
 function triggerDownload(blob: Blob, filename: string): void {
   const url = URL.createObjectURL(blob);
@@ -28,7 +35,7 @@ export async function downloadTemplateZip(config: MixtapeConfig): Promise<void> 
   if (folder) {
     const svgs = generateActiveTemplateSvgs(config);
     Object.entries(svgs).forEach(([filename, content]) => {
-      if (config.templateId === 'mixtape' && filename === 'spine.svg' && !config.showSpine) {
+      if (!isCardVisible(config, filename)) {
         return;
       }
       folder.file(filename, content);
@@ -36,16 +43,52 @@ export async function downloadTemplateZip(config: MixtapeConfig): Promise<void> 
     });
 
     const linkButtons = generateThemeLinkButtons(config);
-    folder.file('link-github.svg', linkButtons['link-github.svg']);
-    fileList.push(`${template.folder}/link-github.svg`);
+    formatSocialLinks(config).forEach((link) => {
+      const svg = linkButtons[link.filename];
+      if (!svg) return;
+      folder.file(link.filename, svg);
+      fileList.push(`${template.folder}/${link.filename}`);
+    });
+  }
 
-    if (config.website.trim()) {
-      folder.file('link-website.svg', linkButtons['link-website.svg']);
-      fileList.push(`${template.folder}/link-website.svg`);
-    }
+  const includeWorkflow = config.workflow?.enabled !== false;
+  if (includeWorkflow) {
+    zip.file('.github/workflows/update-readme.yml', generateWorkflowYaml(config));
+    zip.file('studio-config.json', generateStudioConfigJson(config));
+    zip.file('scripts/update-readme.mjs', getWorkflowUpdaterScript());
+    fileList.push(
+      '.github/workflows/update-readme.yml',
+      'studio-config.json',
+      'scripts/update-readme.mjs'
+    );
   }
 
   const username = config.username || 'your-username';
+  const schedule = getWorkflowScheduleOption(config.workflow?.schedule ?? 'daily');
+  const branch = config.workflow?.branch || 'main';
+  const rotationNote =
+    config.workflow?.rotateThemes && (config.workflow?.rotationPool?.length ?? 0) >= 2
+      ? `\n   - Theme auto-rotation is enabled across: ${config.workflow.rotationPool
+          .map((id) => TEMPLATE_REGISTRY[id]?.label || id)
+          .join(' -> ')}.`
+      : '';
+  const autoUpdateSection = includeWorkflow
+    ? `
+4. Automatic GitHub Actions Updates (Included!):
+   - Your bundle includes a zero-dependency Node 20 workflow scheduled to run:
+     ${schedule.label} (${schedule.cron} UTC) targeting branch "${branch}".${rotationNote}
+   - In your repository on GitHub, go to:
+     Settings -> Actions -> General -> Workflow permissions
+     and make sure "Read and write permissions" is enabled (the workflow also requests contents: write).
+   - Optional: To include private contributions via GraphQL, add a repository secret named
+     GH_STATS_TOKEN (Personal Access Token with read:user scope). Otherwise, the built-in
+     GITHUB_TOKEN works automatically with zero extra setup.
+   - To test immediately, open the Actions tab -> "Update Profile README" -> "Run workflow".
+   - Want to tweak your theme, card order, tracks, or sync options later? Import studio-config.json
+     back into Mixtape Studio (Presets or Auto-Update tab) and re-export anytime.
+`
+    : '';
+
   const instructions = `${template.setupTitle} GITHUB PROFILE README — QUICK SETUP
 ============================================
 
@@ -53,11 +96,12 @@ export async function downloadTemplateZip(config: MixtapeConfig): Promise<void> 
    https://github.com/${username}/${username}
    (Make sure the repository name matches your GitHub username exactly and is Public.)
 
-2. Upload the contents of this archive to the root of that repository:
+2. Upload the contents of this archive to the root of that repository
+   (be sure to include hidden folders like .github/ when copying):
 ${fileList.map((f) => `   - ${f}`).join('\n')}
 
 3. Commit & push. Visit https://github.com/${username} to see your animated README live!
-`;
+${autoUpdateSection}`;
 
   zip.file('SETUP.txt', instructions);
 
@@ -69,3 +113,13 @@ export function downloadSingleSvg(filename: string, svgContent: string): void {
   const blob = new Blob([svgContent], { type: 'image/svg+xml;charset=utf-8' });
   triggerDownload(blob, filename);
 }
+
+export function downloadTextFile(
+  filename: string,
+  content: string,
+  mimeType = 'text/plain;charset=utf-8'
+): void {
+  const blob = new Blob([content], { type: mimeType });
+  triggerDownload(blob, filename);
+}
+
