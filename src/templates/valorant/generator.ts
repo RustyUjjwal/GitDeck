@@ -1,5 +1,10 @@
 import { resolveValorantRank } from '../../config/presets';
 import { MixtapeConfig, TrackItem, ValorantRankMeta } from '../../types/studio';
+import {
+  buildCustomFontFaceCss,
+  CUSTOM_FONT_FAMILY,
+  resolveActiveCustomFont,
+} from '../shared/customFont';
 
 const DISPLAY_STACK =
   "'Barlow Condensed', 'DIN Condensed', 'Arial Narrow', 'Impact', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
@@ -8,42 +13,22 @@ const SANS_STACK =
 const MONO_STACK =
   "'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace";
 
-const VALORANT_CUSTOM_FONT_FAMILY = 'ValorantCustom';
-
 export function buildValorantFontFaceCss(config: MixtapeConfig): string {
-  const uri = config.valorantFontDataUri?.trim();
-  if (!uri) return '';
-  const name = (config.valorantFontName || '').toLowerCase();
-  let format = 'truetype';
-  if (name.endsWith('.woff2') || uri.startsWith('data:font/woff2')) {
-    format = 'woff2';
-  } else if (name.endsWith('.woff') || uri.startsWith('data:font/woff')) {
-    format = 'woff';
-  } else if (
-    name.endsWith('.otf') ||
-    uri.startsWith('data:font/otf') ||
-    uri.includes('opentype')
-  ) {
-    format = 'opentype';
-  }
-  return `
-    @font-face {
-      font-family: '${VALORANT_CUSTOM_FONT_FAMILY}';
-      src: url("${uri}") format("${format}");
-      font-weight: 100 900;
-      font-style: normal;
-    }`;
+  const resolved = resolveActiveCustomFont(config);
+  return buildCustomFontFaceCss(resolved?.font, CUSTOM_FONT_FAMILY);
 }
 
 function getValorantTypography(config: MixtapeConfig) {
-  const fontFaceCss = buildValorantFontFaceCss(config);
+  const resolved = resolveActiveCustomFont(config);
+  const fontFaceCss = buildCustomFontFaceCss(resolved?.font, CUSTOM_FONT_FAMILY);
   const hasFont = Boolean(fontFaceCss);
-  const applyAll = hasFont && config.valorantFontScope === 'all';
+  const scope = resolved?.font.scope ?? 'display';
+  const applyAll = hasFont && (scope === 'all' || scope === 'full');
   return {
     hasFont,
-    display: hasFont ? `'${VALORANT_CUSTOM_FONT_FAMILY}', ${DISPLAY_STACK}` : DISPLAY_STACK,
-    headerTitle: applyAll ? `'${VALORANT_CUSTOM_FONT_FAMILY}', ${MONO_STACK}` : MONO_STACK,
-    label: applyAll ? `'${VALORANT_CUSTOM_FONT_FAMILY}', ${SANS_STACK}` : SANS_STACK,
+    display: hasFont ? `'${CUSTOM_FONT_FAMILY}', ${DISPLAY_STACK}` : DISPLAY_STACK,
+    headerTitle: applyAll ? `'${CUSTOM_FONT_FAMILY}', ${MONO_STACK}` : MONO_STACK,
+    label: applyAll ? `'${CUSTOM_FONT_FAMILY}', ${SANS_STACK}` : SANS_STACK,
     sans: SANS_STACK,
     mono: MONO_STACK,
     styleBlock(extraCss = ''): string {

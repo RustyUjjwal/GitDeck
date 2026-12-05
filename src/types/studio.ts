@@ -166,6 +166,14 @@ export interface ThemePalette {
   eqBarPeak: string;
 }
 
+export type CustomFontScope = 'display' | 'all' | 'full';
+
+export interface CustomFontConfig {
+  dataUri: string;
+  name: string;
+  scope: CustomFontScope;
+}
+
 export interface MixtapeConfig {
   templateId: ReadmeTemplateId;
   username: string;
@@ -199,7 +207,8 @@ export interface MixtapeConfig {
   valorantRankId: ValorantRankId;
   valorantFontDataUri?: string;
   valorantFontName?: string;
-  valorantFontScope?: 'display' | 'all';
+  valorantFontScope?: CustomFontScope;
+  customFonts?: Partial<Record<ReadmeTemplateId | 'global', CustomFontConfig>>;
   gtaViStyleId: GtaViStyleId;
   f1StyleId: F1StyleId;
   classicOsStyleId: ClassicOsStyleId;

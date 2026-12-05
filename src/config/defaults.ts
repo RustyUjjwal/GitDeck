@@ -1,4 +1,9 @@
-import { MixtapeConfig, ReadmeTemplateId } from '../types/studio';
+import {
+  CustomFontConfig,
+  CustomFontScope,
+  MixtapeConfig,
+  ReadmeTemplateId,
+} from '../types/studio';
 
 export const STORAGE_KEY = 'mixtape-readme-studio-v2';
 
@@ -148,6 +153,7 @@ export const DEFAULT_MIXTAPE_CONFIG: MixtapeConfig = {
   valorantFontDataUri: '',
   valorantFontName: '',
   valorantFontScope: 'display',
+  customFonts: {},
   gtaViStyleId: 'vice-sunset',
   f1StyleId: 'carbon-telemetry',
   classicOsStyleId: 'mac-classic',
@@ -222,7 +228,64 @@ function parseTemplateId(val: unknown): ReadmeTemplateId {
     : 'mixtape';
 }
 
+const FONT_DATA_URI_RE =
+  /^data:(?:font\/[a-z0-9.+-]+|application\/(?:x-font-[a-z0-9.+-]+|font-[a-z0-9.+-]+|octet-stream));base64,[A-Za-z0-9+/=]+$/i;
+
+function parseCustomFontScope(val: unknown): CustomFontScope {
+  if (val === 'all' || val === 'full') return val;
+  return 'display';
+}
+
+function sanitizeFontName(val: unknown): string {
+  return typeof val === 'string'
+    ? val.replace(/[\r\n<>"]/g, '').trim().slice(0, 80)
+    : '';
+}
+
+function sanitizeFontDataUri(val: unknown): string {
+  if (typeof val !== 'string') return '';
+  const trimmed = val.trim();
+  return FONT_DATA_URI_RE.test(trimmed) ? trimmed : '';
+}
+
+function sanitizeCustomFonts(
+  parsed: Partial<MixtapeConfig>
+): Partial<Record<ReadmeTemplateId | 'global', CustomFontConfig>> {
+  const result: Partial<Record<ReadmeTemplateId | 'global', CustomFontConfig>> = {};
+  if (
+    parsed.customFonts &&
+    typeof parsed.customFonts === 'object' &&
+    !Array.isArray(parsed.customFonts)
+  ) {
+    for (const [key, entry] of Object.entries(parsed.customFonts)) {
+      if (key !== 'global' && !VALID_TEMPLATE_IDS.has(key)) continue;
+      if (!entry || typeof entry !== 'object') continue;
+      const dataUri = sanitizeFontDataUri((entry as Partial<CustomFontConfig>).dataUri);
+      if (!dataUri) continue;
+      result[key as ReadmeTemplateId | 'global'] = {
+        dataUri,
+        name: sanitizeFontName((entry as Partial<CustomFontConfig>).name) || 'Custom Font',
+        scope: parseCustomFontScope((entry as Partial<CustomFontConfig>).scope),
+      };
+    }
+  }
+
+  // Migrate legacy Valorant-only custom font fields seamlessly
+  const legacyValorantUri = sanitizeFontDataUri(parsed.valorantFontDataUri);
+  if (legacyValorantUri && !result.valorant) {
+    result.valorant = {
+      dataUri: legacyValorantUri,
+      name: sanitizeFontName(parsed.valorantFontName) || 'Custom Valorant Font',
+      scope: parseCustomFontScope(parsed.valorantFontScope),
+    };
+  }
+
+  return result;
+}
+
 export function sanitizeConfig(parsed: Partial<MixtapeConfig>): MixtapeConfig {
+  const sanitizedCustomFonts = sanitizeCustomFonts(parsed);
+  const valorantFont = sanitizedCustomFonts.valorant;
   return {
     ...DEFAULT_MIXTAPE_CONFIG,
     ...parsed,
@@ -365,18 +428,10 @@ export function sanitizeConfig(parsed: Partial<MixtapeConfig>): MixtapeConfig {
       parsed.valorantRankId === 'radiant'
         ? parsed.valorantRankId
         : DEFAULT_MIXTAPE_CONFIG.valorantRankId,
-    valorantFontDataUri:
-      typeof parsed.valorantFontDataUri === 'string' &&
-      /^data:(?:font\/[a-z0-9.+-]+|application\/(?:x-font-[a-z0-9.+-]+|font-[a-z0-9.+-]+|octet-stream));base64,[A-Za-z0-9+/=]+$/i.test(
-        parsed.valorantFontDataUri.trim()
-      )
-        ? parsed.valorantFontDataUri.trim()
-        : '',
-    valorantFontName:
-      typeof parsed.valorantFontName === 'string'
-        ? parsed.valorantFontName.replace(/[\r\n<>"]/g, '').trim().slice(0, 80)
-        : '',
-    valorantFontScope: parsed.valorantFontScope === 'all' ? 'all' : 'display',
+    valorantFontDataUri: valorantFont?.dataUri ?? '',
+    valorantFontName: valorantFont?.name ?? '',
+    valorantFontScope: valorantFont?.scope ?? 'display',
+    customFonts: sanitizedCustomFonts,
     gtaViStyleId:
       parsed.gtaViStyleId === 'vice-sunset' || parsed.gtaViStyleId === 'leonida-night'
         ? parsed.gtaViStyleId
@@ -461,6 +516,7 @@ export function encodeConfigToShareUrl(config: MixtapeConfig): string {
   const {
     avatarDataUri: _omitAvatar,
     valorantFontDataUri: _omitFont,
+    customFonts: _omitCustomFonts,
     ...shareable
   } = config;
   const json = JSON.stringify(shareable);

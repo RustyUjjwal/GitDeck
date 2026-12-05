@@ -29,7 +29,10 @@ import {
   VINYL_STYLE_PRESETS,
 } from '../../config/presets';
 import { TEMPLATE_REGISTRY } from '../../config/templates';
+import { resolveActiveCustomFont } from '../../templates/shared/customFont';
 import {
+  CustomFontConfig,
+  CustomFontScope,
   DualStylePreset,
   MixtapeConfig,
   ReadmeTemplateId,
@@ -397,7 +400,10 @@ export const StyleTab: React.FC<StyleTabProps> = ({
   const hasCustomOrder = orderedCardKeys.some((filename, i) => filename !== defaultCardKeys[i]);
   const checkboxAccent = dualSpec?.accentCheckboxClass || 'accent-sky-500';
 
-  const handleUploadValorantFont = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const resolvedFont = resolveActiveCustomFont(config);
+  const isValorant = config.templateId === 'valorant';
+
+  const handleUploadCustomFont = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
     setFontError(null);
@@ -439,11 +445,32 @@ export const StyleTab: React.FC<StyleTabProps> = ({
       }
       const base64 = rawResult.slice(commaIdx + 1);
       const normalizedUri = `data:${mime};base64,${base64}`;
-      onChange((prev) => ({
-        ...prev,
-        valorantFontDataUri: normalizedUri,
-        valorantFontName: file.name,
-      }));
+      onChange((prev) => {
+        const current = resolveActiveCustomFont(prev);
+        const targetKey: ReadmeTemplateId | 'global' = current?.isShared
+          ? 'global'
+          : prev.templateId;
+        const nextEntry: CustomFontConfig = {
+          dataUri: normalizedUri,
+          name: file.name,
+          scope: current?.font.scope ?? 'display',
+        };
+        const nextCustomFonts = {
+          ...(prev.customFonts || {}),
+          [targetKey]: nextEntry,
+        };
+        return {
+          ...prev,
+          customFonts: nextCustomFonts,
+          ...(targetKey === 'valorant'
+            ? {
+                valorantFontDataUri: normalizedUri,
+                valorantFontName: file.name,
+                valorantFontScope: nextEntry.scope,
+              }
+            : {}),
+        };
+      });
     };
     reader.onerror = () => {
       setFontError('Could not read the selected font file.');
@@ -452,13 +479,78 @@ export const StyleTab: React.FC<StyleTabProps> = ({
     e.target.value = '';
   };
 
-  const handleClearValorantFont = () => {
+  const handleClearCustomFont = () => {
     setFontError(null);
-    onChange((prev) => ({
-      ...prev,
-      valorantFontDataUri: '',
-      valorantFontName: '',
-    }));
+    onChange((prev) => {
+      const current = resolveActiveCustomFont(prev);
+      const nextCustomFonts = { ...(prev.customFonts || {}) };
+      if (current?.isShared) {
+        delete nextCustomFonts.global;
+      } else {
+        delete nextCustomFonts[prev.templateId];
+      }
+      return {
+        ...prev,
+        customFonts: nextCustomFonts,
+        ...(!current?.isShared && prev.templateId === 'valorant'
+          ? { valorantFontDataUri: '', valorantFontName: '' }
+          : {}),
+      };
+    });
+  };
+
+  const handleChangeFontScope = (scope: CustomFontScope) => {
+    onChange((prev) => {
+      const current = resolveActiveCustomFont(prev);
+      if (!current) return prev;
+      const targetKey: ReadmeTemplateId | 'global' = current.isShared
+        ? 'global'
+        : prev.templateId;
+      const nextEntry: CustomFontConfig = {
+        ...current.font,
+        scope,
+      };
+      return {
+        ...prev,
+        customFonts: {
+          ...(prev.customFonts || {}),
+          [targetKey]: nextEntry,
+        },
+        ...(targetKey === 'valorant' ? { valorantFontScope: scope } : {}),
+      };
+    });
+  };
+
+  const handleToggleApplyAllThemes = (applyAll: boolean) => {
+    onChange((prev) => {
+      const current = resolveActiveCustomFont(prev);
+      if (!current) return prev;
+      const nextCustomFonts = { ...(prev.customFonts || {}) };
+      if (applyAll) {
+        nextCustomFonts.global = { ...current.font };
+        delete nextCustomFonts[prev.templateId];
+        return {
+          ...prev,
+          customFonts: nextCustomFonts,
+          ...(prev.templateId === 'valorant'
+            ? { valorantFontDataUri: '', valorantFontName: '' }
+            : {}),
+        };
+      }
+      nextCustomFonts[prev.templateId] = { ...current.font };
+      delete nextCustomFonts.global;
+      return {
+        ...prev,
+        customFonts: nextCustomFonts,
+        ...(prev.templateId === 'valorant'
+          ? {
+              valorantFontDataUri: current.font.dataUri,
+              valorantFontName: current.font.name,
+              valorantFontScope: current.font.scope,
+            }
+          : {}),
+      };
+    });
   };
 
   const handleToggleCard = (filename: string, visible: boolean) => {
@@ -664,107 +756,138 @@ export const StyleTab: React.FC<StyleTabProps> = ({
       );
     })() : null;
 
-  const valorantFontSection =
-    config.templateId === 'valorant' ? (() => {
-      const hasFont = Boolean(config.valorantFontDataUri);
-      const fontSizeKb = hasFont
-        ? Math.max(1, Math.round(((config.valorantFontDataUri?.length || 0) * 3) / 4 / 1024))
-        : 0;
-      const scope = config.valorantFontScope === 'all' ? 'all' : 'display';
+  const customFontSection = (() => {
+    const hasFont = Boolean(resolvedFont?.font.dataUri);
+    const fontSizeKb = hasFont
+      ? Math.max(1, Math.round(((resolvedFont?.font.dataUri.length || 0) * 3) / 4 / 1024))
+      : 0;
+    const scope: CustomFontScope = resolvedFont?.font.scope ?? 'display';
+    const isShared = Boolean(resolvedFont?.isShared);
+    const iconColorClass = isValorant ? 'text-[#ff4655]' : 'text-sky-400';
+    const activeScopeClass = isValorant
+      ? 'border-[#ff4655] bg-[#ff4655]/15 text-white'
+      : 'border-sky-500 bg-sky-500/15 text-white';
+    const uploadHoverClass = isValorant
+      ? 'hover:border-[#ff4655]/70'
+      : 'hover:border-sky-500/70';
 
-      return (
-        <div className="pt-3 border-t border-slate-800/80 space-y-2.5">
-          <div className="flex items-center justify-between gap-2">
-            <span className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-400">
-              <Type className="h-3.5 w-3.5 text-[#ff4655]" />
-              Custom Font (.ttf)
-            </span>
-            {hasFont && (
-              <span className="font-mono text-[10px] text-slate-400">{fontSizeKb} KB embedded</span>
-            )}
-          </div>
+    return (
+      <div className="pt-3 border-t border-slate-800/80 space-y-2.5">
+        <div className="flex items-center justify-between gap-2">
+          <span className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-400">
+            <Type className={`h-3.5 w-3.5 ${iconColorClass}`} />
+            Custom Font (.ttf)
+          </span>
+          {hasFont && (
+            <span className="font-mono text-[10px] text-slate-400">{fontSizeKb} KB embedded</span>
+          )}
+        </div>
 
-          <input
-            ref={fontInputRef}
-            type="file"
-            accept=".ttf,.otf,.woff,.woff2,font/ttf,font/otf,font/woff,font/woff2"
-            onChange={handleUploadValorantFont}
-            className="hidden"
-          />
+        <input
+          ref={fontInputRef}
+          type="file"
+          accept=".ttf,.otf,.woff,.woff2,font/ttf,font/otf,font/woff,font/woff2"
+          onChange={handleUploadCustomFont}
+          className="hidden"
+        />
 
-          {hasFont ? (
-            <div className="rounded-lg border border-slate-700/80 bg-[#141923] p-2.5 space-y-2.5">
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-medium text-slate-100 truncate">
-                  {config.valorantFontName || 'Custom Valorant Font'}
+        {hasFont ? (
+          <div className="rounded-lg border border-slate-700/80 bg-[#141923] p-2.5 space-y-2.5">
+            <div className="flex items-center justify-between gap-2">
+              <div className="min-w-0">
+                <span className="block text-xs font-medium text-slate-100 truncate">
+                  {resolvedFont?.font.name || `Custom ${templateDef.label} Font`}
                 </span>
-                <div className="flex items-center gap-1 shrink-0">
-                  <button
-                    type="button"
-                    onClick={() => fontInputRef.current?.click()}
-                    className="rounded px-2 py-1 text-[11px] font-medium text-sky-300 hover:bg-slate-800 transition-colors cursor-pointer"
-                  >
-                    Replace
-                  </button>
-                  <button
-                    type="button"
-                    onClick={handleClearValorantFont}
-                    title="Remove custom font"
-                    aria-label="Remove custom font"
-                    className="rounded p-1 text-slate-400 hover:text-rose-300 hover:bg-slate-800 transition-colors cursor-pointer"
-                  >
-                    <X className="h-3.5 w-3.5" />
-                  </button>
-                </div>
+                {isShared && (
+                  <span className="block text-[10px] text-sky-400/90">Shared across all themes</span>
+                )}
               </div>
-
-              <div className="grid grid-cols-2 gap-1.5">
+              <div className="flex items-center gap-1 shrink-0">
                 <button
                   type="button"
-                  onClick={() =>
-                    onChange((prev) => ({ ...prev, valorantFontScope: 'display' }))
-                  }
-                  className={`rounded-md border px-2 py-1.5 text-[11px] font-medium transition-colors cursor-pointer ${
-                    scope === 'display'
-                      ? 'border-[#ff4655] bg-[#ff4655]/15 text-white'
-                      : 'border-slate-800 bg-[#0d1117] text-slate-400 hover:text-slate-200'
-                  }`}
+                  onClick={() => fontInputRef.current?.click()}
+                  className="rounded px-2 py-1 text-[11px] font-medium text-sky-300 hover:bg-slate-800 transition-colors cursor-pointer"
                 >
-                  Headings Only
+                  Replace
                 </button>
                 <button
                   type="button"
-                  onClick={() => onChange((prev) => ({ ...prev, valorantFontScope: 'all' }))}
-                  className={`rounded-md border px-2 py-1.5 text-[11px] font-medium transition-colors cursor-pointer ${
-                    scope === 'all'
-                      ? 'border-[#ff4655] bg-[#ff4655]/15 text-white'
-                      : 'border-slate-800 bg-[#0d1117] text-slate-400 hover:text-slate-200'
-                  }`}
+                  onClick={handleClearCustomFont}
+                  title="Remove custom font"
+                  aria-label="Remove custom font"
+                  className="rounded p-1 text-slate-400 hover:text-rose-300 hover:bg-slate-800 transition-colors cursor-pointer"
                 >
-                  Headings &amp; Labels
+                  <X className="h-3.5 w-3.5" />
                 </button>
               </div>
             </div>
-          ) : (
-            <button
-              type="button"
-              onClick={() => fontInputRef.current?.click()}
-              className="w-full inline-flex items-center justify-center gap-2 rounded-lg border border-dashed border-slate-700 bg-[#11151d]/80 px-3 py-2.5 text-xs font-medium text-slate-200 hover:border-[#ff4655]/70 hover:bg-[#161c27] transition-colors cursor-pointer"
-            >
-              <Upload className="h-3.5 w-3.5 text-[#ff4655]" />
-              Upload .ttf / .otf / .woff2 Font
-            </button>
-          )}
 
-          <p className="text-[11px] text-slate-400 leading-relaxed">
-            Embeds directly inside your Valorant SVGs &amp; GitHub Actions config so it renders on
-            GitHub with no external hosting.
-          </p>
+            <div className="grid grid-cols-3 gap-1.5">
+              <button
+                type="button"
+                onClick={() => handleChangeFontScope('display')}
+                className={`rounded-md border px-2 py-1.5 text-[11px] font-medium transition-colors cursor-pointer ${
+                  scope === 'display'
+                    ? activeScopeClass
+                    : 'border-slate-800 bg-[#0d1117] text-slate-400 hover:text-slate-200'
+                }`}
+              >
+                Headings
+              </button>
+              <button
+                type="button"
+                onClick={() => handleChangeFontScope('all')}
+                className={`rounded-md border px-2 py-1.5 text-[11px] font-medium transition-colors cursor-pointer ${
+                  scope === 'all'
+                    ? activeScopeClass
+                    : 'border-slate-800 bg-[#0d1117] text-slate-400 hover:text-slate-200'
+                }`}
+              >
+                Labels
+              </button>
+              <button
+                type="button"
+                onClick={() => handleChangeFontScope('full')}
+                className={`rounded-md border px-2 py-1.5 text-[11px] font-medium transition-colors cursor-pointer ${
+                  scope === 'full'
+                    ? activeScopeClass
+                    : 'border-slate-800 bg-[#0d1117] text-slate-400 hover:text-slate-200'
+                }`}
+              >
+                All Text
+              </button>
+            </div>
 
-          {fontError && <p className="text-[11px] text-rose-400">{fontError}</p>}
-        </div>
-      );
-    })() : null;
+            <label className="flex items-center justify-between gap-2 pt-1 border-t border-slate-800/80 cursor-pointer">
+              <span className="text-[11px] text-slate-300">Apply to all themes</span>
+              <input
+                type="checkbox"
+                checked={isShared}
+                onChange={(e) => handleToggleApplyAllThemes(e.target.checked)}
+                className={`h-3.5 w-3.5 ${checkboxAccent} rounded cursor-pointer`}
+              />
+            </label>
+          </div>
+        ) : (
+          <button
+            type="button"
+            onClick={() => fontInputRef.current?.click()}
+            className={`w-full inline-flex items-center justify-center gap-2 rounded-lg border border-dashed border-slate-700 bg-[#11151d]/80 px-3 py-2.5 text-xs font-medium text-slate-200 ${uploadHoverClass} hover:bg-[#161c27] transition-colors cursor-pointer`}
+          >
+            <Upload className={`h-3.5 w-3.5 ${iconColorClass}`} />
+            Upload .ttf / .otf / .woff2 Font
+          </button>
+        )}
+
+        <p className="text-[11px] text-slate-400 leading-relaxed">
+          Embeds directly inside your {templateDef.label} SVGs &amp; GitHub Actions config so it
+          renders on GitHub with no external hosting.
+        </p>
+
+        {fontError && <p className="text-[11px] text-rose-400">{fontError}</p>}
+      </div>
+    );
+  })();
 
   if (dualSpec) {
     const keys = Object.keys(dualSpec.presets);
@@ -811,7 +934,7 @@ export const StyleTab: React.FC<StyleTabProps> = ({
         </div>
 
         {valorantRankSection}
-        {valorantFontSection}
+        {customFontSection}
 
         <div className="pt-3 border-t border-slate-800/80 space-y-2.5">
           <span className="block text-xs font-medium text-slate-400">
@@ -889,6 +1012,8 @@ export const StyleTab: React.FC<StyleTabProps> = ({
           })}
         </div>
       </div>
+
+      {customFontSection}
 
       <div className="pt-3 border-t border-slate-800/80 space-y-2.5">
         <span className="block text-xs font-medium text-slate-400">SVG Motion</span>

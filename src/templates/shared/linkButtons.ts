@@ -1,6 +1,6 @@
 import { GeneratedLinkButtonsBundle, MixtapeConfig } from '../../types/studio';
 import { resolveValorantRank, THEME_PRESETS } from '../../config/presets';
-import { buildValorantFontFaceCss } from '../valorant/generator';
+import { applyCustomFontToSvg, resolveActiveCustomFont } from './customFont';
 
 const SANS_STACK =
   "-apple-system, BlinkMacSystemFont, 'Plus Jakarta Sans', 'Segoe UI', Helvetica, Arial, sans-serif";
@@ -536,15 +536,12 @@ function generateValorantLinkButton(config: MixtapeConfig, kind: LinkKind): stri
   const ink = isRankEdition ? rank.ink : isLight ? '#0f1923' : '#ece8e1';
   const poly = `8,1.5 ${width - 1.5},1.5 ${width - 1.5},${height - 8} ${width - 8},${height - 1.5} 1.5,${height - 1.5} 1.5,8`;
   const icon = renderSocialIcon(kind, 20, 10, ink);
-  const fontFaceCss = buildValorantFontFaceCss(config);
-  const fontFamily = fontFaceCss ? `'ValorantCustom', ${MONO_STACK}` : MONO_STACK;
-  const styleBlock = fontFaceCss ? `<style>${fontFaceCss}\n  </style>\n  ` : '';
 
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img" aria-label="${meta.label}">
-  ${styleBlock}<polygon points="${poly}" fill="${bg}" stroke="${border}" stroke-width="${isLight ? '1.6' : '1.4'}" />
+  <polygon points="${poly}" fill="${bg}" stroke="${border}" stroke-width="${isLight ? '1.6' : '1.4'}" />
   <rect x="6" y="7" width="3.5" height="22" fill="${accent}" />
   ${icon}
-  <text x="44" y="22.5" font-family="${fontFamily}" font-size="11" font-weight="800" letter-spacing="1.5" fill="${ink}">${label}</text>
+  <text x="44" y="22.5" font-family="${MONO_STACK}" font-size="11" font-weight="800" letter-spacing="1.5" fill="${ink}">${label}</text>
   <polygon points="${width - 16},13.5 ${width - 11.5},18 ${width - 16},22.5 ${width - 20.5},18" fill="${accent}" />
 </svg>`;
 }
@@ -613,7 +610,7 @@ function buildStyledBundle(opts: {
   );
 }
 
-export function generateThemeLinkButtons(config: MixtapeConfig): GeneratedLinkButtonsBundle {
+function generateRawThemeLinkButtons(config: MixtapeConfig): GeneratedLinkButtonsBundle {
   if (config.templateId === 'chrono') {
     const ivory = config.chronoStyleId === 'ivory-dial';
     return buildStyledBundle({
@@ -780,4 +777,29 @@ export function generateThemeLinkButtons(config: MixtapeConfig): GeneratedLinkBu
     return buildBundle((kind) => generateHoloLinkButton(config, kind));
   }
   return buildBundle((kind) => generateMixtapeLinkButton(config, kind));
+}
+
+export function generateThemeLinkButtons(config: MixtapeConfig): GeneratedLinkButtonsBundle {
+  const bundle = generateRawThemeLinkButtons(config);
+  const resolved = resolveActiveCustomFont(config);
+  if (!resolved) {
+    return bundle;
+  }
+  return {
+    'link-github.svg': applyCustomFontToSvg(bundle['link-github.svg'], resolved.font, {
+      isLinkButton: true,
+    }),
+    'link-website.svg': applyCustomFontToSvg(bundle['link-website.svg'], resolved.font, {
+      isLinkButton: true,
+    }),
+    'link-linkedin.svg': applyCustomFontToSvg(bundle['link-linkedin.svg'], resolved.font, {
+      isLinkButton: true,
+    }),
+    'link-twitter.svg': applyCustomFontToSvg(bundle['link-twitter.svg'], resolved.font, {
+      isLinkButton: true,
+    }),
+    'link-email.svg': applyCustomFontToSvg(bundle['link-email.svg'], resolved.font, {
+      isLinkButton: true,
+    }),
+  };
 }

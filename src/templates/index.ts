@@ -23,9 +23,11 @@ import { generateAllUkiyoeSvgs } from './ukiyoe/generator';
 import { generateAllValorantSvgs } from './valorant/generator';
 import { generateAllVinylSvgs } from './vinyl/generator';
 
+import { applyCustomFontToSvg, resolveActiveCustomFont } from './shared/customFont';
+
 export { generateThemeLinkButtons } from './shared/linkButtons';
 
-export function generateActiveTemplateSvgs(config: MixtapeConfig): GeneratedSvgMap {
+function generateRawTemplateSvgs(config: MixtapeConfig): GeneratedSvgMap {
   switch (config.templateId) {
     case 'aviation':
       return { ...generateAllAviationSvgs(config) };
@@ -75,6 +77,25 @@ export function generateActiveTemplateSvgs(config: MixtapeConfig): GeneratedSvgM
     default:
       return { ...generateAllMixtapeSvgs(config) };
   }
+}
+
+export function generateActiveTemplateSvgs(config: MixtapeConfig): GeneratedSvgMap {
+  const rawSvgs = generateRawTemplateSvgs(config);
+  const resolved = resolveActiveCustomFont(config);
+  if (!resolved) {
+    return rawSvgs;
+  }
+  // Valorant natively handles 'display' and 'all' with bespoke placement;
+  // for 'full' (All Text) and all other 22 themes, apply universal font injection.
+  if (config.templateId === 'valorant' && resolved.font.scope !== 'full') {
+    return rawSvgs;
+  }
+  return Object.fromEntries(
+    Object.entries(rawSvgs).map(([filename, svg]) => [
+      filename,
+      applyCustomFontToSvg(svg, resolved.font),
+    ])
+  );
 }
 
 export function toSvgDataUri(svg: string): string {
