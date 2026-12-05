@@ -1,0 +1,122 @@
+import React from 'react';
+import { Plus, Trash2 } from 'lucide-react';
+import { LANGUAGE_COLOR_MAP } from '../../config/defaults';
+import { MixtapeConfig, TemplateUiMeta } from '../../types/studio';
+import { INPUT_CLASS } from './styles';
+
+interface GenresTabProps {
+  config: MixtapeConfig;
+  uiMeta: TemplateUiMeta;
+  onChange: (updater: (prev: MixtapeConfig) => MixtapeConfig) => void;
+}
+
+export const GenresTab: React.FC<GenresTabProps> = ({ config, uiMeta, onChange }) => {
+  const normalizeGenres = () => {
+    onChange((prev) => {
+      const total = prev.genres.reduce((s, g) => s + Math.max(0, g.percent), 0);
+      if (total <= 0) return prev;
+      const scaled = prev.genres.map((g) => ({
+        ...g,
+        percent: Math.max(1, Math.round((g.percent / total) * 100)),
+      }));
+      return { ...prev, genres: scaled };
+    });
+  };
+
+  return (
+    <div className="space-y-3">
+      <div className="flex items-center justify-between gap-2">
+        <button
+          type="button"
+          onClick={normalizeGenres}
+          className="text-xs font-medium text-sky-400 hover:text-sky-300 transition-colors cursor-pointer"
+        >
+          Normalize to 100%
+        </button>
+        <button
+          type="button"
+          onClick={() =>
+            onChange((prev) => ({
+              ...prev,
+              genres: [...prev.genres, { name: 'Python', percent: 10, color: '#3572a5' }],
+            }))
+          }
+          className="inline-flex items-center gap-1 rounded-md border border-slate-700 bg-[#141923] px-2.5 py-1.5 text-xs font-medium text-slate-200 hover:bg-slate-800 transition-colors cursor-pointer"
+        >
+          <Plus className="h-3.5 w-3.5" />
+          {uiMeta.addGenreLabel}
+        </button>
+      </div>
+
+      {config.genres.map((genre, idx) => (
+        <div
+          key={`${genre.name}-${idx}`}
+          className="flex items-center gap-2 rounded-lg border border-slate-800 bg-[#11151d]/70 p-2.5"
+        >
+          <input
+            type="color"
+            aria-label={`${genre.name} color`}
+            value={genre.color}
+            onChange={(e) => {
+              const color = e.target.value;
+              onChange((prev) => ({
+                ...prev,
+                genres: prev.genres.map((g, i) => (i === idx ? { ...g, color } : g)),
+              }));
+            }}
+            className="h-7 w-7 shrink-0 cursor-pointer rounded border border-slate-700 bg-transparent p-0.5"
+          />
+          <input
+            type="text"
+            value={genre.name}
+            onChange={(e) => {
+              const name = e.target.value;
+              onChange((prev) => ({
+                ...prev,
+                genres: prev.genres.map((g, i) =>
+                  i === idx
+                    ? { ...g, name, color: LANGUAGE_COLOR_MAP[name] || g.color }
+                    : g
+                ),
+              }));
+            }}
+            className={`${INPUT_CLASS} py-1.5 text-xs flex-1`}
+          />
+          <div className="relative w-20 shrink-0">
+            <input
+              type="number"
+              min={1}
+              max={100}
+              value={genre.percent}
+              onChange={(e) => {
+                const percent = Math.min(100, Math.max(1, parseInt(e.target.value, 10) || 1));
+                onChange((prev) => ({
+                  ...prev,
+                  genres: prev.genres.map((g, i) => (i === idx ? { ...g, percent } : g)),
+                }));
+              }}
+              className={`${INPUT_CLASS} py-1.5 pr-6 text-xs font-mono tabular-nums`}
+            />
+            <span className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-xs text-slate-500">
+              %
+            </span>
+          </div>
+          <button
+            type="button"
+            aria-label="Remove language"
+            disabled={config.genres.length <= 1}
+            onClick={() =>
+              onChange((prev) => ({
+                ...prev,
+                genres: prev.genres.filter((_, i) => i !== idx),
+              }))
+            }
+            className="p-1.5 text-slate-400 hover:text-rose-400 disabled:opacity-30 cursor-pointer"
+          >
+            <Trash2 className="h-3.5 w-3.5" />
+          </button>
+        </div>
+      ))}
+    </div>
+  );
+};
