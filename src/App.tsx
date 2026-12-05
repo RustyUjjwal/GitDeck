@@ -1,7 +1,10 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Download, Loader2 } from 'lucide-react';
-import { DEFAULT_MIXTAPE_CONFIG, MixtapeConfig } from './types/mixtape';
+import { DEFAULT_MIXTAPE_CONFIG, MixtapeConfig, ReadmeTemplateId } from './types/mixtape';
 import { generateAllSvgs } from './lib/svgGenerators';
+import { generateAllHoloSvgs } from './lib/holoSvgGenerators';
+import { generateAllMetroSvgs } from './lib/metroSvgGenerators';
+import { generateAllSolarSvgs } from './lib/solarSvgGenerators';
 import { downloadMixtapeZip, generateReadmeMarkdown } from './lib/markdownGenerator';
 import { InspectorPanel } from './components/InspectorPanel';
 import { ReadmePreview } from './components/ReadmePreview';
@@ -11,6 +14,11 @@ type WorkspaceView = 'preview' | 'markdown' | 'svgs';
 
 const STORAGE_KEY = 'mixtape-readme-studio-v2';
 
+function parseTemplateId(val: unknown): ReadmeTemplateId {
+  if (val === 'holo' || val === 'metro' || val === 'solar' || val === 'mixtape') return val;
+  return 'mixtape';
+}
+
 function loadInitialConfig(): MixtapeConfig {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
@@ -19,6 +27,7 @@ function loadInitialConfig(): MixtapeConfig {
     return {
       ...DEFAULT_MIXTAPE_CONFIG,
       ...parsed,
+      templateId: parseTemplateId(parsed.templateId),
       tracks:
         Array.isArray(parsed.tracks) && parsed.tracks.length > 0
           ? parsed.tracks
@@ -57,7 +66,10 @@ export default function App() {
     }
   }, [config]);
 
-  const svgs = useMemo(() => generateAllSvgs(config), [config]);
+  const mixtapeSvgs = useMemo(() => generateAllSvgs(config), [config]);
+  const holoSvgs = useMemo(() => generateAllHoloSvgs(config), [config]);
+  const metroSvgs = useMemo(() => generateAllMetroSvgs(config), [config]);
+  const solarSvgs = useMemo(() => generateAllSolarSvgs(config), [config]);
   const markdown = useMemo(() => generateReadmeMarkdown(config), [config]);
 
   const handleSyncGitHub = async (username: string) => {
@@ -124,7 +136,10 @@ export default function App() {
   };
 
   const handleResetDefault = () => {
-    setConfig(DEFAULT_MIXTAPE_CONFIG);
+    setConfig((prev) => ({
+      ...DEFAULT_MIXTAPE_CONFIG,
+      templateId: prev.templateId,
+    }));
     setSyncError(null);
     setSyncSuccess(null);
     localStorage.removeItem(STORAGE_KEY);
@@ -205,7 +220,10 @@ export default function App() {
           {view === 'preview' && (
             <ReadmePreview
               config={config}
-              svgs={svgs}
+              mixtapeSvgs={mixtapeSvgs}
+              holoSvgs={holoSvgs}
+              metroSvgs={metroSvgs}
+              solarSvgs={solarSvgs}
               githubBackdrop={githubBackdrop}
               onToggleBackdrop={setGithubBackdrop}
               onCopyMarkdown={handleCopyMarkdown}
@@ -225,7 +243,13 @@ export default function App() {
           )}
 
           {view === 'svgs' && (
-            <SvgFilesView svgs={svgs} showSpine={config.showSpine} />
+            <SvgFilesView
+              config={config}
+              mixtapeSvgs={mixtapeSvgs}
+              holoSvgs={holoSvgs}
+              metroSvgs={metroSvgs}
+              solarSvgs={solarSvgs}
+            />
           )}
         </main>
       </div>

@@ -14,6 +14,8 @@ export interface GenreItem {
   color: string;
 }
 
+export type ReadmeTemplateId = 'mixtape' | 'holo' | 'metro' | 'solar';
+
 export type ThemePresetId = 'classic' | 'chrome' | 'crimson' | 'studio-mono';
 
 export interface ThemePalette {
@@ -42,6 +44,7 @@ export interface ThemePalette {
 }
 
 export interface MixtapeConfig {
+  templateId: ReadmeTemplateId;
   username: string;
   displayName: string;
   tapeEdition: string;
@@ -187,6 +190,7 @@ export const LANGUAGE_COLOR_MAP: Record<string, string> = {
 
 // Default profile faithfully matching the exact cassette mixtape layout in the reference video
 export const DEFAULT_MIXTAPE_CONFIG: MixtapeConfig = {
+  templateId: 'mixtape',
   username: 'rustyujjwal',
   displayName: 'Ujjwal Keshri',
   tapeEdition: 'Greatest Hits, 2026',

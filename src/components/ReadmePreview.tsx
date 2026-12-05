@@ -2,10 +2,16 @@ import React, { useMemo } from 'react';
 import { BookOpen, Check, Copy, Moon, Sun } from 'lucide-react';
 import { MixtapeConfig } from '../types/mixtape';
 import { GeneratedSvgBundle } from '../lib/svgGenerators';
+import { GeneratedHoloBundle } from '../lib/holoSvgGenerators';
+import { GeneratedMetroBundle } from '../lib/metroSvgGenerators';
+import { GeneratedSolarBundle } from '../lib/solarSvgGenerators';
 
 interface ReadmePreviewProps {
   config: MixtapeConfig;
-  svgs: GeneratedSvgBundle;
+  mixtapeSvgs: GeneratedSvgBundle;
+  holoSvgs: GeneratedHoloBundle;
+  metroSvgs: GeneratedMetroBundle;
+  solarSvgs: GeneratedSolarBundle;
   githubBackdrop: 'dark' | 'light';
   onToggleBackdrop: (mode: 'dark' | 'light') => void;
   onCopyMarkdown: () => void;
@@ -19,23 +25,59 @@ function toSvgDataUri(svg: string): string {
 
 export const ReadmePreview: React.FC<ReadmePreviewProps> = ({
   config,
-  svgs,
+  mixtapeSvgs,
+  holoSvgs,
+  metroSvgs,
+  solarSvgs,
   githubBackdrop,
   onToggleBackdrop,
   onCopyMarkdown,
   copiedMarkdown,
   onSwitchToCode,
 }) => {
-  const uris = useMemo(
+  const mixtapeUris = useMemo(
     () => ({
-      hero: toSvgDataUri(svgs['cassette-hero.svg']),
-      liner: toSvgDataUri(svgs['liner-notes.svg']),
-      tracks: toSvgDataUri(svgs['tracks.svg']),
-      spine: toSvgDataUri(svgs['spine.svg']),
-      genres: toSvgDataUri(svgs['genres.svg']),
-      equalizer: toSvgDataUri(svgs['equalizer.svg']),
+      hero: toSvgDataUri(mixtapeSvgs['cassette-hero.svg']),
+      liner: toSvgDataUri(mixtapeSvgs['liner-notes.svg']),
+      tracks: toSvgDataUri(mixtapeSvgs['tracks.svg']),
+      spine: toSvgDataUri(mixtapeSvgs['spine.svg']),
+      genres: toSvgDataUri(mixtapeSvgs['genres.svg']),
+      equalizer: toSvgDataUri(mixtapeSvgs['equalizer.svg']),
     }),
-    [svgs]
+    [mixtapeSvgs]
+  );
+
+  const holoUris = useMemo(
+    () => ({
+      hero: toSvgDataUri(holoSvgs['holo-hero.svg']),
+      profile: toSvgDataUri(holoSvgs['holo-profile.svg']),
+      cards: toSvgDataUri(holoSvgs['holo-cards.svg']),
+      powers: toSvgDataUri(holoSvgs['holo-powers.svg']),
+      season: toSvgDataUri(holoSvgs['holo-season.svg']),
+    }),
+    [holoSvgs]
+  );
+
+  const metroUris = useMemo(
+    () => ({
+      hero: toSvgDataUri(metroSvgs['metro-hero.svg']),
+      interchange: toSvgDataUri(metroSvgs['metro-interchange.svg']),
+      stations: toSvgDataUri(metroSvgs['metro-stations.svg']),
+      lines: toSvgDataUri(metroSvgs['metro-lines.svg']),
+      timetable: toSvgDataUri(metroSvgs['metro-timetable.svg']),
+    }),
+    [metroSvgs]
+  );
+
+  const solarUris = useMemo(
+    () => ({
+      hero: toSvgDataUri(solarSvgs['solar-hero.svg']),
+      sun: toSvgDataUri(solarSvgs['solar-sun.svg']),
+      moons: toSvgDataUri(solarSvgs['solar-moons.svg']),
+      planets: toSvgDataUri(solarSvgs['solar-planets.svg']),
+      orbitLog: toSvgDataUri(solarSvgs['solar-orbit-log.svg']),
+    }),
+    [solarSvgs]
   );
 
   const isDark = githubBackdrop === 'dark';
@@ -50,7 +92,7 @@ export const ReadmePreview: React.FC<ReadmePreviewProps> = ({
             : 'bg-white border-[#d0d7de] text-[#1f2328]'
         }`}
       >
-        {/* GitHub File Bar matching the video header */}
+        {/* GitHub File Bar */}
         <div
           className={`flex flex-wrap items-center justify-between gap-3 px-4 py-2.5 border-b text-xs ${
             isDark
@@ -68,7 +110,6 @@ export const ReadmePreview: React.FC<ReadmePreviewProps> = ({
           </div>
 
           <div className="flex items-center gap-2">
-            {/* GitHub Preview / Code Segmented Toggle */}
             <div
               className={`flex items-center rounded-md p-0.5 border text-[11px] font-medium ${
                 isDark
@@ -94,7 +135,6 @@ export const ReadmePreview: React.FC<ReadmePreviewProps> = ({
               </button>
             </div>
 
-            {/* Dark / Light GitHub Surface Toggle */}
             <button
               type="button"
               onClick={() => onToggleBackdrop(isDark ? 'light' : 'dark')}
@@ -109,7 +149,6 @@ export const ReadmePreview: React.FC<ReadmePreviewProps> = ({
               {isDark ? 'Light' : 'Dark'}
             </button>
 
-            {/* Quick Copy README.md */}
             <button
               type="button"
               onClick={onCopyMarkdown}
@@ -134,57 +173,169 @@ export const ReadmePreview: React.FC<ReadmePreviewProps> = ({
           </div>
         </div>
 
-        {/* Rendered README Canvas — Exact stack matching the video */}
+        {/* Rendered README Canvas */}
         <div className="p-5 sm:p-7 space-y-4">
-          {/* Card 1: Dark Cassette Deck & Tracklist */}
-          <img
-            src={uris.hero}
-            alt={`${config.displayName} Mixtape Cassette`}
-            referrerPolicy="no-referrer"
-            className="w-full h-auto block rounded-xl"
-          />
-
-          {/* Card 2: Vintage Cream Liner Notes */}
-          <img
-            src={uris.liner}
-            alt={`${config.displayName} Liner Notes`}
-            referrerPolicy="no-referrer"
-            className="w-full h-auto block rounded-lg"
-          />
-
-          {/* Card 3: Vintage Cream Side B — The Tracks */}
-          <img
-            src={uris.tracks}
-            alt="Side B — The Tracks"
-            referrerPolicy="no-referrer"
-            className="w-full h-auto block rounded-lg"
-          />
-
-          {/* Optional Dark Spine Ticker Strip */}
-          {config.showSpine && (
-            <img
-              src={uris.spine}
-              alt="Tracklist Spine"
-              referrerPolicy="no-referrer"
-              className="w-full h-auto block rounded-md"
-            />
+          {config.templateId === 'solar' && (
+            <>
+              <img
+                src={solarUris.hero}
+                alt={`${config.displayName} Solar System`}
+                referrerPolicy="no-referrer"
+                className="w-full h-auto block"
+              />
+              <p
+                className={`text-xs pt-0.5 pb-1 ${
+                  isDark ? 'text-[#8b949e]' : 'text-[#57606a]'
+                }`}
+              >
+                I am the sun; my languages are the planets and my projects their moons.
+              </p>
+              <img
+                src={solarUris.sun}
+                alt={`${config.displayName} — The Sun`}
+                referrerPolicy="no-referrer"
+                className="w-full h-auto block"
+              />
+              <img
+                src={solarUris.moons}
+                alt="Solar System Moons"
+                referrerPolicy="no-referrer"
+                className="w-full h-auto block"
+              />
+              <img
+                src={solarUris.planets}
+                alt="Solar System Planets"
+                referrerPolicy="no-referrer"
+                className="w-full h-auto block"
+              />
+              <img
+                src={solarUris.orbitLog}
+                alt="Solar System Orbit Log"
+                referrerPolicy="no-referrer"
+                className="w-full h-auto block"
+              />
+            </>
           )}
 
-          {/* Card 4: Vintage Cream Genres */}
-          <img
-            src={uris.genres}
-            alt="Genres Language Breakdown"
-            referrerPolicy="no-referrer"
-            className="w-full h-auto block rounded-lg"
-          />
+          {config.templateId === 'metro' && (
+            <>
+              <img
+                src={metroUris.hero}
+                alt={`${config.displayName} Commit Metro Map`}
+                referrerPolicy="no-referrer"
+                className="w-full h-auto block"
+              />
+              <p
+                className={`text-xs pt-0.5 pb-1 ${
+                  isDark ? 'text-[#8b949e]' : 'text-[#57606a]'
+                }`}
+              >
+                Every line is a language I write; every stop is one of my projects.
+              </p>
+              <img
+                src={metroUris.interchange}
+                alt={`${config.displayName} Interchange`}
+                referrerPolicy="no-referrer"
+                className="w-full h-auto block"
+              />
+              <img
+                src={metroUris.stations}
+                alt="Commit Metro Stations"
+                referrerPolicy="no-referrer"
+                className="w-full h-auto block"
+              />
+              <img
+                src={metroUris.lines}
+                alt="Commit Metro Lines"
+                referrerPolicy="no-referrer"
+                className="w-full h-auto block"
+              />
+              <img
+                src={metroUris.timetable}
+                alt="Commit Metro Timetable"
+                referrerPolicy="no-referrer"
+                className="w-full h-auto block"
+              />
+            </>
+          )}
 
-          {/* Card 5: Vintage Cream Equalizer 52 Weeks */}
-          <img
-            src={uris.equalizer}
-            alt="Equalizer 52 Weeks Activity"
-            referrerPolicy="no-referrer"
-            className="w-full h-auto block rounded-lg"
-          />
+          {config.templateId === 'holo' && (
+            <>
+              <img
+                src={holoUris.hero}
+                alt={`${config.displayName} Holo Collector Card`}
+                referrerPolicy="no-referrer"
+                className="w-full h-auto block"
+              />
+              <img
+                src={holoUris.profile}
+                alt={`${config.displayName} Collector Profile`}
+                referrerPolicy="no-referrer"
+                className="w-full h-auto block"
+              />
+              <img
+                src={holoUris.cards}
+                alt="Collector Repository Cards"
+                referrerPolicy="no-referrer"
+                className="w-full h-auto block"
+              />
+              <img
+                src={holoUris.powers}
+                alt="Powers Language Breakdown"
+                referrerPolicy="no-referrer"
+                className="w-full h-auto block"
+              />
+              <img
+                src={holoUris.season}
+                alt="Season 26 Weeks Activity"
+                referrerPolicy="no-referrer"
+                className="w-full h-auto block"
+              />
+            </>
+          )}
+
+          {config.templateId === 'mixtape' && (
+            <>
+              <img
+                src={mixtapeUris.hero}
+                alt={`${config.displayName} Mixtape Cassette`}
+                referrerPolicy="no-referrer"
+                className="w-full h-auto block"
+              />
+              <img
+                src={mixtapeUris.liner}
+                alt={`${config.displayName} Liner Notes`}
+                referrerPolicy="no-referrer"
+                className="w-full h-auto block"
+              />
+              <img
+                src={mixtapeUris.tracks}
+                alt="Side B — The Tracks"
+                referrerPolicy="no-referrer"
+                className="w-full h-auto block"
+              />
+              {config.showSpine && (
+                <img
+                  src={mixtapeUris.spine}
+                  alt="Tracklist Spine"
+                  referrerPolicy="no-referrer"
+                  className="w-full h-auto block"
+                />
+              )}
+              <img
+                src={mixtapeUris.genres}
+                alt="Genres Language Breakdown"
+                referrerPolicy="no-referrer"
+                className="w-full h-auto block"
+              />
+              <img
+                src={mixtapeUris.equalizer}
+                alt="Equalizer 26 Weeks Activity"
+                referrerPolicy="no-referrer"
+                className="w-full h-auto block"
+              />
+            </>
+          )}
 
           {/* Exact README Markdown Footer */}
           <div
@@ -217,9 +368,15 @@ export const ReadmePreview: React.FC<ReadmePreviewProps> = ({
                 </>
               )}
             </div>
-            <p className="text-[11px] opacity-80">
-              Mixtape · tracks are my repos, plays are stars
-            </p>
+            {config.templateId !== 'metro' && (
+              <p className="text-[11px] opacity-80">
+                {config.templateId === 'solar'
+                  ? 'Solar System · planets are languages, moons are repos'
+                  : config.templateId === 'holo'
+                  ? "Holo Card · collector's edition"
+                  : 'Mixtape · tracks are my repos, plays are stars'}
+              </p>
+            )}
           </div>
         </div>
       </div>

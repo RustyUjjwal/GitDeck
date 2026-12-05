@@ -15,11 +15,131 @@ import {
 import {
   LANGUAGE_COLOR_MAP,
   MixtapeConfig,
+  ReadmeTemplateId,
   THEME_PRESETS,
   ThemePresetId,
 } from '../types/mixtape';
 
 type EditorTab = 'profile' | 'tracks' | 'genres' | 'activity' | 'style';
+
+interface TemplateUiMeta {
+  tabs: { id: EditorTab; label: string }[];
+  bioLabel: string;
+  avatarLabel: string;
+  avatarHelp: string;
+  showTapeEdition: boolean;
+  showYearsActive: boolean;
+  tracksHint: string;
+  addTrackLabel: string;
+  trackPrefix: string;
+  showNowSpinning: boolean;
+  addGenreLabel: string;
+  streakLabel: string;
+  longestLabel: string;
+  totalLabel: string;
+  curveLabel: string;
+  motionLabel: string;
+}
+
+const TEMPLATE_UI_META: Record<ReadmeTemplateId, TemplateUiMeta> = {
+  mixtape: {
+    tabs: [
+      { id: 'profile', label: 'Profile' },
+      { id: 'tracks', label: 'Tracks' },
+      { id: 'genres', label: 'Genres' },
+      { id: 'activity', label: 'Activity' },
+      { id: 'style', label: 'Style' },
+    ],
+    bioLabel: 'Bio / Liner Notes',
+    avatarLabel: 'Cassette & Liner Notes Avatar',
+    avatarHelp:
+      'Embedded directly as base64 inside your cassette and liner notes SVGs so GitHub always displays it cleanly.',
+    showTapeEdition: true,
+    showYearsActive: true,
+    tracksHint: 'Top 8 appear on the Cassette Deck; top 6 appear in Side B.',
+    addTrackLabel: 'Add Track',
+    trackPrefix: '',
+    showNowSpinning: true,
+    addGenreLabel: 'Add Language',
+    streakLabel: 'On Repeat',
+    longestLabel: 'Longest Play',
+    totalLabel: 'Plays / Year',
+    curveLabel: '52-Week Equalizer Curve',
+    motionLabel: 'Animate spinning cassette reels',
+  },
+  holo: {
+    tabs: [
+      { id: 'profile', label: 'Collector' },
+      { id: 'tracks', label: 'Cards' },
+      { id: 'genres', label: 'Powers' },
+      { id: 'activity', label: 'Season' },
+    ],
+    bioLabel: 'Collector Bio',
+    avatarLabel: 'Collector Card Artwork',
+    avatarHelp:
+      'Embedded directly as base64 inside your holographic trading card and collector bio SVGs.',
+    showTapeEdition: false,
+    showYearsActive: true,
+    tracksHint: 'Top 4 repositories appear in the Card 01–04 holographic grid.',
+    addTrackLabel: 'Add Card',
+    trackPrefix: 'CARD ',
+    showNowSpinning: false,
+    addGenreLabel: 'Add Power',
+    streakLabel: 'Current Streak',
+    longestLabel: 'Best Streak',
+    totalLabel: 'Contributions',
+    curveLabel: '52-Week Season Curve',
+    motionLabel: 'Animate card tilt, foil shimmer & peak glow',
+  },
+  metro: {
+    tabs: [
+      { id: 'profile', label: 'Interchange' },
+      { id: 'tracks', label: 'Stations' },
+      { id: 'genres', label: 'Lines' },
+      { id: 'activity', label: 'Timetable' },
+    ],
+    bioLabel: 'Interchange Bio',
+    avatarLabel: 'Interchange Hub Avatar',
+    avatarHelp:
+      'Embedded directly as base64 inside your central metro hub and interchange card SVGs.',
+    showTapeEdition: false,
+    showYearsActive: false,
+    tracksHint: 'Top 8 appear as stops on the Metro Map; top 4 appear in Station 01–04.',
+    addTrackLabel: 'Add Station',
+    trackPrefix: 'STATION ',
+    showNowSpinning: false,
+    addGenreLabel: 'Add Line',
+    streakLabel: 'Running Now',
+    longestLabel: 'Longest Service',
+    totalLabel: 'Trips / Year',
+    curveLabel: '52-Week Timetable Curve',
+    motionLabel: 'Animate moving metro trains & timetable pulses',
+  },
+  solar: {
+    tabs: [
+      { id: 'profile', label: 'The Sun' },
+      { id: 'tracks', label: 'Moons' },
+      { id: 'genres', label: 'Planets' },
+      { id: 'activity', label: 'Orbit Log' },
+    ],
+    bioLabel: 'Solar Bio',
+    avatarLabel: 'Sun Center Avatar',
+    avatarHelp:
+      'Embedded directly as base64 inside your central sun avatar and profile card SVGs.',
+    showTapeEdition: false,
+    showYearsActive: false,
+    tracksHint: 'Top 5 orbit as moons in the Solar System; top 4 appear in Moon 01–04.',
+    addTrackLabel: 'Add Moon',
+    trackPrefix: 'MOON ',
+    showNowSpinning: false,
+    addGenreLabel: 'Add Planet',
+    streakLabel: 'Days in Orbit',
+    longestLabel: 'Longest Orbit',
+    totalLabel: 'Revolutions',
+    curveLabel: '52-Week Orbit Curve',
+    motionLabel: 'Animate orbiting planets, moons & twinkling stars',
+  },
+};
 
 interface InspectorPanelProps {
   config: MixtapeConfig;
@@ -72,13 +192,11 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
     e.target.value = '';
   };
 
-  const tabs: { id: EditorTab; label: string }[] = [
-    { id: 'profile', label: 'Profile' },
-    { id: 'tracks', label: 'Tracks' },
-    { id: 'genres', label: 'Genres' },
-    { id: 'activity', label: 'Activity' },
-    { id: 'style', label: 'Style' },
-  ];
+  const uiMeta = TEMPLATE_UI_META[config.templateId];
+  const tabs = uiMeta.tabs;
+  const effectiveTab: EditorTab = tabs.some((t) => t.id === activeTab)
+    ? activeTab
+    : tabs[0].id;
 
   const moveTrack = (index: number, direction: -1 | 1) => {
     const target = index + direction;
@@ -187,15 +305,82 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
         )}
       </div>
 
+      {/* README Template Selector */}
+      <div className="px-4 py-3 border-b border-slate-800/80">
+        <span className="block text-xs font-semibold text-slate-300 mb-2">
+          README Template
+        </span>
+        <div
+          role="radiogroup"
+          aria-label="Choose README template"
+          className="grid grid-cols-2 gap-1.5 rounded-lg bg-[#141923] p-1"
+        >
+          <button
+            type="button"
+            role="radio"
+            aria-checked={config.templateId === 'mixtape'}
+            onClick={() => onChange((prev) => ({ ...prev, templateId: 'mixtape' }))}
+            className={`rounded-md py-2 px-2 text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer ${
+              config.templateId === 'mixtape'
+                ? 'bg-sky-500 text-slate-950 shadow-xs'
+                : 'text-slate-400 hover:text-slate-200'
+            }`}
+          >
+            Mixtape
+          </button>
+          <button
+            type="button"
+            role="radio"
+            aria-checked={config.templateId === 'holo'}
+            onClick={() => onChange((prev) => ({ ...prev, templateId: 'holo' }))}
+            className={`rounded-md py-2 px-2 text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer ${
+              config.templateId === 'holo'
+                ? 'bg-fuchsia-500 text-white shadow-xs'
+                : 'text-slate-400 hover:text-slate-200'
+            }`}
+          >
+            Holo Card
+          </button>
+          <button
+            type="button"
+            role="radio"
+            aria-checked={config.templateId === 'metro'}
+            onClick={() => onChange((prev) => ({ ...prev, templateId: 'metro' }))}
+            className={`rounded-md py-2 px-2 text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer ${
+              config.templateId === 'metro'
+                ? 'bg-blue-500 text-white shadow-xs'
+                : 'text-slate-400 hover:text-slate-200'
+            }`}
+          >
+            Metro
+          </button>
+          <button
+            type="button"
+            role="radio"
+            aria-checked={config.templateId === 'solar'}
+            onClick={() => onChange((prev) => ({ ...prev, templateId: 'solar' }))}
+            className={`rounded-md py-2 px-2 text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer ${
+              config.templateId === 'solar'
+                ? 'bg-amber-400 text-slate-950 shadow-xs'
+                : 'text-slate-400 hover:text-slate-200'
+            }`}
+          >
+            Solar System
+          </button>
+        </div>
+      </div>
+
       {/* Editor Section Tabs */}
       <div className="px-4 pt-3 pb-2 border-b border-slate-800/80">
         <div
           role="tablist"
-          aria-label="Mixtape sections"
-          className="grid grid-cols-5 gap-1 rounded-lg bg-[#141923] p-1"
+          aria-label="Template editor sections"
+          className={`grid gap-1 rounded-lg bg-[#141923] p-1 ${
+            tabs.length === 5 ? 'grid-cols-5' : 'grid-cols-4'
+          }`}
         >
           {tabs.map((tab) => {
-            const active = activeTab === tab.id;
+            const active = effectiveTab === tab.id;
             return (
               <button
                 key={tab.id}
@@ -203,7 +388,7 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
                 aria-selected={active}
                 type="button"
                 onClick={() => setActiveTab(tab.id)}
-                className={`rounded-md py-1.5 text-xs font-medium transition-colors whitespace-nowrap cursor-pointer ${
+                className={`rounded-md py-1.5 px-1 text-xs font-medium transition-colors whitespace-nowrap cursor-pointer ${
                   active
                     ? 'bg-slate-800 text-slate-100 shadow-xs'
                     : 'text-slate-400 hover:text-slate-200'
@@ -218,7 +403,7 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
 
       {/* Scrollable Editor Fields */}
       <div className="flex-1 overflow-y-auto p-4 space-y-5">
-        {activeTab === 'profile' && (
+        {effectiveTab === 'profile' && (
           <>
             <div className="grid grid-cols-2 gap-3">
               <div>
@@ -253,7 +438,7 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
 
             <div>
               <label className={LABEL_CLASS} htmlFor="field-bio">
-                Bio / Liner Notes
+                {uiMeta.bioLabel}
               </label>
               <textarea
                 id="field-bio"
@@ -264,72 +449,127 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
               />
             </div>
 
-            <div className="grid grid-cols-2 gap-3">
-              <div>
-                <label className={LABEL_CLASS} htmlFor="field-edition">
-                  Cassette Label Tag
-                </label>
-                <input
-                  id="field-edition"
-                  type="text"
-                  value={config.tapeEdition}
-                  onChange={(e) =>
-                    onChange((prev) => ({ ...prev, tapeEdition: e.target.value }))
-                  }
-                  className={`${INPUT_CLASS} font-mono`}
-                />
-              </div>
-              <div>
-                <label className={LABEL_CLASS} htmlFor="field-location">
-                  Location
-                </label>
-                <input
-                  id="field-location"
-                  type="text"
-                  value={config.location}
-                  onChange={(e) =>
-                    onChange((prev) => ({ ...prev, location: e.target.value }))
-                  }
-                  className={INPUT_CLASS}
-                />
-              </div>
-            </div>
+            {uiMeta.showTapeEdition ? (
+              <>
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className={LABEL_CLASS} htmlFor="field-edition">
+                      Cassette Label Tag
+                    </label>
+                    <input
+                      id="field-edition"
+                      type="text"
+                      value={config.tapeEdition}
+                      onChange={(e) =>
+                        onChange((prev) => ({ ...prev, tapeEdition: e.target.value }))
+                      }
+                      className={`${INPUT_CLASS} font-mono`}
+                    />
+                  </div>
+                  <div>
+                    <label className={LABEL_CLASS} htmlFor="field-location">
+                      Location
+                    </label>
+                    <input
+                      id="field-location"
+                      type="text"
+                      value={config.location}
+                      onChange={(e) =>
+                        onChange((prev) => ({ ...prev, location: e.target.value }))
+                      }
+                      className={INPUT_CLASS}
+                    />
+                  </div>
+                </div>
 
-            <div className="grid grid-cols-2 gap-3">
-              <div>
-                <label className={LABEL_CLASS} htmlFor="field-role">
-                  Role / Status
-                </label>
-                <input
-                  id="field-role"
-                  type="text"
-                  value={config.role}
-                  onChange={(e) => onChange((prev) => ({ ...prev, role: e.target.value }))}
-                  className={INPUT_CLASS}
-                />
-              </div>
-              <div>
-                <label className={LABEL_CLASS} htmlFor="field-website">
-                  Website URL
-                </label>
-                <input
-                  id="field-website"
-                  type="url"
-                  value={config.website}
-                  placeholder="https://..."
-                  onChange={(e) =>
-                    onChange((prev) => ({ ...prev, website: e.target.value }))
-                  }
-                  className={INPUT_CLASS}
-                />
-              </div>
-            </div>
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className={LABEL_CLASS} htmlFor="field-role">
+                      Role / Status
+                    </label>
+                    <input
+                      id="field-role"
+                      type="text"
+                      value={config.role}
+                      onChange={(e) => onChange((prev) => ({ ...prev, role: e.target.value }))}
+                      className={INPUT_CLASS}
+                    />
+                  </div>
+                  <div>
+                    <label className={LABEL_CLASS} htmlFor="field-website">
+                      Website URL
+                    </label>
+                    <input
+                      id="field-website"
+                      type="url"
+                      value={config.website}
+                      placeholder="https://..."
+                      onChange={(e) =>
+                        onChange((prev) => ({ ...prev, website: e.target.value }))
+                      }
+                      className={INPUT_CLASS}
+                    />
+                  </div>
+                </div>
+              </>
+            ) : (
+              <>
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className={LABEL_CLASS} htmlFor="field-location">
+                      Location
+                    </label>
+                    <input
+                      id="field-location"
+                      type="text"
+                      value={config.location}
+                      onChange={(e) =>
+                        onChange((prev) => ({ ...prev, location: e.target.value }))
+                      }
+                      className={INPUT_CLASS}
+                    />
+                  </div>
+                  <div>
+                    <label className={LABEL_CLASS} htmlFor="field-role">
+                      Role / Status
+                    </label>
+                    <input
+                      id="field-role"
+                      type="text"
+                      value={config.role}
+                      onChange={(e) => onChange((prev) => ({ ...prev, role: e.target.value }))}
+                      className={INPUT_CLASS}
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className={LABEL_CLASS} htmlFor="field-website">
+                    Website URL
+                  </label>
+                  <input
+                    id="field-website"
+                    type="url"
+                    value={config.website}
+                    placeholder="https://..."
+                    onChange={(e) =>
+                      onChange((prev) => ({ ...prev, website: e.target.value }))
+                    }
+                    className={INPUT_CLASS}
+                  />
+                </div>
+              </>
+            )}
 
             <div className="pt-2 border-t border-slate-800/80">
               <span className="block text-xs font-medium text-slate-400 mb-2">
                 Profile Stats
               </span>
-              <div className="grid grid-cols-2 gap-3">
+              <div
+                className={`grid gap-3 ${
+                  uiMeta.showYearsActive ? 'grid-cols-2' : 'grid-cols-3'
+                }`}
+              >
                 <div>
                   <label className={LABEL_CLASS} htmlFor="field-followers">
                     Followers
@@ -384,31 +624,33 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
                     className={`${INPUT_CLASS} font-mono tabular-nums`}
                   />
                 </div>
-                <div>
-                  <label className={LABEL_CLASS} htmlFor="field-years">
-                    Years on GitHub
-                  </label>
-                  <input
-                    id="field-years"
-                    type="number"
-                    min={1}
-                    max={25}
-                    value={config.yearsActive}
-                    onChange={(e) =>
-                      onChange((prev) => ({
-                        ...prev,
-                        yearsActive: Math.max(1, parseInt(e.target.value, 10) || 1),
-                      }))
-                    }
-                    className={`${INPUT_CLASS} font-mono tabular-nums`}
-                  />
-                </div>
+                {uiMeta.showYearsActive && (
+                  <div>
+                    <label className={LABEL_CLASS} htmlFor="field-years">
+                      Years on GitHub
+                    </label>
+                    <input
+                      id="field-years"
+                      type="number"
+                      min={1}
+                      max={25}
+                      value={config.yearsActive}
+                      onChange={(e) =>
+                        onChange((prev) => ({
+                          ...prev,
+                          yearsActive: Math.max(1, parseInt(e.target.value, 10) || 1),
+                        }))
+                      }
+                      className={`${INPUT_CLASS} font-mono tabular-nums`}
+                    />
+                  </div>
+                )}
               </div>
             </div>
 
             <div className="pt-2 border-t border-slate-800/80">
               <span className="block text-xs font-medium text-slate-400 mb-2">
-                Liner Notes Avatar
+                {uiMeta.avatarLabel}
               </span>
               <div className="flex items-center gap-3">
                 <input
@@ -437,31 +679,51 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
                   </button>
                 )}
               </div>
-              <p className="mt-1.5 text-[11px] text-slate-500">
-                Embedded directly as base64 inside liner-notes.svg so GitHub always displays it cleanly.
-              </p>
+              <p className="mt-1.5 text-[11px] text-slate-500">{uiMeta.avatarHelp}</p>
             </div>
+
+            {config.templateId !== 'mixtape' && (
+              <div className="pt-3 border-t border-slate-800/80 space-y-3">
+                <label className="flex items-center justify-between gap-3 py-1 cursor-pointer">
+                  <span className="text-xs text-slate-300">{uiMeta.motionLabel}</span>
+                  <input
+                    type="checkbox"
+                    checked={config.animateReels}
+                    onChange={(e) =>
+                      onChange((prev) => ({ ...prev, animateReels: e.target.checked }))
+                    }
+                    className="h-4 w-4 accent-sky-500 rounded cursor-pointer"
+                  />
+                </label>
+
+                <button
+                  type="button"
+                  onClick={onResetDefault}
+                  className="w-full rounded-md border border-slate-700/80 bg-[#141923] px-3 py-2 text-xs font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition-colors cursor-pointer"
+                >
+                  Reset to Default Template
+                </button>
+              </div>
+            )}
           </>
         )}
 
-        {activeTab === 'tracks' && (
+        {effectiveTab === 'tracks' && (
           <div className="space-y-3">
-            <div className="flex items-center justify-between">
-              <p className="text-xs text-slate-400">
-                Top 8 appear on the Cassette Deck; top 6 appear in Side B.
-              </p>
+            <div className="flex items-center justify-between gap-2">
+              <p className="text-xs text-slate-400">{uiMeta.tracksHint}</p>
               <button
                 type="button"
                 onClick={addTrack}
                 className="inline-flex items-center gap-1 rounded-md border border-slate-700 bg-[#141923] px-2.5 py-1.5 text-xs font-medium text-slate-200 hover:bg-slate-800 transition-colors cursor-pointer shrink-0"
               >
                 <Plus className="h-3.5 w-3.5" />
-                Add Track
+                {uiMeta.addTrackLabel}
               </button>
             </div>
 
             {config.tracks.map((track, idx) => {
-              const isPlaying = idx === config.nowPlayingIndex;
+              const isPlaying = uiMeta.showNowSpinning && idx === config.nowPlayingIndex;
               return (
                 <div
                   key={track.id}
@@ -474,22 +736,25 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex items-center gap-2">
                       <span className="font-mono text-xs font-semibold text-slate-500 tabular-nums">
+                        {uiMeta.trackPrefix}
                         {String(idx + 1).padStart(2, '0')}
                       </span>
-                      <button
-                        type="button"
-                        onClick={() =>
-                          onChange((prev) => ({ ...prev, nowPlayingIndex: idx }))
-                        }
-                        className={`inline-flex items-center gap-1 rounded px-2 py-0.5 text-[11px] font-medium transition-colors cursor-pointer ${
-                          isPlaying
-                            ? 'bg-amber-500/20 text-amber-300'
-                            : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800'
-                        }`}
-                      >
-                        <Disc3 className="h-3 w-3" />
-                        {isPlaying ? 'Now Spinning' : 'Set Spinning'}
-                      </button>
+                      {uiMeta.showNowSpinning && (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            onChange((prev) => ({ ...prev, nowPlayingIndex: idx }))
+                          }
+                          className={`inline-flex items-center gap-1 rounded px-2 py-0.5 text-[11px] font-medium transition-colors cursor-pointer ${
+                            isPlaying
+                              ? 'bg-amber-500/20 text-amber-300'
+                              : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800'
+                          }`}
+                        >
+                          <Disc3 className="h-3 w-3" />
+                          {isPlaying ? 'Now Spinning' : 'Set Spinning'}
+                        </button>
+                      )}
                     </div>
                     <div className="flex items-center gap-1">
                       <button
@@ -619,7 +884,7 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
           </div>
         )}
 
-        {activeTab === 'genres' && (
+        {effectiveTab === 'genres' && (
           <div className="space-y-3">
             <div className="flex items-center justify-between gap-2">
               <button
@@ -643,7 +908,7 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
                 className="inline-flex items-center gap-1 rounded-md border border-slate-700 bg-[#141923] px-2.5 py-1.5 text-xs font-medium text-slate-200 hover:bg-slate-800 transition-colors cursor-pointer"
               >
                 <Plus className="h-3.5 w-3.5" />
-                Add Language
+                {uiMeta.addGenreLabel}
               </button>
             </div>
 
@@ -730,12 +995,12 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
           </div>
         )}
 
-        {activeTab === 'activity' && (
+        {effectiveTab === 'activity' && (
           <div className="space-y-4">
             <div className="grid grid-cols-3 gap-2.5">
               <div>
                 <label className={LABEL_CLASS} htmlFor="field-streak">
-                  On Repeat
+                  {uiMeta.streakLabel}
                 </label>
                 <input
                   id="field-streak"
@@ -753,7 +1018,7 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
               </div>
               <div>
                 <label className={LABEL_CLASS} htmlFor="field-longest">
-                  Longest Play
+                  {uiMeta.longestLabel}
                 </label>
                 <input
                   id="field-longest"
@@ -771,7 +1036,7 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
               </div>
               <div>
                 <label className={LABEL_CLASS} htmlFor="field-total">
-                  Plays / Year
+                  {uiMeta.totalLabel}
                 </label>
                 <input
                   id="field-total"
@@ -792,7 +1057,7 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
             <div className="pt-2 border-t border-slate-800/80 space-y-2.5">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-medium text-slate-400">
-                  52-Week Equalizer Curve
+                  {uiMeta.curveLabel}
                 </span>
                 <div className="flex items-center gap-2 text-[11px]">
                   <button
@@ -856,7 +1121,7 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
           </div>
         )}
 
-        {activeTab === 'style' && (
+        {effectiveTab === 'style' && config.templateId === 'mixtape' && (
           <div className="space-y-4">
             <div>
               <span className="block text-xs font-medium text-slate-400 mb-2">
