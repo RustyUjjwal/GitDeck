@@ -14,7 +14,6 @@ import {
 } from '../../types/studio';
 import { GalaxyReadmeBody } from './GalaxyReadmeBody';
 import { LinkButtonsRow } from './LinkButtonsRow';
-import { SignalReadmeBody } from './SignalReadmeBody';
 
 interface ReadmePreviewProps {
   config: MixtapeConfig;
@@ -169,15 +168,7 @@ export const ReadmePreview: React.FC<ReadmePreviewProps> = ({
 
         {/* Rendered README Canvas */}
         <div className="p-5 sm:p-7 space-y-4">
-          {config.templateId === 'signal' ? (
-            <SignalReadmeBody
-              config={config}
-              uris={svgUris}
-              orderedFilenames={orderedFilenames}
-              linkButtonUris={linkButtonUris}
-              isDark={isDark}
-            />
-          ) : config.templateId === 'galaxy' ? (
+          {config.templateId === 'galaxy' ? (
             <GalaxyReadmeBody
               config={config}
               uris={svgUris}

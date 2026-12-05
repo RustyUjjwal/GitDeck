@@ -158,6 +158,49 @@ function getSignalPalette(config: MixtapeConfig): SignalPalette {
   };
 }
 
+function wrapLines(text: string, maxChars: number, maxLines: number): string[] {
+  const clean = (text || '').trim().replace(/\s+/g, ' ');
+  if (!clean) return [];
+  const words = clean.split(' ');
+  const lines: string[] = [];
+  let current = '';
+
+  for (const word of words) {
+    const candidate = current ? `${current} ${word}` : word;
+    if (candidate.length <= maxChars) {
+      current = candidate;
+    } else if (!current) {
+      lines.push(truncate(word, maxChars));
+      if (lines.length >= maxLines) return lines;
+    } else {
+      lines.push(current);
+      if (lines.length >= maxLines) {
+        lines[maxLines - 1] = truncate(`${lines[maxLines - 1]} ${word}`, maxChars);
+        return lines;
+      }
+      current = word;
+    }
+  }
+
+  if (current && lines.length < maxLines) {
+    lines.push(current);
+  }
+  return lines.slice(0, maxLines);
+}
+
+function computeActiveDays(config: MixtapeConfig): number {
+  return Math.min(
+    365,
+    Math.max(
+      config.currentStreak,
+      config.weeklyBars.reduce(
+        (acc, w) => acc + Math.min(7, w > 0 ? Math.max(1, Math.round(w / 2)) : 0),
+        0
+      )
+    )
+  );
+}
+
 /**
  * Generates a procedural dot-matrix halftone portrait fallback when no avatar photo is uploaded
  */
@@ -185,15 +228,14 @@ function renderDotMatrixFallback(
       const dotY = (y + r * step + step / 2).toFixed(1);
 
       if (!isSilhouette) {
-        // Subtle warm halftone background dots inside portrait square
-        const edgeFade = Math.max(0.08, 0.58 - Math.hypot(nx, ny) * 0.36);
+        const edgeFade = Math.max(0.08, 0.46 - Math.hypot(nx, ny) * 0.28);
         dots.push(
-          `<circle cx="${dotX}" cy="${dotY}" r="1.45" fill="#d8cfb8" opacity="${edgeFade.toFixed(2)}" />`
+          `<circle cx="${dotX}" cy="${dotY}" r="1.25" fill="${pal.accentRing}" opacity="${edgeFade.toFixed(2)}" />`
         );
       } else {
-        const radius = isHighlight ? '1.35' : '0.95';
+        const radius = isHighlight ? '1.5' : '1.1';
         const fill = isHighlight ? pal.dotHighlight : pal.dotBase;
-        const op = isHighlight ? '0.72' : '0.42';
+        const op = isHighlight ? '0.88' : '0.62';
         dots.push(`<circle cx="${dotX}" cy="${dotY}" r="${radius}" fill="${fill}" opacity="${op}" />`);
       }
     }
@@ -239,6 +281,7 @@ export function generateSignalHeroSvg(config: MixtapeConfig): string {
         <rect x="${px}" y="${py}" width="${pSize}" height="${pSize}" fill="url(#sigHalftoneGrid)" />
       </g>`
     : `<g clip-path="url(#sigPortraitClip)">
+        <rect x="${px}" y="${py}" width="${pSize}" height="${pSize}" fill="${pal.nodeBg}" fill-opacity="0.75" />
         ${renderDotMatrixFallback(px, py, pSize, pal)}
       </g>`;
 
@@ -262,6 +305,39 @@ export function generateSignalHeroSvg(config: MixtapeConfig): string {
     .sig-kpi-dot { animation: sigDotBlink 3s ease-in-out infinite; }
   </style>`
     : '';
+
+  const bioLines = wrapLines(
+    config.bio || 'Building thoughtful software, open tools, and durable systems.',
+    58,
+    2
+  );
+  const bioSvg = bioLines
+    .map(
+      (line, idx) =>
+        `<text x="32" y="${216 + idx * 19}" font-family="${SANS_STACK}" font-size="12" fill="${pal.inkBody}">${escapeXml(
+          line
+        )}</text>`
+    )
+    .join('\n    ');
+
+  const focusChips = config.genres.slice(0, 3);
+  let chipCursorX = 86;
+  const focusChipsSvg = focusChips
+    .map((g) => {
+      const label = truncate(g.name, 14);
+      const chipW = Math.max(54, Math.min(118, label.length * 6.8 + 20));
+      if (chipCursorX + chipW > 492) return '';
+      const x = chipCursorX;
+      chipCursorX += chipW + 8;
+      return `<g transform="translate(${x.toFixed(1)}, 264)">
+        <rect x="0" y="0" width="${chipW.toFixed(1)}" height="22" rx="6" fill="${pal.badgeFill}" stroke="${pal.badgeStroke}" stroke-width="1" />
+        <text x="${(chipW / 2).toFixed(1)}" y="14.5" text-anchor="middle" font-family="${MONO_STACK}" font-size="9.5" font-weight="600" fill="${pal.accentBright}">${escapeXml(
+        label
+      )}</text>
+      </g>`;
+    })
+    .filter(Boolean)
+    .join('\n    ');
 
   const stats = [
     { label: 'REPOSITORIES', value: config.repoCount.toLocaleString() },
@@ -327,17 +403,25 @@ export function generateSignalHeroSvg(config: MixtapeConfig): string {
       truncate(config.username || 'username', 20)
     )}</text>
 
-    <!-- Left subtle identity title -->
-    <text x="32" y="176" font-family="${SANS_STACK}" font-size="34" font-weight="800" fill="${pal.inkPrimary}">${escapeXml(
+    <!-- Left identity title, role, location, bio & focus chips -->
+    <text x="32" y="118" font-family="${SANS_STACK}" font-size="34" font-weight="800" fill="${pal.inkPrimary}">${escapeXml(
       truncate(config.displayName, 22)
     )}</text>
-    <text x="32" y="206" font-family="${MONO_STACK}" font-size="12.5" fill="${pal.inkBody}">${escapeXml(
-      truncate(config.role || 'Developer', 34)
+    <text x="32" y="148" font-family="${MONO_STACK}" font-size="12.5" font-weight="600" fill="${pal.accentBright}">${escapeXml(
+      truncate(config.role || 'Developer', 38)
     )}</text>
-    <line x1="32" y1="226" x2="148" y2="226" stroke="${pal.accentRule}" stroke-width="1.4" />
-    <text x="32" y="250" font-family="${MONO_STACK}" font-size="11" fill="${pal.inkSubtle}">${escapeXml(
-      truncate(config.location || 'Worldwide', 34)
+    <circle cx="36" cy="168.5" r="2.8" fill="${pal.accent}" />
+    <text x="46" y="172" font-family="${MONO_STACK}" font-size="11" fill="${pal.inkSubtle}">${escapeXml(
+      truncate(config.location || 'Worldwide', 38)
     )}</text>
+    <line x1="32" y1="192" x2="164" y2="192" stroke="${pal.accentRule}" stroke-width="1.3" />
+    ${bioSvg}
+    ${
+      focusChipsSvg
+        ? `<text x="32" y="279" font-family="${MONO_STACK}" font-size="9.5" font-weight="600" letter-spacing="1.4" fill="${pal.inkMuted}">FOCUS</text>
+    ${focusChipsSvg}`
+        : ''
+    }
 
     <!-- Rotating concentric orbital blueprint rings behind portrait -->
     <circle class="sig-ring-cw" cx="${pcx}" cy="${pcy}" r="144" fill="none" stroke="${pal.accentRing}" stroke-width="1.1" stroke-dasharray="28 14 8 14" />
@@ -621,7 +705,75 @@ export function generateSignalSequenceSvg(config: MixtapeConfig): string {
 }
 
 /**
- * 6. Profile Signal — Momentum, Made Visible (signal-momentum.svg)
+ * 6. Shipped Signals — Built, Shipped, Shared (signal-projects.svg)
+ */
+export function generateSignalProjectsSvg(config: MixtapeConfig): string {
+  const pal = getSignalPalette(config);
+  const width = 860;
+  const height = 316;
+  const pad = 2;
+  const featured = config.tracks.slice(0, 4);
+  const count = Math.max(1, featured.length);
+  const gap = 14;
+  const tileW = (width - 64 - gap * (count - 1)) / count;
+  const tileH = 172;
+  const descMaxChars = count >= 4 ? 25 : count === 3 ? 34 : 52;
+  const nameMaxChars = count >= 4 ? 17 : count === 3 ? 23 : 32;
+
+  const cardsSvg = featured
+    .map((track, idx) => {
+      const x = 32 + idx * (tileW + gap);
+      const y = 116;
+      const color = track.languageColor || pal.accent;
+      const badge = getLangShortBadge(track.language);
+      const num = String(idx + 1).padStart(2, '0');
+      const descLines = wrapLines(
+        track.description || 'Featured open-source repository.',
+        descMaxChars,
+        3
+      );
+
+      const descSvg = descLines
+        .map(
+          (line, lineIdx) =>
+            `<text x="14" y="${78 + lineIdx * 16}" font-family="${SANS_STACK}" font-size="10.5" fill="${pal.inkBody}">${escapeXml(
+              line
+            )}</text>`
+        )
+        .join('\n      ');
+
+      return `<g transform="translate(${x.toFixed(1)}, ${y})">
+      <rect x="0" y="0" width="${tileW.toFixed(1)}" height="${tileH}" rx="10" fill="${pal.nodeBg}" stroke="${pal.divider}" stroke-width="1.1" />
+      <rect x="14" y="0" width="${(tileW - 28).toFixed(1)}" height="2.4" rx="1.2" fill="${escapeXml(color)}" fill-opacity="0.85" />
+      <text x="14" y="26" font-family="${MONO_STACK}" font-size="10" font-weight="700" letter-spacing="1.2" fill="${pal.inkMuted}">${num}</text>
+      <rect x="${(tileW - 36).toFixed(1)}" y="11" width="22" height="22" rx="5" fill="${escapeXml(color)}" fill-opacity="0.2" stroke="${escapeXml(color)}" stroke-opacity="0.55" stroke-width="1" />
+      <text x="${(tileW - 25).toFixed(1)}" y="25.5" text-anchor="middle" font-family="${MONO_STACK}" font-size="9" font-weight="800" fill="${escapeXml(color)}">${escapeXml(badge)}</text>
+      <text x="14" y="56" font-family="${MONO_STACK}" font-size="13" font-weight="700" fill="${pal.inkPrimary}">${escapeXml(
+        truncate(track.name, nameMaxChars)
+      )}</text>
+      ${descSvg}
+      <line x1="14" y1="138" x2="${(tileW - 14).toFixed(1)}" y2="138" stroke="${pal.dividerFaint}" stroke-width="1" />
+      <circle cx="19" cy="154.5" r="3.2" fill="${escapeXml(color)}" />
+      <text x="28" y="158" font-family="${MONO_STACK}" font-size="10" fill="${pal.inkMuted}">${escapeXml(
+        truncate(track.language, 11)
+      )}</text>
+      <text x="${(tileW - 14).toFixed(1)}" y="158" text-anchor="end" font-family="${MONO_STACK}" font-size="10.5" font-weight="700" fill="${pal.accentBright}">★ ${track.stars.toLocaleString()}</text>
+    </g>`;
+    })
+    .join('\n  ');
+
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img" aria-label="Shipped Signals — Built, shipped, shared">
+  <rect x="${pad}" y="${pad}" width="${width - pad * 2}" height="${height - pad * 2}" rx="18" fill="${pal.cardBg}" stroke="${pal.border}" stroke-width="1.4" />
+  <text x="32" y="40" font-family="${MONO_STACK}" font-size="9.5" font-weight="600" letter-spacing="2" fill="${pal.inkMuted}">SHIPPED SIGNALS</text>
+  <text x="${width - 32}" y="40" text-anchor="end" font-family="${MONO_STACK}" font-size="9.5" font-weight="600" letter-spacing="1.6" fill="${pal.accent}">${featured.length} FEATURED REPOS</text>
+  <text x="32" y="72" font-family="${MONO_STACK}" font-size="20" font-weight="600" fill="${pal.inkSecondary}">Built, shipped, shared</text>
+  <line x1="32" y1="96" x2="${width - 32}" y2="96" stroke="${pal.divider}" stroke-width="1" stroke-dasharray="4 10" />
+  ${cardsSvg}
+</svg>`;
+}
+
+/**
+ * 7. Profile Signal — Momentum, Made Visible (signal-momentum.svg)
  */
 export function generateSignalMomentumSvg(config: MixtapeConfig): string {
   const pal = getSignalPalette(config);
@@ -674,13 +826,14 @@ export function generateSignalMomentumSvg(config: MixtapeConfig): string {
 }
 
 /**
- * 7. Contribution Energy — Every Day Leaves a Trace (signal-energy.svg)
+ * 8. Contribution Energy — Every Day Leaves a Trace (signal-energy.svg)
  */
 export function generateSignalEnergySvg(config: MixtapeConfig): string {
   const pal = getSignalPalette(config);
   const width = 860;
   const height = 342;
   const pad = 2;
+  const activeDays = computeActiveDays(config);
 
   const weeks = config.weeklyBars.length === 52 ? config.weeklyBars : Array(52).fill(1);
   const maxWeek = Math.max(1, ...weeks);
@@ -747,18 +900,63 @@ export function generateSignalEnergySvg(config: MixtapeConfig): string {
 
   <rect x="86" y="280" width="66" height="2.4" rx="1.2" fill="${pal.accent}" />
   <text x="32" y="314" font-family="${MONO_STACK}" font-size="11" fill="${pal.inkBody}">${config.totalContributions.toLocaleString()} contributions · brighter stars mark busier days</text>
+  <text x="${width - 32}" y="314" text-anchor="end" font-family="${MONO_STACK}" font-size="10.5" font-weight="600" fill="${pal.accentBright}">${config.currentStreak}d current streak · ${activeDays} active days</text>
 </svg>`;
 }
 
 /**
- * 8. Open Channel — Build the Next Chapter (signal-channel.svg)
+ * 9. Open Channel — Build the Next Chapter (signal-channel.svg)
  */
 export function generateSignalChannelSvg(config: MixtapeConfig): string {
   const pal = getSignalPalette(config);
   const width = 860;
-  const height = 248;
+  const height = 264;
   const pad = 2;
   const domain = cleanDomain(config.website) || `github.com/${config.username || 'username'}`;
+
+  const rcx = 716;
+  const rcy = 180;
+  const outerR = 62;
+  const sweepR = 59;
+  const sweepEndX = (rcx + sweepR * Math.cos(-Math.PI / 6)).toFixed(1);
+  const sweepEndY = (rcy + sweepR * Math.sin(-Math.PI / 6)).toFixed(1);
+
+  const ticksSvg = Array.from({ length: 12 }, (_, idx) => {
+    const angle = (idx * 30 * Math.PI) / 180;
+    const isMajor = idx % 3 === 0;
+    const r1 = isMajor ? outerR - 6 : outerR - 3.5;
+    const x1 = (rcx + r1 * Math.cos(angle)).toFixed(1);
+    const y1 = (rcy + r1 * Math.sin(angle)).toFixed(1);
+    const x2 = (rcx + outerR * Math.cos(angle)).toFixed(1);
+    const y2 = (rcy + outerR * Math.sin(angle)).toFixed(1);
+    return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${
+      isMajor ? pal.accentLight : pal.accentRing
+    }" stroke-opacity="${isMajor ? '0.78' : '0.75'}" stroke-width="${isMajor ? '1.3' : '1'}" />`;
+  }).join('\n    ');
+
+  const thirdChannel = config.email.trim()
+    ? {
+        badge: '@',
+        label: 'EMAIL',
+        value: truncate(config.email.trim(), 34),
+      }
+    : config.twitter.trim()
+      ? {
+          badge: 'X',
+          label: 'X / TWITTER',
+          value: `@${truncate(config.twitter.trim().replace(/^@+/, ''), 30)}`,
+        }
+      : config.linkedin.trim()
+        ? {
+            badge: 'IN',
+            label: 'LINKEDIN',
+            value: truncate(cleanDomain(config.linkedin.trim()), 34),
+          }
+        : {
+            badge: 'TX',
+            label: 'BEACON',
+            value: `${truncate(config.location.trim() || 'Worldwide', 20)} · Accepting signals`,
+          };
 
   const animCss = config.animateReels
     ? `<style>
@@ -766,19 +964,56 @@ export function generateSignalChannelSvg(config: MixtapeConfig): string {
       0% { transform: rotate(0deg); }
       100% { transform: rotate(360deg); }
     }
-    .ch-orbit { transform-origin: 706px 158px; animation: chOrbitSpin 38s linear infinite; }
+    @keyframes chSweepSpin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    @keyframes chCorePulse {
+      0% { transform: scale(0.65); opacity: 0.85; }
+      75% { transform: scale(2.45); opacity: 0; }
+      100% { transform: scale(2.45); opacity: 0; }
+    }
+    @keyframes chBlipPing {
+      0%, 100% { opacity: 0.3; }
+      45% { opacity: 1; }
+    }
+    .ch-orbit { transform-origin: ${rcx}px ${rcy}px; animation: chOrbitSpin 34s linear infinite reverse; }
+    .ch-sweep { transform-origin: ${rcx}px ${rcy}px; animation: chSweepSpin 7.2s linear infinite; }
+    .ch-pulse { transform-origin: ${rcx}px ${rcy}px; animation: chCorePulse 3.2s ease-out infinite; }
+    .ch-blip { animation: chBlipPing 3.6s ease-in-out infinite; }
+    .ch-live-dot { animation: chBlipPing 2.4s ease-in-out infinite; }
   </style>`
     : '';
 
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img" aria-label="Open Channel — Build the next chapter">
+  <defs>
+    <radialGradient id="chScopeGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="${pal.accent}" stop-opacity="0.22" />
+      <stop offset="68%" stop-color="${pal.badgeFill}" stop-opacity="0.48" />
+      <stop offset="100%" stop-color="${pal.nodeBg}" stop-opacity="0.92" />
+    </radialGradient>
+    <linearGradient id="chSweepGrad" x1="${rcx}" y1="${rcy - sweepR}" x2="${sweepEndX}" y2="${sweepEndY}" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="${pal.accent}" stop-opacity="0" />
+      <stop offset="100%" stop-color="${pal.accentLight}" stop-opacity="0.34" />
+    </linearGradient>
+    <clipPath id="chScopeClip">
+      <circle cx="${rcx}" cy="${rcy}" r="${outerR - 1}" />
+    </clipPath>
+  </defs>
   ${animCss}
   <rect x="${pad}" y="${pad}" width="${width - pad * 2}" height="${height - pad * 2}" rx="18" fill="${pal.cardBg}" stroke="${pal.border}" stroke-width="1.4" />
   <text x="32" y="40" font-family="${MONO_STACK}" font-size="9.5" font-weight="600" letter-spacing="2" fill="${pal.inkMuted}">OPEN CHANNEL</text>
+  <rect x="${width - 148}" y="25" width="116" height="22" rx="11" fill="${pal.badgeFill}" fill-opacity="0.7" stroke="${pal.badgeStroke}" stroke-width="1" />
+  <circle class="ch-live-dot" cx="${width - 134}" cy="36" r="3" fill="${pal.accent}" />
+  <text x="${width - 124}" y="39.5" font-family="${MONO_STACK}" font-size="9.5" font-weight="700" letter-spacing="1.4" fill="${pal.accentBright}">SIGNAL LIVE</text>
   <text x="32" y="72" font-family="${MONO_STACK}" font-size="20" font-weight="600" fill="${pal.inkSecondary}">Build the next chapter</text>
   <line x1="32" y1="96" x2="${width - 32}" y2="96" stroke="${pal.divider}" stroke-width="1" stroke-dasharray="4 10" />
 
+  <!-- Subtle channel subtitle -->
+  <text x="36" y="122" font-family="${SANS_STACK}" font-size="11.5" fill="${pal.inkBody}">Working with people who care about craft, context, and shipping the useful version.</text>
+
   <!-- GitHub channel row -->
-  <g transform="translate(36, 128)">
+  <g transform="translate(36, 142)">
     <circle cx="11" cy="11" r="10.5" fill="${pal.badgeFill}" stroke="${pal.accent}" stroke-width="1.1" />
     <text x="11" y="14.5" text-anchor="middle" font-family="${MONO_STACK}" font-size="9.5" font-weight="800" fill="${pal.accentBright}">GH</text>
     <text x="38" y="15" font-family="${MONO_STACK}" font-size="9.5" font-weight="600" letter-spacing="1.4" fill="${pal.inkMuted}">GITHUB</text>
@@ -788,7 +1023,7 @@ export function generateSignalChannelSvg(config: MixtapeConfig): string {
   </g>
 
   <!-- Website channel row -->
-  <g transform="translate(36, 174)">
+  <g transform="translate(36, 180)">
     <rect x="0.5" y="0.5" width="21" height="21" rx="6" fill="${pal.badgeFill}" stroke="${pal.badgeStroke}" stroke-width="1.1" />
     <path d="M8 14L14 8M9.5 8H14V12.5" fill="none" stroke="${pal.accentBright}" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
     <text x="38" y="15" font-family="${MONO_STACK}" font-size="9.5" font-weight="600" letter-spacing="1.4" fill="${pal.inkMuted}">WEBSITE</text>
@@ -797,9 +1032,74 @@ export function generateSignalChannelSvg(config: MixtapeConfig): string {
     )}</text>
   </g>
 
-  <!-- Right radar rings emblem -->
-  <circle cx="706" cy="158" r="64" fill="${pal.badgeFill}" fill-opacity="0.4" stroke="${pal.accentRule}" stroke-width="1.3" />
-  <circle class="ch-orbit" cx="706" cy="158" r="48" fill="none" stroke="${pal.accent}" stroke-opacity="0.45" stroke-width="1.1" stroke-dasharray="22 14" />
+  <!-- Third direct channel / beacon row -->
+  <g transform="translate(36, 218)">
+    <rect x="0.5" y="0.5" width="21" height="21" rx="6" fill="${pal.badgeFill}" stroke="${pal.badgeStroke}" stroke-width="1.1" />
+    <text x="11" y="14.5" text-anchor="middle" font-family="${MONO_STACK}" font-size="9" font-weight="800" fill="${pal.accentBright}">${escapeXml(
+      thirdChannel.badge
+    )}</text>
+    <text x="38" y="15" font-family="${MONO_STACK}" font-size="9.5" font-weight="600" letter-spacing="1.4" fill="${pal.inkMuted}">${escapeXml(
+      thirdChannel.label
+    )}</text>
+    <text x="148" y="15" font-family="${MONO_STACK}" font-size="12.5" font-weight="700" fill="${pal.inkPrimary}">${escapeXml(
+      thirdChannel.value
+    )}</text>
+  </g>
+
+  <!-- Right live radar scanner & signal transmission beacon -->
+  <g>
+    <circle cx="${rcx}" cy="${rcy}" r="${outerR}" fill="url(#chScopeGlow)" stroke="${pal.accentRule}" stroke-width="1.4" />
+    <g clip-path="url(#chScopeClip)">
+      <!-- Orthogonal blueprint crosshairs -->
+      <line x1="${rcx - outerR + 6}" y1="${rcy}" x2="${rcx + outerR - 6}" y2="${rcy}" stroke="${pal.accentRing}" stroke-opacity="0.55" stroke-width="0.9" stroke-dasharray="3 5" />
+      <line x1="${rcx}" y1="${rcy - outerR + 6}" x2="${rcx}" y2="${rcy + outerR - 6}" stroke="${pal.accentRing}" stroke-opacity="0.55" stroke-width="0.9" stroke-dasharray="3 5" />
+
+      <!-- Concentric range rings -->
+      <circle cx="${rcx}" cy="${rcy}" r="46" fill="none" stroke="${pal.accentRing}" stroke-opacity="0.65" stroke-width="0.95" />
+      <circle cx="${rcx}" cy="${rcy}" r="30" fill="none" stroke="${pal.accentRing}" stroke-opacity="0.6" stroke-width="0.9" stroke-dasharray="4 4" />
+      <circle cx="${rcx}" cy="${rcy}" r="15" fill="none" stroke="${pal.accent}" stroke-opacity="0.35" stroke-width="0.9" />
+
+      <!-- Rotating radar sweep cone & scan beam -->
+      <g class="ch-sweep">
+        <path d="M ${rcx} ${rcy} L ${rcx} ${rcy - sweepR} A ${sweepR} ${sweepR} 0 0 1 ${sweepEndX} ${sweepEndY} Z" fill="url(#chSweepGrad)" />
+        <line x1="${rcx}" y1="${rcy}" x2="${sweepEndX}" y2="${sweepEndY}" stroke="${pal.accentBright}" stroke-opacity="0.88" stroke-width="1.35" stroke-linecap="round" />
+      </g>
+
+      <!-- Counter-rotating orbital track with satellite nodes -->
+      <g class="ch-orbit">
+        <circle cx="${rcx}" cy="${rcy}" r="46" fill="none" stroke="${pal.accent}" stroke-opacity="0.52" stroke-width="1.1" stroke-dasharray="18 12 4 12" />
+        <circle cx="${rcx}" cy="${rcy - 46}" r="5.5" fill="${pal.accent}" fill-opacity="0.22" />
+        <circle cx="${rcx}" cy="${rcy - 46}" r="2.5" fill="${pal.accentBright}" />
+        <circle cx="${rcx}" cy="${rcy + 46}" r="2.1" fill="${pal.accentLight}" />
+      </g>
+
+      <!-- Detected signal target blips -->
+      <g class="ch-blip">
+        <circle cx="${rcx + 25}" cy="${rcy - 25}" r="6" fill="${pal.accentLight}" fill-opacity="0.22" />
+        <circle cx="${rcx + 25}" cy="${rcy - 25}" r="2.4" fill="${pal.accentBright}" />
+      </g>
+      <g class="ch-blip"${config.animateReels ? ' style="animation-delay:-1.3s"' : ''}>
+        <circle cx="${rcx - 27}" cy="${rcy - 14}" r="5.2" fill="${pal.accent}" fill-opacity="0.2" />
+        <circle cx="${rcx - 27}" cy="${rcy - 14}" r="2.1" fill="${pal.accentLight}" />
+      </g>
+      <g class="ch-blip"${config.animateReels ? ' style="animation-delay:-2.5s"' : ''}>
+        <circle cx="${rcx + 16}" cy="${rcy + 24}" r="5" fill="${pal.accent}" fill-opacity="0.18" />
+        <circle cx="${rcx + 16}" cy="${rcy + 24}" r="2" fill="${pal.accentBright}" />
+      </g>
+
+      <!-- Central pulsing transmission core -->
+      ${
+        config.animateReels
+          ? `<circle class="ch-pulse" cx="${rcx}" cy="${rcy}" r="12" fill="none" stroke="${pal.accentLight}" stroke-width="1.2" />`
+          : `<circle cx="${rcx}" cy="${rcy}" r="20" fill="none" stroke="${pal.accentLight}" stroke-opacity="0.35" stroke-width="1.1" />`
+      }
+      <circle cx="${rcx}" cy="${rcy}" r="9.5" fill="${pal.cardBg}" stroke="${pal.accentBright}" stroke-width="1.35" />
+      <circle cx="${rcx}" cy="${rcy}" r="3.6" fill="${pal.accentBright}" />
+    </g>
+
+    <!-- Perimeter degree tick marks -->
+    ${ticksSvg}
+  </g>
 </svg>`;
 }
 
@@ -809,6 +1109,7 @@ export interface GeneratedSignalBundle {
   'signal-spectrum.svg': string;
   'signal-constellation.svg': string;
   'signal-sequence.svg': string;
+  'signal-projects.svg': string;
   'signal-momentum.svg': string;
   'signal-energy.svg': string;
   'signal-channel.svg': string;
@@ -821,6 +1122,7 @@ export function generateAllSignalSvgs(config: MixtapeConfig): GeneratedSignalBun
     'signal-spectrum.svg': generateSignalSpectrumSvg(config),
     'signal-constellation.svg': generateSignalConstellationSvg(config),
     'signal-sequence.svg': generateSignalSequenceSvg(config),
+    'signal-projects.svg': generateSignalProjectsSvg(config),
     'signal-momentum.svg': generateSignalMomentumSvg(config),
     'signal-energy.svg': generateSignalEnergySvg(config),
     'signal-channel.svg': generateSignalChannelSvg(config),

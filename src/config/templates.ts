@@ -404,7 +404,7 @@ export const TEMPLATE_REGISTRY: Record<ReadmeTemplateId, TemplateDefinition> = {
       showLocationRole: true,
       showAvatar: true,
       showWeeklyCurve: true,
-      tracksHint: 'Top 4 appear in Constellation, Launch Sequence, and the 4-column table.',
+      tracksHint: 'Top 4 appear in Constellation, Launch Sequence, and Shipped Signals.',
       addTrackLabel: 'Add Node',
       trackPrefix: 'NODE ',
       showNowSpinning: false,
@@ -419,7 +419,7 @@ export const TEMPLATE_REGISTRY: Record<ReadmeTemplateId, TemplateDefinition> = {
       'signal-hero.svg': {
         title: 'Living Identity Hero Blueprint',
         subtitle:
-          'Midnight blueprint grid with halftone dot-matrix portrait, rotating radar rings, scanner beam, and 4 KPIs',
+          'Midnight blueprint grid with halftone dot-matrix portrait, bio, focus chips, rotating radar rings, scanner beam, and 4 KPIs',
       },
       'signal-focus.svg': {
         title: 'Current Focus (01–03)',
@@ -437,6 +437,10 @@ export const TEMPLATE_REGISTRY: Record<ReadmeTemplateId, TemplateDefinition> = {
         title: 'Project Launch Sequence',
         subtitle: 'Alternating above/below launch timeline with an animated traveling signal pulse',
       },
+      'signal-projects.svg': {
+        title: 'Shipped Signals — Featured Repos',
+        subtitle: '4-column blueprint repository dossier with descriptions, language badges, and star telemetry',
+      },
       'signal-momentum.svg': {
         title: 'Profile Signal — Momentum',
         subtitle: '4-column telemetry readout with pulsing radar nodes and dotted rails',
@@ -447,7 +451,7 @@ export const TEMPLATE_REGISTRY: Record<ReadmeTemplateId, TemplateDefinition> = {
       },
       'signal-channel.svg': {
         title: 'Open Channel Contact Card',
-        subtitle: 'GitHub & Website telemetry rows paired with a rotating orbital radar emblem',
+        subtitle: 'Direct channel telemetry paired with an animated live radar scanner & signal beacon',
       },
     },
     footerCaption: (config) => `${config.displayName} · Living Identity`,

@@ -606,16 +606,24 @@ export function generatePixelStatsSvg(config: MixtapeConfig): string {
     { value: `${config.longestStreak}D`, label: 'BEST STREAK' },
   ];
 
-  const colW = (width - 60) / 4;
+  const innerW = width - pad * 2;
+  const colW = innerW / 4;
+
+  const dividersSvg = [1, 2, 3]
+    .map((idx) => {
+      const dx = pad + idx * colW;
+      return `<line x1="${dx}" y1="18" x2="${dx}" y2="${height - 18}" stroke="${pal.divider}" stroke-width="1" />`;
+    })
+    .join('\n  ');
 
   const colsSvg = stats
     .map((item, idx) => {
-      const x = 30 + idx * colW;
-      return `<g transform="translate(${x.toFixed(1)}, 0)">
-      <text x="0" y="45" font-family="${MONO_STACK}" font-size="28" font-weight="800" letter-spacing="1.2" fill="${pal.inkPrimary}">${escapeXml(
+      const cx = pad + idx * colW + colW / 2;
+      return `<g>
+      <text x="${cx}" y="40" text-anchor="middle" font-family="${MONO_STACK}" font-size="28" font-weight="800" letter-spacing="1.2" fill="${pal.inkPrimary}">${escapeXml(
         item.value
       )}</text>
-      <text x="0" y="67" font-family="${MONO_STACK}" font-size="11" font-weight="600" letter-spacing="1.5" fill="${pal.inkMuted}">${
+      <text x="${cx}" y="62" text-anchor="middle" font-family="${MONO_STACK}" font-size="11" font-weight="600" letter-spacing="1.5" fill="${pal.inkMuted}">${
         item.label
       }</text>
     </g>`;
@@ -623,7 +631,8 @@ export function generatePixelStatsSvg(config: MixtapeConfig): string {
     .join('\n  ');
 
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img" aria-label="Developer Stats">
-  <rect x="${pad}" y="${pad}" width="${width - pad * 2}" height="${height - pad * 2}" rx="12" fill="${pal.cardBg}" stroke="${pal.cardBorder}" stroke-width="1.3" />
+  <rect x="${pad}" y="${pad}" width="${innerW}" height="${height - pad * 2}" rx="12" fill="${pal.cardBg}" stroke="${pal.cardBorder}" stroke-width="1.3" />
+  ${dividersSvg}
   ${colsSvg}
 </svg>`;
 }
