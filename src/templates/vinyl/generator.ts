@@ -301,6 +301,53 @@ export function generateVinylPressingsSvg(config: MixtapeConfig): string {
   const H = 346;
   const tracks: TrackItem[] = config.tracks.slice(0, 4);
 
+  // Distinct collector wax colors intentionally independent of the Warm Walnut / Midnight themes
+  const pressingWax = [
+    {
+      base: '#9e162b',
+      mid: '#cc243d',
+      rim: '#f25c72',
+      groove: '#5e0a17',
+      labelBg: '#fbf6ec',
+      labelAccent: '#c41e38',
+    },
+    {
+      base: '#117556',
+      mid: '#1b9e75',
+      rim: '#52d9ad',
+      groove: '#094532',
+      labelBg: '#fbf6ec',
+      labelAccent: '#168562',
+    },
+    {
+      base: '#5a2e94',
+      mid: '#7945bf',
+      rim: '#b084f5',
+      groove: '#35185c',
+      labelBg: '#fbf6ec',
+      labelAccent: '#6b38b0',
+    },
+    {
+      base: '#b89614',
+      mid: '#dec02a',
+      rim: '#f7e372',
+      groove: '#735c09',
+      labelBg: '#1c1a17',
+      labelAccent: '#ebd03f',
+    },
+  ];
+
+  const waxDefs = tracks
+    .map((_, i) => {
+      const w = pressingWax[i % pressingWax.length];
+      return `<radialGradient id="vinyl-wax-${i}" cx="42%" cy="38%" r="62%">
+        <stop offset="0%" stop-color="${w.rim}" />
+        <stop offset="52%" stop-color="${w.mid}" />
+        <stop offset="100%" stop-color="${w.base}" />
+      </radialGradient>`;
+    })
+    .join('\n    ');
+
   const cards = tracks
     .map((track, i) => {
       const col = i % 2;
@@ -309,14 +356,30 @@ export function generateVinylPressingsSvg(config: MixtapeConfig): string {
       const cy = 64 + row * 136;
       const cw = 394;
       const ch = 122;
+      const vx = cx + cw - 34;
+      const vy = cy + ch / 2;
+      const w = pressingWax[i % pressingWax.length];
       const desc = wrapLines(track.description || 'Limited pressing open-source record.', 42, 2);
 
       return `<g>
-        <!-- Peeking Vinyl Disc behind sleeve right edge -->
-        <circle cx="${cx + cw - 34}" cy="${cy + ch / 2}" r="42" fill="${p.vinyl}" stroke="${p.groove}" stroke-width="1.4" />
-        <circle cx="${cx + cw - 34}" cy="${cy + ch / 2}" r="28" fill="none" stroke="${p.groove}" stroke-width="1" />
-        <circle cx="${cx + cw - 34}" cy="${cy + ch / 2}" r="14" fill="${track.languageColor || p.accent}" opacity="0.85" />
-        <circle cx="${cx + cw - 34}" cy="${cy + ch / 2}" r="3.5" fill="${p.bg}" />
+        <!-- Peeking Collector Colored Vinyl Disc (distinct from theme palette) -->
+        <circle cx="${vx}" cy="${vy}" r="43" fill="url(#vinyl-wax-${i})" stroke="${w.rim}" stroke-width="1.3" />
+        <circle cx="${vx}" cy="${vy}" r="38" fill="none" stroke="${w.groove}" stroke-width="0.9" opacity="0.7" />
+        <circle cx="${vx}" cy="${vy}" r="33.5" fill="none" stroke="${w.groove}" stroke-width="0.85" opacity="0.65" />
+        <circle cx="${vx}" cy="${vy}" r="29" fill="none" stroke="${w.groove}" stroke-width="0.85" opacity="0.65" />
+        <circle cx="${vx}" cy="${vy}" r="24.5" fill="none" stroke="${w.groove}" stroke-width="0.85" opacity="0.6" />
+        <circle cx="${vx}" cy="${vy}" r="20" fill="none" stroke="${w.groove}" stroke-width="0.8" opacity="0.55" />
+        <!-- Glossy Studio Light Sheen on Wax -->
+        <path d="M ${vx + 10},${vy - 33} A 34,34 0 0 1 ${vx + 33},${vy - 10}" fill="none" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round" opacity="0.24" />
+        <path d="M ${vx + 14},${vy + 31} A 34,34 0 0 0 ${vx + 33},${vy + 11}" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" opacity="0.14" />
+        <!-- Vintage Center Record Label & Spindle -->
+        <circle cx="${vx}" cy="${vy}" r="15.5" fill="${w.labelBg}" stroke="${w.groove}" stroke-width="0.8" />
+        <circle cx="${vx}" cy="${vy}" r="12" fill="none" stroke="${w.labelAccent}" stroke-width="1.4" opacity="0.85" />
+        <circle cx="${vx}" cy="${vy}" r="5.5" fill="none" stroke="${w.labelAccent}" stroke-width="0.7" opacity="0.55" />
+        <circle cx="${vx}" cy="${vy}" r="3.2" fill="${p.bg}" stroke="${w.groove}" stroke-width="0.7" />
+
+        <!-- Subtle Sleeve Edge Shadow over Vinyl -->
+        <rect x="${cx + cw - 40}" y="${vy - 41}" width="5" height="82" fill="#000000" opacity="0.34" />
 
         <!-- Album Jacket Sleeve -->
         <rect x="${cx}" y="${cy}" width="${cw - 40}" height="${ch}" rx="8" fill="${p.plinth}" stroke="${p.border}" stroke-width="1.2" />
@@ -335,7 +398,10 @@ export function generateVinylPressingsSvg(config: MixtapeConfig): string {
     .join('\n');
 
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Vinyl Featured Pressings">
-  <defs><clipPath id="vinyl-pr-outer"><rect x="2" y="2" width="${W - 4}" height="${H - 4}" rx="14" /></clipPath></defs>
+  <defs>
+    <clipPath id="vinyl-pr-outer"><rect x="2" y="2" width="${W - 4}" height="${H - 4}" rx="14" /></clipPath>
+    ${waxDefs}
+  </defs>
   <g clip-path="url(#vinyl-pr-outer)">
     <rect x="0" y="0" width="${W}" height="${H}" fill="${p.bg}" />
     <rect x="0" y="0" width="${W}" height="42" fill="${p.plinth}" />

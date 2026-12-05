@@ -730,17 +730,17 @@ export function generatePixelProjectsSvg(config: MixtapeConfig): string {
 export function generatePixelActivitySvg(config: MixtapeConfig): string {
   const pal = getPixelPalette(config);
   const width = 860;
-  const height = 216;
+  const height = 228;
   const pad = 2;
 
   const recent26 =
     config.weeklyBars.length === 52 ? config.weeklyBars.slice(26) : Array(26).fill(1);
   const maxWeek = Math.max(1, ...recent26);
 
-  const cellSize = 14;
-  const cellGap = 3.5;
+  const cellSize = 16;
+  const cellGap = 4;
   const gridStartX = 30;
-  const gridStartY = 66;
+  const gridStartY = 62;
   const palette = pal.heatPalette;
 
   const cells: string[] = [];
@@ -763,13 +763,54 @@ export function generatePixelActivitySvg(config: MixtapeConfig): string {
       const cy = gridStartY + row * (cellSize + cellGap);
       const isPeak = level === 4;
       const pulseClass = config.animateReels && isPeak ? 'px-cell-glow' : '';
-      const delay = isPeak ? ` style="animation-delay:-${((col * 0.35 + row * 0.25) % 3).toFixed(2)}s"` : '';
+      const delay = isPeak
+        ? ` style="animation-delay:-${((col * 0.35 + row * 0.25) % 3).toFixed(2)}s"`
+        : '';
 
       cells.push(
-        `<rect class="${pulseClass}"${delay} x="${cx.toFixed(1)}" y="${cy.toFixed(1)}" width="${cellSize}" height="${cellSize}" rx="2" fill="${palette[level]}" />`
+        `<rect class="${pulseClass}"${delay} x="${cx}" y="${cy}" width="${cellSize}" height="${cellSize}" rx="2" fill="${palette[level]}" />`
       );
     }
   }
+
+  const legendSwatches = palette
+    .map(
+      (color, idx) =>
+        `<rect x="${732 + idx * 13}" y="29" width="10" height="10" rx="2" fill="${color}" />`
+    )
+    .join('');
+
+  const statRows = [
+    {
+      label: 'CURRENT STREAK',
+      value: `${config.currentStreak} ${config.currentStreak === 1 ? 'day' : 'days'}`,
+      valueColor: pal.accent,
+    },
+    {
+      label: 'BEST STREAK',
+      value: `${config.longestStreak} ${config.longestStreak === 1 ? 'day' : 'days'}`,
+      valueColor: pal.inkPrimary,
+    },
+    {
+      label: 'THIS YEAR',
+      value: config.totalContributions.toLocaleString(),
+      valueColor: pal.inkPrimary,
+    },
+  ];
+
+  // Grid spans y = 62..198 (136px). Three 40px rows + two 8px gaps = 136px exact alignment.
+  const statsSvg = statRows
+    .map((item, idx) => {
+      const ry = gridStartY + idx * 48;
+      return `<g>
+      <rect x="574" y="${ry}" width="256" height="40" rx="6" fill="${pal.heatPalette[0]}" fill-opacity="0.55" stroke="${pal.divider}" stroke-width="1" />
+      <text x="588" y="${ry + 23.5}" font-family="${MONO_STACK}" font-size="10" font-weight="600" fill="${pal.inkMuted}" letter-spacing="1.2">${item.label}</text>
+      <text x="816" y="${ry + 25.5}" text-anchor="end" font-family="${SANS_STACK}" font-size="18" font-weight="800" fill="${item.valueColor}">${escapeXml(
+        item.value
+      )}</text>
+    </g>`;
+    })
+    .join('\n  ');
 
   const animCss = config.animateReels
     ? `<style>
@@ -786,23 +827,13 @@ export function generatePixelActivitySvg(config: MixtapeConfig): string {
   <rect x="${pad}" y="${pad}" width="${width - pad * 2}" height="${height - pad * 2}" rx="12" fill="${pal.cardBg}" stroke="${pal.cardBorder}" stroke-width="1.3" />
 
   <text x="30" y="38" font-family="${MONO_STACK}" font-size="12" font-weight="700" letter-spacing="1.8" fill="${pal.accent}">&gt; ACTIVITY</text>
+  <text x="724" y="37.5" text-anchor="end" font-family="${MONO_STACK}" font-size="9.5" font-weight="600" letter-spacing="1" fill="${pal.inkMuted}">LESS</text>
+  ${legendSwatches}
+  <text x="830" y="37.5" text-anchor="end" font-family="${MONO_STACK}" font-size="9.5" font-weight="600" letter-spacing="1" fill="${pal.inkMuted}">MORE</text>
 
   ${cells.join('\n  ')}
 
-  <g transform="translate(534, 62)">
-    <text x="0" y="14" font-family="${MONO_STACK}" font-size="10.5" font-weight="600" fill="${pal.inkMuted}" letter-spacing="1.2">CURRENT STREAK</text>
-    <text x="0" y="38" font-family="${SANS_STACK}" font-size="22" font-weight="800" fill="${pal.inkPrimary}">${config.currentStreak} ${
-      config.currentStreak === 1 ? 'day' : 'days'
-    }</text>
-
-    <text x="0" y="68" font-family="${MONO_STACK}" font-size="10.5" font-weight="600" fill="${pal.inkMuted}" letter-spacing="1.2">BEST STREAK</text>
-    <text x="0" y="92" font-family="${SANS_STACK}" font-size="22" font-weight="800" fill="${pal.inkPrimary}">${config.longestStreak} ${
-      config.longestStreak === 1 ? 'day' : 'days'
-    }</text>
-
-    <text x="0" y="122" font-family="${MONO_STACK}" font-size="10.5" font-weight="600" fill="${pal.inkMuted}" letter-spacing="1.2">THIS YEAR</text>
-    <text x="0" y="146" font-family="${SANS_STACK}" font-size="22" font-weight="800" fill="${pal.inkPrimary}">${config.totalContributions.toLocaleString()}</text>
-  </g>
+  ${statsSvg}
 </svg>`;
 }
 
