@@ -14,7 +14,33 @@ export interface GenreItem {
   color: string;
 }
 
-export type ReadmeTemplateId = 'mixtape' | 'holo' | 'metro' | 'solar';
+export type ReadmeTemplateId = 'mixtape' | 'holo' | 'metro' | 'solar' | 'galaxy' | 'pixel' | 'signal' | 'circuit';
+
+export type CircuitStyleId = 'cyberpunk' | 'obsidian';
+
+export interface CircuitStylePreset {
+  id: CircuitStyleId;
+  label: string;
+  description: string;
+  swatches: [string, string, string, string];
+}
+
+export const CIRCUIT_STYLE_PRESETS: Record<CircuitStyleId, CircuitStylePreset> = {
+  cyberpunk: {
+    id: 'cyberpunk',
+    label: 'Cyberpunk',
+    description:
+      'High-voltage neon-noir chassis with electric cyan, hot magenta, violet, and acid-yellow accents across every card',
+    swatches: ['#080614', '#42e8e0', '#ff2e97', '#facc15'],
+  },
+  obsidian: {
+    id: 'obsidian',
+    label: 'Obsidian PCB',
+    description:
+      'Clean dark-silicon default circuit theme with precision cyan traces, steel-teal rails, and zero neon noise',
+    swatches: ['#070b12', '#0d1522', '#1c3b4a', '#42e8e0'],
+  },
+};
 
 export type ThemePresetId = 'classic' | 'chrome' | 'crimson' | 'studio-mono';
 
@@ -63,8 +89,11 @@ export interface MixtapeConfig {
   currentStreak: number;
   longestStreak: number;
   totalContributions: number;
+  pullRequests: number;
+  recentCommits: string[];
   weeklyBars: number[];
   themeId: ThemePresetId;
+  circuitStyleId: CircuitStyleId;
   animateReels: boolean;
   animateSpine: boolean;
   showSpine: boolean;
@@ -288,6 +317,17 @@ export const DEFAULT_MIXTAPE_CONFIG: MixtapeConfig = {
   currentStreak: 0,
   longestStreak: 4,
   totalContributions: 121,
+  pullRequests: 14,
+  recentCommits: [
+    'AniTube: feat(player): add sponsorblock skip hooks',
+    'koyomi: fix(ics): handle timezone DST transitions',
+    'anilist-bio: chore(ci): update workflow schedule',
+    'AniTube: refactor(sync): batch channel playlist calls',
+    'koyomi: feat(calendar): include episode air countdown',
+    'fault-detection-strategy: docs: add matlab benchmark plots',
+    'anilist-bio: feat(themes): add compact card variant',
+    'My-CV: style(print): refine typographic margins',
+  ],
   weeklyBars: [
     1, 0, 1, 0, 1, 1, 0, 1, 1, 0, 1, 2, 1, 0, 1, 1,
     0, 1, 2, 1, 1, 0, 1, 1, 2, 1, 0, 2, 1, 1, 2, 1,
@@ -295,6 +335,7 @@ export const DEFAULT_MIXTAPE_CONFIG: MixtapeConfig = {
     8, 12, 6, 15,
   ],
   themeId: 'classic',
+  circuitStyleId: 'cyberpunk',
   animateReels: true,
   animateSpine: true,
   showSpine: true,

@@ -5,6 +5,11 @@ import { GeneratedSvgBundle } from '../lib/svgGenerators';
 import { GeneratedHoloBundle } from '../lib/holoSvgGenerators';
 import { GeneratedMetroBundle } from '../lib/metroSvgGenerators';
 import { GeneratedSolarBundle } from '../lib/solarSvgGenerators';
+import { GeneratedGalaxyBundle } from '../lib/galaxySvgGenerators';
+import { GeneratedPixelBundle } from '../lib/pixelSvgGenerators';
+import { GeneratedSignalBundle } from '../lib/signalSvgGenerators';
+import { GeneratedCircuitBundle } from '../lib/circuitSvgGenerators';
+import { GeneratedLinkButtonsBundle } from '../lib/linkButtonSvgGenerator';
 import { downloadSingleSvg } from '../lib/markdownGenerator';
 
 interface MarkdownViewProps {
@@ -24,7 +29,15 @@ export const MarkdownExportView: React.FC<MarkdownViewProps> = ({
 }) => {
   const username = config.username || 'your-username';
   const assetFolder =
-    config.templateId === 'solar'
+    config.templateId === 'circuit'
+      ? 'circuit/'
+      : config.templateId === 'signal'
+      ? 'signal/'
+      : config.templateId === 'pixel'
+      ? 'pixel/'
+      : config.templateId === 'galaxy'
+      ? 'galaxy/'
+      : config.templateId === 'solar'
       ? 'solar/'
       : config.templateId === 'metro'
       ? 'metro/'
@@ -132,6 +145,11 @@ interface SvgFilesViewProps {
   holoSvgs: GeneratedHoloBundle;
   metroSvgs: GeneratedMetroBundle;
   solarSvgs: GeneratedSolarBundle;
+  galaxySvgs: GeneratedGalaxyBundle;
+  pixelSvgs: GeneratedPixelBundle;
+  signalSvgs: GeneratedSignalBundle;
+  circuitSvgs: GeneratedCircuitBundle;
+  linkButtons: GeneratedLinkButtonsBundle;
 }
 
 const MIXTAPE_META: Record<keyof GeneratedSvgBundle, { title: string; subtitle: string }> = {
@@ -230,16 +248,129 @@ const SOLAR_META: Record<keyof GeneratedSolarBundle, { title: string; subtitle: 
   },
 };
 
+const GALAXY_META: Record<keyof GeneratedGalaxyBundle, { title: string; subtitle: string }> = {
+  'galaxy-hero.svg': {
+    title: 'Repo Galaxy Map',
+    subtitle: 'Animated spiral galaxy with language arms and repository stars sized by star count',
+  },
+  'galaxy-projects.svg': {
+    title: 'Brightest Stars — Projects List',
+    subtitle: '2x2 aurora-lit terminal cards with language donut gauges, topic tags, and star counts',
+  },
+  'galaxy-elements.svg': {
+    title: 'Elements — Language Stack',
+    subtitle: 'Repository-weighted technology breakdown inside a glowing cosmic frame',
+  },
+  'galaxy-transmission.svg': {
+    title: 'Transmission — Signal Pill',
+    subtitle: 'Centered luminous GitHub contact badge inside an aurora nebula card',
+  },
+};
+
+const PIXEL_META: Record<keyof GeneratedPixelBundle, { title: string; subtitle: string }> = {
+  'pixel-hero.svg': {
+    title: 'Pixel Studio Room',
+    subtitle: 'Cozy pixel room with continuously scrolling commit monitor, language bookshelf, trophies, and cat',
+  },
+  'pixel-about.svg': {
+    title: 'About Card (> ABOUT)',
+    subtitle: 'Retro terminal bio card with metadata strip and white-framed pixel avatar',
+  },
+  'pixel-stats.svg': {
+    title: '4-Column Pixel KPIs',
+    subtitle: 'Commits, Pull Requests, Stars, and Best Streak in chunky monospace numerals',
+  },
+  'pixel-projects.svg': {
+    title: 'Projects Grid (> PROJECTS)',
+    subtitle: '2x2 repository cards paired with unique 8x8 symmetric pixel-art sprites and star counts',
+  },
+  'pixel-activity.svg': {
+    title: 'Activity Heatmap (> ACTIVITY)',
+    subtitle: '26x7 retro phosphor-green pixel activity grid with streak and annual readouts',
+  },
+};
+
+const SIGNAL_META: Record<keyof GeneratedSignalBundle, { title: string; subtitle: string }> = {
+  'signal-hero.svg': {
+    title: 'Living Identity Hero Blueprint',
+    subtitle: 'Midnight blueprint grid with halftone dot-matrix portrait, rotating radar rings, scanner beam, and 4 KPIs',
+  },
+  'signal-focus.svg': {
+    title: 'Current Focus (01–03)',
+    subtitle: 'Numbered focus queue highlighting your top three languages and active direction',
+  },
+  'signal-spectrum.svg': {
+    title: 'Technology Spectrum',
+    subtitle: '4-column tool stack with crisp language badges, public code percentages, and hairline bars',
+  },
+  'signal-constellation.svg': {
+    title: 'Project Constellation',
+    subtitle: 'Orbital repository nodes connected by dotted telemetry curves with rotating rings',
+  },
+  'signal-sequence.svg': {
+    title: 'Project Launch Sequence',
+    subtitle: 'Alternating above/below launch timeline with an animated traveling signal pulse',
+  },
+  'signal-momentum.svg': {
+    title: 'Profile Signal — Momentum',
+    subtitle: '4-column telemetry readout with pulsing radar nodes and dotted rails',
+  },
+  'signal-energy.svg': {
+    title: 'Contribution Energy Matrix',
+    subtitle: '52x7 circular star-dot calendar scaled by daily radius and luminous signal intensity',
+  },
+  'signal-channel.svg': {
+    title: 'Open Channel Contact Card',
+    subtitle: 'GitHub & Website telemetry rows paired with a rotating orbital radar emblem',
+  },
+};
+
+const CIRCUIT_META: Record<keyof GeneratedCircuitBundle, { title: string; subtitle: string }> = {
+  'circuit-hero.svg': {
+    title: 'Cyber Circuit Isometric Hero',
+    subtitle: 'Your animated isometric circuit board & laptop SVG framed in a dark PCB HUD with live handle & telemetry',
+  },
+  'circuit-core.svg': {
+    title: 'Processor Core (// PROCESSOR CORE)',
+    subtitle: 'Microchip identity package with IC pins, bio, 4-cell hardware registers, and chamfered silicon die avatar',
+  },
+  'circuit-modules.svg': {
+    title: 'Mounted Modules (MOD-01–04)',
+    subtitle: '2x2 surface-mount repository chips wired to a central cyan data bus with animated signal packet',
+  },
+  'circuit-bus.svg': {
+    title: 'Signal Bus — Languages',
+    subtitle: 'Glowing cyan PCB trace bars terminating in circular solder via pads with percentage readouts',
+  },
+  'circuit-pulse.svg': {
+    title: 'Clock Signal — 26 Weeks',
+    subtitle: '26x7 cyan-phosphor via matrix paired with Current Streak, Peak Streak, and Annual Cycles counters',
+  },
+};
+
 export const SvgFilesView: React.FC<SvgFilesViewProps> = ({
   config,
   mixtapeSvgs,
   holoSvgs,
   metroSvgs,
   solarSvgs,
+  galaxySvgs,
+  pixelSvgs,
+  signalSvgs,
+  circuitSvgs,
+  linkButtons,
 }) => {
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
   const folder =
-    config.templateId === 'solar'
+    config.templateId === 'circuit'
+      ? 'circuit'
+      : config.templateId === 'signal'
+      ? 'signal'
+      : config.templateId === 'pixel'
+      ? 'pixel'
+      : config.templateId === 'galaxy'
+      ? 'galaxy'
+      : config.templateId === 'solar'
       ? 'solar'
       : config.templateId === 'metro'
       ? 'metro'
@@ -253,8 +384,42 @@ export const SvgFilesView: React.FC<SvgFilesViewProps> = ({
     window.setTimeout(() => setCopiedKey(null), 1800);
   };
 
-  const items: Array<{ filename: string; content: string; title: string; subtitle: string }> =
-    config.templateId === 'solar'
+  const baseItems: Array<{
+    filename: string;
+    content: string;
+    title: string;
+    subtitle: string;
+    compact?: boolean;
+  }> =
+    config.templateId === 'circuit'
+      ? (Object.keys(circuitSvgs) as Array<keyof GeneratedCircuitBundle>).map((filename) => ({
+          filename,
+          content: circuitSvgs[filename],
+          title: CIRCUIT_META[filename].title,
+          subtitle: CIRCUIT_META[filename].subtitle,
+        }))
+      : config.templateId === 'signal'
+      ? (Object.keys(signalSvgs) as Array<keyof GeneratedSignalBundle>).map((filename) => ({
+          filename,
+          content: signalSvgs[filename],
+          title: SIGNAL_META[filename].title,
+          subtitle: SIGNAL_META[filename].subtitle,
+        }))
+      : config.templateId === 'pixel'
+      ? (Object.keys(pixelSvgs) as Array<keyof GeneratedPixelBundle>).map((filename) => ({
+          filename,
+          content: pixelSvgs[filename],
+          title: PIXEL_META[filename].title,
+          subtitle: PIXEL_META[filename].subtitle,
+        }))
+      : config.templateId === 'galaxy'
+      ? (Object.keys(galaxySvgs) as Array<keyof GeneratedGalaxyBundle>).map((filename) => ({
+          filename,
+          content: galaxySvgs[filename],
+          title: GALAXY_META[filename].title,
+          subtitle: GALAXY_META[filename].subtitle,
+        }))
+      : config.templateId === 'solar'
       ? (Object.keys(solarSvgs) as Array<keyof GeneratedSolarBundle>).map((filename) => ({
           filename,
           content: solarSvgs[filename],
@@ -284,9 +449,31 @@ export const SvgFilesView: React.FC<SvgFilesViewProps> = ({
             subtitle: MIXTAPE_META[filename].subtitle,
           }));
 
+  const items = [
+    ...baseItems,
+    {
+      filename: 'link-github.svg',
+      content: linkButtons['link-github.svg'],
+      title: 'GitHub Link Button',
+      subtitle: 'Theme-matched clickable SVG button linking to your GitHub profile',
+      compact: true,
+    },
+    ...(config.website.trim()
+      ? [
+          {
+            filename: 'link-website.svg',
+            content: linkButtons['link-website.svg'],
+            title: 'Website Link Button',
+            subtitle: 'Theme-matched clickable SVG button linking to your website',
+            compact: true,
+          },
+        ]
+      : []),
+  ];
+
   return (
     <div className="w-full max-w-[920px] mx-auto space-y-5">
-      {items.map(({ filename, content, title, subtitle }) => {
+      {items.map(({ filename, content, title, subtitle, compact }) => {
         const sizeKb = (new Blob([content]).size / 1024).toFixed(1);
         const dataUri = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(content)}`;
 
@@ -345,7 +532,7 @@ export const SvgFilesView: React.FC<SvgFilesViewProps> = ({
                 src={dataUri}
                 alt={title}
                 referrerPolicy="no-referrer"
-                className="w-full h-auto block"
+                className={compact ? 'h-9 w-auto block' : 'w-full h-auto block'}
               />
             </div>
           </div>

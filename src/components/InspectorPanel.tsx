@@ -13,6 +13,8 @@ import {
   X,
 } from 'lucide-react';
 import {
+  CIRCUIT_STYLE_PRESETS,
+  CircuitStyleId,
   LANGUAGE_COLOR_MAP,
   MixtapeConfig,
   ReadmeTemplateId,
@@ -29,6 +31,9 @@ interface TemplateUiMeta {
   avatarHelp: string;
   showTapeEdition: boolean;
   showYearsActive: boolean;
+  showLocationRole: boolean;
+  showAvatar: boolean;
+  showWeeklyCurve: boolean;
   tracksHint: string;
   addTrackLabel: string;
   trackPrefix: string;
@@ -56,6 +61,9 @@ const TEMPLATE_UI_META: Record<ReadmeTemplateId, TemplateUiMeta> = {
       'Embedded directly as base64 inside your cassette and liner notes SVGs so GitHub always displays it cleanly.',
     showTapeEdition: true,
     showYearsActive: true,
+    showLocationRole: true,
+    showAvatar: true,
+    showWeeklyCurve: true,
     tracksHint: 'Top 8 appear on the Cassette Deck; top 6 appear in Side B.',
     addTrackLabel: 'Add Track',
     trackPrefix: '',
@@ -80,6 +88,9 @@ const TEMPLATE_UI_META: Record<ReadmeTemplateId, TemplateUiMeta> = {
       'Embedded directly as base64 inside your holographic trading card and collector bio SVGs.',
     showTapeEdition: false,
     showYearsActive: true,
+    showLocationRole: true,
+    showAvatar: true,
+    showWeeklyCurve: true,
     tracksHint: 'Top 4 repositories appear in the Card 01–04 holographic grid.',
     addTrackLabel: 'Add Card',
     trackPrefix: 'CARD ',
@@ -104,6 +115,9 @@ const TEMPLATE_UI_META: Record<ReadmeTemplateId, TemplateUiMeta> = {
       'Embedded directly as base64 inside your central metro hub and interchange card SVGs.',
     showTapeEdition: false,
     showYearsActive: false,
+    showLocationRole: true,
+    showAvatar: true,
+    showWeeklyCurve: true,
     tracksHint: 'Top 8 appear as stops on the Metro Map; top 4 appear in Station 01–04.',
     addTrackLabel: 'Add Station',
     trackPrefix: 'STATION ',
@@ -128,6 +142,9 @@ const TEMPLATE_UI_META: Record<ReadmeTemplateId, TemplateUiMeta> = {
       'Embedded directly as base64 inside your central sun avatar and profile card SVGs.',
     showTapeEdition: false,
     showYearsActive: false,
+    showLocationRole: true,
+    showAvatar: true,
+    showWeeklyCurve: true,
     tracksHint: 'Top 5 orbit as moons in the Solar System; top 4 appear in Moon 01–04.',
     addTrackLabel: 'Add Moon',
     trackPrefix: 'MOON ',
@@ -138,6 +155,114 @@ const TEMPLATE_UI_META: Record<ReadmeTemplateId, TemplateUiMeta> = {
     totalLabel: 'Revolutions',
     curveLabel: '52-Week Orbit Curve',
     motionLabel: 'Animate orbiting planets, moons & twinkling stars',
+  },
+  galaxy: {
+    tabs: [
+      { id: 'profile', label: 'Galaxy' },
+      { id: 'tracks', label: 'Stars' },
+      { id: 'genres', label: 'Arms' },
+      { id: 'activity', label: 'Stats' },
+    ],
+    bioLabel: 'Subtitle / Tagline',
+    avatarLabel: 'Avatar',
+    avatarHelp: '',
+    showTapeEdition: false,
+    showYearsActive: false,
+    showLocationRole: false,
+    showAvatar: false,
+    showWeeklyCurve: false,
+    tracksHint: 'Top 8 plot as stars in the galaxy; top 4 appear in Brightest Stars.',
+    addTrackLabel: 'Add Star',
+    trackPrefix: 'STAR ',
+    showNowSpinning: false,
+    addGenreLabel: 'Add Arm',
+    streakLabel: 'Current Streak',
+    longestLabel: 'Longest Streak',
+    totalLabel: 'Yearly Contribs',
+    curveLabel: '52-Week Activity Curve',
+    motionLabel: 'Animate spiral galaxy rotation & star twinkle',
+  },
+  pixel: {
+    tabs: [
+      { id: 'profile', label: 'Room' },
+      { id: 'tracks', label: 'Projects' },
+      { id: 'genres', label: 'Shelf' },
+      { id: 'activity', label: 'Activity' },
+    ],
+    bioLabel: 'About Bio',
+    avatarLabel: 'Pixel Studio Avatar',
+    avatarHelp:
+      'Embedded directly as base64 inside your crisp white-framed Pixel Studio About card.',
+    showTapeEdition: false,
+    showYearsActive: false,
+    showLocationRole: true,
+    showAvatar: true,
+    showWeeklyCurve: true,
+    tracksHint: 'Top 4 projects appear with unique 8x8 pixel-art sprites in > PROJECTS.',
+    addTrackLabel: 'Add Project',
+    trackPrefix: 'PRJ ',
+    showNowSpinning: false,
+    addGenreLabel: 'Add Book',
+    streakLabel: 'Current Streak',
+    longestLabel: 'Best Streak',
+    totalLabel: 'This Year',
+    curveLabel: '52-Week Pixel Activity Curve',
+    motionLabel: 'Animate scrolling TV commits, stars & cat tail',
+  },
+  signal: {
+    tabs: [
+      { id: 'profile', label: 'Identity' },
+      { id: 'tracks', label: 'Projects' },
+      { id: 'genres', label: 'Spectrum' },
+      { id: 'activity', label: 'Energy' },
+    ],
+    bioLabel: 'Identity Bio',
+    avatarLabel: 'Halftone Portrait Avatar',
+    avatarHelp:
+      'Embedded directly as base64 and rendered through a halftone dot-matrix blueprint screen in your Living Identity hero SVG.',
+    showTapeEdition: false,
+    showYearsActive: false,
+    showLocationRole: true,
+    showAvatar: true,
+    showWeeklyCurve: true,
+    tracksHint: 'Top 4 appear in Constellation, Launch Sequence, and the 4-column table.',
+    addTrackLabel: 'Add Node',
+    trackPrefix: 'NODE ',
+    showNowSpinning: false,
+    addGenreLabel: 'Add Tool',
+    streakLabel: 'Current Streak',
+    longestLabel: 'Longest Streak',
+    totalLabel: 'Contributions',
+    curveLabel: '52-Week Contribution Energy',
+    motionLabel: 'Animate blueprint scanner, rings & star energy',
+  },
+  circuit: {
+    tabs: [
+      { id: 'profile', label: 'Core' },
+      { id: 'tracks', label: 'Modules' },
+      { id: 'genres', label: 'Signal Bus' },
+      { id: 'activity', label: 'Clock' },
+      { id: 'style', label: 'Style' },
+    ],
+    bioLabel: 'System Bio',
+    avatarLabel: 'Silicon Die Avatar',
+    avatarHelp:
+      'Embedded directly as base64 inside your chamfered Processor Core silicon die SVG.',
+    showTapeEdition: false,
+    showYearsActive: false,
+    showLocationRole: true,
+    showAvatar: true,
+    showWeeklyCurve: true,
+    tracksHint: 'Top 6 wire directly to the hero circuit endpoints; top 4 mount as IC chips below.',
+    addTrackLabel: 'Add Module',
+    trackPrefix: 'MOD-',
+    showNowSpinning: false,
+    addGenreLabel: 'Add Bus',
+    streakLabel: 'Current Streak',
+    longestLabel: 'Peak Streak',
+    totalLabel: 'Annual Cycles',
+    curveLabel: '52-Week Clock Signal',
+    motionLabel: 'Animate PCB traces, laptop code & signal pulses',
   },
 };
 
@@ -367,6 +492,58 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
           >
             Solar System
           </button>
+          <button
+            type="button"
+            role="radio"
+            aria-checked={config.templateId === 'galaxy'}
+            onClick={() => onChange((prev) => ({ ...prev, templateId: 'galaxy' }))}
+            className={`rounded-md py-2 px-2 text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer ${
+              config.templateId === 'galaxy'
+                ? 'bg-indigo-500 text-white shadow-xs'
+                : 'text-slate-400 hover:text-slate-200'
+            }`}
+          >
+            Repo Galaxy
+          </button>
+          <button
+            type="button"
+            role="radio"
+            aria-checked={config.templateId === 'pixel'}
+            onClick={() => onChange((prev) => ({ ...prev, templateId: 'pixel' }))}
+            className={`rounded-md py-2 px-2 text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer ${
+              config.templateId === 'pixel'
+                ? 'bg-emerald-500 text-slate-950 shadow-xs'
+                : 'text-slate-400 hover:text-slate-200'
+            }`}
+          >
+            Pixel Studio
+          </button>
+          <button
+            type="button"
+            role="radio"
+            aria-checked={config.templateId === 'signal'}
+            onClick={() => onChange((prev) => ({ ...prev, templateId: 'signal' }))}
+            className={`rounded-md py-2 px-2 text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer ${
+              config.templateId === 'signal'
+                ? 'bg-blue-400 text-slate-950 shadow-xs'
+                : 'text-slate-400 hover:text-slate-200'
+            }`}
+          >
+            Living Signal
+          </button>
+          <button
+            type="button"
+            role="radio"
+            aria-checked={config.templateId === 'circuit'}
+            onClick={() => onChange((prev) => ({ ...prev, templateId: 'circuit' }))}
+            className={`rounded-md py-2 px-2 text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer ${
+              config.templateId === 'circuit'
+                ? 'bg-[#42e8e0] text-slate-950 shadow-xs'
+                : 'text-slate-400 hover:text-slate-200'
+            }`}
+          >
+            Cyber Circuit
+          </button>
         </div>
       </div>
 
@@ -514,34 +691,36 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
               </>
             ) : (
               <>
-                <div className="grid grid-cols-2 gap-3">
-                  <div>
-                    <label className={LABEL_CLASS} htmlFor="field-location">
-                      Location
-                    </label>
-                    <input
-                      id="field-location"
-                      type="text"
-                      value={config.location}
-                      onChange={(e) =>
-                        onChange((prev) => ({ ...prev, location: e.target.value }))
-                      }
-                      className={INPUT_CLASS}
-                    />
+                {uiMeta.showLocationRole && (
+                  <div className="grid grid-cols-2 gap-3">
+                    <div>
+                      <label className={LABEL_CLASS} htmlFor="field-location">
+                        Location
+                      </label>
+                      <input
+                        id="field-location"
+                        type="text"
+                        value={config.location}
+                        onChange={(e) =>
+                          onChange((prev) => ({ ...prev, location: e.target.value }))
+                        }
+                        className={INPUT_CLASS}
+                      />
+                    </div>
+                    <div>
+                      <label className={LABEL_CLASS} htmlFor="field-role">
+                        Role / Status
+                      </label>
+                      <input
+                        id="field-role"
+                        type="text"
+                        value={config.role}
+                        onChange={(e) => onChange((prev) => ({ ...prev, role: e.target.value }))}
+                        className={INPUT_CLASS}
+                      />
+                    </div>
                   </div>
-                  <div>
-                    <label className={LABEL_CLASS} htmlFor="field-role">
-                      Role / Status
-                    </label>
-                    <input
-                      id="field-role"
-                      type="text"
-                      value={config.role}
-                      onChange={(e) => onChange((prev) => ({ ...prev, role: e.target.value }))}
-                      className={INPUT_CLASS}
-                    />
-                  </div>
-                </div>
+                )}
 
                 <div>
                   <label className={LABEL_CLASS} htmlFor="field-website">
@@ -567,7 +746,9 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
               </span>
               <div
                 className={`grid gap-3 ${
-                  uiMeta.showYearsActive ? 'grid-cols-2' : 'grid-cols-3'
+                  uiMeta.showYearsActive || config.templateId === 'pixel'
+                    ? 'grid-cols-2'
+                    : 'grid-cols-3'
                 }`}
               >
                 <div>
@@ -645,44 +826,88 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
                     />
                   </div>
                 )}
-              </div>
-            </div>
-
-            <div className="pt-2 border-t border-slate-800/80">
-              <span className="block text-xs font-medium text-slate-400 mb-2">
-                {uiMeta.avatarLabel}
-              </span>
-              <div className="flex items-center gap-3">
-                <input
-                  ref={fileInputRef}
-                  type="file"
-                  accept="image/png,image/jpeg,image/webp"
-                  onChange={handleAvatarUpload}
-                  className="hidden"
-                />
-                <button
-                  type="button"
-                  onClick={() => fileInputRef.current?.click()}
-                  className="inline-flex items-center gap-1.5 rounded-md border border-slate-700 bg-[#141923] px-3 py-2 text-xs font-medium text-slate-200 hover:bg-slate-800 transition-colors cursor-pointer"
-                >
-                  <Upload className="h-3.5 w-3.5" />
-                  Upload Image
-                </button>
-                {config.avatarDataUri && (
-                  <button
-                    type="button"
-                    onClick={() => onChange((prev) => ({ ...prev, avatarDataUri: '' }))}
-                    className="inline-flex items-center gap-1 rounded-md px-2.5 py-2 text-xs text-slate-400 hover:text-rose-300 transition-colors cursor-pointer"
-                  >
-                    <X className="h-3.5 w-3.5" />
-                    Remove
-                  </button>
+                {config.templateId === 'pixel' && (
+                  <div>
+                    <label className={LABEL_CLASS} htmlFor="field-prs">
+                      Pull Requests
+                    </label>
+                    <input
+                      id="field-prs"
+                      type="number"
+                      min={0}
+                      value={config.pullRequests ?? 0}
+                      onChange={(e) =>
+                        onChange((prev) => ({
+                          ...prev,
+                          pullRequests: Math.max(0, parseInt(e.target.value, 10) || 0),
+                        }))
+                      }
+                      className={`${INPUT_CLASS} font-mono tabular-nums`}
+                    />
+                  </div>
                 )}
               </div>
-              <p className="mt-1.5 text-[11px] text-slate-500">{uiMeta.avatarHelp}</p>
             </div>
 
-            {config.templateId !== 'mixtape' && (
+            {config.templateId === 'pixel' && (
+              <div className="pt-2 border-t border-slate-800/80">
+                <label className={LABEL_CLASS} htmlFor="field-recent-commits">
+                  Monitor Commit Feed (one per line)
+                </label>
+                <textarea
+                  id="field-recent-commits"
+                  rows={4}
+                  value={(config.recentCommits || []).join('\n')}
+                  onChange={(e) => {
+                    const lines = e.target.value.split('\n');
+                    onChange((prev) => ({ ...prev, recentCommits: lines }));
+                  }}
+                  placeholder="repo: feat: add new feature"
+                  className={`${INPUT_CLASS} font-mono text-xs leading-relaxed resize-y`}
+                />
+                <p className="mt-1.5 text-[11px] text-slate-500">
+                  Continuously scrolls on the pixel TV monitor. Syncing your GitHub profile above loads your latest real public commits.
+                </p>
+              </div>
+            )}
+
+            {uiMeta.showAvatar && (
+              <div className="pt-2 border-t border-slate-800/80">
+                <span className="block text-xs font-medium text-slate-400 mb-2">
+                  {uiMeta.avatarLabel}
+                </span>
+                <div className="flex items-center gap-3">
+                  <input
+                    ref={fileInputRef}
+                    type="file"
+                    accept="image/png,image/jpeg,image/webp"
+                    onChange={handleAvatarUpload}
+                    className="hidden"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => fileInputRef.current?.click()}
+                    className="inline-flex items-center gap-1.5 rounded-md border border-slate-700 bg-[#141923] px-3 py-2 text-xs font-medium text-slate-200 hover:bg-slate-800 transition-colors cursor-pointer"
+                  >
+                    <Upload className="h-3.5 w-3.5" />
+                    Upload Image
+                  </button>
+                  {config.avatarDataUri && (
+                    <button
+                      type="button"
+                      onClick={() => onChange((prev) => ({ ...prev, avatarDataUri: '' }))}
+                      className="inline-flex items-center gap-1 rounded-md px-2.5 py-2 text-xs text-slate-400 hover:text-rose-300 transition-colors cursor-pointer"
+                    >
+                      <X className="h-3.5 w-3.5" />
+                      Remove
+                    </button>
+                  )}
+                </div>
+                <p className="mt-1.5 text-[11px] text-slate-500">{uiMeta.avatarHelp}</p>
+              </div>
+            )}
+
+            {config.templateId !== 'mixtape' && config.templateId !== 'circuit' && (
               <div className="pt-3 border-t border-slate-800/80 space-y-3">
                 <label className="flex items-center justify-between gap-3 py-1 cursor-pointer">
                   <span className="text-xs text-slate-300">{uiMeta.motionLabel}</span>
@@ -1054,70 +1279,72 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
               </div>
             </div>
 
-            <div className="pt-2 border-t border-slate-800/80 space-y-2.5">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-medium text-slate-400">
-                  {uiMeta.curveLabel}
-                </span>
-                <div className="flex items-center gap-2 text-[11px]">
-                  <button
-                    type="button"
-                    onClick={() => applyBarPreset('ramp')}
-                    className="text-sky-400 hover:text-sky-300 cursor-pointer"
-                  >
-                    Rising
-                  </button>
-                  <span className="text-slate-600">·</span>
-                  <button
-                    type="button"
-                    onClick={() => applyBarPreset('steady')}
-                    className="text-sky-400 hover:text-sky-300 cursor-pointer"
-                  >
-                    Steady
-                  </button>
-                  <span className="text-slate-600">·</span>
-                  <button
-                    type="button"
-                    onClick={() => applyBarPreset('peaks')}
-                    className="text-sky-400 hover:text-sky-300 cursor-pointer"
-                  >
-                    Spikes
-                  </button>
+            {uiMeta.showWeeklyCurve && (
+              <div className="pt-2 border-t border-slate-800/80 space-y-2.5">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-medium text-slate-400">
+                    {uiMeta.curveLabel}
+                  </span>
+                  <div className="flex items-center gap-2 text-[11px]">
+                    <button
+                      type="button"
+                      onClick={() => applyBarPreset('ramp')}
+                      className="text-sky-400 hover:text-sky-300 cursor-pointer"
+                    >
+                      Rising
+                    </button>
+                    <span className="text-slate-600">·</span>
+                    <button
+                      type="button"
+                      onClick={() => applyBarPreset('steady')}
+                      className="text-sky-400 hover:text-sky-300 cursor-pointer"
+                    >
+                      Steady
+                    </button>
+                    <span className="text-slate-600">·</span>
+                    <button
+                      type="button"
+                      onClick={() => applyBarPreset('peaks')}
+                      className="text-sky-400 hover:text-sky-300 cursor-pointer"
+                    >
+                      Spikes
+                    </button>
+                  </div>
+                </div>
+
+                <p className="text-[11px] text-slate-500">
+                  Click any week bar below to cycle its intensity, or sync your GitHub username above to pull your real 52-week calendar.
+                </p>
+
+                <div className="flex items-end gap-[2px] h-20 rounded-lg border border-slate-800 bg-[#11151d] p-2">
+                  {config.weeklyBars.map((val, i) => {
+                    const maxVal = Math.max(1, ...config.weeklyBars);
+                    const pct = Math.max(8, Math.round((val / maxVal) * 100));
+                    return (
+                      <button
+                        key={i}
+                        type="button"
+                        title={`Week ${i + 1}: ${val}`}
+                        onClick={() =>
+                          onChange((prev) => ({
+                            ...prev,
+                            weeklyBars: prev.weeklyBars.map((v, idx) =>
+                              idx === i ? (v >= 10 ? 0 : v + 3) : v
+                            ),
+                          }))
+                        }
+                        className="flex-1 h-full flex items-end group cursor-pointer"
+                      >
+                        <span
+                          style={{ height: `${pct}%` }}
+                          className="w-full rounded-t-[1px] bg-sky-400/75 group-hover:bg-amber-400 transition-colors"
+                        />
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
-
-              <p className="text-[11px] text-slate-500">
-                Click any week bar below to cycle its intensity, or sync your GitHub username above to pull your real 52-week calendar.
-              </p>
-
-              <div className="flex items-end gap-[2px] h-20 rounded-lg border border-slate-800 bg-[#11151d] p-2">
-                {config.weeklyBars.map((val, i) => {
-                  const maxVal = Math.max(1, ...config.weeklyBars);
-                  const pct = Math.max(8, Math.round((val / maxVal) * 100));
-                  return (
-                    <button
-                      key={i}
-                      type="button"
-                      title={`Week ${i + 1}: ${val}`}
-                      onClick={() =>
-                        onChange((prev) => ({
-                          ...prev,
-                          weeklyBars: prev.weeklyBars.map((v, idx) =>
-                            idx === i ? (v >= 10 ? 0 : v + 3) : v
-                          ),
-                        }))
-                      }
-                      className="flex-1 h-full flex items-end group cursor-pointer"
-                    >
-                      <span
-                        style={{ height: `${pct}%` }}
-                        className="w-full rounded-t-[1px] bg-sky-400/75 group-hover:bg-amber-400 transition-colors"
-                      />
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
+            )}
           </div>
         )}
 
@@ -1224,6 +1451,82 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
                 className="w-full rounded-md border border-slate-700/80 bg-[#141923] px-3 py-2 text-xs font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition-colors cursor-pointer"
               >
                 Reset to Original Reference Template
+              </button>
+            </div>
+          </div>
+        )}
+
+        {effectiveTab === 'style' && config.templateId === 'circuit' && (
+          <div className="space-y-4">
+            <div>
+              <span className="block text-xs font-medium text-slate-400 mb-2">
+                Cyber Circuit Card Style
+              </span>
+              <div className="space-y-2">
+                {(Object.keys(CIRCUIT_STYLE_PRESETS) as CircuitStyleId[]).map((id) => {
+                  const preset = CIRCUIT_STYLE_PRESETS[id];
+                  const selected = (config.circuitStyleId || 'cyberpunk') === id;
+                  return (
+                    <button
+                      key={id}
+                      type="button"
+                      onClick={() => onChange((prev) => ({ ...prev, circuitStyleId: id }))}
+                      className={`w-full text-left rounded-lg border p-3 transition-colors cursor-pointer ${
+                        selected
+                          ? id === 'cyberpunk'
+                            ? 'border-fuchsia-500 bg-fuchsia-500/10'
+                            : 'border-[#42e8e0] bg-[#42e8e0]/10'
+                          : 'border-slate-800 bg-[#11151d]/70 hover:border-slate-700'
+                      }`}
+                    >
+                      <div className="flex items-center justify-between">
+                        <span className="text-xs font-semibold text-slate-100">
+                          {preset.label}
+                        </span>
+                        <div className="flex items-center gap-1">
+                          {preset.swatches.map((swatch, i) => (
+                            <span
+                              key={`${id}-${i}`}
+                              className="h-3 w-3 rounded-xs border border-white/15"
+                              style={{ backgroundColor: swatch }}
+                            />
+                          ))}
+                        </div>
+                      </div>
+                      <p className="mt-1 text-[11px] text-slate-400 leading-relaxed">
+                        {preset.description}
+                      </p>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="pt-3 border-t border-slate-800/80 space-y-2.5">
+              <span className="block text-xs font-medium text-slate-400">
+                Circuit Motion
+              </span>
+
+              <label className="flex items-center justify-between gap-3 py-1 cursor-pointer">
+                <span className="text-xs text-slate-300">{uiMeta.motionLabel}</span>
+                <input
+                  type="checkbox"
+                  checked={config.animateReels}
+                  onChange={(e) =>
+                    onChange((prev) => ({ ...prev, animateReels: e.target.checked }))
+                  }
+                  className="h-4 w-4 accent-[#42e8e0] rounded cursor-pointer"
+                />
+              </label>
+            </div>
+
+            <div className="pt-3 border-t border-slate-800/80">
+              <button
+                type="button"
+                onClick={onResetDefault}
+                className="w-full rounded-md border border-slate-700/80 bg-[#141923] px-3 py-2 text-xs font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition-colors cursor-pointer"
+              >
+                Reset to Default Template
               </button>
             </div>
           </div>

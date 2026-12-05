@@ -5,6 +5,11 @@ import { generateAllSvgs } from './lib/svgGenerators';
 import { generateAllHoloSvgs } from './lib/holoSvgGenerators';
 import { generateAllMetroSvgs } from './lib/metroSvgGenerators';
 import { generateAllSolarSvgs } from './lib/solarSvgGenerators';
+import { generateAllGalaxySvgs } from './lib/galaxySvgGenerators';
+import { generateAllPixelSvgs } from './lib/pixelSvgGenerators';
+import { generateAllSignalSvgs } from './lib/signalSvgGenerators';
+import { generateAllCircuitSvgs } from './lib/circuitSvgGenerators';
+import { generateThemeLinkButtons } from './lib/linkButtonSvgGenerator';
 import { downloadMixtapeZip, generateReadmeMarkdown } from './lib/markdownGenerator';
 import { InspectorPanel } from './components/InspectorPanel';
 import { ReadmePreview } from './components/ReadmePreview';
@@ -15,7 +20,17 @@ type WorkspaceView = 'preview' | 'markdown' | 'svgs';
 const STORAGE_KEY = 'mixtape-readme-studio-v2';
 
 function parseTemplateId(val: unknown): ReadmeTemplateId {
-  if (val === 'holo' || val === 'metro' || val === 'solar' || val === 'mixtape') return val;
+  if (
+    val === 'holo' ||
+    val === 'metro' ||
+    val === 'solar' ||
+    val === 'galaxy' ||
+    val === 'pixel' ||
+    val === 'signal' ||
+    val === 'circuit' ||
+    val === 'mixtape'
+  )
+    return val;
   return 'mixtape';
 }
 
@@ -40,6 +55,18 @@ function loadInitialConfig(): MixtapeConfig {
         Array.isArray(parsed.weeklyBars) && parsed.weeklyBars.length === 52
           ? parsed.weeklyBars
           : DEFAULT_MIXTAPE_CONFIG.weeklyBars,
+      recentCommits:
+        Array.isArray(parsed.recentCommits) && parsed.recentCommits.length > 0
+          ? parsed.recentCommits
+          : DEFAULT_MIXTAPE_CONFIG.recentCommits,
+      pullRequests:
+        typeof parsed.pullRequests === 'number'
+          ? parsed.pullRequests
+          : DEFAULT_MIXTAPE_CONFIG.pullRequests,
+      circuitStyleId:
+        parsed.circuitStyleId === 'obsidian' || parsed.circuitStyleId === 'cyberpunk'
+          ? parsed.circuitStyleId
+          : DEFAULT_MIXTAPE_CONFIG.circuitStyleId,
     };
   } catch {
     return DEFAULT_MIXTAPE_CONFIG;
@@ -70,6 +97,11 @@ export default function App() {
   const holoSvgs = useMemo(() => generateAllHoloSvgs(config), [config]);
   const metroSvgs = useMemo(() => generateAllMetroSvgs(config), [config]);
   const solarSvgs = useMemo(() => generateAllSolarSvgs(config), [config]);
+  const galaxySvgs = useMemo(() => generateAllGalaxySvgs(config), [config]);
+  const pixelSvgs = useMemo(() => generateAllPixelSvgs(config), [config]);
+  const signalSvgs = useMemo(() => generateAllSignalSvgs(config), [config]);
+  const circuitSvgs = useMemo(() => generateAllCircuitSvgs(config), [config]);
+  const linkButtons = useMemo(() => generateThemeLinkButtons(config), [config]);
   const markdown = useMemo(() => generateReadmeMarkdown(config), [config]);
 
   const handleSyncGitHub = async (username: string) => {
@@ -97,6 +129,12 @@ export default function App() {
         repoCount: data.repoCount,
         totalStars: data.totalStars,
         yearsActive: data.yearsActive,
+        pullRequests:
+          typeof data.pullRequests === 'number' ? data.pullRequests : prev.pullRequests,
+        recentCommits:
+          Array.isArray(data.recentCommits) && data.recentCommits.length > 0
+            ? data.recentCommits
+            : prev.recentCommits,
         avatarDataUri: data.avatarDataUri || '',
         nowPlayingIndex: 0,
         tracks: data.tracks.length > 0 ? data.tracks : prev.tracks,
@@ -224,6 +262,11 @@ export default function App() {
               holoSvgs={holoSvgs}
               metroSvgs={metroSvgs}
               solarSvgs={solarSvgs}
+              galaxySvgs={galaxySvgs}
+              pixelSvgs={pixelSvgs}
+              signalSvgs={signalSvgs}
+              circuitSvgs={circuitSvgs}
+              linkButtons={linkButtons}
               githubBackdrop={githubBackdrop}
               onToggleBackdrop={setGithubBackdrop}
               onCopyMarkdown={handleCopyMarkdown}
@@ -249,6 +292,11 @@ export default function App() {
               holoSvgs={holoSvgs}
               metroSvgs={metroSvgs}
               solarSvgs={solarSvgs}
+              galaxySvgs={galaxySvgs}
+              pixelSvgs={pixelSvgs}
+              signalSvgs={signalSvgs}
+              circuitSvgs={circuitSvgs}
+              linkButtons={linkButtons}
             />
           )}
         </main>
