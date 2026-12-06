@@ -20,16 +20,24 @@ function renderCardImgTag(
   folder: string,
   file: string,
   alt: string,
-  adaptive: boolean
+  adaptive: boolean,
+  strategy: 'github-toggle' | 'os-picture'
 ): string {
+  const safeAlt = escapeHtmlAttr(alt);
   if (!adaptive) {
-    return `  <img src="./${folder}/${file}" alt="${alt}" width="100%" />`;
+    return `  <img src="./${folder}/${file}" alt="${safeAlt}" width="100%" />`;
+  }
+  if (strategy === 'github-toggle') {
+    return [
+      `  <img src="./${folder}/dark/${file}#gh-dark-mode-only" alt="${safeAlt}" width="100%" />`,
+      `  <img src="./${folder}/light/${file}#gh-light-mode-only" alt="${safeAlt}" width="100%" />`,
+    ].join('\n');
   }
   return [
     `  <picture>`,
     `    <source media="(prefers-color-scheme: dark)" srcset="./${folder}/dark/${file}" />`,
     `    <source media="(prefers-color-scheme: light)" srcset="./${folder}/light/${file}" />`,
-    `    <img src="./${folder}/dark/${file}" alt="${alt}" width="100%" />`,
+    `    <img src="./${folder}/dark/${file}" alt="${safeAlt}" width="100%" />`,
     `  </picture>`,
   ].join('\n');
 }
@@ -61,8 +69,9 @@ function renderStackedCards(
   const visible = entries.filter((entry) => isCardVisible(config, entry.file));
   if (visible.length === 0) return '';
   const adaptive = Boolean(config.adaptiveColorScheme);
+  const strategy = config.adaptiveColorStrategy ?? 'github-toggle';
   return `<p align="center">\n${visible
-    .map((entry) => renderCardImgTag(folder, entry.file, entry.alt, adaptive))
+    .map((entry) => renderCardImgTag(folder, entry.file, entry.alt, adaptive, strategy))
     .join('<br /><br />\n')}\n</p>`;
 }
 
@@ -78,6 +87,7 @@ export function generateReadmeMarkdown(config: MixtapeConfig): string {
   const def = TEMPLATE_REGISTRY[config.templateId];
   const { folder } = def;
   const adaptive = Boolean(config.adaptiveColorScheme);
+  const strategy = config.adaptiveColorStrategy ?? 'github-toggle';
   const footerLinks = renderFooterLinkButtons(folder, config);
   const defaultFiles = Object.keys(def.svgMeta);
   const orderedFiles = getOrderedCardFilenames(config, defaultFiles);
@@ -108,7 +118,8 @@ export function generateReadmeMarkdown(config: MixtapeConfig): string {
             folder,
             file,
             `${config.displayName} Repo Galaxy`,
-            adaptive
+            adaptive,
+            strategy
           )}\n</p>`
         );
         pushStatsLine();
@@ -119,7 +130,8 @@ export function generateReadmeMarkdown(config: MixtapeConfig): string {
             folder,
             file,
             'Brightest Stars — Projects List',
-            adaptive
+            adaptive,
+            strategy
           )}\n</p>`
         );
       } else if (file === 'galaxy-elements.svg') {
@@ -129,7 +141,8 @@ export function generateReadmeMarkdown(config: MixtapeConfig): string {
             folder,
             file,
             'Elements — Language Stack',
-            adaptive
+            adaptive,
+            strategy
           )}\n</p>`
         );
       } else if (file === 'galaxy-transmission.svg') {
@@ -139,7 +152,8 @@ export function generateReadmeMarkdown(config: MixtapeConfig): string {
             folder,
             file,
             'Transmission',
-            adaptive
+            adaptive,
+            strategy
           )}\n</p>`
         );
       }
@@ -178,7 +192,8 @@ export function generateReadmeMarkdown(config: MixtapeConfig): string {
             folder,
             file,
             `${config.displayName} ${def.svgMeta[file]?.title || def.label}`,
-            adaptive
+            adaptive,
+            strategy
           )}\n</p>`
         );
         sections.push(`<p align="left">\n  <sub>${heroCaption}</sub>\n</p>`);

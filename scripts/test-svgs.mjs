@@ -26,7 +26,7 @@ const rawAssetPlugin = {
 };
 
 const ENTRY_SOURCE = `
-export { DEFAULT_MIXTAPE_CONFIG } from './src/config/defaults.ts';
+export { DEFAULT_MIXTAPE_CONFIG, formatSocialLinks } from './src/config/defaults.ts';
 export { TEMPLATE_LIST, TEMPLATE_REGISTRY } from './src/config/templates.ts';
 export { ADAPTIVE_THEME_PAIRS, getConfigForColorScheme } from './src/config/adaptiveTheme.ts';
 export {
@@ -76,7 +76,7 @@ function assertValidSvg(svg, label) {
 }
 
 async function runTests() {
-  const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'mixtape-svg-test-'));
+  const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'gitdeck-svg-test-'));
   const bundleFile = path.join(tempDir, 'suite.mjs');
 
   try {
@@ -98,6 +98,7 @@ async function runTests() {
     const mod = await import(pathToFileURL(bundleFile).href);
     const {
       DEFAULT_MIXTAPE_CONFIG,
+      formatSocialLinks,
       TEMPLATE_LIST,
       TEMPLATE_REGISTRY,
       ADAPTIVE_THEME_PAIRS,
@@ -211,22 +212,37 @@ async function runTests() {
         `${template.id}: link button img must declare explicit width and height`
       );
 
-      // Adaptive Light/Dark Markdown check
-      const adaptiveMd = generateReadmeMarkdown({
+      // Adaptive Light/Dark Markdown check (GitHub Theme synced mode - default)
+      const adaptiveGithubMd = generateReadmeMarkdown({
         ...DEFAULT_MIXTAPE_CONFIG,
         templateId: template.id,
         adaptiveColorScheme: true,
+        adaptiveColorStrategy: 'github-toggle',
       });
       assert.ok(
-        adaptiveMd.includes('<picture>') &&
-          adaptiveMd.includes('prefers-color-scheme: dark') &&
-          adaptiveMd.includes('prefers-color-scheme: light'),
-        `${template.id}: adaptive markdown must emit <picture> media queries for cards`
+        adaptiveGithubMd.includes('#gh-dark-mode-only') &&
+          adaptiveGithubMd.includes('#gh-light-mode-only') &&
+          !adaptiveGithubMd.includes('<picture>'),
+        `${template.id}: github-toggle adaptive markdown must use GitHub mode fragments for both cards and link buttons`
+      );
+
+      // Adaptive Light/Dark Markdown check (OS <picture> mode)
+      const adaptivePictureMd = generateReadmeMarkdown({
+        ...DEFAULT_MIXTAPE_CONFIG,
+        templateId: template.id,
+        adaptiveColorScheme: true,
+        adaptiveColorStrategy: 'os-picture',
+      });
+      assert.ok(
+        adaptivePictureMd.includes('<picture>') &&
+          adaptivePictureMd.includes('prefers-color-scheme: dark') &&
+          adaptivePictureMd.includes('prefers-color-scheme: light'),
+        `${template.id}: os-picture adaptive markdown must emit <picture> media queries for cards`
       );
       assert.ok(
-        !adaptiveMd.includes('><picture>') &&
-          adaptiveMd.includes('link-github.svg#gh-dark-mode-only') &&
-          adaptiveMd.includes('link-github.svg#gh-light-mode-only'),
+        !adaptivePictureMd.includes('><picture>') &&
+          adaptivePictureMd.includes('link-github.svg#gh-dark-mode-only') &&
+          adaptivePictureMd.includes('link-github.svg#gh-light-mode-only'),
         `${template.id}: adaptive link buttons must use GitHub mode fragments instead of nesting <picture> inside <a>`
       );
     }
@@ -265,6 +281,45 @@ async function runTests() {
       );
       totalSvgsChecked++;
     }
+
+    // Custom font skipLinkButtons check
+    const skippedFontBtns = generateThemeLinkButtons({
+      ...DEFAULT_MIXTAPE_CONFIG,
+      templateId: 'valorant',
+      customFonts: {
+        global: {
+          dataUri: 'data:font/woff2;base64,d09GMgABAAAAAA==',
+          name: 'LargeFont.woff2',
+          scope: 'display',
+          skipLinkButtons: true,
+        },
+      },
+    });
+    assert.ok(
+      !skippedFontBtns['link-github.svg'].includes('@font-face'),
+      'skipLinkButtons must omit @font-face from link button SVGs'
+    );
+
+    // Strict social URL sanitization check
+    const sanitizedLinks = formatSocialLinks({
+      ...DEFAULT_MIXTAPE_CONFIG,
+      website: 'javascript:alert(1)',
+      linkedin: 'data:text/html,evil',
+      twitter: ' @validhandle ',
+      email: 'user@example.com',
+    });
+    assert.ok(
+      !sanitizedLinks.some((l) => l.kind === 'website' || l.kind === 'linkedin'),
+      'Unsafe javascript:/data: social URLs must be rejected'
+    );
+    assert.equal(
+      sanitizedLinks.find((l) => l.kind === 'twitter')?.href,
+      'https://x.com/validhandle'
+    );
+    assert.equal(
+      sanitizedLinks.find((l) => l.kind === 'email')?.href,
+      'mailto:user@example.com'
+    );
 
     // Custom accent override check across all 23 themes & 49 style variants (cards + link buttons)
     const testAccentHex = '#10b981';

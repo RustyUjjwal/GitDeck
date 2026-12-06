@@ -78,6 +78,7 @@ function sanitizeCustomFonts(
         dataUri,
         name: sanitizeFontName((entry as Partial<CustomFontConfig>).name) || 'Custom Font',
         scope: parseCustomFontScope((entry as Partial<CustomFontConfig>).scope),
+        skipLinkButtons: Boolean((entry as Partial<CustomFontConfig>).skipLinkButtons),
       };
     }
   }
@@ -134,6 +135,11 @@ export function sanitizeConfig(parsed: Partial<MixtapeConfig>): MixtapeConfig {
     ...parsed,
     templateId: parseTemplateId(parsed.templateId),
     adaptiveColorScheme: Boolean(parsed.adaptiveColorScheme),
+    adaptiveColorStrategy: pickValid(
+      parsed.adaptiveColorStrategy,
+      ['github-toggle', 'os-picture'] as const,
+      'github-toggle'
+    ),
     accentOverrides: sanitizedAccentOverrides,
     linkedin: typeof parsed.linkedin === 'string' ? parsed.linkedin : '',
     twitter: typeof parsed.twitter === 'string' ? parsed.twitter : '',

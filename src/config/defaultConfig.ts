@@ -151,6 +151,7 @@ export const DEFAULT_MIXTAPE_CONFIG: MixtapeConfig = {
   customFonts: {},
   accentOverrides: {},
   adaptiveColorScheme: false,
+  adaptiveColorStrategy: 'github-toggle',
   gtaViStyleId: 'vice-sunset',
   f1StyleId: 'carbon-telemetry',
   classicOsStyleId: 'mac-classic',

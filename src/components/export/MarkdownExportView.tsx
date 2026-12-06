@@ -24,12 +24,12 @@ export const MarkdownExportView: React.FC<MarkdownExportViewProps> = ({
   return (
     <div className="w-full max-w-[920px] mx-auto space-y-6">
       <div className="rounded-xl border border-slate-800 bg-[#0d1117] overflow-hidden">
-        <div className="flex items-center justify-between gap-4 px-4 py-3 border-b border-slate-800 bg-[#161b22]">
+        <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 border-b border-slate-800 bg-[#161b22]">
           <div className="flex items-center gap-2 font-mono text-xs text-slate-200">
             <FileCode2 className="h-4 w-4 text-sky-400" />
             <span>README.md</span>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
               onClick={onCopyMarkdown}
@@ -58,13 +58,13 @@ export const MarkdownExportView: React.FC<MarkdownExportViewProps> = ({
           </div>
         </div>
 
-        <pre className="p-5 overflow-x-auto font-mono text-xs leading-6 text-slate-200">
+        <pre className="p-3.5 sm:p-5 overflow-x-auto font-mono text-[11px] sm:text-xs leading-6 text-slate-200">
           <code>{markdown}</code>
         </pre>
       </div>
 
       {/* 3-Step GitHub Deployment Instructions */}
-      <div className="rounded-xl border border-slate-800 bg-[#0d1117] p-6">
+      <div className="rounded-xl border border-slate-800 bg-[#0d1117] p-4 sm:p-6">
         <h2 className="text-base font-semibold text-slate-100">
           Publish to Your GitHub Profile in 3 Steps
         </h2>

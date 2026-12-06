@@ -92,16 +92,16 @@ export const ThemeGalleryModal: React.FC<ThemeGalleryModalProps> = ({
       aria-modal="true"
       aria-label="Browse README Theme Gallery"
       onClick={onClose}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-xs p-4 sm:p-6"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-xs p-2 sm:p-6"
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-6xl max-h-[88vh] flex flex-col rounded-xl border border-slate-800 bg-[#0c1017] shadow-2xl overflow-hidden"
+        className="w-full max-w-6xl max-h-[92vh] sm:max-h-[88vh] flex flex-col rounded-xl border border-slate-800 bg-[#0c1017] shadow-2xl overflow-hidden"
       >
         {/* Modal Header */}
-        <div className="flex flex-wrap items-center justify-between gap-4 px-5 py-4 border-b border-slate-800/90 shrink-0">
-          <div className="flex items-center gap-3">
-            <GitDeckLogo className="h-9 w-9 shrink-0 -ml-1" />
+        <div className="flex flex-wrap items-center justify-between gap-3 sm:gap-4 px-4 sm:px-5 py-3.5 sm:py-4 border-b border-slate-800/90 shrink-0">
+          <div className="flex items-center gap-2.5">
+            <GitDeckLogo tight className="h-7 w-auto shrink-0" />
             <div>
               <h2 className="font-display text-base font-bold text-slate-100">
                 Theme Gallery
@@ -114,8 +114,8 @@ export const ThemeGalleryModal: React.FC<ThemeGalleryModalProps> = ({
             </div>
           </div>
 
-          <div className="flex items-center gap-2.5">
-            <div className="relative w-56 sm:w-64">
+          <div className="flex items-center gap-2 w-full sm:w-auto">
+            <div className="relative flex-1 sm:w-64 sm:flex-none">
               <Search className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-slate-500" />
               <input
                 ref={searchRef}
@@ -141,7 +141,7 @@ export const ThemeGalleryModal: React.FC<ThemeGalleryModalProps> = ({
               type="button"
               onClick={onClose}
               aria-label="Close theme gallery"
-              className="rounded-lg border border-slate-800 bg-[#111620] p-2 text-slate-400 hover:text-slate-100 hover:border-slate-700 transition-colors cursor-pointer"
+              className="rounded-lg border border-slate-800 bg-[#111620] p-2 text-slate-400 hover:text-slate-100 hover:border-slate-700 transition-colors cursor-pointer shrink-0"
             >
               <X className="h-4 w-4" />
             </button>

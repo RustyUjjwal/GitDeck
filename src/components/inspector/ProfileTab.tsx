@@ -34,7 +34,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
 
   return (
     <>
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <div>
           <label className={LABEL_CLASS} htmlFor="field-name">
             Display Name
@@ -76,7 +76,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
 
       {uiMeta.showTapeEdition ? (
         <>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label className={LABEL_CLASS} htmlFor="field-edition">
                 Cassette Label Tag
@@ -118,7 +118,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
         </>
       ) : (
         uiMeta.showLocationRole && (
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label className={LABEL_CLASS} htmlFor="field-location">
                 Location
@@ -149,7 +149,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
 
       <div className="pt-2 border-t border-slate-800/80 space-y-3">
         <span className="block text-xs font-medium text-slate-400">Social Links</span>
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label className={LABEL_CLASS} htmlFor="field-website">
               Website URL

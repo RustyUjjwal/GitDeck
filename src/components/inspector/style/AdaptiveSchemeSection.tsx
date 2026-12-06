@@ -1,7 +1,7 @@
 import React from 'react';
 import { Contrast } from 'lucide-react';
 import { getAdaptiveThemePair } from '../../../config/adaptiveTheme';
-import { MixtapeConfig } from '../../../types/studio';
+import { AdaptiveColorStrategy, MixtapeConfig } from '../../../types/studio';
 
 interface AdaptiveSchemeSectionProps {
   config: MixtapeConfig;
@@ -15,6 +15,7 @@ export const AdaptiveSchemeSection: React.FC<AdaptiveSchemeSectionProps> = ({
   onChange,
 }) => {
   const adaptivePair = getAdaptiveThemePair(config.templateId);
+  const strategy: AdaptiveColorStrategy = config.adaptiveColorStrategy ?? 'github-toggle';
 
   return (
     <div className="pt-3 border-t border-slate-800/80 space-y-2.5">
@@ -24,7 +25,11 @@ export const AdaptiveSchemeSection: React.FC<AdaptiveSchemeSectionProps> = ({
           Adaptive Light &amp; Dark
         </span>
         <span className="font-mono text-[10px] text-slate-500">
-          {config.adaptiveColorScheme ? '<picture> ON' : 'Single palette'}
+          {config.adaptiveColorScheme
+            ? strategy === 'github-toggle'
+              ? 'GitHub sync ON'
+              : '<picture> ON'
+            : 'Single palette'}
         </span>
       </div>
 
@@ -39,6 +44,37 @@ export const AdaptiveSchemeSection: React.FC<AdaptiveSchemeSectionProps> = ({
           className={`h-4 w-4 ${checkboxAccent} rounded cursor-pointer`}
         />
       </label>
+
+      {config.adaptiveColorScheme && (
+        <div className="grid grid-cols-2 gap-1.5">
+          <button
+            type="button"
+            onClick={() =>
+              onChange((prev) => ({ ...prev, adaptiveColorStrategy: 'github-toggle' }))
+            }
+            className={`rounded-md border px-2 py-1.5 text-[11px] font-medium transition-colors cursor-pointer ${
+              strategy === 'github-toggle'
+                ? 'border-sky-500 bg-sky-500/15 text-white'
+                : 'border-slate-800 bg-[#0d1117] text-slate-400 hover:text-slate-200'
+            }`}
+          >
+            GitHub Theme
+          </button>
+          <button
+            type="button"
+            onClick={() =>
+              onChange((prev) => ({ ...prev, adaptiveColorStrategy: 'os-picture' }))
+            }
+            className={`rounded-md border px-2 py-1.5 text-[11px] font-medium transition-colors cursor-pointer ${
+              strategy === 'os-picture'
+                ? 'border-sky-500 bg-sky-500/15 text-white'
+                : 'border-slate-800 bg-[#0d1117] text-slate-400 hover:text-slate-200'
+            }`}
+          >
+            OS &lt;picture&gt;
+          </button>
+        </div>
+      )}
 
       <div className="grid grid-cols-2 gap-1.5 rounded-lg border border-slate-800 bg-[#11151d]/70 p-2 text-[11px]">
         <div className="min-w-0">
@@ -61,7 +97,9 @@ export const AdaptiveSchemeSection: React.FC<AdaptiveSchemeSectionProps> = ({
 
       <p className="text-[11px] text-slate-400 leading-relaxed">
         {config.adaptiveColorScheme
-          ? 'Exports both dark/ and light/ SVG bundles using prefers-color-scheme tags. Switch Dark/Light above the canvas to preview each pair.'
+          ? strategy === 'github-toggle'
+            ? 'Keeps both cards and link buttons synced with GitHub’s appearance setting using #gh-dark-mode-only and #gh-light-mode-only.'
+            : 'Uses HTML <picture> prefers-color-scheme on cards (follows OS theme) and GitHub mode fragments on clickable link buttons.'
           : 'Enable to automatically match each visitor’s GitHub appearance in Markdown, ZIP bundles, and GitHub Actions.'}
       </p>
     </div>

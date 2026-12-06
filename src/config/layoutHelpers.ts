@@ -52,8 +52,55 @@ export function formatLastUpdatedLabel(config: MixtapeConfig): string {
   return `${isoDate} ${isoTime} UTC`;
 }
 
+const UNSAFE_SCHEME_RE = /^(?:javascript|vbscript|data|file):/i;
+const HAS_SCHEME_RE = /^[a-z][a-z0-9+.-]*:/i;
+
+function sanitizeHttpUrl(raw: string): string | null {
+  const compact = raw.trim().replace(/\s+/g, '');
+  if (!compact || UNSAFE_SCHEME_RE.test(compact)) {
+    return null;
+  }
+  const candidate = HAS_SCHEME_RE.test(compact) ? compact : `https://${compact}`;
+  if (!/^https?:\/\//i.test(candidate)) {
+    return null;
+  }
+  try {
+    const parsed = new URL(candidate);
+    if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') {
+      return null;
+    }
+    return parsed.href;
+  } catch {
+    return null;
+  }
+}
+
+function sanitizeHandleOrUrl(raw: string, buildFromHandle: (handle: string) => string): string | null {
+  const compact = raw.trim().replace(/\s+/g, '');
+  if (!compact || UNSAFE_SCHEME_RE.test(compact)) {
+    return null;
+  }
+  if (HAS_SCHEME_RE.test(compact)) {
+    return sanitizeHttpUrl(compact);
+  }
+  const handle = compact.replace(/^@/, '').replace(/^\/+/, '');
+  return handle ? sanitizeHttpUrl(buildFromHandle(handle)) : null;
+}
+
+function sanitizeEmailHref(raw: string): string | null {
+  const compact = raw.trim().replace(/\s+/g, '');
+  if (!compact || UNSAFE_SCHEME_RE.test(compact)) {
+    return null;
+  }
+  const address = compact.replace(/^mailto:/i, '');
+  if (!address || !/^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/.test(address)) {
+    return null;
+  }
+  return `mailto:${address}`;
+}
+
 export function formatSocialLinks(config: MixtapeConfig): FormattedSocialLink[] {
-  const username = config.username.trim() || 'username';
+  const username = config.username.trim().replace(/[^a-zA-Z0-9-]/g, '') || 'username';
   const links: FormattedSocialLink[] = [
     {
       kind: 'github',
@@ -63,49 +110,46 @@ export function formatSocialLinks(config: MixtapeConfig): FormattedSocialLink[] 
     },
   ];
 
-  const website = config.website.trim();
-  if (website) {
+  const websiteHref = sanitizeHttpUrl(config.website || '');
+  if (websiteHref) {
     links.push({
       kind: 'website',
       filename: 'link-website.svg',
       label: 'Website',
-      href: /^https?:\/\//i.test(website) ? website : `https://${website}`,
+      href: websiteHref,
     });
   }
 
-  const linkedin = config.linkedin.trim();
-  if (linkedin) {
-    const href = /^https?:\/\//i.test(linkedin)
-      ? linkedin
-      : `https://linkedin.com/in/${linkedin.replace(/^@/, '').replace(/^in\//, '')}`;
+  const linkedinHref = sanitizeHandleOrUrl(config.linkedin || '', (handle) => {
+    const clean = handle.replace(/^in\//i, '');
+    return `https://linkedin.com/in/${clean}`;
+  });
+  if (linkedinHref) {
     links.push({
       kind: 'linkedin',
       filename: 'link-linkedin.svg',
       label: 'LinkedIn',
-      href,
+      href: linkedinHref,
     });
   }
 
-  const twitter = config.twitter.trim();
-  if (twitter) {
-    const href = /^https?:\/\//i.test(twitter)
-      ? twitter
-      : `https://x.com/${twitter.replace(/^@/, '')}`;
+  const twitterHref = sanitizeHandleOrUrl(config.twitter || '', (handle) => `https://x.com/${handle}`);
+  if (twitterHref) {
     links.push({
       kind: 'twitter',
       filename: 'link-twitter.svg',
       label: 'X / Twitter',
-      href,
+      href: twitterHref,
     });
   }
 
-  const email = config.email.trim();
-  if (email) {
+  const emailHref = sanitizeEmailHref(config.email || '');
+  if (emailHref) {
     links.push({
       kind: 'email',
       filename: 'link-email.svg',
       label: 'Email',
-      href: email.startsWith('mailto:') ? email : `mailto:${email}`,
+      href: emailHref,
     });
   }
 

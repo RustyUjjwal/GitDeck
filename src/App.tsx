@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { Eye, SlidersHorizontal } from 'lucide-react';
 import { MarkdownExportView } from './components/export/MarkdownExportView';
 import { SvgFilesView } from './components/export/SvgFilesView';
 import { WorkflowView } from './components/export/WorkflowView';
@@ -28,6 +29,7 @@ export default function App() {
   const [activeTab, setActiveTab] = useState<EditorTab>('profile');
   const [githubBackdrop, setGithubBackdrop] = useState<'dark' | 'light'>('dark');
   const [galleryOpen, setGalleryOpen] = useState(false);
+  const [mobilePane, setMobilePane] = useState<'editor' | 'canvas'>('canvas');
 
   const [syncing, setSyncing] = useState(false);
   const [syncError, setSyncError] = useState<string | null>(null);
@@ -189,30 +191,85 @@ export default function App() {
     }
   };
 
+  const handleChangeView = (nextView: WorkspaceView) => {
+    setView(nextView);
+    setMobilePane('canvas');
+  };
+
+  const handleSelectTabFromPreview = (tab: EditorTab) => {
+    setActiveTab(tab);
+    setMobilePane('editor');
+  };
+
+  const canvasLabel =
+    view === 'preview'
+      ? 'Live Preview'
+      : view === 'markdown'
+        ? 'Markdown'
+        : view === 'svgs'
+          ? 'SVG Files'
+          : 'Auto-Update';
+
   return (
     <div className="min-h-screen flex flex-col bg-[#080b10] text-slate-100">
       <StudioHeader
         view={view}
-        onChangeView={setView}
+        onChangeView={handleChangeView}
         downloadingZip={downloadingZip}
         onDownloadZip={handleDownloadZip}
       />
 
-      <div className="flex-1 flex flex-col lg:flex-row">
-        <InspectorPanel
-          config={config}
-          activeTab={activeTab}
-          onChangeTab={setActiveTab}
-          onOpenGallery={() => setGalleryOpen(true)}
-          onChange={setConfig}
-          onSyncGitHub={handleSyncGitHub}
-          syncing={syncing}
-          syncError={syncError}
-          syncSuccess={syncSuccess}
-          onResetDefault={handleResetDefault}
-        />
+      {/* Mobile / Tablet Pane Switcher (Customize vs Preview/Export) */}
+      <div className="lg:hidden sticky top-[93px] md:top-[57px] z-20 px-3.5 py-2 border-b border-slate-800/80 bg-[#0a0e15]/95 backdrop-blur-xs">
+        <div className="grid grid-cols-2 gap-1.5 rounded-lg border border-slate-800 bg-[#0d1117] p-1">
+          <button
+            type="button"
+            onClick={() => setMobilePane('editor')}
+            className={`inline-flex items-center justify-center gap-1.5 rounded-md py-1.5 text-xs font-medium transition-colors cursor-pointer ${
+              mobilePane === 'editor'
+                ? 'bg-slate-800 text-slate-100 shadow-2xs'
+                : 'text-slate-400 hover:text-slate-200'
+            }`}
+          >
+            <SlidersHorizontal className="h-3.5 w-3.5" />
+            Customize
+          </button>
+          <button
+            type="button"
+            onClick={() => setMobilePane('canvas')}
+            className={`inline-flex items-center justify-center gap-1.5 rounded-md py-1.5 text-xs font-medium transition-colors cursor-pointer ${
+              mobilePane === 'canvas'
+                ? 'bg-slate-800 text-slate-100 shadow-2xs'
+                : 'text-slate-400 hover:text-slate-200'
+            }`}
+          >
+            <Eye className="h-3.5 w-3.5" />
+            {canvasLabel}
+          </button>
+        </div>
+      </div>
 
-        <main className="flex-1 lg:h-[calc(100vh-57px)] lg:overflow-y-auto px-4 py-6 sm:px-8 sm:py-8">
+      <div className="flex-1 flex flex-col lg:flex-row">
+        <div className={`${mobilePane === 'editor' ? 'block' : 'hidden'} lg:block lg:shrink-0`}>
+          <InspectorPanel
+            config={config}
+            activeTab={activeTab}
+            onChangeTab={setActiveTab}
+            onOpenGallery={() => setGalleryOpen(true)}
+            onChange={setConfig}
+            onSyncGitHub={handleSyncGitHub}
+            syncing={syncing}
+            syncError={syncError}
+            syncSuccess={syncSuccess}
+            onResetDefault={handleResetDefault}
+          />
+        </div>
+
+        <main
+          className={`${
+            mobilePane === 'canvas' ? 'block' : 'hidden'
+          } lg:block flex-1 lg:h-[calc(100vh-57px)] lg:overflow-y-auto px-3 py-4 sm:px-6 sm:py-7 lg:px-8 lg:py-8`}
+        >
           {view === 'preview' && (
             <ReadmePreview
               config={config}
@@ -222,8 +279,8 @@ export default function App() {
               onToggleBackdrop={setGithubBackdrop}
               onCopyMarkdown={handleCopyMarkdown}
               copiedMarkdown={copiedMarkdown}
-              onSwitchToCode={() => setView('markdown')}
-              onSelectTab={setActiveTab}
+              onSwitchToCode={() => handleChangeView('markdown')}
+              onSelectTab={handleSelectTabFromPreview}
               onReorderCard={handleReorderCard}
               onMoveCard={handleMoveCard}
               onHideCard={handleHideCard}

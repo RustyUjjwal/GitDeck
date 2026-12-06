@@ -29,7 +29,7 @@ async function startServer() {
   }
 
   app.listen(PORT, '0.0.0.0', () => {
-    console.log(`Mixtape README Studio running on http://localhost:${PORT}`);
+    console.log(`GitDeck running on http://localhost:${PORT}`);
   });
 }
 

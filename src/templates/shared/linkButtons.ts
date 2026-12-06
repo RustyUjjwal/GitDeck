@@ -812,9 +812,10 @@ function generateRawThemeLinkButtons(config: MixtapeConfig): GeneratedLinkButton
 export function generateThemeLinkButtons(config: MixtapeConfig): GeneratedLinkButtonsBundle {
   const bundle = generateRawThemeLinkButtons(config);
   const resolved = resolveActiveCustomFont(config);
+  const shouldEmbedFont = Boolean(resolved && !resolved.font.skipLinkButtons);
   const transform = (svg: string): string => {
     const tinted = applyAccentOverrideToSvg(svg, config);
-    return resolved
+    return shouldEmbedFont && resolved
       ? applyCustomFontToSvg(tinted, resolved.font, { isLinkButton: true })
       : tinted;
   };

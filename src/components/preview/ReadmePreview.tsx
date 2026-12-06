@@ -140,7 +140,7 @@ export const ReadmePreview: React.FC<ReadmePreviewProps> = ({
       >
         {/* GitHub File Bar */}
         <div
-          className={`flex flex-wrap items-center justify-between gap-3 px-4 py-2.5 border-b text-xs ${
+          className={`flex flex-wrap items-center justify-between gap-2.5 sm:gap-3 px-3 sm:px-4 py-2.5 border-b text-xs ${
             isDark
               ? 'bg-[#161b22] border-[#30363d] text-[#8b949e]'
               : 'bg-[#f6f8fa] border-[#d0d7de] text-[#656d76]'
@@ -223,7 +223,7 @@ export const ReadmePreview: React.FC<ReadmePreviewProps> = ({
         </div>
 
         {/* Rendered README Canvas */}
-        <div className="p-5 sm:p-7 space-y-4">
+        <div className="p-3 sm:p-7 space-y-3 sm:space-y-4">
           {config.templateId === 'galaxy' ? (
             <GalaxyReadmeBody
               config={config}

@@ -32,6 +32,8 @@ export const CustomFontSection: React.FC<CustomFontSectionProps> = ({
     : 0;
   const scope: CustomFontScope = resolvedFont?.font.scope ?? 'display';
   const isShared = Boolean(resolvedFont?.isShared);
+  const skipLinkButtons = Boolean(resolvedFont?.font.skipLinkButtons);
+  const isLargeFont = fontSizeKb >= 300;
 
   const iconColorClass = isValorant ? 'text-[#ff4655]' : 'text-sky-400';
   const activeScopeClass = isValorant
@@ -92,6 +94,8 @@ export const CustomFontSection: React.FC<CustomFontSectionProps> = ({
           dataUri: normalizedUri,
           name: file.name,
           scope: current?.font.scope ?? 'display',
+          skipLinkButtons:
+            current?.font.skipLinkButtons ?? file.size >= 300 * 1024,
         };
         const nextCustomFonts = {
           ...(prev.customFonts || {}),
@@ -191,6 +195,26 @@ export const CustomFontSection: React.FC<CustomFontSectionProps> = ({
     });
   };
 
+  const handleToggleSkipLinkButtons = (skip: boolean) => {
+    onChange((prev) => {
+      const current = resolveActiveCustomFont(prev);
+      if (!current) return prev;
+      const targetKey: ReadmeTemplateId | 'global' = current.isShared
+        ? 'global'
+        : prev.templateId;
+      return {
+        ...prev,
+        customFonts: {
+          ...(prev.customFonts || {}),
+          [targetKey]: {
+            ...current.font,
+            skipLinkButtons: skip,
+          },
+        },
+      };
+    });
+  };
+
   return (
     <div className="pt-3 border-t border-slate-800/80 space-y-2.5">
       <div className="flex items-center justify-between gap-2">
@@ -281,15 +305,35 @@ export const CustomFontSection: React.FC<CustomFontSectionProps> = ({
             </button>
           </div>
 
-          <label className="flex items-center justify-between gap-2 pt-1 border-t border-slate-800/80 cursor-pointer">
-            <span className="text-[11px] text-slate-300">Apply to all themes</span>
-            <input
-              type="checkbox"
-              checked={isShared}
-              onChange={(e) => handleToggleApplyAllThemes(e.target.checked)}
-              className={`h-3.5 w-3.5 ${checkboxAccent} rounded cursor-pointer`}
-            />
-          </label>
+          <div className="pt-1.5 border-t border-slate-800/80 space-y-2">
+            <label className="flex items-center justify-between gap-2 cursor-pointer">
+              <span className="text-[11px] text-slate-300">Apply to all themes</span>
+              <input
+                type="checkbox"
+                checked={isShared}
+                onChange={(e) => handleToggleApplyAllThemes(e.target.checked)}
+                className={`h-3.5 w-3.5 ${checkboxAccent} rounded cursor-pointer`}
+              />
+            </label>
+
+            <label className="flex items-center justify-between gap-2 cursor-pointer">
+              <span className="text-[11px] text-slate-300">Skip embedding in link buttons</span>
+              <input
+                type="checkbox"
+                checked={skipLinkButtons}
+                onChange={(e) => handleToggleSkipLinkButtons(e.target.checked)}
+                className={`h-3.5 w-3.5 ${checkboxAccent} rounded cursor-pointer`}
+              />
+            </label>
+          </div>
+
+          {isLargeFont && (
+            <p className="rounded-md border border-amber-500/30 bg-amber-500/10 px-2.5 py-1.5 text-[11px] text-amber-200/90 leading-relaxed">
+              {skipLinkButtons
+                ? `Large font (${fontSizeKb} KB) — link buttons stay lightweight without extra font copies.`
+                : `Large font (${fontSizeKb} KB) embeds in every card and link button. Enable "Skip embedding in link buttons" to keep your repo faster on GitHub.`}
+            </p>
+          )}
         </div>
       ) : (
         <button

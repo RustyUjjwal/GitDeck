@@ -19,6 +19,7 @@ export function resolveActiveCustomFont(config: MixtapeConfig): ResolvedCustomFo
         dataUri: themeEntry.dataUri.trim(),
         name: themeEntry.name || 'Custom Font',
         scope: themeEntry.scope || 'display',
+        skipLinkButtons: Boolean(themeEntry.skipLinkButtons),
       },
       isShared: false,
     };
@@ -34,6 +35,7 @@ export function resolveActiveCustomFont(config: MixtapeConfig): ResolvedCustomFo
         dataUri: config.valorantFontDataUri.trim(),
         name: config.valorantFontName || 'Custom Valorant Font',
         scope,
+        skipLinkButtons: false,
       },
       isShared: false,
     };
@@ -46,6 +48,7 @@ export function resolveActiveCustomFont(config: MixtapeConfig): ResolvedCustomFo
         dataUri: globalEntry.dataUri.trim(),
         name: globalEntry.name || 'Custom Font',
         scope: globalEntry.scope || 'display',
+        skipLinkButtons: Boolean(globalEntry.skipLinkButtons),
       },
       isShared: true,
     };

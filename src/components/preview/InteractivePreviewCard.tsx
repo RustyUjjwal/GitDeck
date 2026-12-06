@@ -111,10 +111,10 @@ export const InteractivePreviewCard: React.FC<InteractivePreviewCardProps> = ({
             className="w-full h-auto block cursor-pointer"
           />
 
-          {/* Hover & focus-within floating card action toolbar */}
-          <div className="pointer-events-none opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity duration-200 absolute top-2 right-2 z-10 flex items-center gap-1 rounded-lg border border-slate-700/90 bg-[#0d1117]/95 px-1.5 py-1 shadow-lg backdrop-blur-xs">
+          {/* Hover & focus-within floating card action toolbar (compactly accessible on mobile) */}
+          <div className="pointer-events-auto lg:pointer-events-none opacity-95 lg:opacity-0 lg:group-hover:opacity-100 lg:group-focus-within:opacity-100 transition-opacity duration-200 absolute top-1.5 right-1.5 sm:top-2 sm:right-2 z-10 flex items-center gap-0.5 sm:gap-1 rounded-lg border border-slate-700/90 bg-[#0d1117]/95 px-1 sm:px-1.5 py-0.5 sm:py-1 shadow-lg backdrop-blur-xs">
             <span
-              className="pointer-events-auto inline-flex items-center px-1 text-slate-400 cursor-grab active:cursor-grabbing"
+              className="hidden sm:inline-flex pointer-events-auto items-center px-1 text-slate-400 cursor-grab active:cursor-grabbing"
               title="Drag card to reorder"
               aria-hidden="true"
             >

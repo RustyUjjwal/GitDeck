@@ -168,10 +168,13 @@ export interface ThemePalette {
 
 export type CustomFontScope = 'display' | 'all' | 'full';
 
+export type AdaptiveColorStrategy = 'github-toggle' | 'os-picture';
+
 export interface CustomFontConfig {
   dataUri: string;
   name: string;
   scope: CustomFontScope;
+  skipLinkButtons?: boolean;
 }
 
 export interface MixtapeConfig {
@@ -211,6 +214,7 @@ export interface MixtapeConfig {
   customFonts?: Partial<Record<ReadmeTemplateId | 'global', CustomFontConfig>>;
   accentOverrides?: Partial<Record<ReadmeTemplateId | 'global', string>>;
   adaptiveColorScheme?: boolean;
+  adaptiveColorStrategy?: AdaptiveColorStrategy;
   gtaViStyleId: GtaViStyleId;
   f1StyleId: F1StyleId;
   classicOsStyleId: ClassicOsStyleId;
