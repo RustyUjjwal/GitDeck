@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fetchAvatarAsDataUri } from '../server/github/avatar';
 import { parseGitHubContributionsHtml } from '../server/github/contributions';
+import { resolveAdaptiveConfigs } from '../src/config/adaptiveTheme';
 import {
   formatSocialLinks,
   isCardVisible,
@@ -525,39 +526,52 @@ async function main(): Promise<void> {
   const assetDir = path.join(rootDir, template.folder);
   fs.mkdirSync(assetDir, { recursive: true });
 
-  const svgs = generateActiveTemplateSvgs(config);
-  const writtenFiles = new Set<string>();
+  const writeBundleToDir = (targetDir: string, bundleConfig: MixtapeConfig): number => {
+    fs.mkdirSync(targetDir, { recursive: true });
+    let count = 0;
 
-  for (const [filename, content] of Object.entries(svgs)) {
-    if (!isCardVisible(config, filename)) {
-      const hiddenPath = path.join(assetDir, filename);
-      if (fs.existsSync(hiddenPath)) {
-        fs.unlinkSync(hiddenPath);
+    const svgs = generateActiveTemplateSvgs(bundleConfig);
+    for (const [filename, content] of Object.entries(svgs)) {
+      if (!isCardVisible(bundleConfig, filename)) {
+        const hiddenPath = path.join(targetDir, filename);
+        if (fs.existsSync(hiddenPath)) {
+          fs.unlinkSync(hiddenPath);
+        }
+        continue;
       }
-      continue;
+      fs.writeFileSync(path.join(targetDir, filename), content, 'utf8');
+      count += 1;
     }
-    fs.writeFileSync(path.join(assetDir, filename), content, 'utf8');
-    writtenFiles.add(filename);
-  }
 
-  const linkButtons = generateThemeLinkButtons(config);
-  const activeLinkFiles = new Set<string>();
-  for (const link of formatSocialLinks(config)) {
-    const svg = linkButtons[link.filename];
-    if (!svg) continue;
-    fs.writeFileSync(path.join(assetDir, link.filename), svg, 'utf8');
-    writtenFiles.add(link.filename);
-    activeLinkFiles.add(link.filename);
-  }
+    const linkButtons = generateThemeLinkButtons(bundleConfig);
+    const activeLinkFiles = new Set<string>();
+    for (const link of formatSocialLinks(bundleConfig)) {
+      const svg = linkButtons[link.filename];
+      if (!svg) continue;
+      fs.writeFileSync(path.join(targetDir, link.filename), svg, 'utf8');
+      count += 1;
+      activeLinkFiles.add(link.filename);
+    }
 
-  // Clean up disabled social link SVGs if present
-  for (const filename of Object.keys(linkButtons)) {
-    if (!activeLinkFiles.has(filename)) {
-      const stalePath = path.join(assetDir, filename);
-      if (fs.existsSync(stalePath)) {
-        fs.unlinkSync(stalePath);
+    for (const filename of Object.keys(linkButtons)) {
+      if (!activeLinkFiles.has(filename)) {
+        const stalePath = path.join(targetDir, filename);
+        if (fs.existsSync(stalePath)) {
+          fs.unlinkSync(stalePath);
+        }
       }
     }
+
+    return count;
+  };
+
+  let totalWritten = 0;
+  if (config.adaptiveColorScheme) {
+    const { darkConfig, lightConfig } = resolveAdaptiveConfigs(config);
+    totalWritten += writeBundleToDir(path.join(assetDir, 'dark'), darkConfig);
+    totalWritten += writeBundleToDir(path.join(assetDir, 'light'), lightConfig);
+  } else {
+    totalWritten += writeBundleToDir(assetDir, config);
   }
 
   const readme = generateReadmeMarkdown(config);
@@ -565,7 +579,7 @@ async function main(): Promise<void> {
   fs.writeFileSync(configPath, `${JSON.stringify(config, null, 2)}\n`, 'utf8');
 
   console.log(
-    `Updated README.md and ${writtenFiles.size} SVG files in ./${template.folder}/ for @${config.username} (theme: ${template.label})`
+    `Updated README.md and ${totalWritten} SVG files in ./${template.folder}/ for @${config.username} (theme: ${template.label}${config.adaptiveColorScheme ? ', adaptive dark/light' : ''})`
   );
 }
 

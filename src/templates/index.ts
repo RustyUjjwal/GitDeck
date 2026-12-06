@@ -1,28 +1,32 @@
 import { GeneratedSvgMap, MixtapeConfig } from '../types/studio';
 import { generateAllAnimeSvgs } from './anime/generator';
-import { generateAllApolloSvgs } from './apollo/generator';
-import { generateAllAviationSvgs } from './aviation/generator';
-import { generateAllBotanicalSvgs } from './botanical/generator';
-import { generateAllBroadsheetSvgs } from './broadsheet/generator';
-import { generateAllCadSvgs } from './cad/generator';
-import { generateAllChronoSvgs } from './chrono/generator';
-import { generateAllCinemaSvgs } from './cinema/generator';
+import { generateAllApolloSvgs, generateApolloHeroSvg } from './apollo/generator';
+import { generateAllAviationSvgs, generateAviationHeroSvg } from './aviation/generator';
+import { generateAllBotanicalSvgs, generateBotanicalHeroSvg } from './botanical/generator';
+import { generateAllBroadsheetSvgs, generateBroadsheetHeroSvg } from './broadsheet/generator';
+import { generateAllCadSvgs, generateCadHeroSvg } from './cad/generator';
+import { generateAllChronoSvgs, generateChronoHeroSvg } from './chrono/generator';
+import { generateAllCinemaSvgs, generateCinemaHeroSvg } from './cinema/generator';
 import { generateAllCircuitSvgs } from './circuit/generator';
-import { generateAllClassicOsSvgs } from './classicos/generator';
-import { generateAllF1Svgs } from './f1/generator';
-import { generateAllGalaxySvgs } from './galaxy/generator';
-import { generateAllGrimoireSvgs } from './grimoire/generator';
-import { generateAllGtaViSvgs } from './gtavi/generator';
-import { generateAllHoloSvgs } from './holo/generator';
-import { generateAllMetroSvgs } from './metro/generator';
-import { generateAllSvgs as generateAllMixtapeSvgs } from './mixtape/generator';
-import { generateAllPixelSvgs } from './pixel/generator';
-import { generateAllSignalSvgs } from './signal/generator';
-import { generateAllSolarSvgs } from './solar/generator';
-import { generateAllUkiyoeSvgs } from './ukiyoe/generator';
-import { generateAllValorantSvgs } from './valorant/generator';
-import { generateAllVinylSvgs } from './vinyl/generator';
+import { generateAllClassicOsSvgs, generateClassicOsHeroSvg } from './classicos/generator';
+import { generateAllF1Svgs, generateF1HeroSvg } from './f1/generator';
+import { generateAllGalaxySvgs, generateGalaxyHeroSvg } from './galaxy/generator';
+import { generateAllGrimoireSvgs, generateGrimoireHeroSvg } from './grimoire/generator';
+import { generateAllGtaViSvgs, generateGtaViHeroSvg } from './gtavi/generator';
+import { generateAllHoloSvgs, generateHoloHeroSvg } from './holo/generator';
+import { generateAllMetroSvgs, generateMetroHeroSvg } from './metro/generator';
+import {
+  generateAllSvgs as generateAllMixtapeSvgs,
+  generateCassetteHeroSvg,
+} from './mixtape/generator';
+import { generateAllPixelSvgs, generatePixelHeroSvg } from './pixel/generator';
+import { generateAllSignalSvgs, generateSignalHeroSvg } from './signal/generator';
+import { generateAllSolarSvgs, generateSolarHeroSvg } from './solar/generator';
+import { generateAllUkiyoeSvgs, generateUkiyoeHeroSvg } from './ukiyoe/generator';
+import { generateAllValorantSvgs, generateValorantHeroSvg } from './valorant/generator';
+import { generateAllVinylSvgs, generateVinylHeroSvg } from './vinyl/generator';
 
+import { applyAccentOverrideToSvg } from './shared/accentOverride';
 import { applyCustomFontToSvg, resolveActiveCustomFont } from './shared/customFont';
 
 export { generateThemeLinkButtons } from './shared/linkButtons';
@@ -79,23 +83,86 @@ function generateRawTemplateSvgs(config: MixtapeConfig): GeneratedSvgMap {
   }
 }
 
-export function generateActiveTemplateSvgs(config: MixtapeConfig): GeneratedSvgMap {
-  const rawSvgs = generateRawTemplateSvgs(config);
+function generateRawHeroSvg(config: MixtapeConfig): string {
+  switch (config.templateId) {
+    case 'aviation':
+      return generateAviationHeroSvg(config);
+    case 'cinema':
+      return generateCinemaHeroSvg(config);
+    case 'botanical':
+      return generateBotanicalHeroSvg(config);
+    case 'cad':
+      return generateCadHeroSvg(config);
+    case 'ukiyoe':
+      return generateUkiyoeHeroSvg(config);
+    case 'chrono':
+      return generateChronoHeroSvg(config);
+    case 'apollo':
+      return generateApolloHeroSvg(config);
+    case 'broadsheet':
+      return generateBroadsheetHeroSvg(config);
+    case 'grimoire':
+      return generateGrimoireHeroSvg(config);
+    case 'vinyl':
+      return generateVinylHeroSvg(config);
+    case 'classicos':
+      return generateClassicOsHeroSvg(config);
+    case 'f1':
+      return generateF1HeroSvg(config);
+    case 'gtavi':
+      return generateGtaViHeroSvg(config);
+    case 'valorant':
+      return generateValorantHeroSvg(config);
+    case 'anime':
+      return generateAllAnimeSvgs(config)['anime-hero.svg'];
+    case 'circuit':
+      return generateAllCircuitSvgs(config)['circuit-hero.svg'];
+    case 'signal':
+      return generateSignalHeroSvg(config);
+    case 'pixel':
+      return generatePixelHeroSvg(config);
+    case 'galaxy':
+      return generateGalaxyHeroSvg(config);
+    case 'solar':
+      return generateSolarHeroSvg(config);
+    case 'metro':
+      return generateMetroHeroSvg(config);
+    case 'holo':
+      return generateHoloHeroSvg(config);
+    case 'mixtape':
+    default:
+      return generateCassetteHeroSvg(config);
+  }
+}
+
+function postProcessSvg(svg: string, config: MixtapeConfig): string {
+  const tinted = applyAccentOverrideToSvg(svg, config);
   const resolved = resolveActiveCustomFont(config);
   if (!resolved) {
-    return rawSvgs;
+    return tinted;
   }
   // Valorant natively handles 'display' and 'all' with bespoke placement;
   // for 'full' (All Text) and all other 22 themes, apply universal font injection.
   if (config.templateId === 'valorant' && resolved.font.scope !== 'full') {
-    return rawSvgs;
+    return tinted;
   }
+  return applyCustomFontToSvg(tinted, resolved.font);
+}
+
+export function generateActiveTemplateSvgs(config: MixtapeConfig): GeneratedSvgMap {
+  const rawSvgs = generateRawTemplateSvgs(config);
   return Object.fromEntries(
-    Object.entries(rawSvgs).map(([filename, svg]) => [
-      filename,
-      applyCustomFontToSvg(svg, resolved.font),
-    ])
+    Object.entries(rawSvgs).map(([filename, svg]) => [filename, postProcessSvg(svg, config)])
   );
+}
+
+export function generateHeroPreviewSvg(config: MixtapeConfig): string {
+  const staticConfig: MixtapeConfig = {
+    ...config,
+    animateReels: false,
+    animateSpine: false,
+  };
+  return postProcessSvg(generateRawHeroSvg(staticConfig), staticConfig);
 }
 
 export function toSvgDataUri(svg: string): string {

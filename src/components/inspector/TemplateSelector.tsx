@@ -1,11 +1,12 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Check, ChevronDown, ChevronLeft, ChevronRight, Search, X } from 'lucide-react';
+import { Check, ChevronDown, ChevronLeft, ChevronRight, LayoutGrid, Search, X } from 'lucide-react';
 import { TEMPLATE_LIST, TEMPLATE_REGISTRY } from '../../config/templates';
 import { ReadmeTemplateId } from '../../types/studio';
 
 interface TemplateSelectorProps {
   selectedId: ReadmeTemplateId;
   onSelect: (id: ReadmeTemplateId) => void;
+  onOpenGallery: () => void;
 }
 
 interface TemplateCategory {
@@ -61,6 +62,7 @@ const TEMPLATE_SWATCH: Record<ReadmeTemplateId, string> = {
 export const TemplateSelector: React.FC<TemplateSelectorProps> = ({
   selectedId,
   onSelect,
+  onOpenGallery,
 }) => {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
@@ -124,9 +126,22 @@ export const TemplateSelector: React.FC<TemplateSelectorProps> = ({
     <div ref={containerRef} className="relative px-5 py-3.5 border-b border-slate-800/70">
       <div className="flex items-center justify-between mb-2">
         <span className="text-xs font-medium text-slate-400">Theme</span>
-        <span className="text-[11px] font-mono text-slate-500 tabular-nums">
-          {selectedIndex + 1} / {TEMPLATE_LIST.length}
-        </span>
+        <div className="flex items-center gap-3">
+          <button
+            type="button"
+            onClick={() => {
+              setOpen(false);
+              onOpenGallery();
+            }}
+            className="inline-flex items-center gap-1 text-[11px] font-medium text-sky-400 hover:text-sky-300 transition-colors cursor-pointer"
+          >
+            <LayoutGrid className="h-3 w-3" />
+            Browse gallery
+          </button>
+          <span className="text-[11px] font-mono text-slate-500 tabular-nums">
+            {selectedIndex + 1} / {TEMPLATE_LIST.length}
+          </span>
+        </div>
       </div>
 
       <div className="flex items-center gap-1.5">

@@ -3,25 +3,31 @@ import { MarkdownExportView } from './components/export/MarkdownExportView';
 import { SvgFilesView } from './components/export/SvgFilesView';
 import { WorkflowView } from './components/export/WorkflowView';
 import { InspectorPanel } from './components/inspector/InspectorPanel';
+import { ThemeGalleryModal } from './components/inspector/ThemeGalleryModal';
 import { StudioHeader } from './components/layout/StudioHeader';
 import { ReadmePreview } from './components/preview/ReadmePreview';
+import { getConfigForColorScheme } from './config/adaptiveTheme';
 import {
   clearSavedConfig,
   decodeConfigFromHash,
   DEFAULT_MIXTAPE_CONFIG,
+  getOrderedCardFilenames,
   loadInitialConfig,
   saveConfig,
 } from './config/defaults';
-import { downloadTemplateZip } from './export/bundle';
+import { TEMPLATE_REGISTRY } from './config/templates';
+import { downloadSingleSvg, downloadTemplateZip } from './export/bundle';
 import { generateReadmeMarkdown } from './export/markdown';
 import { fetchGitHubProfile, mergeGitHubSyncIntoConfig } from './services/githubClient';
 import { generateActiveTemplateSvgs, generateThemeLinkButtons } from './templates';
-import { MixtapeConfig, WorkspaceView } from './types/studio';
+import { EditorTab, MixtapeConfig, WorkspaceView } from './types/studio';
 
 export default function App() {
   const [config, setConfig] = useState<MixtapeConfig>(loadInitialConfig);
   const [view, setView] = useState<WorkspaceView>('preview');
+  const [activeTab, setActiveTab] = useState<EditorTab>('profile');
   const [githubBackdrop, setGithubBackdrop] = useState<'dark' | 'light'>('dark');
+  const [galleryOpen, setGalleryOpen] = useState(false);
 
   const [syncing, setSyncing] = useState(false);
   const [syncError, setSyncError] = useState<string | null>(null);
@@ -47,8 +53,22 @@ export default function App() {
     return () => window.removeEventListener('hashchange', handleHashChange);
   }, []);
 
-  const activeSvgs = useMemo(() => generateActiveTemplateSvgs(config), [config]);
-  const linkButtons = useMemo(() => generateThemeLinkButtons(config), [config]);
+  const effectivePreviewConfig = useMemo(
+    () =>
+      config.adaptiveColorScheme
+        ? getConfigForColorScheme(config, githubBackdrop)
+        : config,
+    [config, githubBackdrop]
+  );
+
+  const activeSvgs = useMemo(
+    () => generateActiveTemplateSvgs(effectivePreviewConfig),
+    [effectivePreviewConfig]
+  );
+  const linkButtons = useMemo(
+    () => generateThemeLinkButtons(effectivePreviewConfig),
+    [effectivePreviewConfig]
+  );
   const markdown = useMemo(() => generateReadmeMarkdown(config), [config]);
 
   const handleSyncGitHub = async (username: string) => {
@@ -97,6 +117,78 @@ export default function App() {
     clearSavedConfig();
   };
 
+  const handleReorderCard = (fromFilename: string, toFilename: string) => {
+    if (fromFilename === toFilename) return;
+    setConfig((prev) => {
+      const defaultKeys = Object.keys(TEMPLATE_REGISTRY[prev.templateId].svgMeta);
+      const currentOrder = getOrderedCardFilenames(prev, defaultKeys);
+      const fromIdx = currentOrder.indexOf(fromFilename);
+      const toIdx = currentOrder.indexOf(toFilename);
+      if (fromIdx === -1 || toIdx === -1) return prev;
+      const nextOrder = [...currentOrder];
+      const [moved] = nextOrder.splice(fromIdx, 1);
+      nextOrder.splice(toIdx, 0, moved);
+      return {
+        ...prev,
+        cardOrder: {
+          ...(prev.cardOrder || {}),
+          [prev.templateId]: nextOrder,
+        },
+      };
+    });
+  };
+
+  const handleMoveCard = (filename: string, delta: -1 | 1) => {
+    setConfig((prev) => {
+      const defaultKeys = Object.keys(TEMPLATE_REGISTRY[prev.templateId].svgMeta);
+      const currentOrder = getOrderedCardFilenames(prev, defaultKeys);
+      const idx = currentOrder.indexOf(filename);
+      const target = idx + delta;
+      if (idx === -1 || target < 0 || target >= currentOrder.length) return prev;
+      const nextOrder = [...currentOrder];
+      const [moved] = nextOrder.splice(idx, 1);
+      nextOrder.splice(target, 0, moved);
+      return {
+        ...prev,
+        cardOrder: {
+          ...(prev.cardOrder || {}),
+          [prev.templateId]: nextOrder,
+        },
+      };
+    });
+  };
+
+  const handleHideCard = (filename: string) => {
+    setConfig((prev) => ({
+      ...prev,
+      hiddenCards: {
+        ...(prev.hiddenCards || {}),
+        [filename]: true,
+      },
+      ...(prev.templateId === 'mixtape' && filename === 'spine.svg' ? { showSpine: false } : {}),
+    }));
+  };
+
+  const handleShowAllCards = () => {
+    setConfig((prev) => {
+      const defaultKeys = Object.keys(TEMPLATE_REGISTRY[prev.templateId].svgMeta);
+      const nextHidden = { ...(prev.hiddenCards || {}) };
+      defaultKeys.forEach((f) => delete nextHidden[f]);
+      return {
+        ...prev,
+        hiddenCards: nextHidden,
+        ...(prev.templateId === 'mixtape' ? { showSpine: true } : {}),
+      };
+    });
+  };
+
+  const handleDownloadCard = (filename: string) => {
+    const svg = activeSvgs[filename];
+    if (svg) {
+      downloadSingleSvg(filename, svg);
+    }
+  };
+
   return (
     <div className="min-h-screen flex flex-col bg-[#080b10] text-slate-100">
       <StudioHeader
@@ -109,6 +201,9 @@ export default function App() {
       <div className="flex-1 flex flex-col lg:flex-row">
         <InspectorPanel
           config={config}
+          activeTab={activeTab}
+          onChangeTab={setActiveTab}
+          onOpenGallery={() => setGalleryOpen(true)}
           onChange={setConfig}
           onSyncGitHub={handleSyncGitHub}
           syncing={syncing}
@@ -128,6 +223,12 @@ export default function App() {
               onCopyMarkdown={handleCopyMarkdown}
               copiedMarkdown={copiedMarkdown}
               onSwitchToCode={() => setView('markdown')}
+              onSelectTab={setActiveTab}
+              onReorderCard={handleReorderCard}
+              onMoveCard={handleMoveCard}
+              onHideCard={handleHideCard}
+              onShowAllCards={handleShowAllCards}
+              onDownloadCard={handleDownloadCard}
             />
           )}
 
@@ -158,6 +259,13 @@ export default function App() {
           )}
         </main>
       </div>
+
+      <ThemeGalleryModal
+        open={galleryOpen}
+        config={config}
+        onSelectTemplate={(templateId) => setConfig((prev) => ({ ...prev, templateId }))}
+        onClose={() => setGalleryOpen(false)}
+      />
     </div>
   );
 }

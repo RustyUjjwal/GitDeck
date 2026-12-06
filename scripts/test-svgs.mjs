@@ -1,0 +1,267 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { pathToFileURL } from 'node:url';
+import esbuild from 'esbuild';
+
+const ROOT_DIR = process.cwd();
+
+const rawAssetPlugin = {
+  name: 'raw-asset-loader',
+  setup(build) {
+    build.onResolve({ filter: /\?raw$/ }, (args) => {
+      const cleanPath = args.path.replace(/\?raw$/, '');
+      const resolved = path.resolve(args.resolveDir, cleanPath);
+      return { path: resolved, namespace: 'raw-asset' };
+    });
+    build.onLoad({ filter: /.*/, namespace: 'raw-asset' }, (args) => {
+      const contents = fs.readFileSync(args.path, 'utf8');
+      return {
+        contents: `export default ${JSON.stringify(contents)};`,
+        loader: 'js',
+      };
+    });
+  },
+};
+
+const ENTRY_SOURCE = `
+export { DEFAULT_MIXTAPE_CONFIG } from './src/config/defaults.ts';
+export { TEMPLATE_LIST, TEMPLATE_REGISTRY } from './src/config/templates.ts';
+export { ADAPTIVE_THEME_PAIRS, getConfigForColorScheme } from './src/config/adaptiveTheme.ts';
+export {
+  THEME_PRESETS,
+  HOLO_STYLE_PRESETS,
+  METRO_STYLE_PRESETS,
+  SOLAR_STYLE_PRESETS,
+  GALAXY_STYLE_PRESETS,
+  PIXEL_STYLE_PRESETS,
+  SIGNAL_STYLE_PRESETS,
+  CIRCUIT_STYLE_PRESETS,
+  ANIME_STYLE_PRESETS,
+  VALORANT_STYLE_PRESETS,
+  VALORANT_RANK_LIST,
+  GTAVI_STYLE_PRESETS,
+  F1_STYLE_PRESETS,
+  CLASSICOS_STYLE_PRESETS,
+  VINYL_STYLE_PRESETS,
+  GRIMOIRE_STYLE_PRESETS,
+  BROADSHEET_STYLE_PRESETS,
+  APOLLO_STYLE_PRESETS,
+  CHRONO_STYLE_PRESETS,
+  UKIYOE_STYLE_PRESETS,
+  CAD_STYLE_PRESETS,
+  BOTANICAL_STYLE_PRESETS,
+  CINEMA_STYLE_PRESETS,
+  AVIATION_STYLE_PRESETS,
+} from './src/config/presets.ts';
+export {
+  generateActiveTemplateSvgs,
+  generateHeroPreviewSvg,
+  generateThemeLinkButtons,
+} from './src/templates/index.ts';
+export { generateReadmeMarkdown } from './src/export/markdown.ts';
+`;
+
+function assertValidSvg(svg, label) {
+  assert.equal(typeof svg, 'string', `${label}: SVG must be a string`);
+  const trimmed = svg.trim();
+  assert.ok(trimmed.startsWith('<svg'), `${label}: must start with <svg`);
+  assert.ok(trimmed.endsWith('</svg>'), `${label}: must end with </svg>`);
+  assert.ok(/viewBox="[^"]+"/.test(trimmed), `${label}: must define a viewBox`);
+  assert.ok(!/\bNaN\b/.test(trimmed), `${label}: contains NaN`);
+  assert.ok(!/>undefined</.test(trimmed), `${label}: contains >undefined<`);
+  assert.ok(!/="undefined"/.test(trimmed), `${label}: contains ="undefined"`);
+}
+
+async function runTests() {
+  const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'mixtape-svg-test-'));
+  const bundleFile = path.join(tempDir, 'suite.mjs');
+
+  try {
+    await esbuild.build({
+      stdin: {
+        contents: ENTRY_SOURCE,
+        resolveDir: ROOT_DIR,
+        loader: 'ts',
+      },
+      bundle: true,
+      format: 'esm',
+      platform: 'node',
+      target: 'node20',
+      outfile: bundleFile,
+      plugins: [rawAssetPlugin],
+      logLevel: 'silent',
+    });
+
+    const mod = await import(pathToFileURL(bundleFile).href);
+    const {
+      DEFAULT_MIXTAPE_CONFIG,
+      TEMPLATE_LIST,
+      TEMPLATE_REGISTRY,
+      ADAPTIVE_THEME_PAIRS,
+      generateActiveTemplateSvgs,
+      generateHeroPreviewSvg,
+      generateThemeLinkButtons,
+      generateReadmeMarkdown,
+      VALORANT_RANK_LIST,
+    } = mod;
+
+    const STYLE_VARIANTS = {
+      mixtape: { key: 'themeId', ids: Object.keys(mod.THEME_PRESETS) },
+      holo: { key: 'holoStyleId', ids: Object.keys(mod.HOLO_STYLE_PRESETS) },
+      metro: { key: 'metroStyleId', ids: Object.keys(mod.METRO_STYLE_PRESETS) },
+      solar: { key: 'solarStyleId', ids: Object.keys(mod.SOLAR_STYLE_PRESETS) },
+      galaxy: { key: 'galaxyStyleId', ids: Object.keys(mod.GALAXY_STYLE_PRESETS) },
+      pixel: { key: 'pixelStyleId', ids: Object.keys(mod.PIXEL_STYLE_PRESETS) },
+      signal: { key: 'signalStyleId', ids: Object.keys(mod.SIGNAL_STYLE_PRESETS) },
+      circuit: { key: 'circuitStyleId', ids: Object.keys(mod.CIRCUIT_STYLE_PRESETS) },
+      anime: { key: 'animeStyleId', ids: Object.keys(mod.ANIME_STYLE_PRESETS) },
+      valorant: { key: 'valorantStyleId', ids: Object.keys(mod.VALORANT_STYLE_PRESETS) },
+      gtavi: { key: 'gtaViStyleId', ids: Object.keys(mod.GTAVI_STYLE_PRESETS) },
+      f1: { key: 'f1StyleId', ids: Object.keys(mod.F1_STYLE_PRESETS) },
+      classicos: { key: 'classicOsStyleId', ids: Object.keys(mod.CLASSICOS_STYLE_PRESETS) },
+      vinyl: { key: 'vinylStyleId', ids: Object.keys(mod.VINYL_STYLE_PRESETS) },
+      grimoire: { key: 'grimoireStyleId', ids: Object.keys(mod.GRIMOIRE_STYLE_PRESETS) },
+      broadsheet: { key: 'broadsheetStyleId', ids: Object.keys(mod.BROADSHEET_STYLE_PRESETS) },
+      apollo: { key: 'apolloStyleId', ids: Object.keys(mod.APOLLO_STYLE_PRESETS) },
+      chrono: { key: 'chronoStyleId', ids: Object.keys(mod.CHRONO_STYLE_PRESETS) },
+      ukiyoe: { key: 'ukiyoeStyleId', ids: Object.keys(mod.UKIYOE_STYLE_PRESETS) },
+      cad: { key: 'cadStyleId', ids: Object.keys(mod.CAD_STYLE_PRESETS) },
+      botanical: { key: 'botanicalStyleId', ids: Object.keys(mod.BOTANICAL_STYLE_PRESETS) },
+      cinema: { key: 'cinemaStyleId', ids: Object.keys(mod.CINEMA_STYLE_PRESETS) },
+      aviation: { key: 'aviationStyleId', ids: Object.keys(mod.AVIATION_STYLE_PRESETS) },
+    };
+
+    assert.equal(TEMPLATE_LIST.length, 23, 'Expected 23 registered themes');
+
+    let totalSvgsChecked = 0;
+    let totalVariantsChecked = 0;
+
+    for (const template of TEMPLATE_LIST) {
+      const spec = STYLE_VARIANTS[template.id];
+      assert.ok(spec, `Missing style variant map for ${template.id}`);
+      assert.ok(ADAPTIVE_THEME_PAIRS[template.id], `Missing adaptive pair for ${template.id}`);
+
+      const expectedKeys = Object.keys(TEMPLATE_REGISTRY[template.id].svgMeta).sort();
+
+      for (const styleId of spec.ids) {
+        const config = {
+          ...DEFAULT_MIXTAPE_CONFIG,
+          templateId: template.id,
+          [spec.key]: styleId,
+        };
+
+        const svgs = generateActiveTemplateSvgs(config);
+        const actualKeys = Object.keys(svgs).sort();
+        assert.deepEqual(
+          actualKeys,
+          expectedKeys,
+          `${template.id}/${styleId}: generated filenames must match svgMeta`
+        );
+
+        for (const [filename, svg] of Object.entries(svgs)) {
+          assertValidSvg(svg, `${template.id}/${styleId}/${filename}`);
+          totalSvgsChecked++;
+        }
+
+        const heroPreview = generateHeroPreviewSvg(config);
+        assertValidSvg(heroPreview, `${template.id}/${styleId}/hero-preview`);
+
+        const linkButtons = generateThemeLinkButtons(config);
+        const linkEntries = Object.entries(linkButtons);
+        assert.equal(linkEntries.length, 5, `${template.id}/${styleId}: expected 5 link buttons`);
+        for (const [filename, svg] of linkEntries) {
+          assertValidSvg(svg, `${template.id}/${styleId}/${filename}`);
+          totalSvgsChecked++;
+        }
+
+        totalVariantsChecked++;
+      }
+
+      // Static (non-animated) check
+      const staticSvgs = generateActiveTemplateSvgs({
+        ...DEFAULT_MIXTAPE_CONFIG,
+        templateId: template.id,
+        animateReels: false,
+        animateSpine: false,
+      });
+      for (const [filename, svg] of Object.entries(staticSvgs)) {
+        assertValidSvg(svg, `${template.id}/static/${filename}`);
+        totalSvgsChecked++;
+      }
+
+      // Adaptive Light/Dark Markdown check
+      const adaptiveMd = generateReadmeMarkdown({
+        ...DEFAULT_MIXTAPE_CONFIG,
+        templateId: template.id,
+        adaptiveColorScheme: true,
+      });
+      assert.ok(
+        adaptiveMd.includes('<picture>') &&
+          adaptiveMd.includes('prefers-color-scheme: dark') &&
+          adaptiveMd.includes('prefers-color-scheme: light'),
+        `${template.id}: adaptive markdown must emit <picture> media queries`
+      );
+    }
+
+    // Valorant rank-edition check across all 9 tiers
+    for (const rank of VALORANT_RANK_LIST) {
+      const rankSvgs = generateActiveTemplateSvgs({
+        ...DEFAULT_MIXTAPE_CONFIG,
+        templateId: 'valorant',
+        valorantStyleId: 'rank-edition',
+        valorantRankId: rank.id,
+      });
+      for (const [filename, svg] of Object.entries(rankSvgs)) {
+        assertValidSvg(svg, `valorant/rank-edition/${rank.id}/${filename}`);
+        totalSvgsChecked++;
+      }
+    }
+
+    // Custom font injection check
+    const fontConfig = {
+      ...DEFAULT_MIXTAPE_CONFIG,
+      templateId: 'signal',
+      customFonts: {
+        global: {
+          dataUri: 'data:font/woff2;base64,d09GMgABAAAAAA==',
+          name: 'TestFont.woff2',
+          scope: 'full',
+        },
+      },
+    };
+    const fontSvgs = generateActiveTemplateSvgs(fontConfig);
+    assert.ok(
+      fontSvgs['signal-hero.svg'].includes('@font-face') &&
+        fontSvgs['signal-hero.svg'].includes('data:font/woff2;base64,d09GMgABAAAAAA=='),
+      'Custom font must inject @font-face data URI into generated SVG'
+    );
+
+    // Custom accent override check
+    const accentConfig = {
+      ...DEFAULT_MIXTAPE_CONFIG,
+      templateId: 'valorant',
+      valorantStyleId: 'protocol-crimson',
+      accentOverrides: {
+        valorant: '#10b981',
+      },
+    };
+    const accentSvgs = generateActiveTemplateSvgs(accentConfig);
+    assert.ok(
+      accentSvgs['valorant-hero.svg'].includes('#10b981'),
+      'Custom accent override must remap primary accent hex in generated SVG'
+    );
+
+    console.log(
+      `PASS: Verified ${TEMPLATE_LIST.length} themes, ${totalVariantsChecked} style variants, ${VALORANT_RANK_LIST.length} Valorant ranks, custom font, accent override, and adaptive <picture> export (${totalSvgsChecked} SVGs validated).`
+    );
+  } finally {
+    fs.rmSync(tempDir, { recursive: true, force: true });
+  }
+}
+
+runTests().catch((err) => {
+  console.error('FAIL:', err);
+  process.exit(1);
+});

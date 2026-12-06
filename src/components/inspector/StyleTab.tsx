@@ -1,5 +1,6 @@
-import React, { useRef, useState } from 'react';
-import { ChevronDown, ChevronUp, Type, Upload, X } from 'lucide-react';
+import React, { useEffect, useRef, useState } from 'react';
+import { ChevronDown, ChevronUp, Contrast, Palette, RotateCcw, Type, Upload, X } from 'lucide-react';
+import { getAdaptiveThemePair } from '../../config/adaptiveTheme';
 import { getOrderedCardFilenames, isCardVisible } from '../../config/defaults';
 import {
   ANIME_STYLE_PRESETS,
@@ -29,6 +30,11 @@ import {
   VINYL_STYLE_PRESETS,
 } from '../../config/presets';
 import { TEMPLATE_REGISTRY } from '../../config/templates';
+import {
+  CURATED_ACCENT_SWATCHES,
+  HEX_COLOR_RE,
+  resolveActiveAccentOverride,
+} from '../../templates/shared/accentOverride';
 import { resolveActiveCustomFont } from '../../templates/shared/customFont';
 import {
   CustomFontConfig,
@@ -394,6 +400,7 @@ export const StyleTab: React.FC<StyleTabProps> = ({
 
   const dualSpec = getDualStyleSpec(config.templateId, config, onChange);
   const templateDef = TEMPLATE_REGISTRY[config.templateId];
+  const adaptivePair = getAdaptiveThemePair(config.templateId);
   const defaultCardKeys = Object.keys(templateDef.svgMeta);
   const orderedCardKeys = getOrderedCardFilenames(config, defaultCardKeys);
   const hasHiddenCards = defaultCardKeys.some((filename) => !isCardVisible(config, filename));
@@ -401,7 +408,68 @@ export const StyleTab: React.FC<StyleTabProps> = ({
   const checkboxAccent = dualSpec?.accentCheckboxClass || 'accent-sky-500';
 
   const resolvedFont = resolveActiveCustomFont(config);
+  const resolvedAccent = resolveActiveAccentOverride(config);
+  const [accentHexInput, setAccentHexInput] = useState<string>(resolvedAccent?.color || '');
   const isValorant = config.templateId === 'valorant';
+
+  useEffect(() => {
+    setAccentHexInput(resolvedAccent?.color || '');
+  }, [resolvedAccent?.color, config.templateId]);
+
+  const handleSetAccentColor = (hex: string, forceGlobal?: boolean) => {
+    const normalized = hex.trim().toLowerCase();
+    if (!HEX_COLOR_RE.test(normalized)) return;
+    onChange((prev) => {
+      const current = resolveActiveAccentOverride(prev);
+      const useGlobal = forceGlobal ?? Boolean(current?.isShared);
+      const nextOverrides = { ...(prev.accentOverrides || {}) };
+      if (useGlobal) {
+        nextOverrides.global = normalized;
+        delete nextOverrides[prev.templateId];
+      } else {
+        nextOverrides[prev.templateId] = normalized;
+      }
+      return {
+        ...prev,
+        accentOverrides: nextOverrides,
+      };
+    });
+  };
+
+  const handleClearAccentColor = () => {
+    onChange((prev) => {
+      const current = resolveActiveAccentOverride(prev);
+      const nextOverrides = { ...(prev.accentOverrides || {}) };
+      if (current?.isShared) {
+        delete nextOverrides.global;
+      } else {
+        delete nextOverrides[prev.templateId];
+      }
+      return {
+        ...prev,
+        accentOverrides: nextOverrides,
+      };
+    });
+  };
+
+  const handleToggleAccentGlobal = (applyAll: boolean) => {
+    onChange((prev) => {
+      const current = resolveActiveAccentOverride(prev);
+      if (!current) return prev;
+      const nextOverrides = { ...(prev.accentOverrides || {}) };
+      if (applyAll) {
+        nextOverrides.global = current.color;
+        delete nextOverrides[prev.templateId];
+      } else {
+        nextOverrides[prev.templateId] = current.color;
+        delete nextOverrides.global;
+      }
+      return {
+        ...prev,
+        accentOverrides: nextOverrides,
+      };
+    });
+  };
 
   const handleUploadCustomFont = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -889,6 +957,161 @@ export const StyleTab: React.FC<StyleTabProps> = ({
     );
   })();
 
+  const adaptiveSchemeSection = (
+    <div className="pt-3 border-t border-slate-800/80 space-y-2.5">
+      <div className="flex items-center justify-between gap-2">
+        <span className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-400">
+          <Contrast className="h-3.5 w-3.5 text-sky-400" />
+          Adaptive Light &amp; Dark
+        </span>
+        <span className="font-mono text-[10px] text-slate-500">
+          {config.adaptiveColorScheme ? '<picture> ON' : 'Single palette'}
+        </span>
+      </div>
+
+      <label className="flex items-center justify-between gap-3 py-1 cursor-pointer">
+        <span className="text-xs text-slate-200">Auto-switch for GitHub Dark &amp; Light</span>
+        <input
+          type="checkbox"
+          checked={Boolean(config.adaptiveColorScheme)}
+          onChange={(e) =>
+            onChange((prev) => ({ ...prev, adaptiveColorScheme: e.target.checked }))
+          }
+          className={`h-4 w-4 ${checkboxAccent} rounded cursor-pointer`}
+        />
+      </label>
+
+      <div className="grid grid-cols-2 gap-1.5 rounded-lg border border-slate-800 bg-[#11151d]/70 p-2 text-[11px]">
+        <div className="min-w-0">
+          <span className="block text-[10px] uppercase tracking-wider text-slate-500">
+            Dark GitHub
+          </span>
+          <span className="block truncate font-medium text-slate-200">
+            {adaptivePair.darkLabel}
+          </span>
+        </div>
+        <div className="min-w-0 border-l border-slate-800/80 pl-2">
+          <span className="block text-[10px] uppercase tracking-wider text-slate-500">
+            Light GitHub
+          </span>
+          <span className="block truncate font-medium text-slate-200">
+            {adaptivePair.lightLabel}
+          </span>
+        </div>
+      </div>
+
+      <p className="text-[11px] text-slate-400 leading-relaxed">
+        {config.adaptiveColorScheme
+          ? 'Exports both dark/ and light/ SVG bundles using prefers-color-scheme tags. Switch Dark/Light above the canvas to preview each pair.'
+          : 'Enable to automatically match each visitor’s GitHub appearance in Markdown, ZIP bundles, and GitHub Actions.'}
+      </p>
+    </div>
+  );
+
+  const accentOverrideSection = (() => {
+    const activeColor = resolvedAccent?.color || null;
+    const isShared = Boolean(resolvedAccent?.isShared);
+
+    return (
+      <div className="pt-3 border-t border-slate-800/80 space-y-2.5">
+        <div className="flex items-center justify-between gap-2">
+          <span className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-400">
+            <Palette className="h-3.5 w-3.5 text-sky-400" />
+            Accent Color Override
+          </span>
+          {activeColor && (
+            <button
+              type="button"
+              onClick={handleClearAccentColor}
+              className="inline-flex items-center gap-1 text-[11px] font-medium text-slate-400 hover:text-slate-100 transition-colors cursor-pointer"
+            >
+              <RotateCcw className="h-3 w-3" />
+              Reset
+            </button>
+          )}
+        </div>
+
+        <div className="grid grid-cols-8 gap-1.5">
+          {CURATED_ACCENT_SWATCHES.map((swatch) => {
+            const selected = activeColor === swatch.hex.toLowerCase();
+            return (
+              <button
+                key={swatch.hex}
+                type="button"
+                title={`${swatch.label} (${swatch.hex})`}
+                aria-label={`Set accent color to ${swatch.label}`}
+                onClick={() => {
+                  setAccentHexInput(swatch.hex);
+                  handleSetAccentColor(swatch.hex);
+                }}
+                className={`h-6 w-full rounded-md border transition-transform cursor-pointer ${
+                  selected
+                    ? 'border-white ring-2 ring-sky-400/60 scale-105'
+                    : 'border-white/15 hover:scale-105'
+                }`}
+                style={{ backgroundColor: swatch.hex }}
+              />
+            );
+          })}
+        </div>
+
+        <div className="flex items-center gap-2">
+          <label className="relative h-8 w-10 shrink-0 rounded-md border border-slate-700 bg-[#141923] overflow-hidden cursor-pointer">
+            <input
+              type="color"
+              aria-label="Pick custom accent color"
+              value={activeColor || (HEX_COLOR_RE.test(accentHexInput) ? accentHexInput : '#38bdf8')}
+              onChange={(e) => {
+                setAccentHexInput(e.target.value);
+                handleSetAccentColor(e.target.value);
+              }}
+              className="absolute inset-0 h-full w-full opacity-0 cursor-pointer"
+            />
+            <span
+              className="block h-full w-full"
+              style={{
+                backgroundColor:
+                  activeColor || (HEX_COLOR_RE.test(accentHexInput) ? accentHexInput : '#38bdf8'),
+              }}
+            />
+          </label>
+          <input
+            type="text"
+            value={accentHexInput}
+            placeholder="Theme default (e.g. #38bdf8)"
+            maxLength={7}
+            spellCheck={false}
+            onChange={(e) => {
+              const raw = e.target.value.trim();
+              setAccentHexInput(raw);
+              if (!raw) {
+                handleClearAccentColor();
+                return;
+              }
+              const withHash = raw.startsWith('#') ? raw : `#${raw}`;
+              if (HEX_COLOR_RE.test(withHash)) {
+                handleSetAccentColor(withHash);
+              }
+            }}
+            className="flex-1 min-w-0 rounded-md border border-slate-700/80 bg-[#11151d] px-2.5 py-1.5 font-mono text-xs text-slate-100 placeholder:text-slate-500 focus:border-sky-500 focus:outline-none"
+          />
+        </div>
+
+        {activeColor && (
+          <label className="flex items-center justify-between gap-2 pt-1 cursor-pointer">
+            <span className="text-[11px] text-slate-300">Apply accent to all themes</span>
+            <input
+              type="checkbox"
+              checked={isShared}
+              onChange={(e) => handleToggleAccentGlobal(e.target.checked)}
+              className={`h-3.5 w-3.5 ${checkboxAccent} rounded cursor-pointer`}
+            />
+          </label>
+        )}
+      </div>
+    );
+  })();
+
   if (dualSpec) {
     const keys = Object.keys(dualSpec.presets);
     return (
@@ -934,6 +1157,8 @@ export const StyleTab: React.FC<StyleTabProps> = ({
         </div>
 
         {valorantRankSection}
+        {adaptiveSchemeSection}
+        {accentOverrideSection}
         {customFontSection}
 
         <div className="pt-3 border-t border-slate-800/80 space-y-2.5">
@@ -1013,6 +1238,8 @@ export const StyleTab: React.FC<StyleTabProps> = ({
         </div>
       </div>
 
+      {adaptiveSchemeSection}
+      {accentOverrideSection}
       {customFontSection}
 
       <div className="pt-3 border-t border-slate-800/80 space-y-2.5">

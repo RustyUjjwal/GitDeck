@@ -1,5 +1,6 @@
 import { GeneratedLinkButtonsBundle, MixtapeConfig } from '../../types/studio';
 import { resolveValorantRank, THEME_PRESETS } from '../../config/presets';
+import { applyAccentOverrideToSvg } from './accentOverride';
 import { applyCustomFontToSvg, resolveActiveCustomFont } from './customFont';
 
 const SANS_STACK =
@@ -782,24 +783,17 @@ function generateRawThemeLinkButtons(config: MixtapeConfig): GeneratedLinkButton
 export function generateThemeLinkButtons(config: MixtapeConfig): GeneratedLinkButtonsBundle {
   const bundle = generateRawThemeLinkButtons(config);
   const resolved = resolveActiveCustomFont(config);
-  if (!resolved) {
-    return bundle;
-  }
+  const transform = (svg: string): string => {
+    const tinted = applyAccentOverrideToSvg(svg, config);
+    return resolved
+      ? applyCustomFontToSvg(tinted, resolved.font, { isLinkButton: true })
+      : tinted;
+  };
   return {
-    'link-github.svg': applyCustomFontToSvg(bundle['link-github.svg'], resolved.font, {
-      isLinkButton: true,
-    }),
-    'link-website.svg': applyCustomFontToSvg(bundle['link-website.svg'], resolved.font, {
-      isLinkButton: true,
-    }),
-    'link-linkedin.svg': applyCustomFontToSvg(bundle['link-linkedin.svg'], resolved.font, {
-      isLinkButton: true,
-    }),
-    'link-twitter.svg': applyCustomFontToSvg(bundle['link-twitter.svg'], resolved.font, {
-      isLinkButton: true,
-    }),
-    'link-email.svg': applyCustomFontToSvg(bundle['link-email.svg'], resolved.font, {
-      isLinkButton: true,
-    }),
+    'link-github.svg': transform(bundle['link-github.svg']),
+    'link-website.svg': transform(bundle['link-website.svg']),
+    'link-linkedin.svg': transform(bundle['link-linkedin.svg']),
+    'link-twitter.svg': transform(bundle['link-twitter.svg']),
+    'link-email.svg': transform(bundle['link-email.svg']),
   };
 }

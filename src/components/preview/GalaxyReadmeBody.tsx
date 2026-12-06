@@ -1,11 +1,14 @@
 import React from 'react';
+import { TEMPLATE_REGISTRY } from '../../config/templates';
 import { MixtapeConfig } from '../../types/studio';
+import { InteractivePreviewCard, PreviewCardActions } from './ReadmePreview';
 
 interface GalaxyReadmeBodyProps {
   config: MixtapeConfig;
   uris: Record<string, string>;
   orderedFilenames: string[];
   isDark: boolean;
+  actions: PreviewCardActions;
 }
 
 export const GalaxyReadmeBody: React.FC<GalaxyReadmeBodyProps> = ({
@@ -13,10 +16,12 @@ export const GalaxyReadmeBody: React.FC<GalaxyReadmeBodyProps> = ({
   uris,
   orderedFilenames,
   isDark,
+  actions,
 }) => {
   const sectionHeadingClass = `text-xl font-bold tracking-tight pb-2 pt-3 border-b ${
     isDark ? 'text-[#f0f6fc] border-[#21262d]' : 'text-[#1f2328] border-[#d0d7de]'
   }`;
+  const svgMeta = TEMPLATE_REGISTRY.galaxy.svgMeta;
 
   const statsParagraph = (
     <p
@@ -51,16 +56,24 @@ export const GalaxyReadmeBody: React.FC<GalaxyReadmeBodyProps> = ({
   let renderedStats = false;
   const blocks: React.ReactNode[] = [];
 
-  for (const file of orderedFilenames) {
+  for (let idx = 0; idx < orderedFilenames.length; idx++) {
+    const file = orderedFilenames[idx];
+    const canMoveUp = idx > 0;
+    const canMoveDown = idx < orderedFilenames.length - 1;
+    const title = svgMeta[file]?.title || file;
+
     if (file === 'galaxy-hero.svg') {
       if (uris[file]) {
         blocks.push(
-          <img
+          <InteractivePreviewCard
             key={file}
+            filename={file}
             src={uris[file]}
             alt={`${config.displayName} Repo Galaxy`}
-            referrerPolicy="no-referrer"
-            className="w-full h-auto block"
+            title={title}
+            canMoveUp={canMoveUp}
+            canMoveDown={canMoveDown}
+            actions={actions}
           />
         );
       }
@@ -70,11 +83,14 @@ export const GalaxyReadmeBody: React.FC<GalaxyReadmeBodyProps> = ({
       blocks.push(
         <React.Fragment key={file}>
           <h2 className={sectionHeadingClass}>Brightest stars</h2>
-          <img
+          <InteractivePreviewCard
+            filename={file}
             src={uris[file]}
             alt="Brightest Stars — Projects List"
-            referrerPolicy="no-referrer"
-            className="w-full h-auto block"
+            title={title}
+            canMoveUp={canMoveUp}
+            canMoveDown={canMoveDown}
+            actions={actions}
           />
         </React.Fragment>
       );
@@ -82,11 +98,14 @@ export const GalaxyReadmeBody: React.FC<GalaxyReadmeBodyProps> = ({
       blocks.push(
         <React.Fragment key={file}>
           <h2 className={sectionHeadingClass}>Elements</h2>
-          <img
+          <InteractivePreviewCard
+            filename={file}
             src={uris[file]}
             alt="Elements — Language Stack"
-            referrerPolicy="no-referrer"
-            className="w-full h-auto block"
+            title={title}
+            canMoveUp={canMoveUp}
+            canMoveDown={canMoveDown}
+            actions={actions}
           />
         </React.Fragment>
       );
@@ -94,11 +113,14 @@ export const GalaxyReadmeBody: React.FC<GalaxyReadmeBodyProps> = ({
       blocks.push(
         <React.Fragment key={file}>
           <h2 className={sectionHeadingClass}>Transmission</h2>
-          <img
+          <InteractivePreviewCard
+            filename={file}
             src={uris[file]}
             alt="Transmission"
-            referrerPolicy="no-referrer"
-            className="w-full h-auto block"
+            title={title}
+            canMoveUp={canMoveUp}
+            canMoveDown={canMoveDown}
+            actions={actions}
           />
         </React.Fragment>
       );
@@ -127,4 +149,3 @@ export const GalaxyReadmeBody: React.FC<GalaxyReadmeBodyProps> = ({
     </>
   );
 };
-

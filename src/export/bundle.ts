@@ -1,4 +1,5 @@
 import JSZip from 'jszip';
+import { resolveAdaptiveConfigs } from '../config/adaptiveTheme';
 import { formatSocialLinks, isCardVisible } from '../config/defaults';
 import { TEMPLATE_REGISTRY } from '../config/templates';
 import { generateActiveTemplateSvgs, generateThemeLinkButtons } from '../templates';
@@ -22,6 +23,30 @@ function triggerDownload(blob: Blob, filename: string): void {
   URL.revokeObjectURL(url);
 }
 
+function addConfigSvgsToFolder(
+  targetFolder: JSZip,
+  prefixPath: string,
+  config: MixtapeConfig,
+  fileList: string[]
+): void {
+  const svgs = generateActiveTemplateSvgs(config);
+  Object.entries(svgs).forEach(([filename, content]) => {
+    if (!isCardVisible(config, filename)) {
+      return;
+    }
+    targetFolder.file(filename, content);
+    fileList.push(`${prefixPath}/${filename}`);
+  });
+
+  const linkButtons = generateThemeLinkButtons(config);
+  formatSocialLinks(config).forEach((link) => {
+    const svg = linkButtons[link.filename];
+    if (!svg) return;
+    targetFolder.file(link.filename, svg);
+    fileList.push(`${prefixPath}/${link.filename}`);
+  });
+}
+
 export async function downloadTemplateZip(config: MixtapeConfig): Promise<void> {
   const zip = new JSZip();
   const template = TEMPLATE_REGISTRY[config.templateId];
@@ -33,22 +58,19 @@ export async function downloadTemplateZip(config: MixtapeConfig): Promise<void> 
   const fileList: string[] = ['README.md'];
 
   if (folder) {
-    const svgs = generateActiveTemplateSvgs(config);
-    Object.entries(svgs).forEach(([filename, content]) => {
-      if (!isCardVisible(config, filename)) {
-        return;
+    if (config.adaptiveColorScheme) {
+      const { darkConfig, lightConfig } = resolveAdaptiveConfigs(config);
+      const darkFolder = folder.folder('dark');
+      const lightFolder = folder.folder('light');
+      if (darkFolder) {
+        addConfigSvgsToFolder(darkFolder, `${template.folder}/dark`, darkConfig, fileList);
       }
-      folder.file(filename, content);
-      fileList.push(`${template.folder}/${filename}`);
-    });
-
-    const linkButtons = generateThemeLinkButtons(config);
-    formatSocialLinks(config).forEach((link) => {
-      const svg = linkButtons[link.filename];
-      if (!svg) return;
-      folder.file(link.filename, svg);
-      fileList.push(`${template.folder}/${link.filename}`);
-    });
+      if (lightFolder) {
+        addConfigSvgsToFolder(lightFolder, `${template.folder}/light`, lightConfig, fileList);
+      }
+    } else {
+      addConfigSvgsToFolder(folder, template.folder, config, fileList);
+    }
   }
 
   const includeWorkflow = config.workflow?.enabled !== false;

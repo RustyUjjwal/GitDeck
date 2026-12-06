@@ -1,0 +1,234 @@
+import { MixtapeConfig, ReadmeTemplateId } from '../types/studio';
+
+export interface AdaptiveStylePair {
+  styleKey: keyof MixtapeConfig;
+  darkId: string;
+  lightId: string;
+  darkLabel: string;
+  lightLabel: string;
+  isTrueDarkLight: boolean;
+}
+
+export const ADAPTIVE_THEME_PAIRS: Record<ReadmeTemplateId, AdaptiveStylePair> = {
+  mixtape: {
+    styleKey: 'themeId',
+    darkId: 'classic',
+    lightId: 'chrome',
+    darkLabel: 'Classic C-90',
+    lightLabel: 'Chrome Type II',
+    isTrueDarkLight: false,
+  },
+  holo: {
+    styleKey: 'holoStyleId',
+    darkId: 'prismatic-dark',
+    lightId: 'pearl-foil',
+    darkLabel: 'Prismatic Obsidian',
+    lightLabel: 'Pearl Edition',
+    isTrueDarkLight: true,
+  },
+  metro: {
+    styleKey: 'metroStyleId',
+    darkId: 'night-transit',
+    lightId: 'daylight-map',
+    darkLabel: 'Night Transit',
+    lightLabel: 'Daylight Map',
+    isTrueDarkLight: true,
+  },
+  solar: {
+    styleKey: 'solarStyleId',
+    darkId: 'deep-space',
+    lightId: 'observatory-chart',
+    darkLabel: 'Deep Space',
+    lightLabel: 'Celestial Atlas',
+    isTrueDarkLight: true,
+  },
+  galaxy: {
+    styleKey: 'galaxyStyleId',
+    darkId: 'nebula-aurora',
+    lightId: 'solar-dust',
+    darkLabel: 'Nebula Aurora',
+    lightLabel: 'Amber Supernova',
+    isTrueDarkLight: false,
+  },
+  pixel: {
+    styleKey: 'pixelStyleId',
+    darkId: 'midnight-room',
+    lightId: 'amber-crt',
+    darkLabel: 'Midnight Room',
+    lightLabel: 'Amber Terminal',
+    isTrueDarkLight: false,
+  },
+  signal: {
+    styleKey: 'signalStyleId',
+    darkId: 'midnight-blueprint',
+    lightId: 'radar-emerald',
+    darkLabel: 'Midnight Blueprint',
+    lightLabel: 'Radar Emerald',
+    isTrueDarkLight: false,
+  },
+  circuit: {
+    styleKey: 'circuitStyleId',
+    darkId: 'obsidian',
+    lightId: 'cyberpunk',
+    darkLabel: 'Obsidian PCB',
+    lightLabel: 'Cyberpunk',
+    isTrueDarkLight: false,
+  },
+  anime: {
+    styleKey: 'animeStyleId',
+    darkId: 'sakura-night',
+    lightId: 'manga-ink',
+    darkLabel: 'Sakura Night',
+    lightLabel: 'Manga Ink',
+    isTrueDarkLight: true,
+  },
+  valorant: {
+    styleKey: 'valorantStyleId',
+    darkId: 'protocol-crimson',
+    lightId: 'radianite-light',
+    darkLabel: 'Protocol Crimson',
+    lightLabel: 'Radianite Light',
+    isTrueDarkLight: true,
+  },
+  gtavi: {
+    styleKey: 'gtaViStyleId',
+    darkId: 'leonida-night',
+    lightId: 'vice-sunset',
+    darkLabel: 'Leonida Night',
+    lightLabel: 'Vice Sunset',
+    isTrueDarkLight: false,
+  },
+  f1: {
+    styleKey: 'f1StyleId',
+    darkId: 'carbon-telemetry',
+    lightId: 'heritage-racing',
+    darkLabel: 'Carbon Telemetry',
+    lightLabel: 'Heritage Racing',
+    isTrueDarkLight: false,
+  },
+  classicos: {
+    styleKey: 'classicOsStyleId',
+    darkId: 'phosphor-crt',
+    lightId: 'mac-classic',
+    darkLabel: 'Phosphor CRT',
+    lightLabel: 'Macintosh Classic',
+    isTrueDarkLight: true,
+  },
+  vinyl: {
+    styleKey: 'vinylStyleId',
+    darkId: 'midnight-pressing',
+    lightId: 'warm-walnut',
+    darkLabel: 'Midnight Pressing',
+    lightLabel: 'Warm Walnut',
+    isTrueDarkLight: false,
+  },
+  grimoire: {
+    styleKey: 'grimoireStyleId',
+    darkId: 'obsidian-slate',
+    lightId: 'parchment-ink',
+    darkLabel: 'Obsidian Slate',
+    lightLabel: 'Parchment Ink',
+    isTrueDarkLight: true,
+  },
+  broadsheet: {
+    styleKey: 'broadsheetStyleId',
+    darkId: 'noir-edition',
+    lightId: 'archival-newsprint',
+    darkLabel: 'Noir Edition',
+    lightLabel: 'Archival Newsprint',
+    isTrueDarkLight: true,
+  },
+  apollo: {
+    styleKey: 'apolloStyleId',
+    darkId: 'flight-deck',
+    lightId: 'blueprint',
+    darkLabel: 'Flight Deck',
+    lightLabel: 'Technical Blueprint',
+    isTrueDarkLight: false,
+  },
+  chrono: {
+    styleKey: 'chronoStyleId',
+    darkId: 'slate-steel',
+    lightId: 'ivory-dial',
+    darkLabel: 'Slate Steel',
+    lightLabel: 'Ivory Dress Dial',
+    isTrueDarkLight: true,
+  },
+  ukiyoe: {
+    styleKey: 'ukiyoeStyleId',
+    darkId: 'sumi-indigo',
+    lightId: 'washi-vermilion',
+    darkLabel: 'Sumi Indigo',
+    lightLabel: 'Washi Vermilion',
+    isTrueDarkLight: true,
+  },
+  cad: {
+    styleKey: 'cadStyleId',
+    darkId: 'prussian-blue',
+    lightId: 'graphite-vellum',
+    darkLabel: 'Prussian Blueprint',
+    lightLabel: 'Graphite Vellum',
+    isTrueDarkLight: true,
+  },
+  botanical: {
+    styleKey: 'botanicalStyleId',
+    darkId: 'night-conservatory',
+    lightId: 'archival-linen',
+    darkLabel: 'Night Conservatory',
+    lightLabel: 'Archival Linen',
+    isTrueDarkLight: true,
+  },
+  cinema: {
+    styleKey: 'cinemaStyleId',
+    darkId: 'noir-silver',
+    lightId: 'warm-kodak',
+    darkLabel: 'Noir Silver',
+    lightLabel: 'Warm Kodak',
+    isTrueDarkLight: false,
+  },
+  aviation: {
+    styleKey: 'aviationStyleId',
+    darkId: 'terminal-dark',
+    lightId: 'lounge-cream',
+    darkLabel: 'Terminal Dark',
+    lightLabel: 'Lounge Cream',
+    isTrueDarkLight: true,
+  },
+};
+
+export function getAdaptiveThemePair(templateId: ReadmeTemplateId): AdaptiveStylePair {
+  return ADAPTIVE_THEME_PAIRS[templateId];
+}
+
+export function getConfigForColorScheme(
+  config: MixtapeConfig,
+  scheme: 'dark' | 'light'
+): MixtapeConfig {
+  const pair = ADAPTIVE_THEME_PAIRS[config.templateId];
+  const targetStyleId = scheme === 'dark' ? pair.darkId : pair.lightId;
+  // For Valorant Rank Prestige in dark mode, preserve rank-edition if user chose it
+  if (
+    config.templateId === 'valorant' &&
+    scheme === 'dark' &&
+    config.valorantStyleId === 'rank-edition'
+  ) {
+    return config;
+  }
+  return {
+    ...config,
+    [pair.styleKey]: targetStyleId,
+  };
+}
+
+export function resolveAdaptiveConfigs(config: MixtapeConfig): {
+  pair: AdaptiveStylePair;
+  darkConfig: MixtapeConfig;
+  lightConfig: MixtapeConfig;
+} {
+  const pair = ADAPTIVE_THEME_PAIRS[config.templateId];
+  return {
+    pair,
+    darkConfig: getConfigForColorScheme(config, 'dark'),
+    lightConfig: getConfigForColorScheme(config, 'light'),
+  };
+}

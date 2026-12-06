@@ -154,6 +154,8 @@ export const DEFAULT_MIXTAPE_CONFIG: MixtapeConfig = {
   valorantFontName: '',
   valorantFontScope: 'display',
   customFonts: {},
+  accentOverrides: {},
+  adaptiveColorScheme: false,
   gtaViStyleId: 'vice-sunset',
   f1StyleId: 'carbon-telemetry',
   classicOsStyleId: 'mac-classic',
@@ -283,13 +285,39 @@ function sanitizeCustomFonts(
   return result;
 }
 
+const HEX_COLOR_RE = /^#[0-9a-f]{6}$/i;
+
+function sanitizeAccentOverrides(
+  parsed: Partial<MixtapeConfig>
+): Partial<Record<ReadmeTemplateId | 'global', string>> {
+  const result: Partial<Record<ReadmeTemplateId | 'global', string>> = {};
+  if (
+    parsed.accentOverrides &&
+    typeof parsed.accentOverrides === 'object' &&
+    !Array.isArray(parsed.accentOverrides)
+  ) {
+    for (const [key, val] of Object.entries(parsed.accentOverrides)) {
+      if (key !== 'global' && !VALID_TEMPLATE_IDS.has(key)) continue;
+      if (typeof val !== 'string') continue;
+      const trimmed = val.trim().toLowerCase();
+      if (HEX_COLOR_RE.test(trimmed)) {
+        result[key as ReadmeTemplateId | 'global'] = trimmed;
+      }
+    }
+  }
+  return result;
+}
+
 export function sanitizeConfig(parsed: Partial<MixtapeConfig>): MixtapeConfig {
   const sanitizedCustomFonts = sanitizeCustomFonts(parsed);
+  const sanitizedAccentOverrides = sanitizeAccentOverrides(parsed);
   const valorantFont = sanitizedCustomFonts.valorant;
   return {
     ...DEFAULT_MIXTAPE_CONFIG,
     ...parsed,
     templateId: parseTemplateId(parsed.templateId),
+    adaptiveColorScheme: Boolean(parsed.adaptiveColorScheme),
+    accentOverrides: sanitizedAccentOverrides,
     linkedin: typeof parsed.linkedin === 'string' ? parsed.linkedin : '',
     twitter: typeof parsed.twitter === 'string' ? parsed.twitter : '',
     email: typeof parsed.email === 'string' ? parsed.email : '',

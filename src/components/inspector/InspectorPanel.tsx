@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { TEMPLATE_REGISTRY } from '../../config/templates';
 import { EditorTab, MixtapeConfig } from '../../types/studio';
 import { ActivityTab } from './ActivityTab';
@@ -12,6 +12,9 @@ import { TracksTab } from './TracksTab';
 
 interface InspectorPanelProps {
   config: MixtapeConfig;
+  activeTab: EditorTab;
+  onChangeTab: (tab: EditorTab) => void;
+  onOpenGallery: () => void;
   onChange: (updater: (prev: MixtapeConfig) => MixtapeConfig) => void;
   onSyncGitHub: (username: string) => Promise<void>;
   syncing: boolean;
@@ -22,6 +25,9 @@ interface InspectorPanelProps {
 
 export const InspectorPanel: React.FC<InspectorPanelProps> = ({
   config,
+  activeTab,
+  onChangeTab,
+  onOpenGallery,
   onChange,
   onSyncGitHub,
   syncing,
@@ -29,8 +35,6 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
   syncSuccess,
   onResetDefault,
 }) => {
-  const [activeTab, setActiveTab] = useState<EditorTab>('profile');
-
   const uiMeta = TEMPLATE_REGISTRY[config.templateId].ui;
   const tabs: { id: EditorTab; label: string }[] = [
     ...uiMeta.tabs,
@@ -53,6 +57,7 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
       <TemplateSelector
         selectedId={config.templateId}
         onSelect={(templateId) => onChange((prev) => ({ ...prev, templateId }))}
+        onOpenGallery={onOpenGallery}
       />
 
       {/* Editor Section Tabs */}
@@ -70,7 +75,7 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
                 role="tab"
                 aria-selected={active}
                 type="button"
-                onClick={() => setActiveTab(tab.id)}
+                onClick={() => onChangeTab(tab.id)}
                 className={`relative py-3 text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                   active
                     ? 'text-slate-100'

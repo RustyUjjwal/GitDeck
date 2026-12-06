@@ -2,7 +2,42 @@
 
 An interactive full-stack studio for designing, previewing, and exporting **self-contained animated SVG GitHub Profile READMEs** across **23 distinct themes** — complete with live GitHub profile synchronization, embedded custom typography, drag-and-drop card ordering, and a zero-dependency **GitHub Actions** auto-updater.
 
-All generated cards are pure, standalone SVGs with embedded CSS animations, base64 avatars, and optional embedded `@font-face` typography — meaning zero external image servers, zero broken badges, and crisp vector rendering in both GitHub Dark and GitHub Light modes.
+All generated cards are pure, standalone SVGs with embedded CSS animations, base64 avatars, optional custom accent color overrides, and embedded `@font-face` typography — meaning zero external image servers, zero broken badges, and crisp vector rendering in both GitHub Dark and GitHub Light modes (including optional `<picture>` auto-switching).
+
+### Theme Showcase
+
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <img src="./docs/previews/mixtape-hero.svg" alt="Mixtape C-90 theme hero preview" width="100%" /><br />
+      <sub><strong>Mixtape</strong> · Classic C-90</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="./docs/previews/valorant-hero.svg" alt="Valorant HUD theme hero preview" width="100%" /><br />
+      <sub><strong>Valorant</strong> · Protocol Crimson</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <img src="./docs/previews/signal-hero.svg" alt="Living Signal telemetry theme hero preview" width="100%" /><br />
+      <sub><strong>Living Signal</strong> · Midnight Blueprint</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="./docs/previews/ukiyoe-hero.svg" alt="Zen Ukiyo-e woodblock theme hero preview" width="100%" /><br />
+      <sub><strong>Zen Ukiyo-e</strong> · Washi Vermilion</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <img src="./docs/previews/chrono-hero.svg" alt="Swiss Chronograph watch theme hero preview" width="100%" /><br />
+      <sub><strong>Swiss Chronograph</strong> · Slate Steel</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="./docs/previews/pixel-hero.svg" alt="Pixel Studio retro room theme hero preview" width="100%" /><br />
+      <sub><strong>Pixel Studio</strong> · Midnight Room</sub>
+    </td>
+  </tr>
+</table>
 
 ---
 
@@ -24,17 +59,19 @@ All generated cards are pure, standalone SVGs with embedded CSS animations, base
 
 ## Features
 
-- **23 Bespoke Themes (49+ Style Variants):** Switch seamlessly between retro hardware, editorial print, gaming HUDs, cosmic atlases, blueprints, botanical journals, and transit diagrams — all sharing the same profile data.
+- **23 Bespoke Themes & Visual Theme Gallery:** Browse all 23 themes (49+ style variants) in a filterable modal gallery by category, Dark/Light pairing, and live search — with real-time SVG thumbnails rendered using your own profile data.
+- **Adaptive GitHub Dark & Light Export (`<picture>`):** Enable **Adaptive Light & Dark** in Style to export paired `dark/` and `light/` SVG bundles wrapped in GitHub-native `<picture><source media="(prefers-color-scheme: dark)">` markup across Markdown, ZIP bundles, and GitHub Actions.
+- **Direct Preview Editing & Drag-and-Drop Reordering:** Click any card directly on the README canvas to jump straight to its inspector tab, drag cards to reorder them, or use the hover toolbar to move, hide, or download individual SVGs.
+- **Custom Accent Color Overrides:** Override any theme's accent palette (per-theme or globally across all themes) with curated swatches, a color picker, or any hex code — automatically applied to every card and social link button.
 - **One-Click Live GitHub Sync:** Enter any GitHub username to fetch profile details, avatar (base64-embedded for GitHub Camo compatibility), top repositories, size-weighted language distribution, 52-week contribution heatmap, current/longest streaks, and recent commit/PR activity via `/api/github/:username`.
 - **Custom Font Embedding (All Themes):** Upload `.ttf`, `.otf`, `.woff`, or `.woff2` fonts directly into any theme (or apply globally across all themes) with configurable scope (`Headings`, `Labels`, or `All Text`). Fonts are embedded inline as `@font-face` data URIs inside every generated SVG card and link button.
-- **Granular Card & Layout Controls:** Toggle individual cards on/off, reorder cards per theme, toggle SVG animations on/off, customize social link buttons (`GitHub`, `Website`, `X/Twitter`, `LinkedIn`, `Email`), and edit every stat, repository, language, and 52-week activity bar manually.
 - **Four-View Studio Workspace:**
-  - **Preview:** Authentic GitHub repository README frame with Dark/Light backdrop toggle and live animated SVG rendering.
+  - **Preview:** Authentic GitHub repository README frame with Dark/Light backdrop toggle (live-previewing adaptive Dark/Light pairs), click-to-edit cards, and drag-and-drop ordering.
   - **Markdown:** Ready-to-copy `README.md` source kept 1:1 in sync with the preview.
   - **SVG Files:** Inspect and download each individual SVG card and theme-matched social link button.
   - **Auto-Update:** Configure scheduled GitHub Actions updates, GraphQL private contribution support, pinned repo syncing, and multi-theme auto-rotation.
 - **Presets & Shareable Links:** Auto-saves to `localStorage`, generates URL-hash share links (`#preset=...`), and exports/imports `studio-config.json` so you can restore and re-edit your repository setup anytime.
-- **One-Click ZIP Bundle Export:** Packages `README.md`, visible SVG cards, themed link buttons, `SETUP.txt`, and an optional GitHub Actions auto-update kit (`.github/workflows/update-readme.yml`, `studio-config.json`, and a self-contained Node 20 `scripts/update-readme.mjs`).
+- **One-Click ZIP Bundle Export:** Packages `README.md`, visible SVG cards (or `dark/` + `light/` folders in adaptive mode), themed link buttons, `SETUP.txt`, and an optional GitHub Actions auto-update kit (`.github/workflows/update-readme.yml`, `studio-config.json`, and a self-contained Node 20 `scripts/update-readme.mjs`).
 
 ---
 
@@ -144,7 +181,10 @@ All generated cards are pure, standalone SVGs with embedded CSS animations, base
 │       ├── contributions.ts           # GitHub contributions calendar HTML parser & streak calculator
 │       └── avatar.ts                  # Fetches & base64-encodes GitHub user avatars
 ├── scripts/
-│   └── github-action-entry.ts         # Entry point bundled into zero-dep scripts/update-readme.mjs
+│   ├── github-action-entry.ts         # Entry point bundled into zero-dep scripts/update-readme.mjs
+│   └── test-svgs.mjs                  # Automated SVG regression test runner (npm test)
+├── docs/
+│   └── previews/                      # Static showcase hero SVGs embedded in README.md
 ├── src/
 │   ├── App.tsx                        # Root studio state, URL hash sync, workspace switcher & export handlers
 │   ├── main.tsx                       # React DOM mount
@@ -152,26 +192,28 @@ All generated cards are pure, standalone SVGs with embedded CSS animations, base
 │   ├── types/
 │   │   └── studio.ts                  # Shared MixtapeConfig, TemplateId, palette, and workflow types
 │   ├── config/
+│   │   ├── adaptiveTheme.ts           # Dark/Light variant pair mappings for <picture> adaptive export
 │   │   ├── defaults.ts                # Default config, localStorage persistence, URL hash codec, sanitization
 │   │   ├── presets.ts                 # Palette presets for all 23 themes & Valorant rank tiers
 │   │   └── templates.ts               # TEMPLATE_REGISTRY (metadata, UI labels, card manifests for all 23 themes)
 │   ├── services/
 │   │   └── githubClient.ts            # Frontend client for /api/github/:username & config merging
 │   ├── templates/
-│   │   ├── index.ts                   # Theme dispatcher, custom font injector hook, data URI helper
+│   │   ├── index.ts                   # Theme dispatcher, accent override & custom font hooks, preview helper
 │   │   ├── shared/
+│   │   │   ├── accentOverride.ts      # Theme-aware primary/bright/dim accent color remapper
 │   │   │   ├── customFont.ts          # Universal @font-face SVG injector across all 23 themes & buttons
 │   │   │   ├── linkButtons.ts         # Theme-matched SVG social link button generators
 │   │   │   └── svgUtils.ts            # Shared XML escaping and SVG formatting helpers
 │   │   └── <theme>/generator.ts       # 23 self-contained theme SVG generator modules
 │   ├── export/
-│   │   ├── markdown.ts                # Generates README.md matching Preview layout & card visibility/order
-│   │   ├── bundle.ts                  # JSZip bundle builder (README, SVGs, workflow YAML, updater script)
+│   │   ├── markdown.ts                # Generates README.md (standard or adaptive <picture> markup)
+│   │   ├── bundle.ts                  # JSZip bundle builder (README, SVGs, dark/light pairs, workflow kit)
 │   │   └── workflow.ts                # GitHub Actions YAML, cron presets, and studio-config.json generator
 │   └── components/
 │       ├── layout/StudioHeader.tsx    # Top navigation bar & Download Bundle action
-│       ├── preview/                   # ReadmePreview, GalaxyReadmeBody, LinkButtonsRow
-│       ├── inspector/                 # GitHubSyncForm, TemplateSelector, Profile/Tracks/Genres/Activity/Style/Presets tabs
+│       ├── preview/                   # ReadmePreview (click-to-edit + drag reorder), GalaxyReadmeBody, LinkButtonsRow
+│       ├── inspector/                 # GitHubSyncForm, TemplateSelector, ThemeGalleryModal, 6 editor tabs
 │       └── export/                    # MarkdownExportView, SvgFilesView, WorkflowView
 ├── index.html                         # HTML entry point & Google Fonts (Plus Jakarta Sans, DM Sans, JetBrains Mono)
 ├── vite.config.ts                     # Vite config + virtual:workflow-updater-script esbuild plugin
@@ -213,6 +255,7 @@ npm run dev
 | `npm run build` | Builds the production client bundle into `dist/` (and compiles the virtual workflow updater script). |
 | `npm start` | Runs `server.ts` directly with Node (`NODE_ENV=production` serves `dist/`). |
 | `npm run lint` | Runs strict TypeScript type-checking (`tsc --noEmit`). |
+| `npm test` | Runs the automated SVG regression suite across all 23 themes, style variants, accent/font hooks, and adaptive `<picture>` exports. |
 | `npm run clean` | Removes `dist` and compiled server artifacts. |
 
 ---
@@ -331,4 +374,5 @@ To add a 24th theme to the studio:
 4. **Generator (`src/templates/<id>/generator.ts`):** Implement pure SVG card generators and export `generateAll<Theme>Svgs(config)`.
 5. **Registration (`src/config/templates.ts` & `src/templates/index.ts`):** Register metadata, UI labels, and `svgMeta` in `TEMPLATE_REGISTRY`, and wire the generator into `generateRawTemplateSvgs`.
 6. **Social Buttons (`src/templates/shared/linkButtons.ts`):** Add a matching `generate<Theme>LinkButton` implementation so footer link pills match the theme's aesthetic.
-7. **Verify:** Run `npm run lint` and `npm run build` — the new theme will automatically inherit custom font injection, card reordering/hiding, Markdown generation, ZIP export, and GitHub Actions auto-updating.
+7. **Adaptive & Accent Support (`src/config/adaptiveTheme.ts` & `src/templates/shared/accentOverride.ts`):** Register the Dark/Light variant pair and primary accent hex tokens for the new theme.
+8. **Verify:** Run `npm test`, `npm run lint`, and `npm run build` — the new theme will automatically inherit custom font injection, accent overrides, adaptive `<picture>` export, Theme Gallery previews, direct click-to-edit/drag reordering, ZIP export, and GitHub Actions auto-updating.

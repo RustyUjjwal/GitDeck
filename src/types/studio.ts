@@ -209,6 +209,8 @@ export interface MixtapeConfig {
   valorantFontName?: string;
   valorantFontScope?: CustomFontScope;
   customFonts?: Partial<Record<ReadmeTemplateId | 'global', CustomFontConfig>>;
+  accentOverrides?: Partial<Record<ReadmeTemplateId | 'global', string>>;
+  adaptiveColorScheme?: boolean;
   gtaViStyleId: GtaViStyleId;
   f1StyleId: F1StyleId;
   classicOsStyleId: ClassicOsStyleId;
