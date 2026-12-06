@@ -63,8 +63,9 @@ All generated cards are pure, standalone SVGs with embedded CSS animations, base
 
 ## Features
 
-- **23 Bespoke Themes & Viewport-Lazy Theme Gallery:** Browse all 23 themes (49+ style variants) in a filterable modal gallery by category, Dark/Light pairing, live search, and a **Surprise Me** random theme picker — with live SVG thumbnails generated lazily as cards scroll into view.
-- **Adaptive GitHub Dark & Light Export:** Enable **Adaptive Light & Dark** in Style to export paired `dark/` and `light/` SVG bundles across Markdown, ZIP bundles, and GitHub Actions — supporting both **GitHub Theme** (`#gh-dark-mode-only` / `#gh-light-mode-only` for unified card + clickable link switching) and **OS `<picture>`** media-query switching.
+- **23 Bespoke Themes & 59 Style Variants (Full Dark & Light Coverage):** Browse all 23 themes (59 style variants, with true Dark and Light palettes on every theme) in a filterable modal gallery by category, Dark/Light pairing, live search, and a **Surprise Me** random theme picker — with live SVG thumbnails generated lazily as cards scroll into view.
+- **Adaptive GitHub Dark & Light Export:** Enable **Adaptive Light & Dark** in Style to export paired `dark/` and `light/` SVG bundles for any of the 23 themes across Markdown, ZIP bundles, and GitHub Actions — supporting both **GitHub Theme** (`#gh-dark-mode-only` / `#gh-light-mode-only` for unified card + clickable link switching) and **OS `<picture>`** media-query switching.
+- **Light & Dark Studio UI with Custom Controls:** Switch the studio interface itself between Light and Dark themes right from the header (`localStorage`-persisted with OS preference fallback), paired with bespoke switches, checkboxes, selects, and color swatches across every inspector panel.
 - **Mobile-Ready Studio Workspace:** Responsive across desktop, tablet, and phone with a scrollable navigation bar, a dedicated **Customize / Live Preview** switcher, a symmetrical 3×2 editor tab grid, and touch-friendly card controls.
 - **Direct Preview Editing & Drag-and-Drop Reordering:** Click any card directly on the README canvas to jump straight to its inspector tab, drag cards to reorder them, or use the floating toolbar to move, hide, or download individual SVGs.
 - **Custom Accent Color Overrides:** Override any theme's accent palette (per-theme or globally across all themes) with curated swatches, a color picker, or any hex code — automatically applied to every card and social link button.
@@ -84,28 +85,28 @@ All generated cards are pure, standalone SVGs with embedded CSS animations, base
 
 | # | Theme | ID | Asset Folder | Cards | Style Variants |
 | :-: | :--- | :--- | :--- | :-: | :--- |
-| 1 | **Mixtape** | `mixtape` | `./mixtape/` | 6 | Classic C-90, Chrome Type II, TDK Crimson, Studio Mono |
+| 1 | **Mixtape** | `mixtape` | `./mixtape/` | 6 | Classic C-90, Chrome Type II, TDK Crimson, Studio Mono, Daylight Deck |
 | 2 | **Holo Card** | `holo` | `./holo/` | 5 | Prismatic Obsidian, Pearl Edition |
 | 3 | **Metro** | `metro` | `./metro/` | 5 | Night Transit, Daylight Map |
 | 4 | **Solar System** | `solar` | `./solar/` | 5 | Deep Space, Celestial Atlas |
-| 5 | **Repo Galaxy** | `galaxy` | `./galaxy/` | 4 | Nebula Aurora, Amber Supernova |
-| 6 | **Pixel Studio** | `pixel` | `./pixel/` | 5 | Midnight Room, Amber Terminal |
-| 7 | **Living Signal** | `signal` | `./signal/` | 9 | Midnight Blueprint, Radar Emerald |
-| 8 | **Cyber Circuit** | `circuit` | `./circuit/` | 5 | Cyberpunk, Obsidian PCB |
+| 5 | **Repo Galaxy** | `galaxy` | `./galaxy/` | 4 | Nebula Aurora, Amber Supernova, Celestial Ivory |
+| 6 | **Pixel Studio** | `pixel` | `./pixel/` | 5 | Midnight Room, Amber Terminal, Sunlit Studio |
+| 7 | **Living Signal** | `signal` | `./signal/` | 9 | Midnight Blueprint, Radar Emerald, Daylight Telemetry |
+| 8 | **Cyber Circuit** | `circuit` | `./circuit/` | 5 | Cyberpunk, Obsidian PCB, Ceramic PCB |
 | 9 | **Anime Studio** | `anime` | `./anime/` | 5 | Sakura Night, Manga Ink |
 | 10 | **Valorant** | `valorant` | `./valorant/` | 5 | Protocol Crimson, Radianite Light, Rank Prestige (9 Competitive Ranks + Auto) |
-| 11 | **GTA** | `gtavi` | `./gtavi/` | 5 | Vice Sunset, Leonida Night |
-| 12 | **F1 Pit Wall** | `f1` | `./f1/` | 5 | Carbon Telemetry, Heritage Racing |
+| 11 | **GTA** | `gtavi` | `./gtavi/` | 5 | Vice Sunset, Leonida Night, Ocean Drive Day |
+| 12 | **F1 Pit Wall** | `f1` | `./f1/` | 5 | Carbon Telemetry, Heritage Racing, Paddock White |
 | 13 | **Classic OS** | `classicos` | `./classicos/` | 5 | Macintosh Classic, Phosphor CRT |
-| 14 | **Vinyl Deck** | `vinyl` | `./vinyl/` | 5 | Warm Walnut, Midnight Pressing |
+| 14 | **Vinyl Deck** | `vinyl` | `./vinyl/` | 5 | Warm Walnut, Midnight Pressing, Studio Ivory |
 | 15 | **RPG Grimoire** | `grimoire` | `./grimoire/` | 5 | Obsidian Slate, Parchment Ink |
 | 16 | **Broadsheet** | `broadsheet` | `./broadsheet/` | 5 | Archival Newsprint, Noir Edition |
-| 17 | **Apollo Flight** | `apollo` | `./apollo/` | 5 | Flight Deck, Technical Blueprint |
+| 17 | **Apollo Flight** | `apollo` | `./apollo/` | 5 | Flight Deck, Technical Blueprint, Mission Manual |
 | 18 | **Swiss Chronograph** | `chrono` | `./chrono/` | 5 | Slate Steel, Ivory Dress Dial |
 | 19 | **Zen Ukiyo-e** | `ukiyoe` | `./ukiyoe/` | 5 | Washi Vermilion, Sumi Indigo |
 | 20 | **Architectural CAD** | `cad` | `./cad/` | 5 | Prussian Blueprint, Graphite Vellum |
 | 21 | **Botanical Journal** | `botanical` | `./botanical/` | 5 | Archival Linen, Night Conservatory |
-| 22 | **35mm Film Reel** | `cinema` | `./cinema/` | 5 | Noir Silver, Warm Kodak |
+| 22 | **35mm Film Reel** | `cinema` | `./cinema/` | 5 | Noir Silver, Warm Kodak, Daylight Contact |
 | 23 | **Boarding Pass** | `aviation` | `./aviation/` | 5 | Terminal Dark, Lounge Cream |
 
 ---
@@ -218,6 +219,8 @@ All generated cards are pure, standalone SVGs with embedded CSS animations, base
 │   │   ├── storage.ts                 # localStorage persistence & URL hash preset codec
 │   │   ├── templates.ts               # TEMPLATE_REGISTRY (metadata, UI labels, card manifests for all 23 themes)
 │   │   └── themeCatalog.ts            # Category groupings, swatches, and style counts for Theme Gallery
+│   ├── hooks/
+│   │   └── useUiTheme.ts              # Light/Dark studio UI theme hook with localStorage persistence
 │   ├── services/
 │   │   └── githubClient.ts            # Frontend client for /api/github/:username & config merging
 │   ├── templates/
@@ -233,7 +236,8 @@ All generated cards are pure, standalone SVGs with embedded CSS animations, base
 │   │   ├── bundle.ts                  # JSZip bundle builder & file download helpers
 │   │   └── workflow.ts                # GitHub Actions YAML, cron presets, and studio-config.json generator
 │   └── components/
-│       ├── layout/                    # StudioHeader (responsive nav) & GitDeckLogo
+│       ├── ui/                        # StudioSwitch, StudioCheckbox, StudioSelect, StudioColorSwatch & accents
+│       ├── layout/                    # StudioHeader (responsive nav + UI theme toggle) & GitDeckLogo
 │       ├── preview/                   # ReadmePreview, InteractivePreviewCard, GalaxyReadmeBody, LinkButtonsRow
 │       ├── inspector/                 # GitHubSyncForm, TemplateSelector, ThemeGalleryModal/Card, ResetConfirmButton & 6 tabs
 │       └── export/                    # MarkdownExportView, SvgFilesView, WorkflowView
