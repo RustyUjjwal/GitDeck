@@ -1,16 +1,15 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Check, Search, X } from 'lucide-react';
+import { Search, Shuffle, X } from 'lucide-react';
 import { ADAPTIVE_THEME_PAIRS } from '../../config/adaptiveTheme';
 import { TEMPLATE_REGISTRY } from '../../config/templates';
 import {
   ALL_CATALOG_THEME_IDS,
-  getThemeStyleCount,
   THEME_CATEGORIES,
   ThemeCategoryId,
 } from '../../config/themeCatalog';
-import { generateHeroPreviewSvg, toSvgDataUri } from '../../templates';
 import { MixtapeConfig, ReadmeTemplateId } from '../../types/studio';
 import { GitDeckLogo } from '../layout/GitDeckLogo';
+import { ThemeGalleryCard } from './ThemeGalleryCard';
 
 interface ThemeGalleryModalProps {
   open: boolean;
@@ -32,15 +31,20 @@ export const ThemeGalleryModal: React.FC<ThemeGalleryModalProps> = ({
   const [category, setCategory] = useState<CategoryFilter>('all');
   const [tone, setTone] = useState<ToneFilter>('all');
   const searchRef = useRef<HTMLInputElement>(null);
+  const scrollContainerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (!open) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
     const handleKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
     };
     document.addEventListener('keydown', handleKey);
     const frame = window.requestAnimationFrame(() => searchRef.current?.focus());
     return () => {
+      document.body.style.overflow = prevOverflow;
       document.removeEventListener('keydown', handleKey);
       window.cancelAnimationFrame(frame);
     };
@@ -71,18 +75,20 @@ export const ThemeGalleryModal: React.FC<ThemeGalleryModalProps> = ({
     });
   }, [category, query, tone]);
 
-  const previewUris = useMemo(() => {
-    if (!open) return {} as Record<ReadmeTemplateId, string>;
-    const entries: Partial<Record<ReadmeTemplateId, string>> = {};
-    for (const id of ALL_CATALOG_THEME_IDS) {
-      const svg = generateHeroPreviewSvg({
-        ...config,
-        templateId: id,
-      });
-      entries[id] = toSvgDataUri(svg);
+  const handleSelect = (id: ReadmeTemplateId) => {
+    onSelectTemplate(id);
+    onClose();
+  };
+
+  const handleSurpriseMe = () => {
+    const pool = filteredIds.length > 0 ? filteredIds : ALL_CATALOG_THEME_IDS;
+    const candidates = pool.filter((id) => id !== config.templateId);
+    const pickPool = candidates.length > 0 ? candidates : pool;
+    const randomId = pickPool[Math.floor(Math.random() * pickPool.length)];
+    if (randomId) {
+      handleSelect(randomId);
     }
-    return entries as Record<ReadmeTemplateId, string>;
-  }, [open, config]);
+  };
 
   if (!open) return null;
 
@@ -103,19 +109,18 @@ export const ThemeGalleryModal: React.FC<ThemeGalleryModalProps> = ({
           <div className="flex items-center gap-2.5">
             <GitDeckLogo tight className="h-7 w-auto shrink-0" />
             <div>
-              <h2 className="font-display text-base font-bold text-slate-100">
-                Theme Gallery
-              </h2>
+              <h2 className="font-display text-base font-bold text-slate-100">Theme Gallery</h2>
               <p className="mt-0.5 text-xs text-slate-400">
                 Live previews rendered with {config.displayName || config.username} ·{' '}
                 <span className="font-mono tabular-nums">{filteredIds.length}</span> of{' '}
-                <span className="font-mono tabular-nums">{ALL_CATALOG_THEME_IDS.length}</span> themes
+                <span className="font-mono tabular-nums">{ALL_CATALOG_THEME_IDS.length}</span>{' '}
+                themes
               </p>
             </div>
           </div>
 
           <div className="flex items-center gap-2 w-full sm:w-auto">
-            <div className="relative flex-1 sm:w-64 sm:flex-none">
+            <div className="relative flex-1 sm:w-60 sm:flex-none">
               <Search className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-slate-500" />
               <input
                 ref={searchRef}
@@ -139,6 +144,16 @@ export const ThemeGalleryModal: React.FC<ThemeGalleryModalProps> = ({
 
             <button
               type="button"
+              onClick={handleSurpriseMe}
+              title="Pick a random theme"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-800 bg-[#111620] px-2.5 py-1.5 text-xs font-medium text-slate-200 hover:text-white hover:border-slate-700 hover:bg-slate-800/80 transition-colors cursor-pointer shrink-0 whitespace-nowrap"
+            >
+              <Shuffle className="h-3.5 w-3.5 text-sky-400" />
+              <span className="hidden sm:inline">Surprise Me</span>
+            </button>
+
+            <button
+              type="button"
               onClick={onClose}
               aria-label="Close theme gallery"
               className="rounded-lg border border-slate-800 bg-[#111620] p-2 text-slate-400 hover:text-slate-100 hover:border-slate-700 transition-colors cursor-pointer shrink-0"
@@ -149,8 +164,8 @@ export const ThemeGalleryModal: React.FC<ThemeGalleryModalProps> = ({
         </div>
 
         {/* Interactive Filter Toolbar */}
-        <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-3 border-b border-slate-800/80 bg-[#0a0d14] shrink-0">
-          <div className="flex items-center gap-1 overflow-x-auto no-scrollbar">
+        <div className="flex flex-wrap items-center justify-between gap-2.5 sm:gap-3 px-4 sm:px-5 py-3 border-b border-slate-800/80 bg-[#0a0d14] shrink-0">
+          <div className="flex items-center gap-1 overflow-x-auto no-scrollbar max-w-full">
             <button
               type="button"
               onClick={() => setCategory('all')}
@@ -202,8 +217,8 @@ export const ThemeGalleryModal: React.FC<ThemeGalleryModalProps> = ({
           </div>
         </div>
 
-        {/* Live Theme Grid */}
-        <div className="flex-1 overflow-y-auto p-5">
+        {/* Live Theme Grid (viewport-lazy previews) */}
+        <div ref={scrollContainerRef} className="flex-1 overflow-y-auto p-4 sm:p-5">
           {filteredIds.length === 0 ? (
             <div className="py-16 text-center space-y-3">
               <p className="text-sm text-slate-400">No themes match your current filters.</p>
@@ -221,64 +236,16 @@ export const ThemeGalleryModal: React.FC<ThemeGalleryModalProps> = ({
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-              {filteredIds.map((id) => {
-                const def = TEMPLATE_REGISTRY[id];
-                const pair = ADAPTIVE_THEME_PAIRS[id];
-                const cardCount = Object.keys(def.svgMeta).length;
-                const styleCount = getThemeStyleCount(id);
-                const selected = config.templateId === id;
-
-                return (
-                  <button
-                    key={id}
-                    type="button"
-                    onClick={() => {
-                      onSelectTemplate(id);
-                      onClose();
-                    }}
-                    className={`group flex flex-col text-left rounded-xl border transition-colors overflow-hidden cursor-pointer ${
-                      selected
-                        ? 'border-sky-500/80 bg-[#111827] ring-1 ring-sky-500/40'
-                        : 'border-slate-800/90 bg-[#0e131b] hover:border-slate-600'
-                    }`}
-                  >
-                    <div className="relative w-full aspect-[16/8.2] bg-[#080b10] flex items-center justify-center p-2.5 overflow-hidden border-b border-slate-800/70">
-                      <img
-                        src={previewUris[id]}
-                        alt={`${def.label} hero preview`}
-                        referrerPolicy="no-referrer"
-                        loading="lazy"
-                        className="w-full h-full object-contain transition-transform duration-200 group-hover:scale-[1.015]"
-                      />
-                    </div>
-
-                    <div className="px-3.5 py-3 space-y-1">
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="text-sm font-semibold text-slate-100 truncate">
-                          {def.label}
-                        </span>
-                        {selected && (
-                          <span className="inline-flex items-center gap-1 text-[11px] font-medium text-sky-400 shrink-0">
-                            <Check className="h-3.5 w-3.5" />
-                            Active
-                          </span>
-                        )}
-                      </div>
-                      <div className="flex items-center gap-1.5 text-[11px] text-slate-400 truncate">
-                        <span className="font-mono tabular-nums">{cardCount} cards</span>
-                        <span aria-hidden="true">·</span>
-                        <span className="font-mono tabular-nums">{styleCount} styles</span>
-                        {pair.isTrueDarkLight && (
-                          <>
-                            <span aria-hidden="true">·</span>
-                            <span className="text-slate-300">Light &amp; Dark</span>
-                          </>
-                        )}
-                      </div>
-                    </div>
-                  </button>
-                );
-              })}
+              {filteredIds.map((id) => (
+                <ThemeGalleryCard
+                  key={id}
+                  id={id}
+                  config={config}
+                  selected={config.templateId === id}
+                  scrollRootRef={scrollContainerRef}
+                  onSelect={handleSelect}
+                />
+              ))}
             </div>
           )}
         </div>
