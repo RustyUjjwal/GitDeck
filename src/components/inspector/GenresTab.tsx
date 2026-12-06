@@ -17,8 +17,20 @@ export const GenresTab: React.FC<GenresTabProps> = ({ config, uiMeta, onChange }
       if (total <= 0) return prev;
       const scaled = prev.genres.map((g) => ({
         ...g,
-        percent: Math.max(1, Math.round((g.percent / total) * 100)),
+        percent: Math.max(1, Math.round((Math.max(0, g.percent) / total) * 100)),
       }));
+      const sum = scaled.reduce((s, g) => s + g.percent, 0);
+      const diff = 100 - sum;
+      if (diff !== 0 && scaled.length > 0) {
+        let maxIdx = 0;
+        for (let i = 1; i < scaled.length; i++) {
+          if (scaled[i].percent > scaled[maxIdx].percent) maxIdx = i;
+        }
+        scaled[maxIdx] = {
+          ...scaled[maxIdx],
+          percent: Math.max(1, scaled[maxIdx].percent + diff),
+        };
+      }
       return { ...prev, genres: scaled };
     });
   };
@@ -50,7 +62,7 @@ export const GenresTab: React.FC<GenresTabProps> = ({ config, uiMeta, onChange }
 
       {config.genres.map((genre, idx) => (
         <div
-          key={`${genre.name}-${idx}`}
+          key={idx}
           className="flex items-center gap-2 rounded-lg border border-slate-800 bg-[#11151d]/70 p-2.5"
         >
           <input

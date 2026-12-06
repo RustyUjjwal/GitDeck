@@ -359,8 +359,18 @@ async function runTests() {
       }
     }
 
+    // Native Node ESM server import smoke check (guards Cloud Run `node server.ts` startup)
+    const serverSyncMod = await import(
+      pathToFileURL(path.join(ROOT_DIR, 'server/github/syncRoute.ts')).href
+    );
+    assert.equal(
+      typeof serverSyncMod.githubSyncRouter,
+      'function',
+      'server/github/syncRoute.ts must load cleanly under native Node ESM'
+    );
+
     console.log(
-      `PASS: Verified ${TEMPLATE_LIST.length} themes, ${totalVariantsChecked} style variants, ${VALORANT_RANK_LIST.length} Valorant ranks, custom font (all 23 themes), accent override (all ${totalVariantsChecked} variants), and adaptive <picture> export (${totalSvgsChecked} SVGs validated).`
+      `PASS: Verified ${TEMPLATE_LIST.length} themes, ${totalVariantsChecked} style variants, ${VALORANT_RANK_LIST.length} Valorant ranks, custom font (all 23 themes), accent override (all ${totalVariantsChecked} variants), adaptive export (${totalSvgsChecked} SVGs validated), and native Node server ESM startup.`
     );
   } finally {
     fs.rmSync(tempDir, { recursive: true, force: true });

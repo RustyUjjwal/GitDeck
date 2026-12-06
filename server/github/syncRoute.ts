@@ -57,16 +57,23 @@ githubSyncRouter.get('/:username', async (req, res) => {
 
   try {
     const encoded = encodeURIComponent(username);
+    const timeoutMs = 8000;
     const [userRes, reposRes, contribRes, eventsRes] = await Promise.all([
-      fetch(`https://api.github.com/users/${encoded}`, { headers }),
+      fetch(`https://api.github.com/users/${encoded}`, {
+        headers,
+        signal: AbortSignal.timeout(timeoutMs),
+      }),
       fetch(`https://api.github.com/users/${encoded}/repos?sort=updated&per_page=100&type=owner`, {
         headers,
+        signal: AbortSignal.timeout(timeoutMs),
       }),
       fetch(`https://github.com/users/${encoded}/contributions`, {
         headers: { 'User-Agent': 'gitdeck' },
+        signal: AbortSignal.timeout(timeoutMs),
       }).catch(() => null),
       fetch(`https://api.github.com/users/${encoded}/events/public?per_page=30`, {
         headers,
+        signal: AbortSignal.timeout(timeoutMs),
       }).catch(() => null),
     ]);
 
