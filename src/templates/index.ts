@@ -29,7 +29,7 @@ import { generateAllVinylSvgs, generateVinylHeroSvg } from './vinyl/generator';
 import { applyAccentOverrideToSvg } from './shared/accentOverride';
 import { applyCustomFontToSvg, resolveActiveCustomFont } from './shared/customFont';
 
-export { generateThemeLinkButtons } from './shared/linkButtons';
+export { generateThemeLinkButtons, getLinkButtonDimensions } from './shared/linkButtons';
 
 function generateRawTemplateSvgs(config: MixtapeConfig): GeneratedSvgMap {
   switch (config.templateId) {

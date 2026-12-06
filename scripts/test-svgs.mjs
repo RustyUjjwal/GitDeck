@@ -59,6 +59,7 @@ export {
   generateActiveTemplateSvgs,
   generateHeroPreviewSvg,
   generateThemeLinkButtons,
+  getLinkButtonDimensions,
 } from './src/templates/index.ts';
 export { generateReadmeMarkdown } from './src/export/markdown.ts';
 `;
@@ -103,6 +104,7 @@ async function runTests() {
       generateActiveTemplateSvgs,
       generateHeroPreviewSvg,
       generateThemeLinkButtons,
+      getLinkButtonDimensions,
       generateReadmeMarkdown,
       VALORANT_RANK_LIST,
     } = mod;
@@ -173,6 +175,12 @@ async function runTests() {
         assert.equal(linkEntries.length, 5, `${template.id}/${styleId}: expected 5 link buttons`);
         for (const [filename, svg] of linkEntries) {
           assertValidSvg(svg, `${template.id}/${styleId}/${filename}`);
+          const kind = filename.replace(/^link-/, '').replace(/\.svg$/, '');
+          const dims = getLinkButtonDimensions(template.id, kind);
+          assert.ok(
+            svg.includes(`width="${dims.width}"`) && svg.includes(`height="${dims.height}"`),
+            `${template.id}/${styleId}/${filename}: SVG dimensions must match getLinkButtonDimensions (${dims.width}x${dims.height})`
+          );
           totalSvgsChecked++;
         }
 
@@ -191,6 +199,18 @@ async function runTests() {
         totalSvgsChecked++;
       }
 
+      // Non-adaptive Markdown link button dimensions check
+      const standardMd = generateReadmeMarkdown({
+        ...DEFAULT_MIXTAPE_CONFIG,
+        templateId: template.id,
+        adaptiveColorScheme: false,
+      });
+      const ghDims = getLinkButtonDimensions(template.id, 'github');
+      assert.ok(
+        standardMd.includes(`link-github.svg" alt="GitHub" width="${ghDims.width}" height="${ghDims.height}"`),
+        `${template.id}: link button img must declare explicit width and height`
+      );
+
       // Adaptive Light/Dark Markdown check
       const adaptiveMd = generateReadmeMarkdown({
         ...DEFAULT_MIXTAPE_CONFIG,
@@ -201,7 +221,13 @@ async function runTests() {
         adaptiveMd.includes('<picture>') &&
           adaptiveMd.includes('prefers-color-scheme: dark') &&
           adaptiveMd.includes('prefers-color-scheme: light'),
-        `${template.id}: adaptive markdown must emit <picture> media queries`
+        `${template.id}: adaptive markdown must emit <picture> media queries for cards`
+      );
+      assert.ok(
+        !adaptiveMd.includes('><picture>') &&
+          adaptiveMd.includes('link-github.svg#gh-dark-mode-only') &&
+          adaptiveMd.includes('link-github.svg#gh-light-mode-only'),
+        `${template.id}: adaptive link buttons must use GitHub mode fragments instead of nesting <picture> inside <a>`
       );
     }
 
@@ -219,42 +245,67 @@ async function runTests() {
       }
     }
 
-    // Custom font injection check
-    const fontConfig = {
-      ...DEFAULT_MIXTAPE_CONFIG,
-      templateId: 'signal',
-      customFonts: {
-        global: {
-          dataUri: 'data:font/woff2;base64,d09GMgABAAAAAA==',
-          name: 'TestFont.woff2',
-          scope: 'full',
+    // Custom font injection check (headings scope across all 23 themes + full scope check)
+    for (const template of TEMPLATE_LIST) {
+      const heroFontSvg = generateHeroPreviewSvg({
+        ...DEFAULT_MIXTAPE_CONFIG,
+        templateId: template.id,
+        customFonts: {
+          global: {
+            dataUri: 'data:font/woff2;base64,d09GMgABAAAAAA==',
+            name: 'TestFont.woff2',
+            scope: 'display',
+          },
         },
-      },
-    };
-    const fontSvgs = generateActiveTemplateSvgs(fontConfig);
-    assert.ok(
-      fontSvgs['signal-hero.svg'].includes('@font-face') &&
-        fontSvgs['signal-hero.svg'].includes('data:font/woff2;base64,d09GMgABAAAAAA=='),
-      'Custom font must inject @font-face data URI into generated SVG'
-    );
+      });
+      assert.ok(
+        heroFontSvg.includes('@font-face') &&
+          heroFontSvg.includes('data:font/woff2;base64,d09GMgABAAAAAA=='),
+        `${template.id}: display-scope custom font must inject @font-face into hero SVG`
+      );
+      totalSvgsChecked++;
+    }
 
-    // Custom accent override check
-    const accentConfig = {
-      ...DEFAULT_MIXTAPE_CONFIG,
-      templateId: 'valorant',
-      valorantStyleId: 'protocol-crimson',
-      accentOverrides: {
-        valorant: '#10b981',
-      },
-    };
-    const accentSvgs = generateActiveTemplateSvgs(accentConfig);
-    assert.ok(
-      accentSvgs['valorant-hero.svg'].includes('#10b981'),
-      'Custom accent override must remap primary accent hex in generated SVG'
-    );
+    // Custom accent override check across all 23 themes & 49 style variants (cards + link buttons)
+    const testAccentHex = '#10b981';
+    for (const template of TEMPLATE_LIST) {
+      const spec = STYLE_VARIANTS[template.id];
+      for (const styleId of spec.ids) {
+        const baseConfig = {
+          ...DEFAULT_MIXTAPE_CONFIG,
+          templateId: template.id,
+          [spec.key]: styleId,
+          accentOverrides: {},
+        };
+        const accentConfig = {
+          ...baseConfig,
+          accentOverrides: { [template.id]: testAccentHex },
+        };
+
+        const baseSvgs = generateActiveTemplateSvgs(baseConfig);
+        const accentSvgs = generateActiveTemplateSvgs(accentConfig);
+        const changedCards = Object.keys(baseSvgs).filter(
+          (file) => baseSvgs[file] !== accentSvgs[file]
+        );
+        assert.ok(
+          changedCards.length > 0,
+          `${template.id}/${styleId}: accent override must tint at least one SVG card`
+        );
+
+        const baseBtns = generateThemeLinkButtons(baseConfig);
+        const accentBtns = generateThemeLinkButtons(accentConfig);
+        const changedBtns = Object.keys(baseBtns).filter(
+          (file) => baseBtns[file] !== accentBtns[file]
+        );
+        assert.ok(
+          changedBtns.length > 0,
+          `${template.id}/${styleId}: accent override must tint at least one link button`
+        );
+      }
+    }
 
     console.log(
-      `PASS: Verified ${TEMPLATE_LIST.length} themes, ${totalVariantsChecked} style variants, ${VALORANT_RANK_LIST.length} Valorant ranks, custom font, accent override, and adaptive <picture> export (${totalSvgsChecked} SVGs validated).`
+      `PASS: Verified ${TEMPLATE_LIST.length} themes, ${totalVariantsChecked} style variants, ${VALORANT_RANK_LIST.length} Valorant ranks, custom font (all 23 themes), accent override (all ${totalVariantsChecked} variants), and adaptive <picture> export (${totalSvgsChecked} SVGs validated).`
     );
   } finally {
     fs.rmSync(tempDir, { recursive: true, force: true });

@@ -1,6 +1,6 @@
-import { GeneratedLinkButtonsBundle, MixtapeConfig } from '../../types/studio';
+import { GeneratedLinkButtonsBundle, MixtapeConfig, ReadmeTemplateId } from '../../types/studio';
 import { resolveValorantRank, THEME_PRESETS } from '../../config/presets';
-import { applyAccentOverrideToSvg } from './accentOverride';
+import { applyAccentOverrideToSvg, resolveActiveAccentOverride } from './accentOverride';
 import { applyCustomFontToSvg, resolveActiveCustomFont } from './customFont';
 
 const SANS_STACK =
@@ -8,7 +8,7 @@ const SANS_STACK =
 const MONO_STACK =
   "'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace";
 
-type LinkKind = 'github' | 'website' | 'linkedin' | 'twitter' | 'email';
+export type LinkKind = 'github' | 'website' | 'linkedin' | 'twitter' | 'email';
 
 interface LinkMeta {
   label: string;
@@ -30,6 +30,31 @@ function getLinkMeta(kind: LinkKind): LinkMeta {
       return { label: 'X', upperLabel: 'X', code: 'X', width: 102, isPrimary: false };
     case 'email':
       return { label: 'Email', upperLabel: 'EMAIL', code: 'EM', width: 126, isPrimary: false };
+  }
+}
+
+export function getLinkButtonDimensions(
+  templateId: ReadmeTemplateId,
+  kind: LinkKind
+): { width: number; height: number } {
+  const base = getLinkMeta(kind).width;
+  const height = 36;
+  switch (templateId) {
+    case 'mixtape':
+    case 'solar':
+    case 'galaxy':
+      return { width: base, height };
+    case 'holo':
+      return { width: base - 4, height };
+    case 'metro':
+      return { width: base + 12, height };
+    case 'circuit':
+    case 'anime':
+    case 'valorant':
+    case 'gtavi':
+      return { width: base + 6, height };
+    default:
+      return { width: base + 4, height };
   }
 }
 
@@ -190,7 +215,11 @@ function generateMetroLinkButton(config: MixtapeConfig, kind: LinkKind): string 
   const lineIndex =
     kind === 'github' ? 0 : kind === 'website' ? 1 : kind === 'linkedin' ? 2 : kind === 'twitter' ? 3 : 4;
   const fallbackColors = ['#3b82f6', '#22c55e', '#f59e0b', '#a855f7', '#06b6d4'];
-  const lineColor = config.genres[lineIndex]?.color || fallbackColors[lineIndex];
+  const activeAccent = resolveActiveAccentOverride(config);
+  const lineColor =
+    meta.isPrimary && activeAccent
+      ? activeAccent.color
+      : config.genres[lineIndex]?.color || fallbackColors[lineIndex];
   const width = meta.width + 12;
   const height = 36;
   const bg = isDaylight ? '#fbfaf6' : '#0f141e';

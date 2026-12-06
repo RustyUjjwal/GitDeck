@@ -107,7 +107,7 @@ export async function downloadTemplateZip(config: MixtapeConfig): Promise<void> 
      GITHUB_TOKEN works automatically with zero extra setup.
    - To test immediately, open the Actions tab -> "Update Profile README" -> "Run workflow".
    - Want to tweak your theme, card order, tracks, or sync options later? Import studio-config.json
-     back into Mixtape Studio (Presets or Auto-Update tab) and re-export anytime.
+     back into GitDeck (Presets or Auto-Update tab) and re-export anytime.
 `
     : '';
 

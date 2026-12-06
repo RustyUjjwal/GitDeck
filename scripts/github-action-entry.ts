@@ -177,7 +177,7 @@ async function fetchGitHubGraphQL(
         Accept: 'application/vnd.github+json',
         Authorization: `Bearer ${token}`,
         'Content-Type': 'application/json',
-        'User-Agent': 'mixtape-readme-studio-action',
+        'User-Agent': 'gitdeck-action',
       },
       body: JSON.stringify({ query, variables: { login: username } }),
     });
@@ -289,7 +289,7 @@ async function refreshConfigFromGitHub(config: MixtapeConfig): Promise<MixtapeCo
   const token = (process.env.GH_STATS_TOKEN || process.env.GITHUB_TOKEN || '').trim();
   const headers: Record<string, string> = {
     Accept: 'application/vnd.github+json',
-    'User-Agent': 'mixtape-readme-studio-action',
+    'User-Agent': 'gitdeck-action',
   };
   if (token) {
     headers.Authorization = `Bearer ${token}`;
@@ -304,7 +304,7 @@ async function refreshConfigFromGitHub(config: MixtapeConfig): Promise<MixtapeCo
       headers,
     }),
     fetch(`https://github.com/users/${encoded}/contributions`, {
-      headers: { 'User-Agent': 'mixtape-readme-studio-action' },
+      headers: { 'User-Agent': 'gitdeck-action' },
     }).catch(() => null),
     fetch(`https://api.github.com/users/${encoded}/events/public?per_page=30`, {
       headers,
@@ -570,8 +570,23 @@ async function main(): Promise<void> {
     const { darkConfig, lightConfig } = resolveAdaptiveConfigs(config);
     totalWritten += writeBundleToDir(path.join(assetDir, 'dark'), darkConfig);
     totalWritten += writeBundleToDir(path.join(assetDir, 'light'), lightConfig);
+
+    // Clean up stale root-level SVGs left over from a previous non-adaptive layout
+    for (const entry of fs.readdirSync(assetDir, { withFileTypes: true })) {
+      if (entry.isFile() && entry.name.endsWith('.svg')) {
+        fs.unlinkSync(path.join(assetDir, entry.name));
+      }
+    }
   } else {
     totalWritten += writeBundleToDir(assetDir, config);
+
+    // Clean up stale dark/ and light/ folders left over from a previous adaptive layout
+    for (const sub of ['dark', 'light']) {
+      const subDir = path.join(assetDir, sub);
+      if (fs.existsSync(subDir)) {
+        fs.rmSync(subDir, { recursive: true, force: true });
+      }
+    }
   }
 
   const readme = generateReadmeMarkdown(config);

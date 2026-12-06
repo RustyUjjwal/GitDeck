@@ -121,20 +121,25 @@ function shouldApplyToTextTag(
   return isDisplayOrSerif || fontSize >= 16 || (fontSize >= 14 && fontWeight >= 700 && !isMono);
 }
 
-export function applyCustomFontToSvg(
+function isTrackedHeadingTag(tag: string): boolean {
+  const weightMatch = tag.match(/\bfont-weight=["']([^"']+)["']/i);
+  const rawWeight = (weightMatch?.[1] || '').toLowerCase();
+  const fontWeight =
+    rawWeight === 'bold'
+      ? 700
+      : rawWeight === 'semibold'
+        ? 600
+        : parseInt(rawWeight, 10) || 400;
+  return fontWeight >= 700 && /\bletter-spacing=/i.test(tag);
+}
+
+function rewriteMatchingTextTags(
   svg: string,
-  font: CustomFontConfig | null | undefined,
-  options?: { isLinkButton?: boolean }
-): string {
-  const fontFaceCss = buildCustomFontFaceCss(font);
-  if (!fontFaceCss || !font) return svg;
-
-  const isLinkButton = Boolean(options?.isLinkButton);
-  const scope: CustomFontScope = font.scope || 'display';
-
-  let didRewriteText = false;
+  predicate: (tag: string) => boolean
+): { svg: string; didRewrite: boolean } {
+  let didRewrite = false;
   const rewritten = svg.replace(/<text\b[^>]*>/gi, (tag) => {
-    if (!shouldApplyToTextTag(tag, scope, isLinkButton)) {
+    if (!predicate(tag)) {
       return tag;
     }
 
@@ -146,14 +151,39 @@ export function applyCustomFontToSvg(
       if (current.includes(CUSTOM_FONT_FAMILY)) {
         return tag;
       }
-      didRewriteText = true;
+      didRewrite = true;
       const updated = `'${CUSTOM_FONT_FAMILY}', ${current}`;
       return tag.replace(familyAttrRe, `font-family="${updated}"`);
     }
 
-    didRewriteText = true;
+    didRewrite = true;
     return tag.replace(/^<text\b/i, `<text font-family="'${CUSTOM_FONT_FAMILY}', sans-serif"`);
   });
+
+  return { svg: rewritten, didRewrite };
+}
+
+export function applyCustomFontToSvg(
+  svg: string,
+  font: CustomFontConfig | null | undefined,
+  options?: { isLinkButton?: boolean }
+): string {
+  const fontFaceCss = buildCustomFontFaceCss(font);
+  if (!fontFaceCss || !font) return svg;
+
+  const isLinkButton = Boolean(options?.isLinkButton);
+  const scope: CustomFontScope = font.scope || 'display';
+
+  let { svg: rewritten, didRewrite: didRewriteText } = rewriteMatchingTextTags(svg, (tag) =>
+    shouldApplyToTextTag(tag, scope, isLinkButton)
+  );
+
+  // Some compact cards (e.g. solar-hero, section panels) only have tracked uppercase headers (<16px)
+  if (!didRewriteText && !isLinkButton && scope === 'display') {
+    const fallback = rewriteMatchingTextTags(svg, isTrackedHeadingTag);
+    rewritten = fallback.svg;
+    didRewriteText = fallback.didRewrite;
+  }
 
   const hasFontFace = rewritten.includes(`font-family: '${CUSTOM_FONT_FAMILY}'`);
   if (hasFontFace) {

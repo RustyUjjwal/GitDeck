@@ -21,7 +21,7 @@ export async function fetchAvatarAsDataUri(avatarUrl: string, username?: string)
     try {
       const res = await fetch(candidate, {
         redirect: 'follow',
-        headers: { 'User-Agent': 'mixtape-readme-studio' },
+        headers: { 'User-Agent': 'gitdeck' },
       });
       if (!res.ok) continue;
       const contentType = (res.headers.get('content-type') || 'image/jpeg').split(';')[0];

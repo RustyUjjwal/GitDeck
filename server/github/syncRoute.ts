@@ -74,7 +74,7 @@ githubSyncRouter.get('/:username', async (req, res) => {
 
   const headers: Record<string, string> = {
     Accept: 'application/vnd.github+json',
-    'User-Agent': 'mixtape-readme-studio',
+    'User-Agent': 'gitdeck',
   };
   if (process.env.GITHUB_TOKEN) {
     headers.Authorization = `Bearer ${process.env.GITHUB_TOKEN}`;
@@ -88,7 +88,7 @@ githubSyncRouter.get('/:username', async (req, res) => {
         headers,
       }),
       fetch(`https://github.com/users/${encoded}/contributions`, {
-        headers: { 'User-Agent': 'mixtape-readme-studio' },
+        headers: { 'User-Agent': 'gitdeck' },
       }).catch(() => null),
       fetch(`https://api.github.com/users/${encoded}/events/public?per_page=30`, {
         headers,

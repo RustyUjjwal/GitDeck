@@ -1,34 +1,16 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Check, Search, X } from 'lucide-react';
 import { ADAPTIVE_THEME_PAIRS } from '../../config/adaptiveTheme';
-import {
-  ANIME_STYLE_PRESETS,
-  APOLLO_STYLE_PRESETS,
-  AVIATION_STYLE_PRESETS,
-  BOTANICAL_STYLE_PRESETS,
-  BROADSHEET_STYLE_PRESETS,
-  CAD_STYLE_PRESETS,
-  CHRONO_STYLE_PRESETS,
-  CINEMA_STYLE_PRESETS,
-  CIRCUIT_STYLE_PRESETS,
-  CLASSICOS_STYLE_PRESETS,
-  F1_STYLE_PRESETS,
-  GALAXY_STYLE_PRESETS,
-  GRIMOIRE_STYLE_PRESETS,
-  GTAVI_STYLE_PRESETS,
-  HOLO_STYLE_PRESETS,
-  METRO_STYLE_PRESETS,
-  PIXEL_STYLE_PRESETS,
-  SIGNAL_STYLE_PRESETS,
-  SOLAR_STYLE_PRESETS,
-  THEME_PRESETS,
-  UKIYOE_STYLE_PRESETS,
-  VALORANT_STYLE_PRESETS,
-  VINYL_STYLE_PRESETS,
-} from '../../config/presets';
 import { TEMPLATE_REGISTRY } from '../../config/templates';
+import {
+  ALL_CATALOG_THEME_IDS,
+  getThemeStyleCount,
+  THEME_CATEGORIES,
+  ThemeCategoryId,
+} from '../../config/themeCatalog';
 import { generateHeroPreviewSvg, toSvgDataUri } from '../../templates';
 import { MixtapeConfig, ReadmeTemplateId } from '../../types/studio';
+import { GitDeckLogo } from '../layout/GitDeckLogo';
 
 interface ThemeGalleryModalProps {
   open: boolean;
@@ -37,90 +19,8 @@ interface ThemeGalleryModalProps {
   onClose: () => void;
 }
 
-type CategoryFilter = 'all' | 'retro' | 'editorial' | 'engineering' | 'space-gaming';
+type CategoryFilter = 'all' | ThemeCategoryId;
 type ToneFilter = 'all' | 'dual' | 'dark';
-
-interface GalleryCategoryDef {
-  id: Exclude<CategoryFilter, 'all'>;
-  label: string;
-  ids: ReadmeTemplateId[];
-}
-
-const GALLERY_CATEGORIES: ReadonlyArray<GalleryCategoryDef> = [
-  {
-    id: 'retro',
-    label: 'Retro & Media',
-    ids: ['mixtape', 'vinyl', 'cinema', 'pixel', 'classicos'],
-  },
-  {
-    id: 'editorial',
-    label: 'Craft & Editorial',
-    ids: ['broadsheet', 'ukiyoe', 'botanical', 'chrono', 'grimoire'],
-  },
-  {
-    id: 'engineering',
-    label: 'Engineering & Transit',
-    ids: ['cad', 'aviation', 'metro', 'f1', 'circuit', 'signal'],
-  },
-  {
-    id: 'space-gaming',
-    label: 'Space & Gaming',
-    ids: ['apollo', 'solar', 'galaxy', 'anime', 'valorant', 'gtavi', 'holo'],
-  },
-];
-
-const ALL_IDS: ReadmeTemplateId[] = GALLERY_CATEGORIES.flatMap((c) => c.ids);
-
-function getStyleCount(id: ReadmeTemplateId): number {
-  switch (id) {
-    case 'mixtape':
-      return Object.keys(THEME_PRESETS).length;
-    case 'valorant':
-      return Object.keys(VALORANT_STYLE_PRESETS).length;
-    case 'holo':
-      return Object.keys(HOLO_STYLE_PRESETS).length;
-    case 'metro':
-      return Object.keys(METRO_STYLE_PRESETS).length;
-    case 'solar':
-      return Object.keys(SOLAR_STYLE_PRESETS).length;
-    case 'galaxy':
-      return Object.keys(GALAXY_STYLE_PRESETS).length;
-    case 'pixel':
-      return Object.keys(PIXEL_STYLE_PRESETS).length;
-    case 'signal':
-      return Object.keys(SIGNAL_STYLE_PRESETS).length;
-    case 'circuit':
-      return Object.keys(CIRCUIT_STYLE_PRESETS).length;
-    case 'anime':
-      return Object.keys(ANIME_STYLE_PRESETS).length;
-    case 'gtavi':
-      return Object.keys(GTAVI_STYLE_PRESETS).length;
-    case 'f1':
-      return Object.keys(F1_STYLE_PRESETS).length;
-    case 'classicos':
-      return Object.keys(CLASSICOS_STYLE_PRESETS).length;
-    case 'vinyl':
-      return Object.keys(VINYL_STYLE_PRESETS).length;
-    case 'grimoire':
-      return Object.keys(GRIMOIRE_STYLE_PRESETS).length;
-    case 'broadsheet':
-      return Object.keys(BROADSHEET_STYLE_PRESETS).length;
-    case 'apollo':
-      return Object.keys(APOLLO_STYLE_PRESETS).length;
-    case 'chrono':
-      return Object.keys(CHRONO_STYLE_PRESETS).length;
-    case 'ukiyoe':
-      return Object.keys(UKIYOE_STYLE_PRESETS).length;
-    case 'cad':
-      return Object.keys(CAD_STYLE_PRESETS).length;
-    case 'botanical':
-      return Object.keys(BOTANICAL_STYLE_PRESETS).length;
-    case 'cinema':
-      return Object.keys(CINEMA_STYLE_PRESETS).length;
-    case 'aviation':
-      return Object.keys(AVIATION_STYLE_PRESETS).length;
-  }
-}
 
 export const ThemeGalleryModal: React.FC<ThemeGalleryModalProps> = ({
   open,
@@ -150,8 +50,8 @@ export const ThemeGalleryModal: React.FC<ThemeGalleryModalProps> = ({
     const q = query.trim().toLowerCase();
     const catPool =
       category === 'all'
-        ? ALL_IDS
-        : GALLERY_CATEGORIES.find((c) => c.id === category)?.ids || ALL_IDS;
+        ? ALL_CATALOG_THEME_IDS
+        : THEME_CATEGORIES.find((c) => c.id === category)?.ids || ALL_CATALOG_THEME_IDS;
 
     return catPool.filter((id) => {
       const def = TEMPLATE_REGISTRY[id];
@@ -160,7 +60,7 @@ export const ThemeGalleryModal: React.FC<ThemeGalleryModalProps> = ({
       if (tone === 'dark' && pair.isTrueDarkLight) return false;
       if (!q) return true;
       const catLabel =
-        GALLERY_CATEGORIES.find((c) => c.ids.includes(id))?.label.toLowerCase() || '';
+        THEME_CATEGORIES.find((c) => c.ids.includes(id))?.label.toLowerCase() || '';
       return (
         def.label.toLowerCase().includes(q) ||
         def.id.toLowerCase().includes(q) ||
@@ -174,7 +74,7 @@ export const ThemeGalleryModal: React.FC<ThemeGalleryModalProps> = ({
   const previewUris = useMemo(() => {
     if (!open) return {} as Record<ReadmeTemplateId, string>;
     const entries: Partial<Record<ReadmeTemplateId, string>> = {};
-    for (const id of filteredIds) {
+    for (const id of ALL_CATALOG_THEME_IDS) {
       const svg = generateHeroPreviewSvg({
         ...config,
         templateId: id,
@@ -182,7 +82,7 @@ export const ThemeGalleryModal: React.FC<ThemeGalleryModalProps> = ({
       entries[id] = toSvgDataUri(svg);
     }
     return entries as Record<ReadmeTemplateId, string>;
-  }, [open, filteredIds, config]);
+  }, [open, config]);
 
   if (!open) return null;
 
@@ -200,15 +100,18 @@ export const ThemeGalleryModal: React.FC<ThemeGalleryModalProps> = ({
       >
         {/* Modal Header */}
         <div className="flex flex-wrap items-center justify-between gap-4 px-5 py-4 border-b border-slate-800/90 shrink-0">
-          <div>
-            <h2 className="font-display text-base font-bold text-slate-100">
-              Theme Gallery
-            </h2>
-            <p className="mt-0.5 text-xs text-slate-400">
-              Live previews rendered with {config.displayName || config.username} ·{' '}
-              <span className="font-mono tabular-nums">{filteredIds.length}</span> of{' '}
-              <span className="font-mono tabular-nums">{ALL_IDS.length}</span> themes
-            </p>
+          <div className="flex items-center gap-3">
+            <GitDeckLogo className="h-9 w-9 shrink-0 -ml-1" />
+            <div>
+              <h2 className="font-display text-base font-bold text-slate-100">
+                Theme Gallery
+              </h2>
+              <p className="mt-0.5 text-xs text-slate-400">
+                Live previews rendered with {config.displayName || config.username} ·{' '}
+                <span className="font-mono tabular-nums">{filteredIds.length}</span> of{' '}
+                <span className="font-mono tabular-nums">{ALL_CATALOG_THEME_IDS.length}</span> themes
+              </p>
+            </div>
           </div>
 
           <div className="flex items-center gap-2.5">
@@ -259,7 +162,7 @@ export const ThemeGalleryModal: React.FC<ThemeGalleryModalProps> = ({
             >
               All Themes
             </button>
-            {GALLERY_CATEGORIES.map((cat) => (
+            {THEME_CATEGORIES.map((cat) => (
               <button
                 key={cat.id}
                 type="button"
@@ -322,7 +225,7 @@ export const ThemeGalleryModal: React.FC<ThemeGalleryModalProps> = ({
                 const def = TEMPLATE_REGISTRY[id];
                 const pair = ADAPTIVE_THEME_PAIRS[id];
                 const cardCount = Object.keys(def.svgMeta).length;
-                const styleCount = getStyleCount(id);
+                const styleCount = getThemeStyleCount(id);
                 const selected = config.templateId === id;
 
                 return (

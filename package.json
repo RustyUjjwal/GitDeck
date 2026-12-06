@@ -1,8 +1,8 @@
 {
-  "name": "mixtape-readme-studio",
+  "name": "gitdeck",
   "private": true,
   "version": "1.0.0",
-  "description": "Interactive GitHub Profile README studio generating self-contained animated SVGs across 23 themes with live GitHub sync, adaptive Light/Dark export, and GitHub Actions auto-updating.",
+  "description": "GitDeck — Interactive GitHub Profile README studio generating self-contained animated SVGs across 23 themes with live GitHub sync, adaptive Light/Dark export, and GitHub Actions auto-updating.",
   "type": "module",
   "scripts": {
     "dev": "tsx server.ts",

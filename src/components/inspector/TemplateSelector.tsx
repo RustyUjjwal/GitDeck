@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Check, ChevronDown, ChevronLeft, ChevronRight, LayoutGrid, Search, X } from 'lucide-react';
 import { TEMPLATE_LIST, TEMPLATE_REGISTRY } from '../../config/templates';
+import { THEME_CATEGORIES, THEME_SWATCHES } from '../../config/themeCatalog';
 import { ReadmeTemplateId } from '../../types/studio';
 
 interface TemplateSelectorProps {
@@ -8,56 +9,6 @@ interface TemplateSelectorProps {
   onSelect: (id: ReadmeTemplateId) => void;
   onOpenGallery: () => void;
 }
-
-interface TemplateCategory {
-  label: string;
-  ids: ReadmeTemplateId[];
-}
-
-const TEMPLATE_CATEGORIES: TemplateCategory[] = [
-  {
-    label: 'Retro & Media',
-    ids: ['mixtape', 'vinyl', 'cinema', 'pixel', 'classicos'],
-  },
-  {
-    label: 'Craft & Editorial',
-    ids: ['broadsheet', 'ukiyoe', 'botanical', 'chrono', 'grimoire'],
-  },
-  {
-    label: 'Engineering & Transit',
-    ids: ['cad', 'aviation', 'metro', 'f1', 'circuit', 'signal'],
-  },
-  {
-    label: 'Space & Gaming',
-    ids: ['apollo', 'solar', 'galaxy', 'anime', 'valorant', 'gtavi', 'holo'],
-  },
-];
-
-const TEMPLATE_SWATCH: Record<ReadmeTemplateId, string> = {
-  mixtape: '#38bdf8',
-  holo: '#d946ef',
-  metro: '#3b82f6',
-  solar: '#f59e0b',
-  galaxy: '#6366f1',
-  pixel: '#34d399',
-  signal: '#60a5fa',
-  circuit: '#2dd4bf',
-  anime: '#f43f5e',
-  valorant: '#ef4444',
-  gtavi: '#c9648e',
-  f1: '#dc2626',
-  classicos: '#a1a1aa',
-  vinyl: '#d97706',
-  grimoire: '#b45309',
-  broadsheet: '#d6d3d1',
-  apollo: '#0ea5e9',
-  chrono: '#c8685a',
-  ukiyoe: '#b84735',
-  cad: '#7ec4e8',
-  botanical: '#6c9a76',
-  cinema: '#d89b52',
-  aviation: '#e09a4b',
-};
 
 export const TemplateSelector: React.FC<TemplateSelectorProps> = ({
   selectedId,
@@ -103,7 +54,7 @@ export const TemplateSelector: React.FC<TemplateSelectorProps> = ({
   const normalizedQuery = query.trim().toLowerCase();
 
   const filteredCategories = useMemo(() => {
-    return TEMPLATE_CATEGORIES.map((category) => ({
+    return THEME_CATEGORIES.map((category) => ({
       ...category,
       items: category.ids
         .map((id) => TEMPLATE_REGISTRY[id])
@@ -159,7 +110,7 @@ export const TemplateSelector: React.FC<TemplateSelectorProps> = ({
           <span className="flex items-center gap-2.5 min-w-0">
             <span
               className="h-2.5 w-2.5 rounded-xs shrink-0 ring-1 ring-white/15"
-              style={{ backgroundColor: TEMPLATE_SWATCH[selectedId] }}
+              style={{ backgroundColor: THEME_SWATCHES[selectedId] }}
             />
             <span className="text-sm font-medium truncate">{selectedTemplate.label}</span>
           </span>
@@ -252,7 +203,7 @@ export const TemplateSelector: React.FC<TemplateSelectorProps> = ({
                           <span className="flex items-center gap-2 min-w-0">
                             <span
                               className="h-2 w-2 rounded-xs shrink-0"
-                              style={{ backgroundColor: TEMPLATE_SWATCH[tpl.id] }}
+                              style={{ backgroundColor: THEME_SWATCHES[tpl.id] }}
                             />
                             <span className="truncate">{tpl.label}</span>
                           </span>

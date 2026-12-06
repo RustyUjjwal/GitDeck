@@ -1,4 +1,8 @@
-# Mixtape — GitHub Profile README Studio
+<p align="center">
+  <img src="./public/gitdeck-logo.svg" alt="GitDeck logo" width="96" height="96" />
+</p>
+
+# GitDeck — GitHub Profile README Studio
 
 An interactive full-stack studio for designing, previewing, and exporting **self-contained animated SVG GitHub Profile READMEs** across **23 distinct themes** — complete with live GitHub profile synchronization, embedded custom typography, drag-and-drop card ordering, and a zero-dependency **GitHub Actions** auto-updater.
 
@@ -328,7 +332,7 @@ Fetches and normalizes live GitHub data for the studio inspector.
 
 ## Deploying an Exported README Bundle
 
-1. Open Mixtape Studio, enter your GitHub username, click **Sync**, and customize your theme, palette, font, cards, and links.
+1. Open GitDeck, enter your GitHub username, click **Sync**, and customize your theme, palette, font, cards, and links.
 2. Click **Download Bundle** in the top header. The downloaded ZIP contains:
    ```text
    <username>-<theme>-readme.zip
@@ -360,7 +364,7 @@ When **Auto-Update** is enabled in the studio, the exported ZIP includes a stand
   ```bash
   SKIP_GITHUB_FETCH=true node scripts/update-readme.mjs
   ```
-- **Re-Editing Later:** Import `studio-config.json` from your profile repository back into **Presets → Import Config** in Mixtape Studio anytime to tweak and re-export.
+- **Re-Editing Later:** Import `studio-config.json` from your profile repository back into **Presets → Import Config** in GitDeck anytime to tweak and re-export.
 
 ---
 

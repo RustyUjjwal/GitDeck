@@ -1,6 +1,7 @@
 import React from 'react';
 import { Download, Loader2 } from 'lucide-react';
 import { WorkspaceView } from '../../types/studio';
+import { GitDeckLogo } from './GitDeckLogo';
 
 interface StudioHeaderProps {
   view: WorkspaceView;
@@ -30,9 +31,15 @@ export const StudioHeader: React.FC<StudioHeaderProps> = ({
           e.preventDefault();
           onChangeView('preview');
         }}
-        className="font-display text-base font-bold tracking-tight text-slate-100 whitespace-nowrap shrink-0"
+        className="inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 group"
       >
-        Mixtape Studio
+        <GitDeckLogo
+          tight
+          className="h-[26px] w-auto shrink-0 transition-transform duration-200 group-hover:scale-[1.03]"
+        />
+        <span className="font-display text-[17px] font-bold leading-none tracking-[-0.02em] text-slate-50 group-hover:text-white transition-colors">
+          GitDeck
+        </span>
       </a>
 
       <nav className="flex items-center gap-6 text-sm font-medium">

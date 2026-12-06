@@ -1,7 +1,7 @@
 import React from 'react';
 import { TEMPLATE_REGISTRY } from '../../config/templates';
 import { MixtapeConfig } from '../../types/studio';
-import { InteractivePreviewCard, PreviewCardActions } from './ReadmePreview';
+import { InteractivePreviewCard, PreviewCardActions } from './InteractivePreviewCard';
 
 interface GalaxyReadmeBodyProps {
   config: MixtapeConfig;

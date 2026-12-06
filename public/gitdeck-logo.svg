@@ -1,0 +1,109 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="logo-gradient" x1="0" y1="84" x2="0" y2="428" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#00D9FF">
+        <animate attributeName="stop-color" values="#00D9FF; #4DF0FF; #00B4FF; #00D9FF" dur="4s" repeatCount="indefinite"/>
+      </stop>
+      <stop offset="50%" stop-color="#2962FF">
+        <animate attributeName="stop-color" values="#2962FF; #00B0FF; #5B2EFF; #2962FF" dur="4s" repeatCount="indefinite"/>
+      </stop>
+      <stop offset="100%" stop-color="#7B1EE0">
+        <animate attributeName="stop-color" values="#7B1EE0; #5C2CE0; #A33BFF; #7B1EE0" dur="4s" repeatCount="indefinite"/>
+      </stop>
+    </linearGradient>
+  </defs>
+  <style>
+    .doc-top {
+      opacity: 0;
+      animation: slideDownIn 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.05s forwards;
+    }
+
+    .shield-bottom {
+      opacity: 0;
+      animation: slideUpIn 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.05s forwards;
+    }
+
+    .bracket-left {
+      opacity: 0;
+      animation:
+        bracketLeftIn 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.25s forwards,
+        bracketLeftPulse 3.2s ease-in-out 1.2s infinite;
+    }
+
+    .bracket-right {
+      opacity: 0;
+      animation:
+        bracketRightIn 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.25s forwards,
+        bracketRightPulse 3.2s ease-in-out 1.2s infinite;
+    }
+
+    .hashtag {
+      opacity: 0;
+      transform-origin: 256px 256px;
+      animation:
+        popIn 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) 0.4s forwards,
+        hashtagPulse 3.2s ease-in-out 1.2s infinite;
+    }
+
+    @keyframes slideDownIn {
+      from { opacity: 0; transform: translateY(-20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes slideUpIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes bracketLeftIn {
+      from { opacity: 0; transform: translateX(22px); }
+      to   { opacity: 1; transform: translateX(0); }
+    }
+
+    @keyframes bracketRightIn {
+      from { opacity: 0; transform: translateX(-22px); }
+      to   { opacity: 1; transform: translateX(0); }
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.55); }
+      to   { opacity: 1; transform: scale(1); }
+    }
+
+    @keyframes bracketLeftPulse {
+      0%, 100% { opacity: 1; transform: translateX(0); }
+      50%      { opacity: 1; transform: translateX(-6px); }
+    }
+
+    @keyframes bracketRightPulse {
+      0%, 100% { opacity: 1; transform: translateX(0); }
+      50%      { opacity: 1; transform: translateX(6px); }
+    }
+
+    @keyframes hashtagPulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50%      { opacity: 1; transform: scale(1.04); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .doc-top, .shield-bottom, .bracket-left, .bracket-right, .hashtag {
+        animation: none;
+        opacity: 1;
+        transform: none;
+      }
+    }
+  </style>
+  <path class="doc-top" fill="url(#logo-gradient)" fill-rule="evenodd" d="M 128 232 L 128 84 L 312 84 L 384 156 L 384 232 L 366 214 L 366 174 L 294 174 L 294 102 L 146 102 L 146 214 Z
+       M 312 110 L 358 156 L 312 156 Z"/>
+  <path class="shield-bottom" fill="url(#logo-gradient)" d="M 128 280 L 146 298 L 146 347 L 256 408 L 366 347 L 366 298 L 384 280 L 384 358 L 256 428 L 128 358 Z"/>
+  <g fill="none" stroke="url(#logo-gradient)" stroke-width="18" stroke-linecap="butt" stroke-linejoin="miter">
+    <polyline class="bracket-left" points="188,211 143,256 188,301"/>
+    <polyline class="bracket-right" points="324,211 369,256 324,301"/>
+  </g>
+  <g class="hashtag" fill="url(#logo-gradient)">
+    <rect x="212" y="227" width="94" height="18"/>
+    <rect x="206" y="267" width="94" height="18"/>
+    <polygon points="236,204 254,204 235,308 217,308"/>
+    <polygon points="277,204 295,204 276,308 258,308"/>
+  </g>
+</svg>

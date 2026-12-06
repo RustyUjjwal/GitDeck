@@ -5,7 +5,16 @@ import {
   isCardVisible,
 } from '../config/defaults';
 import { TEMPLATE_REGISTRY } from '../config/templates';
+import { getLinkButtonDimensions } from '../templates/shared/linkButtons';
 import { MixtapeConfig } from '../types/studio';
+
+function escapeHtmlAttr(value: string): string {
+  return String(value || '')
+    .replace(/&/g, '&amp;')
+    .replace(/"/g, '&quot;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+}
 
 function renderCardImgTag(
   folder: string,
@@ -29,12 +38,19 @@ function renderFooterLinkButtons(folder: string, config: MixtapeConfig): string 
   const adaptive = Boolean(config.adaptiveColorScheme);
   return formatSocialLinks(config)
     .map((link) => {
+      const href = escapeHtmlAttr(link.href);
+      const alt = escapeHtmlAttr(link.label);
+      const { width, height } = getLinkButtonDimensions(config.templateId, link.kind);
       if (!adaptive) {
-        return `<a href="${link.href}"><img src="./${folder}/${link.filename}" alt="${link.label}" height="36" /></a>`;
+        return `  <a href="${href}"><img src="./${folder}/${link.filename}" alt="${alt}" width="${width}" height="${height}" /></a>`;
       }
-      return `<a href="${link.href}"><picture><source media="(prefers-color-scheme: dark)" srcset="./${folder}/dark/${link.filename}" /><source media="(prefers-color-scheme: light)" srcset="./${folder}/light/${link.filename}" /><img src="./${folder}/dark/${link.filename}" alt="${link.label}" height="36" /></picture></a>`;
+      // Avoid nesting <picture> inside <a> — GitHub's HTML sanitizer/relativizer
+      // frequently breaks relative <source srcset> inside <a><picture>.
+      // Direct <img> tags with GitHub's native mode fragments stay clickable and
+      // respect GitHub's own dark/light UI toggle reliably.
+      return `  <a href="${href}"><img src="./${folder}/dark/${link.filename}#gh-dark-mode-only" alt="${alt}" width="${width}" height="${height}" /><img src="./${folder}/light/${link.filename}#gh-light-mode-only" alt="${alt}" width="${width}" height="${height}" /></a>`;
     })
-    .join('&nbsp;&nbsp;');
+    .join('&nbsp;&nbsp;\n');
 }
 
 function renderStackedCards(
@@ -131,9 +147,8 @@ export function generateReadmeMarkdown(config: MixtapeConfig): string {
 
     pushStatsLine();
 
-    sections.push(
-      `<p align="center">\n  ${footerLinks}<br /><br />\n  <sub>${config.displayName} · Repo galaxy</sub>\n</p>`
-    );
+    sections.push(`<p align="center">\n${footerLinks}\n</p>`);
+    sections.push(`<p align="center">\n  <sub>${config.displayName} · Repo galaxy</sub>\n</p>`);
     appendLastUpdatedFooter(sections, config);
 
     return `${sections.join('\n\n')}\n`;
@@ -190,11 +205,10 @@ export function generateReadmeMarkdown(config: MixtapeConfig): string {
     if (allBlock) sections.push(allBlock);
   }
 
-  const footerBlock = footerCaption
-    ? `<p align="center">\n  ${footerLinks}<br /><br />\n  <sub>${footerCaption}</sub>\n</p>`
-    : `<p align="center">\n  ${footerLinks}\n</p>`;
-
-  sections.push(footerBlock);
+  sections.push(`<p align="center">\n${footerLinks}\n</p>`);
+  if (footerCaption) {
+    sections.push(`<p align="center">\n  <sub>${footerCaption}</sub>\n</p>`);
+  }
   appendLastUpdatedFooter(sections, config);
 
   return `${sections.join('\n\n')}\n`;

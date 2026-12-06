@@ -247,6 +247,8 @@ export default function App() {
               config={config}
               activeSvgs={activeSvgs}
               linkButtons={linkButtons}
+              githubBackdrop={githubBackdrop}
+              onToggleBackdrop={setGithubBackdrop}
             />
           )}
 

@@ -1,5 +1,6 @@
 import React from 'react';
 import { formatSocialLinks } from '../../config/defaults';
+import { getLinkButtonDimensions } from '../../templates/shared/linkButtons';
 import { MixtapeConfig } from '../../types/studio';
 
 interface LinkButtonsRowProps {
@@ -21,6 +22,7 @@ export const LinkButtonsRow: React.FC<LinkButtonsRowProps> = ({
         const uri = linkButtonUris[link.filename];
         if (!uri) return null;
         const isMailto = link.href.startsWith('mailto:');
+        const { width, height } = getLinkButtonDimensions(config.templateId, link.kind);
         return (
           <a
             key={link.kind}
@@ -32,6 +34,8 @@ export const LinkButtonsRow: React.FC<LinkButtonsRowProps> = ({
             <img
               src={uri}
               alt={link.label}
+              width={width}
+              height={height}
               referrerPolicy="no-referrer"
               className="h-9 w-auto block"
             />
