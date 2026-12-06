@@ -54,11 +54,12 @@ export function loadInitialConfig(): MixtapeConfig {
   }
 }
 
-export function saveConfig(config: MixtapeConfig): void {
+export function saveConfig(config: MixtapeConfig): boolean {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(config));
+    return true;
   } catch {
-    // Ignore storage quota issues when large custom avatar data URIs are set
+    return false;
   }
 }
 

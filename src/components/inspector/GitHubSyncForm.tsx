@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { AlertCircle, CheckCircle2, Loader2, RefreshCw } from 'lucide-react';
 
 interface GitHubSyncFormProps {
@@ -17,6 +17,10 @@ export const GitHubSyncForm: React.FC<GitHubSyncFormProps> = ({
   onSyncGitHub,
 }) => {
   const [syncInput, setSyncInput] = useState(initialUsername);
+
+  useEffect(() => {
+    setSyncInput(initialUsername);
+  }, [initialUsername]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();

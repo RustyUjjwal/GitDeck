@@ -53,13 +53,15 @@ export const GalaxyReadmeBody: React.FC<GalaxyReadmeBodyProps> = ({
     </p>
   );
 
+  const visibleFilenames = orderedFilenames.filter((f) => Boolean(uris[f]));
   let renderedStats = false;
   const blocks: React.ReactNode[] = [];
 
   for (let idx = 0; idx < orderedFilenames.length; idx++) {
     const file = orderedFilenames[idx];
-    const canMoveUp = idx > 0;
-    const canMoveDown = idx < orderedFilenames.length - 1;
+    const visibleIdx = visibleFilenames.indexOf(file);
+    const canMoveUp = visibleIdx > 0;
+    const canMoveDown = visibleIdx >= 0 && visibleIdx < visibleFilenames.length - 1;
     const title = svgMeta[file]?.title || file;
 
     if (file === 'galaxy-hero.svg') {

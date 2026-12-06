@@ -246,19 +246,17 @@ export const ReadmePreview: React.FC<ReadmePreviewProps> = ({
               </button>
             </div>
           ) : (
-            svgEntries.map((item) => {
-              const orderIdx = orderedFilenames.indexOf(item.filename);
-              return (
-                <React.Fragment key={item.filename}>
-                  <InteractivePreviewCard
-                    filename={item.filename}
-                    src={item.uri}
-                    alt={item.alt}
-                    title={item.title}
-                    canMoveUp={orderIdx > 0}
-                    canMoveDown={orderIdx < orderedFilenames.length - 1}
-                    actions={cardActions}
-                  />
+            svgEntries.map((item, visibleIdx) => (
+              <React.Fragment key={item.filename}>
+                <InteractivePreviewCard
+                  filename={item.filename}
+                  src={item.uri}
+                  alt={item.alt}
+                  title={item.title}
+                  canMoveUp={visibleIdx > 0}
+                  canMoveDown={visibleIdx < svgEntries.length - 1}
+                  actions={cardActions}
+                />
                   {item.filename === firstHeroFile && heroCaption && (
                     <p
                       className={`text-xs pt-0.5 pb-1 ${
@@ -268,9 +266,8 @@ export const ReadmePreview: React.FC<ReadmePreviewProps> = ({
                       {heroCaption}
                     </p>
                   )}
-                </React.Fragment>
-              );
-            })
+              </React.Fragment>
+            ))
           )}
 
           {hiddenCount > 0 && svgEntries.length > 0 && (

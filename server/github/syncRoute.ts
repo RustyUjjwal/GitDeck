@@ -1,34 +1,9 @@
 import { Router } from 'express';
+import { LANGUAGE_COLOR_MAP } from '../../src/config/languageColors.ts';
 import { fetchAvatarAsDataUri } from './avatar.ts';
 import { parseGitHubContributionsHtml } from './contributions.ts';
 
 const GITHUB_USERNAME_RE = /^[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,37}[a-zA-Z0-9])?$/;
-
-const LANGUAGE_COLORS: Record<string, string> = {
-  TypeScript: '#3178c6',
-  JavaScript: '#f1e05a',
-  MATLAB: '#e16737',
-  CSS: '#563d7c',
-  HTML: '#e34c26',
-  Java: '#b07219',
-  Python: '#3572a5',
-  Rust: '#dea584',
-  Go: '#00add8',
-  'C++': '#f34b7d',
-  C: '#555555',
-  'C#': '#178600',
-  Swift: '#f05138',
-  Kotlin: '#a97bff',
-  Ruby: '#701516',
-  PHP: '#4f5d95',
-  Shell: '#89e051',
-  Dart: '#00b4ab',
-  Vue: '#41b883',
-  Svelte: '#ff3e00',
-  SCSS: '#c6538c',
-  Jupyter: '#da5b0b',
-  'Jupyter Notebook': '#da5b0b',
-};
 
 interface GitHubUserResponse {
   login: string;
@@ -132,7 +107,7 @@ githubSyncRouter.get('/:username', async (req, res) => {
       description: r.description || `${r.language || 'Code'} repository by @${user.login}`,
       stars: r.stargazers_count || 0,
       language: r.language || 'Other',
-      languageColor: LANGUAGE_COLORS[r.language || ''] || '#8b949e',
+      languageColor: LANGUAGE_COLOR_MAP[r.language || ''] || '#8b949e',
       url: r.html_url,
     }));
 
@@ -148,7 +123,7 @@ githubSyncRouter.get('/:username', async (req, res) => {
     const genres = sortedLangs.map(([name, w]) => ({
       name,
       percent: Math.max(1, Math.round((w / totalLangWeight) * 100)),
-      color: LANGUAGE_COLORS[name] || '#64748b',
+      color: LANGUAGE_COLOR_MAP[name] || '#64748b',
     }));
 
     let contributions = {

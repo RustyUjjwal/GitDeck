@@ -9,6 +9,7 @@ import {
   Terminal,
 } from 'lucide-react';
 import { downloadTextFile } from '../../../export/bundle';
+import { copyTextToClipboard } from '../../../utils/clipboard';
 
 type PreviewFileKey = 'workflow' | 'config' | 'script';
 
@@ -61,9 +62,11 @@ export const WorkflowFileInspector: React.FC<WorkflowFileInspectorProps> = ({
   }, [activeFile, configJson, updaterScript, workflowYaml]);
 
   const handleCopyActive = async () => {
-    await navigator.clipboard.writeText(activeFileMeta.content);
-    setCopiedKey(activeFile);
-    window.setTimeout(() => setCopiedKey(null), 1800);
+    const ok = await copyTextToClipboard(activeFileMeta.content);
+    if (ok) {
+      setCopiedKey(activeFile);
+      window.setTimeout(() => setCopiedKey(null), 1800);
+    }
   };
 
   const handleDownloadActive = () => {
@@ -118,7 +121,7 @@ export const WorkflowFileInspector: React.FC<WorkflowFileInspectorProps> = ({
           </button>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
             onClick={handleCopyActive}
@@ -163,7 +166,7 @@ export const WorkflowFileInspector: React.FC<WorkflowFileInspectorProps> = ({
       </div>
 
       {activeFile === 'script' ? (
-        <div className="p-6 space-y-4">
+        <div className="p-4 sm:p-6 space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pb-4 border-b border-slate-800">
             <div>
               <h3 className="text-sm font-semibold text-slate-100">
@@ -216,7 +219,7 @@ export const WorkflowFileInspector: React.FC<WorkflowFileInspectorProps> = ({
           </div>
         </div>
       ) : (
-        <pre className="p-5 max-h-[460px] overflow-auto font-mono text-xs leading-6 text-slate-200">
+        <pre className="p-3.5 sm:p-5 max-h-[460px] overflow-auto font-mono text-[11px] sm:text-xs leading-6 text-slate-200">
           <code>{activeFileMeta.content}</code>
         </pre>
       )}

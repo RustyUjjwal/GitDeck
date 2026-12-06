@@ -22,7 +22,7 @@ export const ActivityTab: React.FC<ActivityTabProps> = ({ config, uiMeta, onChan
 
   return (
     <div className="space-y-4">
-      <div className="grid grid-cols-3 gap-2.5">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
         <div>
           <label className={LABEL_CLASS} htmlFor="field-streak">
             {uiMeta.streakLabel}
@@ -115,7 +115,7 @@ export const ActivityTab: React.FC<ActivityTabProps> = ({ config, uiMeta, onChan
             pull your real 52-week calendar.
           </p>
 
-          <div className="flex items-end gap-[2px] h-20 rounded-lg border border-slate-800 bg-[#11151d] p-2">
+          <div className="flex items-end gap-[2px] h-24 sm:h-20 rounded-lg border border-slate-800 bg-[#11151d] p-2">
             {config.weeklyBars.map((val, i) => {
               const pct = Math.max(8, Math.round((val / maxVal) * 100));
               return (

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Eye, SlidersHorizontal } from 'lucide-react';
+import { AlertTriangle, Eye, SlidersHorizontal, X } from 'lucide-react';
 import { MarkdownExportView } from './components/export/MarkdownExportView';
 import { SvgFilesView } from './components/export/SvgFilesView';
 import { WorkflowView } from './components/export/WorkflowView';
@@ -13,6 +13,7 @@ import {
   decodeConfigFromHash,
   DEFAULT_MIXTAPE_CONFIG,
   getOrderedCardFilenames,
+  isCardVisible,
   loadInitialConfig,
   saveConfig,
 } from './config/defaults';
@@ -22,6 +23,7 @@ import { generateReadmeMarkdown } from './export/markdown';
 import { fetchGitHubProfile, mergeGitHubSyncIntoConfig } from './services/githubClient';
 import { generateActiveTemplateSvgs, generateThemeLinkButtons } from './templates';
 import { EditorTab, MixtapeConfig, WorkspaceView } from './types/studio';
+import { copyTextToClipboard } from './utils/clipboard';
 
 export default function App() {
   const [config, setConfig] = useState<MixtapeConfig>(loadInitialConfig);
@@ -37,9 +39,12 @@ export default function App() {
 
   const [copiedMarkdown, setCopiedMarkdown] = useState(false);
   const [downloadingZip, setDownloadingZip] = useState(false);
+  const [storageWarning, setStorageWarning] = useState(false);
+  const [actionError, setActionError] = useState<string | null>(null);
 
   useEffect(() => {
-    saveConfig(config);
+    const saved = saveConfig(config);
+    setStorageWarning(!saved);
   }, [config]);
 
   useEffect(() => {
@@ -94,16 +99,24 @@ export default function App() {
   };
 
   const handleCopyMarkdown = async () => {
-    await navigator.clipboard.writeText(markdown);
-    setCopiedMarkdown(true);
-    window.setTimeout(() => setCopiedMarkdown(false), 1800);
+    const ok = await copyTextToClipboard(markdown);
+    if (ok) {
+      setCopiedMarkdown(true);
+      setActionError(null);
+      window.setTimeout(() => setCopiedMarkdown(false), 1800);
+    } else {
+      setActionError('Clipboard access was blocked. Open the Markdown tab to copy manually.');
+    }
   };
 
   const handleDownloadZip = async () => {
     if (downloadingZip) return;
     setDownloadingZip(true);
+    setActionError(null);
     try {
       await downloadTemplateZip(config);
+    } catch {
+      setActionError('Could not build the ZIP bundle. Try exporting individual files from SVG Files.');
     } finally {
       setDownloadingZip(false);
     }
@@ -145,8 +158,19 @@ export default function App() {
       const defaultKeys = Object.keys(TEMPLATE_REGISTRY[prev.templateId].svgMeta);
       const currentOrder = getOrderedCardFilenames(prev, defaultKeys);
       const idx = currentOrder.indexOf(filename);
-      const target = idx + delta;
-      if (idx === -1 || target < 0 || target >= currentOrder.length) return prev;
+      if (idx === -1) return prev;
+
+      // Skip past hidden cards so Up/Down always swaps with the adjacent visible card
+      let target = idx + delta;
+      while (
+        target >= 0 &&
+        target < currentOrder.length &&
+        !isCardVisible(prev, currentOrder[target])
+      ) {
+        target += delta;
+      }
+      if (target < 0 || target >= currentOrder.length) return prev;
+
       const nextOrder = [...currentOrder];
       const [moved] = nextOrder.splice(idx, 1);
       nextOrder.splice(target, 0, moved);
@@ -191,14 +215,21 @@ export default function App() {
     }
   };
 
+  const switchMobilePane = (pane: 'editor' | 'canvas') => {
+    setMobilePane(pane);
+    if (typeof window !== 'undefined' && window.innerWidth < 1024) {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  };
+
   const handleChangeView = (nextView: WorkspaceView) => {
     setView(nextView);
-    setMobilePane('canvas');
+    switchMobilePane('canvas');
   };
 
   const handleSelectTabFromPreview = (tab: EditorTab) => {
     setActiveTab(tab);
-    setMobilePane('editor');
+    switchMobilePane('editor');
   };
 
   const canvasLabel =
@@ -219,12 +250,42 @@ export default function App() {
         onDownloadZip={handleDownloadZip}
       />
 
+      {(storageWarning || actionError) && (
+        <div
+          role="status"
+          className={`flex items-center justify-between gap-3 px-3.5 sm:px-6 py-2 border-b text-xs ${
+            actionError
+              ? 'border-rose-500/30 bg-rose-500/10 text-rose-200'
+              : 'border-amber-500/30 bg-amber-500/10 text-amber-200'
+          }`}
+        >
+          <div className="flex items-center gap-2 min-w-0">
+            <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
+            <span className="leading-snug">
+              {actionError ||
+                'Browser storage is full (often caused by a large custom font or avatar). Export your preset JSON or ZIP so changes are not lost on refresh.'}
+            </span>
+          </div>
+          <button
+            type="button"
+            aria-label="Dismiss notice"
+            onClick={() => {
+              if (actionError) setActionError(null);
+              else setStorageWarning(false);
+            }}
+            className="p-1 rounded hover:bg-white/10 transition-colors shrink-0 cursor-pointer"
+          >
+            <X className="h-3.5 w-3.5" />
+          </button>
+        </div>
+      )}
+
       {/* Mobile / Tablet Pane Switcher (Customize vs Preview/Export) */}
       <div className="lg:hidden sticky top-[93px] md:top-[57px] z-20 px-3.5 py-2 border-b border-slate-800/80 bg-[#0a0e15]/95 backdrop-blur-xs">
         <div className="grid grid-cols-2 gap-1.5 rounded-lg border border-slate-800 bg-[#0d1117] p-1">
           <button
             type="button"
-            onClick={() => setMobilePane('editor')}
+            onClick={() => switchMobilePane('editor')}
             className={`inline-flex items-center justify-center gap-1.5 rounded-md py-1.5 text-xs font-medium transition-colors cursor-pointer ${
               mobilePane === 'editor'
                 ? 'bg-slate-800 text-slate-100 shadow-2xs'
@@ -236,7 +297,7 @@ export default function App() {
           </button>
           <button
             type="button"
-            onClick={() => setMobilePane('canvas')}
+            onClick={() => switchMobilePane('canvas')}
             className={`inline-flex items-center justify-center gap-1.5 rounded-md py-1.5 text-xs font-medium transition-colors cursor-pointer ${
               mobilePane === 'canvas'
                 ? 'bg-slate-800 text-slate-100 shadow-2xs'

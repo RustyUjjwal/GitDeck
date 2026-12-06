@@ -1,6 +1,7 @@
 import React, { useRef } from 'react';
 import { Upload, X } from 'lucide-react';
 import { MixtapeConfig, TemplateUiMeta } from '../../types/studio';
+import { ResetConfirmButton } from './ResetConfirmButton';
 import { INPUT_CLASS, LABEL_CLASS } from './styles';
 
 interface ProfileTabProps {
@@ -385,13 +386,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
             />
           </label>
 
-          <button
-            type="button"
-            onClick={onResetDefault}
-            className="w-full rounded-md border border-slate-700/80 bg-[#141923] px-3 py-2 text-xs font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition-colors cursor-pointer"
-          >
-            Reset to Default Template
-          </button>
+          <ResetConfirmButton onConfirm={onResetDefault} />
         </div>
       )}
     </>

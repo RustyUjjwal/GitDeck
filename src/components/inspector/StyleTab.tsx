@@ -8,6 +8,7 @@ import { CardOrderSection } from './style/CardOrderSection';
 import { CustomFontSection } from './style/CustomFontSection';
 import { getDualStyleSpec } from './style/dualStyleSpec';
 import { ValorantRankSection } from './style/ValorantRankSection';
+import { ResetConfirmButton } from './ResetConfirmButton';
 
 interface StyleTabProps {
   config: MixtapeConfig;
@@ -111,13 +112,7 @@ export const StyleTab: React.FC<StyleTabProps> = ({
         />
 
         <div className="pt-3 border-t border-slate-800/80">
-          <button
-            type="button"
-            onClick={onResetDefault}
-            className="w-full rounded-md border border-slate-700/80 bg-[#141923] px-3 py-2 text-xs font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition-colors cursor-pointer"
-          >
-            Reset to Default Template
-          </button>
+          <ResetConfirmButton onConfirm={onResetDefault} />
         </div>
       </div>
     );
@@ -219,13 +214,10 @@ export const StyleTab: React.FC<StyleTabProps> = ({
       />
 
       <div className="pt-3 border-t border-slate-800/80">
-        <button
-          type="button"
-          onClick={onResetDefault}
-          className="w-full rounded-md border border-slate-700/80 bg-[#141923] px-3 py-2 text-xs font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition-colors cursor-pointer"
-        >
-          Reset to Original Reference Template
-        </button>
+        <ResetConfirmButton
+          onConfirm={onResetDefault}
+          label="Reset to Original Reference Template"
+        />
       </div>
     </div>
   );

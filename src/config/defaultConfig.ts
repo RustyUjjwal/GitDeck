@@ -1,25 +1,7 @@
 import { MixtapeConfig } from '../types/studio';
+export { LANGUAGE_COLOR_MAP } from './languageColors';
 
 export const STORAGE_KEY = 'mixtape-readme-studio-v2';
-
-export const LANGUAGE_COLOR_MAP: Record<string, string> = {
-  TypeScript: '#3178c6',
-  MATLAB: '#e16737',
-  JavaScript: '#f1e05a',
-  CSS: '#563d7c',
-  Java: '#b07219',
-  Python: '#3572a5',
-  Rust: '#dea584',
-  Go: '#00add8',
-  HTML: '#e34c26',
-  'C++': '#f34b7d',
-  C: '#555555',
-  Swift: '#f05138',
-  Kotlin: '#a97bff',
-  Shell: '#89e051',
-  Vue: '#41b883',
-  Svelte: '#ff3e00',
-};
 
 export const DEFAULT_MIXTAPE_CONFIG: MixtapeConfig = {
   templateId: 'mixtape',

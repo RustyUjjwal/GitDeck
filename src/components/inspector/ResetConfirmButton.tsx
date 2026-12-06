@@ -1,0 +1,58 @@
+import React, { useEffect, useState } from 'react';
+import { AlertTriangle, RotateCcw } from 'lucide-react';
+
+interface ResetConfirmButtonProps {
+  onConfirm: () => void;
+  label?: string;
+  showIcon?: boolean;
+}
+
+export const ResetConfirmButton: React.FC<ResetConfirmButtonProps> = ({
+  onConfirm,
+  label = 'Reset to Default Template',
+  showIcon = false,
+}) => {
+  const [armed, setArmed] = useState(false);
+
+  useEffect(() => {
+    if (!armed) return;
+    const timer = window.setTimeout(() => setArmed(false), 4000);
+    return () => window.clearTimeout(timer);
+  }, [armed]);
+
+  if (armed) {
+    return (
+      <div className="flex items-center gap-2">
+        <button
+          type="button"
+          onClick={() => {
+            setArmed(false);
+            onConfirm();
+          }}
+          className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-lg border border-rose-500/60 bg-rose-500/15 px-3 py-2 text-xs font-semibold text-rose-200 hover:bg-rose-500/25 transition-colors cursor-pointer"
+        >
+          <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
+          Confirm Reset
+        </button>
+        <button
+          type="button"
+          onClick={() => setArmed(false)}
+          className="rounded-lg border border-slate-700/80 bg-[#141923] px-3 py-2 text-xs font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition-colors cursor-pointer"
+        >
+          Cancel
+        </button>
+      </div>
+    );
+  }
+
+  return (
+    <button
+      type="button"
+      onClick={() => setArmed(true)}
+      className="w-full inline-flex items-center justify-center gap-1.5 rounded-lg border border-slate-700/80 bg-[#141923] px-3 py-2 text-xs font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition-colors cursor-pointer"
+    >
+      {showIcon && <RotateCcw className="h-3.5 w-3.5" />}
+      {label}
+    </button>
+  );
+};

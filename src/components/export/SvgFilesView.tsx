@@ -10,6 +10,7 @@ import {
   GeneratedSvgMap,
   MixtapeConfig,
 } from '../../types/studio';
+import { copyTextToClipboard } from '../../utils/clipboard';
 
 interface SvgFilesViewProps {
   config: MixtapeConfig;
@@ -33,9 +34,11 @@ export const SvgFilesView: React.FC<SvgFilesViewProps> = ({
   const pathPrefix = adaptive ? `${template.folder}/${githubBackdrop}` : template.folder;
 
   const handleCopySvg = async (filename: string, content: string) => {
-    await navigator.clipboard.writeText(content);
-    setCopiedKey(filename);
-    window.setTimeout(() => setCopiedKey(null), 1800);
+    const ok = await copyTextToClipboard(content);
+    if (ok) {
+      setCopiedKey(filename);
+      window.setTimeout(() => setCopiedKey(null), 1800);
+    }
   };
 
   const baseItems = Object.entries(activeSvgs)
@@ -112,10 +115,10 @@ export const SvgFilesView: React.FC<SvgFilesViewProps> = ({
             key={filename}
             className="rounded-xl border border-slate-800 bg-[#0d1117] overflow-hidden"
           >
-            <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 border-b border-slate-800 bg-[#161b22]">
-              <div>
-                <div className="flex items-center gap-2.5">
-                  <span className="font-mono text-xs font-semibold text-slate-100">
+            <div className="flex flex-wrap items-center justify-between gap-2.5 sm:gap-3 px-3.5 sm:px-4 py-3 border-b border-slate-800 bg-[#161b22]">
+              <div className="min-w-0">
+                <div className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5">
+                  <span className="font-mono text-xs font-semibold text-slate-100 break-all">
                     {pathPrefix}/{filename}
                   </span>
                   <span className="text-slate-600" aria-hidden="true">
@@ -128,7 +131,7 @@ export const SvgFilesView: React.FC<SvgFilesViewProps> = ({
                 <p className="text-xs text-slate-400 mt-0.5">{subtitle}</p>
               </div>
 
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 <button
                   type="button"
                   onClick={() => handleCopySvg(filename, content)}

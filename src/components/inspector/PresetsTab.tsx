@@ -1,5 +1,5 @@
 import React, { useRef, useState } from 'react';
-import { Check, Download, Link2, RotateCcw, Upload } from 'lucide-react';
+import { Check, Download, Link2, Upload } from 'lucide-react';
 import {
   encodeConfigToShareUrl,
   formatSocialLinks,
@@ -7,7 +7,10 @@ import {
   sanitizeConfig,
 } from '../../config/defaults';
 import { TEMPLATE_REGISTRY } from '../../config/templates';
+import { downloadTextFile } from '../../export/bundle';
 import { MixtapeConfig } from '../../types/studio';
+import { copyTextToClipboard } from '../../utils/clipboard';
+import { ResetConfirmButton } from './ResetConfirmButton';
 
 interface PresetsTabProps {
   config: MixtapeConfig;
@@ -32,28 +35,23 @@ export const PresetsTab: React.FC<PresetsTabProps> = ({
   const socialCount = formatSocialLinks(config).length;
 
   const handleCopyShareUrl = async () => {
-    try {
-      const url = encodeConfigToShareUrl(config);
-      await navigator.clipboard.writeText(url);
+    const url = encodeConfigToShareUrl(config);
+    const ok = await copyTextToClipboard(url);
+    if (ok) {
       setCopiedShareUrl(true);
       setFeedback({ kind: 'ok', text: 'Share link copied to clipboard.' });
       window.setTimeout(() => setCopiedShareUrl(false), 2000);
-    } catch {
+    } else {
       setFeedback({ kind: 'err', text: 'Could not copy link to clipboard.' });
     }
   };
 
   const handleExportPresetJson = () => {
-    const json = JSON.stringify(config, null, 2);
-    const blob = new Blob([json], { type: 'application/json;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = `${config.username || 'profile'}-preset.json`;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    URL.revokeObjectURL(url);
+    downloadTextFile(
+      `${config.username || 'profile'}-preset.json`,
+      `${JSON.stringify(config, null, 2)}\n`,
+      'application/json;charset=utf-8'
+    );
     setFeedback({ kind: 'ok', text: 'Preset JSON file downloaded.' });
   };
 
@@ -184,14 +182,7 @@ export const PresetsTab: React.FC<PresetsTabProps> = ({
       </div>
 
       <div className="pt-4 border-t border-slate-800/80">
-        <button
-          type="button"
-          onClick={onResetDefault}
-          className="w-full inline-flex items-center justify-center gap-1.5 rounded-lg border border-slate-700/80 bg-[#141923] px-3 py-2 text-xs font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition-colors cursor-pointer"
-        >
-          <RotateCcw className="h-3.5 w-3.5" />
-          Reset to Default Template
-        </button>
+        <ResetConfirmButton onConfirm={onResetDefault} showIcon />
       </div>
     </div>
   );
