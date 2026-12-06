@@ -61,11 +61,11 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
       />
 
       {/* Editor Section Tabs */}
-      <div className="px-5 border-b border-slate-800/80 shrink-0">
+      <div className="px-4 sm:px-5 py-3 border-b border-slate-800/80 shrink-0">
         <div
           role="tablist"
           aria-label="Template editor sections"
-          className="flex items-center gap-4 overflow-x-auto no-scrollbar"
+          className="grid grid-cols-3 gap-1.5 rounded-lg border border-slate-800/90 bg-[#090d14] p-1"
         >
           {tabs.map((tab) => {
             const active = effectiveTab === tab.id;
@@ -76,19 +76,13 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
                 aria-selected={active}
                 type="button"
                 onClick={() => onChangeTab(tab.id)}
-                className={`relative py-3 text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                className={`relative flex items-center justify-center rounded-md px-2 py-2 text-xs font-medium transition-colors text-center truncate cursor-pointer ${
                   active
-                    ? 'text-slate-100'
-                    : 'text-slate-400 hover:text-slate-200'
+                    ? 'bg-slate-800 text-slate-50 shadow-2xs ring-1 ring-sky-400/40'
+                    : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/45'
                 }`}
               >
-                {tab.label}
-                {active && (
-                  <span
-                    aria-hidden="true"
-                    className="absolute inset-x-0 bottom-0 h-0.5 rounded-full bg-sky-400"
-                  />
-                )}
+                <span className="truncate">{tab.label}</span>
               </button>
             );
           })}
