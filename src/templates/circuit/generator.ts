@@ -16,6 +16,7 @@ const MONO_STACK =
 
 interface CircuitVisualTheme {
   isCyberpunk: boolean;
+  isLight: boolean;
   bgStart: string;
   bgEnd: string;
   surface: string;
@@ -40,9 +41,38 @@ interface CircuitVisualTheme {
 }
 
 function getCircuitTheme(styleId?: CircuitStyleId): CircuitVisualTheme {
+  if (styleId === 'ceramic-pcb') {
+    return {
+      isCyberpunk: false,
+      isLight: true,
+      bgStart: '#f3f6fa',
+      bgEnd: '#e8eef6',
+      surface: '#ffffff',
+      surfaceBorder: '#c5d2e0',
+      innerFrameStroke: '#d4dfec',
+      gridDot: '#c9d6e4',
+      traceDim: '#bfd0e0',
+      primary: '#0b8a87',
+      secondary: '#0d6e8c',
+      tertiary: '#2563eb',
+      highlight: '#b45309',
+      muted: '#5c6f82',
+      body: '#334155',
+      heading: '#0f172a',
+      pinFill: '#b8c8d8',
+      pinTip: '#0b8a87',
+      endpointColors: ['#0b8a87', '#0b8a87', '#0b8a87', '#0b8a87', '#0b8a87', '#0b8a87'],
+      moduleColors: ['#0b8a87', '#0b8a87', '#0b8a87', '#0b8a87'],
+      heatmap: ['#e4ebf2', '#b3e3e0', '#54c2bd', '#0b8a87', '#065f5d'],
+      heatmapBorderActive: '#79cfcb',
+      heatmapBorderIdle: '#d1dce8',
+    };
+  }
+
   if ((styleId || 'cyberpunk') === 'cyberpunk') {
     return {
       isCyberpunk: true,
+      isLight: false,
       bgStart: '#080614',
       bgEnd: '#0b081b',
       surface: '#0e0a22',
@@ -69,6 +99,7 @@ function getCircuitTheme(styleId?: CircuitStyleId): CircuitVisualTheme {
 
   return {
     isCyberpunk: false,
+    isLight: false,
     bgStart: '#070b12',
     bgEnd: '#090e17',
     surface: '#0d1522',
@@ -148,7 +179,8 @@ function formatCompact(n: number): string {
 
 function prepareEmbeddedCircuitArtwork(
   animate: boolean,
-  box: { x: number; y: number; width: number; height: number }
+  box: { x: number; y: number; width: number; height: number },
+  isLight = false
 ): string {
   let raw = circuitHeroArtworkRaw.trim();
   raw = raw.replace(
@@ -174,6 +206,14 @@ function prepareEmbeddedCircuitArtwork(
     .replace('keyTimes="0; 0.005568; 0.006682; 1"', 'keyTimes="0; 0.548; 0.550; 1"')
     .replace('keyTimes="0; 0.006682; 0.012249; 0.017817; 1"', 'keyTimes="0; 0.550; 0.556; 0.562; 1"')
     .replace('keyTimes="0; 0.017817; 0.020045; 1"', 'keyTimes="0; 0.561; 0.563; 1"');
+
+  if (isLight) {
+    raw = raw
+      .replace(/#28283d/gi, '#cbd5e1')
+      .replace(/#42e8e0/gi, '#0b8a87')
+      .replace(/#f4f5f9/gi, '#dde5ee')
+      .replace(/#e9ecf3/gi, '#c7d3e2');
+  }
 
   if (!animate) {
     raw = raw
@@ -217,7 +257,7 @@ function generateCircuitHeroSvg(config: MixtapeConfig): string {
   // Embedded artwork bounds (1303x816 aspect ratio preserved: 584/366 ≈ 1.5956)
   const artBox = { x: 138, y: 76, width: 584, height: 366 };
   const scale = artBox.width / 1303;
-  const artwork = prepareEmbeddedCircuitArtwork(config.animateReels, artBox);
+  const artwork = prepareEmbeddedCircuitArtwork(config.animateReels, artBox, t.isLight);
 
   // Perfectly symmetrical notched visor silhouette matching user's reference shape:
   // Symmetrical left <-> right (x <-> 860 - x) AND top <-> bottom (y <-> 540 - y)
@@ -336,8 +376,8 @@ function generateCircuitHeroSvg(config: MixtapeConfig): string {
 
       const edgeBarX = slot.side === 'left' ? 0 : chipW - 3.5;
       const langColor = repo.languageColor || slot.neon;
-      const chipStroke = t.isCyberpunk ? slot.neon : '#1d4454';
-      const starColor = t.isCyberpunk ? '#facc15' : '#42e8e0';
+      const chipStroke = t.isCyberpunk ? slot.neon : t.isLight ? t.surfaceBorder : '#1d4454';
+      const starColor = t.isCyberpunk ? '#facc15' : t.isLight ? t.highlight : '#42e8e0';
 
       return `
       <!-- Project Endpoint ${slot.code}: ${esc(repo.name)} -->
@@ -349,20 +389,20 @@ function generateCircuitHeroSvg(config: MixtapeConfig): string {
             ? `<g opacity="0">
           <animate repeatCount="indefinite" attributeName="opacity" dur="14.967s" begin="0s" fill="freeze" values="0; 0; 1; 1" keyTimes="0; ${leadStart}; ${leadOn}; 1" />
           <path d="${tracePath}" fill="none" stroke="${slot.neon}" stroke-width="1.8" stroke-opacity="0.95" stroke-linecap="round" stroke-linejoin="round" />
-          <path d="${tracePath}" fill="none" stroke="#ffffff" stroke-width="0.65" stroke-opacity="0.45" stroke-dasharray="3 4" />
+          <path d="${tracePath}" fill="none" stroke="${t.isLight ? t.bgStart : '#ffffff'}" stroke-width="0.65" stroke-opacity="0.45" stroke-dasharray="3 4" />
           <circle r="2.8" fill="${slot.neon}">
             <animateMotion dur="${slot.dur}" begin="${pulseDelay}" repeatCount="indefinite">
               <mpath href="#${pathId}" xlink:href="#${pathId}" />
             </animateMotion>
           </circle>
         </g>`
-            : `<path d="${tracePath}" fill="none" stroke="#ffffff" stroke-width="0.6" stroke-opacity="0.35" stroke-dasharray="3 4" />`
+            : `<path d="${tracePath}" fill="none" stroke="${t.isLight ? t.bgStart : '#ffffff'}" stroke-width="0.6" stroke-opacity="0.35" stroke-dasharray="3 4" />`
         }
 
         <!-- Pulsing target reticle directly over exact circuit solder-pad endpoint -->
         <circle class="cb-ring" style="animation-delay: ${pulseDelay}" cx="${slot.padX}" cy="${slot.padY}" r="7.5" fill="none" stroke="${slot.neon}" stroke-width="1.2" opacity="0.7" />
         <circle cx="${slot.padX}" cy="${slot.padY}" r="3.4" fill="${t.bgStart}" stroke="${slot.neon}" stroke-width="1.6" />
-        <circle cx="${slot.padX}" cy="${slot.padY}" r="1.5" fill="#ffffff" />
+        <circle cx="${slot.padX}" cy="${slot.padY}" r="1.5" fill="${t.isLight ? slot.neon : '#ffffff'}" />
 
         <!-- Connector solder pin on chip edge -->
         <circle cx="${anchorX}" cy="${anchorY}" r="2.8" fill="${slot.neon}" />
@@ -401,12 +441,12 @@ function generateCircuitHeroSvg(config: MixtapeConfig): string {
   </style>`
     : '';
 
-  const borderStroke = t.isCyberpunk ? 'url(#cb-hero-border)' : '#1f4959';
-  const handleStroke = t.isCyberpunk ? 'url(#cb-accent-grad)' : '#1e4a58';
-  const bracketTL = t.isCyberpunk ? '#42e8e0' : '#42e8e0';
-  const bracketTR = t.isCyberpunk ? '#ff2e97' : '#42e8e0';
-  const bracketBL = t.isCyberpunk ? '#facc15' : '#42e8e0';
-  const bracketBR = t.isCyberpunk ? '#42e8e0' : '#42e8e0';
+  const borderStroke = t.isCyberpunk ? 'url(#cb-hero-border)' : t.isLight ? t.surfaceBorder : '#1f4959';
+  const handleStroke = t.isCyberpunk ? 'url(#cb-accent-grad)' : t.isLight ? t.surfaceBorder : '#1e4a58';
+  const bracketTL = t.isCyberpunk ? '#42e8e0' : t.primary;
+  const bracketTR = t.isCyberpunk ? '#ff2e97' : t.primary;
+  const bracketBL = t.isCyberpunk ? '#facc15' : t.primary;
+  const bracketBR = t.isCyberpunk ? '#42e8e0' : t.primary;
 
   return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(displayName)} Cyber Circuit Card">
   <defs>
@@ -442,8 +482,8 @@ function generateCircuitHeroSvg(config: MixtapeConfig): string {
     <path d="${innerFramePath}" fill="none" stroke="${t.innerFrameStroke}" stroke-width="1.15" />
 
     <!-- Symmetrical top & bottom center notch highlight bars -->
-    <line x1="274" y1="36" x2="586" y2="36" stroke="${t.isCyberpunk ? 'url(#cb-accent-grad)' : '#42e8e0'}" stroke-width="2" opacity="0.85" />
-    <line x1="274" y1="504" x2="586" y2="504" stroke="${t.isCyberpunk ? 'url(#cb-accent-grad)' : '#42e8e0'}" stroke-width="2" opacity="0.85" />
+    <line x1="274" y1="36" x2="586" y2="36" stroke="${t.isCyberpunk ? 'url(#cb-accent-grad)' : t.primary}" stroke-width="2" opacity="0.85" />
+    <line x1="274" y1="504" x2="586" y2="504" stroke="${t.isCyberpunk ? 'url(#cb-accent-grad)' : t.primary}" stroke-width="2" opacity="0.85" />
 
     <!-- Symmetrical top & bottom diagonal ticks flanking center notch -->
     <g transform="translate(274, 46)" opacity="0.9">
@@ -467,12 +507,12 @@ function generateCircuitHeroSvg(config: MixtapeConfig): string {
     <g transform="translate(28, 22)">
       <circle class="cb-led" cx="6" cy="8" r="3.6" fill="${t.secondary}" />
       <circle cx="6" cy="8" r="1.4" fill="#ffffff" />
-      <text x="18" y="11" font-family="${MONO_STACK}" font-size="10.5" font-weight="800" letter-spacing="1.6" fill="${t.primary}">${t.isCyberpunk ? 'CYBERPUNK // PCB' : 'OBSIDIAN // PCB'}</text>
+      <text x="18" y="11" font-family="${MONO_STACK}" font-size="10.5" font-weight="800" letter-spacing="1.6" fill="${t.primary}">${t.isCyberpunk ? 'CYBERPUNK // PCB' : t.isLight ? 'CERAMIC // PCB' : 'OBSIDIAN // PCB'}</text>
       <text x="18" y="25" font-family="${MONO_STACK}" font-size="8.4" letter-spacing="0.9" fill="${t.muted}">${endpointProjects.length} ENDPOINTS · LIVE</text>
     </g>
 
     <!-- Top Center Recessed Bridge Status -->
-    <text x="${W / 2}" y="54" text-anchor="middle" font-family="${MONO_STACK}" font-size="9" font-weight="700" letter-spacing="2.2" fill="${t.highlight}">${t.isCyberpunk ? 'NETRUN // ACTIVE' : 'SIGNAL // LOCKED'}</text>
+    <text x="${W / 2}" y="54" text-anchor="middle" font-family="${MONO_STACK}" font-size="9" font-weight="700" letter-spacing="2.2" fill="${t.highlight}">${t.isCyberpunk ? 'NETRUN // ACTIVE' : t.isLight ? 'CERAMIC // LOCKED' : 'SIGNAL // LOCKED'}</text>
 
     <!-- Top-Right Shoulder Chamfered Handle Badge -->
     <g transform="translate(656, 18)">
@@ -758,7 +798,7 @@ function generateCircuitBusSvg(config: MixtapeConfig): string {
         <rect x="30" y="${y - 9}" width="8" height="8" rx="1.5" fill="${esc(g.color || viaRing)}" />
         <text x="48" y="${y - 1}" font-family="${SANS_STACK}" font-size="12.5" font-weight="600" fill="${t.heading}">${esc(truncate(g.name, 17))}</text>
 
-        <line x1="${trackStart}" y1="${y - 5}" x2="${trackStart + trackMaxW}" y2="${y - 5}" stroke="${t.isCyberpunk ? '#1b1436' : '#142636'}" stroke-width="6" stroke-linecap="round" />
+        <line x1="${trackStart}" y1="${y - 5}" x2="${trackStart + trackMaxW}" y2="${y - 5}" stroke="${t.isCyberpunk ? '#1b1436' : t.isLight ? '#dce5ef' : '#142636'}" stroke-width="6" stroke-linecap="round" />
 
         <line x1="${trackStart}" y1="${y - 5}" x2="${padX}" y2="${y - 5}" stroke="url(#cb-trace-grad)" stroke-width="6" stroke-linecap="round" />
         <line x1="${trackStart}" y1="${y - 5}" x2="${padX}" y2="${y - 5}" stroke="#ffffff" stroke-width="1.2" stroke-linecap="round" opacity="0.45" />
@@ -790,9 +830,13 @@ function generateCircuitBusSvg(config: MixtapeConfig): string {
           ? `<stop offset="0%" stop-color="#ff2e97" />
              <stop offset="55%" stop-color="#a855f7" />
              <stop offset="100%" stop-color="#42e8e0" />`
-          : `<stop offset="0%" stop-color="#196b78" />
-             <stop offset="65%" stop-color="#42e8e0" />
-             <stop offset="100%" stop-color="#8bf9f3" />`
+          : t.isLight
+            ? `<stop offset="0%" stop-color="#0d6e8c" />
+               <stop offset="65%" stop-color="#0b8a87" />
+               <stop offset="100%" stop-color="#14b8a6" />`
+            : `<stop offset="0%" stop-color="#196b78" />
+               <stop offset="65%" stop-color="#42e8e0" />
+               <stop offset="100%" stop-color="#8bf9f3" />`
       }
     </linearGradient>
   </defs>

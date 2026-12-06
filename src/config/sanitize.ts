@@ -209,7 +209,16 @@ export function sanitizeConfig(parsed: Partial<MixtapeConfig>): MixtapeConfig {
         : defaults.recentCommits,
     pullRequests:
       typeof parsed.pullRequests === 'number' ? parsed.pullRequests : defaults.pullRequests,
-    circuitStyleId: pickValid(parsed.circuitStyleId, ['obsidian', 'cyberpunk'] as const, defaults.circuitStyleId),
+    themeId: pickValid(
+      parsed.themeId,
+      ['classic', 'chrome', 'crimson', 'studio-mono', 'daylight-deck'] as const,
+      defaults.themeId
+    ),
+    circuitStyleId: pickValid(
+      parsed.circuitStyleId,
+      ['obsidian', 'cyberpunk', 'ceramic-pcb'] as const,
+      defaults.circuitStyleId
+    ),
     animeStyleId: pickValid(parsed.animeStyleId, ['sakura-night', 'manga-ink'] as const, defaults.animeStyleId),
     valorantStyleId: pickValid(
       parsed.valorantStyleId,
@@ -225,24 +234,56 @@ export function sanitizeConfig(parsed: Partial<MixtapeConfig>): MixtapeConfig {
     valorantFontName: valorantFont?.name ?? '',
     valorantFontScope: valorantFont?.scope ?? 'display',
     customFonts: sanitizedCustomFonts,
-    gtaViStyleId: pickValid(parsed.gtaViStyleId, ['vice-sunset', 'leonida-night'] as const, defaults.gtaViStyleId),
-    f1StyleId: pickValid(parsed.f1StyleId, ['carbon-telemetry', 'heritage-racing'] as const, defaults.f1StyleId),
+    gtaViStyleId: pickValid(
+      parsed.gtaViStyleId,
+      ['vice-sunset', 'leonida-night', 'ocean-drive-day'] as const,
+      defaults.gtaViStyleId
+    ),
+    f1StyleId: pickValid(
+      parsed.f1StyleId,
+      ['carbon-telemetry', 'heritage-racing', 'paddock-white'] as const,
+      defaults.f1StyleId
+    ),
     classicOsStyleId: pickValid(parsed.classicOsStyleId, ['mac-classic', 'phosphor-crt'] as const, defaults.classicOsStyleId),
-    vinylStyleId: pickValid(parsed.vinylStyleId, ['warm-walnut', 'midnight-pressing'] as const, defaults.vinylStyleId),
+    vinylStyleId: pickValid(
+      parsed.vinylStyleId,
+      ['warm-walnut', 'midnight-pressing', 'studio-ivory'] as const,
+      defaults.vinylStyleId
+    ),
     grimoireStyleId: pickValid(parsed.grimoireStyleId, ['obsidian-slate', 'parchment-ink'] as const, defaults.grimoireStyleId),
     broadsheetStyleId: pickValid(parsed.broadsheetStyleId, ['archival-newsprint', 'noir-edition'] as const, defaults.broadsheetStyleId),
-    apolloStyleId: pickValid(parsed.apolloStyleId, ['flight-deck', 'blueprint'] as const, defaults.apolloStyleId),
+    apolloStyleId: pickValid(
+      parsed.apolloStyleId,
+      ['flight-deck', 'blueprint', 'mission-manual'] as const,
+      defaults.apolloStyleId
+    ),
     holoStyleId: pickValid(parsed.holoStyleId, ['prismatic-dark', 'pearl-foil'] as const, defaults.holoStyleId),
     metroStyleId: pickValid(parsed.metroStyleId, ['night-transit', 'daylight-map'] as const, defaults.metroStyleId),
     solarStyleId: pickValid(parsed.solarStyleId, ['deep-space', 'observatory-chart'] as const, defaults.solarStyleId),
-    galaxyStyleId: pickValid(parsed.galaxyStyleId, ['nebula-aurora', 'solar-dust'] as const, defaults.galaxyStyleId),
-    pixelStyleId: pickValid(parsed.pixelStyleId, ['midnight-room', 'amber-crt'] as const, defaults.pixelStyleId),
-    signalStyleId: pickValid(parsed.signalStyleId, ['midnight-blueprint', 'radar-emerald'] as const, defaults.signalStyleId),
+    galaxyStyleId: pickValid(
+      parsed.galaxyStyleId,
+      ['nebula-aurora', 'solar-dust', 'celestial-ivory'] as const,
+      defaults.galaxyStyleId
+    ),
+    pixelStyleId: pickValid(
+      parsed.pixelStyleId,
+      ['midnight-room', 'amber-crt', 'sunlit-studio'] as const,
+      defaults.pixelStyleId
+    ),
+    signalStyleId: pickValid(
+      parsed.signalStyleId,
+      ['midnight-blueprint', 'radar-emerald', 'daylight-telemetry'] as const,
+      defaults.signalStyleId
+    ),
     chronoStyleId: pickValid(parsed.chronoStyleId, ['slate-steel', 'ivory-dial'] as const, defaults.chronoStyleId),
     ukiyoeStyleId: pickValid(parsed.ukiyoeStyleId, ['washi-vermilion', 'sumi-indigo'] as const, defaults.ukiyoeStyleId),
     cadStyleId: pickValid(parsed.cadStyleId, ['prussian-blue', 'graphite-vellum'] as const, defaults.cadStyleId),
     botanicalStyleId: pickValid(parsed.botanicalStyleId, ['archival-linen', 'night-conservatory'] as const, defaults.botanicalStyleId),
-    cinemaStyleId: pickValid(parsed.cinemaStyleId, ['noir-silver', 'warm-kodak'] as const, defaults.cinemaStyleId),
+    cinemaStyleId: pickValid(
+      parsed.cinemaStyleId,
+      ['noir-silver', 'warm-kodak', 'daylight-contact'] as const,
+      defaults.cinemaStyleId
+    ),
     aviationStyleId: pickValid(parsed.aviationStyleId, ['terminal-dark', 'lounge-cream'] as const, defaults.aviationStyleId),
   };
 }

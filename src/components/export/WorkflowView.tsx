@@ -15,6 +15,8 @@ import {
   WorkflowSchedule,
   WorkflowSettings,
 } from '../../types/studio';
+import { StudioCheckbox } from '../ui/StudioCheckbox';
+import { StudioSwitch } from '../ui/StudioSwitch';
 import { WorkflowFileInspector } from './workflow/WorkflowFileInspector';
 import { WorkflowRotationPicker } from './workflow/WorkflowRotationPicker';
 import { WorkflowSetupGuide } from './workflow/WorkflowSetupGuide';
@@ -153,13 +155,13 @@ export const WorkflowView: React.FC<WorkflowViewProps> = ({
   return (
     <div className="w-full max-w-[920px] mx-auto space-y-5 sm:space-y-6">
       {/* Configuration Card */}
-      <div className="rounded-xl border border-slate-800 bg-[#0d1117] p-4 sm:p-6 space-y-5 sm:space-y-6">
+      <div className="rounded-xl border border-slate-200 bg-white shadow-2xs dark:shadow-none dark:border-slate-800 dark:bg-[#0d1117] p-4 sm:p-6 space-y-5 sm:space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
           <div>
-            <h2 className="text-base font-semibold text-slate-100">
+            <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">
               GitHub Actions Auto-Update
             </h2>
-            <p className="mt-1 text-sm text-slate-400">
+            <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
               Keep your profile README and animated SVGs fresh automatically using a zero-dependency
               Node 20 workflow bundled right inside your ZIP export.
             </p>
@@ -176,18 +178,17 @@ export const WorkflowView: React.FC<WorkflowViewProps> = ({
             <button
               type="button"
               onClick={() => importInputRef.current?.click()}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700/80 bg-[#161b22] px-3 py-2 text-xs font-medium text-slate-200 hover:bg-slate-800 hover:border-slate-600 transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 hover:border-slate-400 dark:border-slate-700/80 dark:bg-[#161b22] dark:text-slate-200 dark:hover:bg-slate-800 dark:hover:border-slate-600 transition-colors cursor-pointer"
             >
-              <Upload className="h-3.5 w-3.5 text-sky-400" />
+              <Upload className="h-3.5 w-3.5 text-sky-600 dark:text-sky-400" />
               <span>Import studio-config.json</span>
             </button>
 
-            <label className="inline-flex items-center gap-2.5 rounded-lg border border-slate-700/80 bg-[#161b22] px-3.5 py-2 text-xs font-medium text-slate-200 cursor-pointer select-none hover:border-slate-600 transition-colors">
-              <input
-                type="checkbox"
+            <label className="inline-flex items-center gap-2.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 cursor-pointer select-none hover:border-slate-400 dark:border-slate-700/80 dark:bg-[#161b22] dark:text-slate-200 dark:hover:border-slate-600 transition-colors">
+              <StudioSwitch
+                size="sm"
                 checked={workflow.enabled}
-                onChange={(e) => updateWorkflow({ enabled: e.target.checked })}
-                className="h-4 w-4 rounded border-slate-600 bg-slate-900 text-sky-500 focus:ring-sky-500/40 cursor-pointer"
+                onChange={(checked) => updateWorkflow({ enabled: checked })}
               />
               <span>Include in ZIP</span>
             </label>
@@ -198,8 +199,8 @@ export const WorkflowView: React.FC<WorkflowViewProps> = ({
           <div
             className={`rounded-lg border px-3.5 py-2.5 text-xs ${
               importFeedback.kind === 'err'
-                ? 'border-rose-500/40 bg-rose-500/10 text-rose-200'
-                : 'border-emerald-500/40 bg-emerald-500/10 text-emerald-200'
+                ? 'border-rose-200 bg-rose-50 text-rose-700 dark:border-rose-500/40 dark:bg-rose-500/10 dark:text-rose-200'
+                : 'border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-500/40 dark:bg-emerald-500/10 dark:text-emerald-200'
             }`}
           >
             {importFeedback.text}
@@ -208,8 +209,8 @@ export const WorkflowView: React.FC<WorkflowViewProps> = ({
 
         {/* Schedule Selector */}
         <div className="space-y-2.5">
-          <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-400">
-            <Clock className="h-3.5 w-3.5 text-sky-400" />
+          <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+            <Clock className="h-3.5 w-3.5 text-sky-600 dark:text-sky-400" />
             <span>Refresh Schedule</span>
           </div>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-2.5">
@@ -222,19 +223,21 @@ export const WorkflowView: React.FC<WorkflowViewProps> = ({
                   onClick={() => handleSelectSchedule(option.id)}
                   className={`text-left rounded-lg border px-3.5 py-2.5 transition-colors cursor-pointer ${
                     selected
-                      ? 'border-sky-500/80 bg-sky-500/10 text-slate-100'
-                      : 'border-slate-800 bg-[#161b22]/70 text-slate-300 hover:border-slate-700 hover:bg-[#161b22]'
+                      ? 'border-sky-500 bg-sky-50/80 text-slate-900 dark:border-sky-500/80 dark:bg-sky-500/10 dark:text-slate-100'
+                      : 'border-slate-200 bg-slate-50/80 text-slate-700 hover:border-slate-300 hover:bg-slate-100/70 dark:border-slate-800 dark:bg-[#161b22]/70 dark:text-slate-300 dark:hover:border-slate-700 dark:hover:bg-[#161b22]'
                   }`}
                 >
                   <div className="text-xs font-semibold">{option.label}</div>
-                  <div className="mt-1 font-mono text-[11px] text-slate-400">{option.cron}</div>
+                  <div className="mt-1 font-mono text-[11px] text-slate-500 dark:text-slate-400">
+                    {option.cron}
+                  </div>
                 </button>
               );
             })}
           </div>
-          <p className="text-xs text-slate-400">
+          <p className="text-xs text-slate-500 dark:text-slate-400">
             Runs {scheduleOption.description.toLowerCase()}, plus anytime manually via{' '}
-            <code className="text-slate-200 bg-slate-800/80 px-1.5 py-0.5 rounded text-[11px]">
+            <code className="text-slate-800 bg-slate-100 dark:text-slate-200 dark:bg-slate-800/80 px-1.5 py-0.5 rounded text-[11px]">
               workflow_dispatch
             </code>
             .
@@ -242,8 +245,8 @@ export const WorkflowView: React.FC<WorkflowViewProps> = ({
         </div>
 
         {/* Live Data Sync Toggles */}
-        <div className="space-y-2.5 pt-2 border-t border-slate-800/80">
-          <div className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+        <div className="space-y-2.5 pt-2 border-t border-slate-200/80 dark:border-slate-800/80">
+          <div className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
             Live GitHub Data &amp; GraphQL Sync
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -256,22 +259,23 @@ export const WorkflowView: React.FC<WorkflowViewProps> = ({
                   key={item.key}
                   className={`flex items-start gap-3 rounded-lg border p-3.5 transition-colors ${
                     disabled
-                      ? 'border-slate-800/60 bg-[#0d1117] opacity-45 cursor-not-allowed'
+                      ? 'border-slate-200/70 bg-slate-50/50 opacity-45 dark:border-slate-800/60 dark:bg-[#0d1117] cursor-not-allowed'
                       : checked
-                        ? 'border-slate-700 bg-[#161b22] cursor-pointer'
-                        : 'border-slate-800/80 bg-[#0d1117] opacity-75 hover:opacity-100 cursor-pointer'
+                        ? 'border-slate-300 bg-slate-50 dark:border-slate-700 dark:bg-[#161b22] cursor-pointer'
+                        : 'border-slate-200 bg-white opacity-80 hover:opacity-100 dark:border-slate-800/80 dark:bg-[#0d1117] dark:opacity-75 dark:hover:opacity-100 cursor-pointer'
                   }`}
                 >
-                  <input
-                    type="checkbox"
+                  <StudioCheckbox
                     checked={checked}
                     disabled={disabled}
-                    onChange={(e) => updateWorkflow({ [item.key]: e.target.checked })}
-                    className="mt-0.5 h-4 w-4 rounded border-slate-600 bg-slate-900 text-sky-500 focus:ring-sky-500/40 cursor-pointer shrink-0 disabled:cursor-not-allowed"
+                    onChange={(nextChecked) => updateWorkflow({ [item.key]: nextChecked })}
+                    className="mt-0.5"
                   />
                   <div className="min-w-0">
-                    <div className="text-xs font-semibold text-slate-100">{item.label}</div>
-                    <p className="mt-0.5 text-xs text-slate-400 leading-relaxed">
+                    <div className="text-xs font-semibold text-slate-900 dark:text-slate-100">
+                      {item.label}
+                    </div>
+                    <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
                       {item.description}
                     </p>
                   </div>
@@ -289,9 +293,9 @@ export const WorkflowView: React.FC<WorkflowViewProps> = ({
         />
 
         {/* Commit & README Options */}
-        <div className="space-y-3 pt-2 border-t border-slate-800/80">
-          <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-400">
-            <GitBranch className="h-3.5 w-3.5 text-sky-400" />
+        <div className="space-y-3 pt-2 border-t border-slate-200/80 dark:border-slate-800/80">
+          <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+            <GitBranch className="h-3.5 w-3.5 text-sky-600 dark:text-sky-400" />
             <span>Commit &amp; README Options</span>
           </div>
 
@@ -299,7 +303,7 @@ export const WorkflowView: React.FC<WorkflowViewProps> = ({
             <div className="space-y-1.5">
               <label
                 htmlFor="workflow-branch"
-                className="block text-xs font-medium text-slate-300"
+                className="block text-xs font-medium text-slate-700 dark:text-slate-300"
               >
                 Target Branch
               </label>
@@ -309,14 +313,14 @@ export const WorkflowView: React.FC<WorkflowViewProps> = ({
                 value={workflow.branch}
                 onChange={(e) => updateWorkflow({ branch: e.target.value })}
                 placeholder="main"
-                className="w-full rounded-lg border border-slate-700/90 bg-[#161b22] px-3 py-2 font-mono text-xs text-slate-100 placeholder:text-slate-500 focus:border-sky-500 focus:outline-none"
+                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-mono text-xs text-slate-900 placeholder:text-slate-400 focus:border-sky-500 focus:outline-none dark:border-slate-700/90 dark:bg-[#161b22] dark:text-slate-100 dark:placeholder:text-slate-500"
               />
             </div>
 
             <div className="md:col-span-2 space-y-1.5">
               <label
                 htmlFor="workflow-commit-msg"
-                className="block text-xs font-medium text-slate-300"
+                className="block text-xs font-medium text-slate-700 dark:text-slate-300"
               >
                 Auto-Commit Message
               </label>
@@ -326,26 +330,24 @@ export const WorkflowView: React.FC<WorkflowViewProps> = ({
                 value={workflow.commitMessage}
                 onChange={(e) => updateWorkflow({ commitMessage: e.target.value })}
                 placeholder="chore(readme): refresh live GitHub stats & SVGs"
-                className="w-full rounded-lg border border-slate-700/90 bg-[#161b22] px-3 py-2 font-mono text-xs text-slate-100 placeholder:text-slate-500 focus:border-sky-500 focus:outline-none"
+                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-mono text-xs text-slate-900 placeholder:text-slate-400 focus:border-sky-500 focus:outline-none dark:border-slate-700/90 dark:bg-[#161b22] dark:text-slate-100 dark:placeholder:text-slate-500"
               />
             </div>
           </div>
 
-          <label className="flex items-center justify-between gap-3 rounded-lg border border-slate-800 bg-[#161b22]/60 px-3.5 py-2.5 cursor-pointer hover:border-slate-700 transition-colors">
+          <label className="flex items-center justify-between gap-3 rounded-lg border border-slate-200 bg-slate-50/80 px-3.5 py-2.5 cursor-pointer hover:border-slate-300 dark:border-slate-800 dark:bg-[#161b22]/60 dark:hover:border-slate-700 transition-colors">
             <div>
-              <div className="text-xs font-medium text-slate-100">
+              <div className="text-xs font-medium text-slate-900 dark:text-slate-100">
                 Show &ldquo;Last synced&rdquo; timestamp footer in README
               </div>
-              <p className="text-[11px] text-slate-400">
+              <p className="text-[11px] text-slate-500 dark:text-slate-400">
                 Adds a subtle centered caption at the bottom of your profile showing the latest UTC
                 workflow refresh time.
               </p>
             </div>
-            <input
-              type="checkbox"
+            <StudioSwitch
               checked={workflow.showLastUpdated}
-              onChange={(e) => updateWorkflow({ showLastUpdated: e.target.checked })}
-              className="h-4 w-4 rounded border-slate-600 bg-slate-900 text-sky-500 focus:ring-sky-500/40 cursor-pointer shrink-0"
+              onChange={(checked) => updateWorkflow({ showLastUpdated: checked })}
             />
           </label>
         </div>

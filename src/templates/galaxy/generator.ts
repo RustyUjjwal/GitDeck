@@ -91,6 +91,7 @@ const MONO_STACK =
   "'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace";
 
 interface GalaxyPalette {
+  isLight: boolean;
   bgA: string;
   bgB: string;
   bgC: string;
@@ -134,9 +135,55 @@ interface GalaxyPalette {
 }
 
 function getGalaxyPalette(config: MixtapeConfig): GalaxyPalette {
+  if (config.galaxyStyleId === 'celestial-ivory') {
+    return {
+      isLight: true,
+      bgA: '#f8f6f0',
+      bgB: '#f3f0e6',
+      bgC: '#ece8dc',
+      panelBg: '#ffffff',
+      cardBg: '#ffffff',
+      borderA: '#b9c4db',
+      borderB: '#cfd7e6',
+      borderC: '#b4c2dc',
+      outerBorder: '#c5cfe0',
+      cardBorder: '#d2dae8',
+      divider: '#dce2ee',
+      starFill: '#475569',
+      coreA: '#c7d2fe',
+      coreB: '#6366f1',
+      coreC: '#2563eb',
+      coreRingFill: '#4f46e5',
+      coreRingStroke: '#6366f1',
+      coreInnerFill: '#818cf8',
+      nebulaTop: '#818cf8',
+      nebulaBottom: '#14b8a6',
+      nebulaRight: '#a855f7',
+      nebulaElemRight: '#db2777',
+      accent: '#4f46e5',
+      accentSoft: '#4338ca',
+      accentMuted: '#5b6687',
+      inkPrimary: '#0f172a',
+      inkSecondary: '#1e293b',
+      inkMuted: '#475569',
+      inkSubtle: '#64748b',
+      tagBg: '#eef2ff',
+      tagBorder: '#c7d2fe',
+      tagText: '#3730a3',
+      gaugeTrack: '#e2e8f0',
+      barTrack: '#e2e8f0',
+      pillBg: '#f8fafc',
+      pillBorderA: '#4f46e5',
+      pillBorderB: '#6366f1',
+      pillBorderC: '#0ea5e9',
+      pillCircleBg: '#eef2ff',
+      pillCircleBorder: '#a5b4fc',
+    };
+  }
   const isAmber = config.galaxyStyleId === 'solar-dust';
   if (isAmber) {
     return {
+      isLight: false,
       bgA: '#120e0c',
       bgB: '#18120e',
       bgC: '#0e0b09',
@@ -180,6 +227,7 @@ function getGalaxyPalette(config: MixtapeConfig): GalaxyPalette {
     };
   }
   return {
+    isLight: false,
     bgA: '#070a1b',
     bgB: '#090d22',
     bgC: '#050814',
@@ -412,7 +460,7 @@ export function generateGalaxyHeroSvg(config: MixtapeConfig): string {
     <!-- Elliptical galactic core rings -->
     <ellipse cx="${gcx}" cy="${gcy}" rx="42" ry="22" fill="${pal.coreRingFill}" fill-opacity="0.14" stroke="${pal.coreRingStroke}" stroke-opacity="0.24" stroke-width="1" />
     <ellipse cx="${gcx}" cy="${gcy}" rx="22" ry="11" fill="${pal.coreInnerFill}" fill-opacity="0.22" />
-    <circle cx="${gcx}" cy="${gcy}" r="4.2" fill="#ffffff" />
+    <circle cx="${gcx}" cy="${gcy}" r="4.2" fill="${pal.isLight ? pal.accent : '#ffffff'}" />
 
     <!-- Luminous repository stars -->
     ${repoStarsSvg}
@@ -552,15 +600,15 @@ export function generateGalaxyProjectsSvg(config: MixtapeConfig): string {
       <stop offset="100%" stop-color="${pal.bgC}" />
     </linearGradient>
     <radialGradient id="gpNebulaTop" cx="22%" cy="0%" r="55%">
-      <stop offset="0%" stop-color="${pal.nebulaTop}" stop-opacity="0.32" />
+      <stop offset="0%" stop-color="${pal.nebulaTop}" stop-opacity="${pal.isLight ? '0.14' : '0.32'}" />
       <stop offset="100%" stop-color="${pal.nebulaTop}" stop-opacity="0" />
     </radialGradient>
     <radialGradient id="gpNebulaBottom" cx="65%" cy="100%" r="52%">
-      <stop offset="0%" stop-color="${pal.nebulaBottom}" stop-opacity="0.24" />
+      <stop offset="0%" stop-color="${pal.nebulaBottom}" stop-opacity="${pal.isLight ? '0.12' : '0.24'}" />
       <stop offset="100%" stop-color="${pal.nebulaBottom}" stop-opacity="0" />
     </radialGradient>
     <radialGradient id="gpNebulaRight" cx="100%" cy="45%" r="42%">
-      <stop offset="0%" stop-color="${pal.nebulaRight}" stop-opacity="0.2" />
+      <stop offset="0%" stop-color="${pal.nebulaRight}" stop-opacity="${pal.isLight ? '0.1' : '0.2'}" />
       <stop offset="100%" stop-color="${pal.nebulaRight}" stop-opacity="0" />
     </radialGradient>
     <clipPath id="gpClip">
@@ -629,15 +677,15 @@ export function generateGalaxyElementsSvg(config: MixtapeConfig): string {
       <stop offset="100%" stop-color="${pal.bgC}" />
     </linearGradient>
     <radialGradient id="geNebulaTop" cx="18%" cy="0%" r="55%">
-      <stop offset="0%" stop-color="${pal.nebulaTop}" stop-opacity="0.32" />
+      <stop offset="0%" stop-color="${pal.nebulaTop}" stop-opacity="${pal.isLight ? '0.14' : '0.32'}" />
       <stop offset="100%" stop-color="${pal.nebulaTop}" stop-opacity="0" />
     </radialGradient>
     <radialGradient id="geNebulaBottom" cx="62%" cy="100%" r="52%">
-      <stop offset="0%" stop-color="${pal.nebulaBottom}" stop-opacity="0.26" />
+      <stop offset="0%" stop-color="${pal.nebulaBottom}" stop-opacity="${pal.isLight ? '0.12' : '0.26'}" />
       <stop offset="100%" stop-color="${pal.nebulaBottom}" stop-opacity="0" />
     </radialGradient>
     <radialGradient id="geNebulaRight" cx="98%" cy="55%" r="42%">
-      <stop offset="0%" stop-color="${pal.nebulaElemRight}" stop-opacity="0.22" />
+      <stop offset="0%" stop-color="${pal.nebulaElemRight}" stop-opacity="${pal.isLight ? '0.1' : '0.22'}" />
       <stop offset="100%" stop-color="${pal.nebulaElemRight}" stop-opacity="0" />
     </radialGradient>
     <clipPath id="geClip">
@@ -684,11 +732,11 @@ export function generateGalaxyTransmissionSvg(config: MixtapeConfig): string {
       <stop offset="100%" stop-color="${pal.bgC}" />
     </linearGradient>
     <radialGradient id="gtNebulaTop" cx="22%" cy="0%" r="55%">
-      <stop offset="0%" stop-color="${pal.nebulaTop}" stop-opacity="0.32" />
+      <stop offset="0%" stop-color="${pal.nebulaTop}" stop-opacity="${pal.isLight ? '0.14' : '0.32'}" />
       <stop offset="100%" stop-color="${pal.nebulaTop}" stop-opacity="0" />
     </radialGradient>
     <radialGradient id="gtNebulaBottom" cx="62%" cy="100%" r="52%">
-      <stop offset="0%" stop-color="${pal.nebulaBottom}" stop-opacity="0.24" />
+      <stop offset="0%" stop-color="${pal.nebulaBottom}" stop-opacity="${pal.isLight ? '0.12' : '0.24'}" />
       <stop offset="100%" stop-color="${pal.nebulaBottom}" stop-opacity="0" />
     </radialGradient>
     <linearGradient id="gtPillBorder" x1="0%" y1="0%" x2="100%" y2="100%">

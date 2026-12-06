@@ -8,6 +8,7 @@ import {
   MixtapeConfig,
   ReadmeTemplateId,
 } from '../../../types/studio';
+import { StudioSwitch } from '../../ui/StudioSwitch';
 
 interface CustomFontSectionProps {
   config: MixtapeConfig;
@@ -35,12 +36,12 @@ export const CustomFontSection: React.FC<CustomFontSectionProps> = ({
   const skipLinkButtons = Boolean(resolvedFont?.font.skipLinkButtons);
   const isLargeFont = fontSizeKb >= 300;
 
-  const iconColorClass = isValorant ? 'text-[#ff4655]' : 'text-sky-400';
+  const iconColorClass = isValorant ? 'text-[#e11d48] dark:text-[#ff4655]' : 'text-sky-600 dark:text-sky-400';
   const activeScopeClass = isValorant
-    ? 'border-[#ff4655] bg-[#ff4655]/15 text-white'
-    : 'border-sky-500 bg-sky-500/15 text-white';
+    ? 'border-[#e11d48] bg-rose-50 text-rose-900 dark:border-[#ff4655] dark:bg-[#ff4655]/15 dark:text-white'
+    : 'border-sky-500 bg-sky-50 text-sky-900 dark:bg-sky-500/15 dark:text-white';
   const uploadHoverClass = isValorant
-    ? 'hover:border-[#ff4655]/70'
+    ? 'hover:border-[#e11d48]/70 dark:hover:border-[#ff4655]/70'
     : 'hover:border-sky-500/70';
 
   const handleUploadCustomFont = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -216,14 +217,16 @@ export const CustomFontSection: React.FC<CustomFontSectionProps> = ({
   };
 
   return (
-    <div className="pt-3 border-t border-slate-800/80 space-y-2.5">
+    <div className="pt-3 border-t border-slate-200/80 dark:border-slate-800/80 space-y-2.5">
       <div className="flex items-center justify-between gap-2">
-        <span className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-400">
+        <span className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-600 dark:text-slate-400">
           <Type className={`h-3.5 w-3.5 ${iconColorClass}`} />
           Custom Font (.ttf)
         </span>
         {hasFont && (
-          <span className="font-mono text-[10px] text-slate-400">{fontSizeKb} KB embedded</span>
+          <span className="font-mono text-[10px] text-slate-500 dark:text-slate-400">
+            {fontSizeKb} KB embedded
+          </span>
         )}
       </div>
 
@@ -236,14 +239,14 @@ export const CustomFontSection: React.FC<CustomFontSectionProps> = ({
       />
 
       {hasFont ? (
-        <div className="rounded-lg border border-slate-700/80 bg-[#141923] p-2.5 space-y-2.5">
+        <div className="rounded-lg border border-slate-200 bg-slate-50/90 dark:border-slate-700/80 dark:bg-[#141923] p-2.5 space-y-2.5">
           <div className="flex items-center justify-between gap-2">
             <div className="min-w-0">
-              <span className="block text-xs font-medium text-slate-100 truncate">
+              <span className="block text-xs font-medium text-slate-900 dark:text-slate-100 truncate">
                 {resolvedFont?.font.name || `Custom ${templateDef.label} Font`}
               </span>
               {isShared && (
-                <span className="block text-[10px] text-sky-400/90">
+                <span className="block text-[10px] text-sky-600 dark:text-sky-400/90">
                   Shared across all themes
                 </span>
               )}
@@ -253,7 +256,7 @@ export const CustomFontSection: React.FC<CustomFontSectionProps> = ({
                 type="button"
                 onClick={() => fontInputRef.current?.click()}
                 title={isShared ? 'Replace shared font across all themes' : 'Replace font'}
-                className="rounded px-2 py-1 text-[11px] font-medium text-sky-300 hover:bg-slate-800 transition-colors cursor-pointer"
+                className="rounded px-2 py-1 text-[11px] font-medium text-sky-700 hover:bg-slate-200/70 dark:text-sky-300 dark:hover:bg-slate-800 transition-colors cursor-pointer"
               >
                 Replace
               </button>
@@ -262,7 +265,7 @@ export const CustomFontSection: React.FC<CustomFontSectionProps> = ({
                 onClick={handleClearCustomFont}
                 title={isShared ? 'Remove shared font from all themes' : 'Remove custom font'}
                 aria-label={isShared ? 'Remove shared font from all themes' : 'Remove custom font'}
-                className="rounded p-1 text-slate-400 hover:text-rose-300 hover:bg-slate-800 transition-colors cursor-pointer"
+                className="rounded p-1 text-slate-400 hover:text-rose-600 hover:bg-slate-200/70 dark:hover:text-rose-300 dark:hover:bg-slate-800 transition-colors cursor-pointer"
               >
                 <X className="h-3.5 w-3.5" />
               </button>
@@ -276,7 +279,7 @@ export const CustomFontSection: React.FC<CustomFontSectionProps> = ({
               className={`rounded-md border px-2 py-1.5 text-[11px] font-medium transition-colors cursor-pointer ${
                 scope === 'display'
                   ? activeScopeClass
-                  : 'border-slate-800 bg-[#0d1117] text-slate-400 hover:text-slate-200'
+                  : 'border-slate-200 bg-white text-slate-600 hover:text-slate-900 dark:border-slate-800 dark:bg-[#0d1117] dark:text-slate-400 dark:hover:text-slate-200'
               }`}
             >
               Headings
@@ -287,7 +290,7 @@ export const CustomFontSection: React.FC<CustomFontSectionProps> = ({
               className={`rounded-md border px-2 py-1.5 text-[11px] font-medium transition-colors cursor-pointer ${
                 scope === 'all'
                   ? activeScopeClass
-                  : 'border-slate-800 bg-[#0d1117] text-slate-400 hover:text-slate-200'
+                  : 'border-slate-200 bg-white text-slate-600 hover:text-slate-900 dark:border-slate-800 dark:bg-[#0d1117] dark:text-slate-400 dark:hover:text-slate-200'
               }`}
             >
               Labels
@@ -298,37 +301,41 @@ export const CustomFontSection: React.FC<CustomFontSectionProps> = ({
               className={`rounded-md border px-2 py-1.5 text-[11px] font-medium transition-colors cursor-pointer ${
                 scope === 'full'
                   ? activeScopeClass
-                  : 'border-slate-800 bg-[#0d1117] text-slate-400 hover:text-slate-200'
+                  : 'border-slate-200 bg-white text-slate-600 hover:text-slate-900 dark:border-slate-800 dark:bg-[#0d1117] dark:text-slate-400 dark:hover:text-slate-200'
               }`}
             >
               All Text
             </button>
           </div>
 
-          <div className="pt-1.5 border-t border-slate-800/80 space-y-2">
+          <div className="pt-1.5 border-t border-slate-200/80 dark:border-slate-800/80 space-y-2">
             <label className="flex items-center justify-between gap-2 cursor-pointer">
-              <span className="text-[11px] text-slate-300">Apply to all themes</span>
-              <input
-                type="checkbox"
+              <span className="text-[11px] text-slate-700 dark:text-slate-300">
+                Apply to all themes
+              </span>
+              <StudioSwitch
+                size="sm"
                 checked={isShared}
-                onChange={(e) => handleToggleApplyAllThemes(e.target.checked)}
-                className={`h-3.5 w-3.5 ${checkboxAccent} rounded cursor-pointer`}
+                accentClass={checkboxAccent}
+                onChange={handleToggleApplyAllThemes}
               />
             </label>
 
             <label className="flex items-center justify-between gap-2 cursor-pointer">
-              <span className="text-[11px] text-slate-300">Skip embedding in link buttons</span>
-              <input
-                type="checkbox"
+              <span className="text-[11px] text-slate-700 dark:text-slate-300">
+                Skip embedding in link buttons
+              </span>
+              <StudioSwitch
+                size="sm"
                 checked={skipLinkButtons}
-                onChange={(e) => handleToggleSkipLinkButtons(e.target.checked)}
-                className={`h-3.5 w-3.5 ${checkboxAccent} rounded cursor-pointer`}
+                accentClass={checkboxAccent}
+                onChange={handleToggleSkipLinkButtons}
               />
             </label>
           </div>
 
           {isLargeFont && (
-            <p className="rounded-md border border-amber-500/30 bg-amber-500/10 px-2.5 py-1.5 text-[11px] text-amber-200/90 leading-relaxed">
+            <p className="rounded-md border border-amber-200 bg-amber-50 px-2.5 py-1.5 text-[11px] text-amber-800 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-200/90 leading-relaxed">
               {skipLinkButtons
                 ? `Large font (${fontSizeKb} KB) — link buttons stay lightweight without extra font copies.`
                 : `Large font (${fontSizeKb} KB) embeds in every card and link button. Enable "Skip embedding in link buttons" to keep your repo faster on GitHub.`}
@@ -339,19 +346,19 @@ export const CustomFontSection: React.FC<CustomFontSectionProps> = ({
         <button
           type="button"
           onClick={() => fontInputRef.current?.click()}
-          className={`w-full inline-flex items-center justify-center gap-2 rounded-lg border border-dashed border-slate-700 bg-[#11151d]/80 px-3 py-2.5 text-xs font-medium text-slate-200 ${uploadHoverClass} hover:bg-[#161c27] transition-colors cursor-pointer`}
+          className={`w-full inline-flex items-center justify-center gap-2 rounded-lg border border-dashed border-slate-300 bg-slate-50/80 px-3 py-2.5 text-xs font-medium text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-[#11151d]/80 dark:text-slate-200 ${uploadHoverClass} dark:hover:bg-[#161c27] transition-colors cursor-pointer`}
         >
           <Upload className={`h-3.5 w-3.5 ${iconColorClass}`} />
           Upload .ttf / .otf / .woff2 Font
         </button>
       )}
 
-      <p className="text-[11px] text-slate-400 leading-relaxed">
+      <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
         Embeds directly inside your {templateDef.label} SVGs &amp; GitHub Actions config so it
         renders on GitHub with no external hosting.
       </p>
 
-      {fontError && <p className="text-[11px] text-rose-400">{fontError}</p>}
+      {fontError && <p className="text-[11px] text-rose-600 dark:text-rose-400">{fontError}</p>}
     </div>
   );
 };

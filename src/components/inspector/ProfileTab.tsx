@@ -1,6 +1,7 @@
 import React, { useRef } from 'react';
 import { Upload, X } from 'lucide-react';
 import { MixtapeConfig, TemplateUiMeta } from '../../types/studio';
+import { StudioSwitch } from '../ui/StudioSwitch';
 import { ResetConfirmButton } from './ResetConfirmButton';
 import { INPUT_CLASS, LABEL_CLASS } from './styles';
 
@@ -148,8 +149,10 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
         )
       )}
 
-      <div className="pt-2 border-t border-slate-800/80 space-y-3">
-        <span className="block text-xs font-medium text-slate-400">Social Links</span>
+      <div className="pt-2 border-t border-slate-200/80 dark:border-slate-800/80 space-y-3">
+        <span className="block text-xs font-medium text-slate-600 dark:text-slate-400">
+          Social Links
+        </span>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label className={LABEL_CLASS} htmlFor="field-website">
@@ -206,8 +209,10 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
         </div>
       </div>
 
-      <div className="pt-2 border-t border-slate-800/80">
-        <span className="block text-xs font-medium text-slate-400 mb-2">Profile Stats</span>
+      <div className="pt-2 border-t border-slate-200/80 dark:border-slate-800/80">
+        <span className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-2">
+          Profile Stats
+        </span>
         <div
           className={`grid gap-3 ${
             uiMeta.showYearsActive || config.templateId === 'pixel'
@@ -314,7 +319,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
       </div>
 
       {config.templateId === 'pixel' && (
-        <div className="pt-2 border-t border-slate-800/80">
+        <div className="pt-2 border-t border-slate-200/80 dark:border-slate-800/80">
           <label className={LABEL_CLASS} htmlFor="field-recent-commits">
             Monitor Commit Feed (one per line)
           </label>
@@ -337,8 +342,8 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
       )}
 
       {uiMeta.showAvatar && (
-        <div className="pt-2 border-t border-slate-800/80">
-          <span className="block text-xs font-medium text-slate-400 mb-2">
+        <div className="pt-2 border-t border-slate-200/80 dark:border-slate-800/80">
+          <span className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-2">
             {uiMeta.avatarLabel}
           </span>
           <div className="flex items-center gap-3">
@@ -352,7 +357,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
-              className="inline-flex items-center gap-1.5 rounded-md border border-slate-700 bg-[#141923] px-3 py-2 text-xs font-medium text-slate-200 hover:bg-slate-800 transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-md border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-[#141923] dark:text-slate-200 dark:hover:bg-slate-800 transition-colors cursor-pointer"
             >
               <Upload className="h-3.5 w-3.5" />
               Upload Image
@@ -361,7 +366,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
               <button
                 type="button"
                 onClick={() => onChange((prev) => ({ ...prev, avatarDataUri: '' }))}
-                className="inline-flex items-center gap-1 rounded-md px-2.5 py-2 text-xs text-slate-400 hover:text-rose-300 transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1 rounded-md px-2.5 py-2 text-xs text-slate-500 hover:text-rose-600 dark:text-slate-400 dark:hover:text-rose-300 transition-colors cursor-pointer"
               >
                 <X className="h-3.5 w-3.5" />
                 Remove
@@ -373,16 +378,14 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
       )}
 
       {!uiMeta.tabs.some((tab) => tab.id === 'style') && (
-        <div className="pt-3 border-t border-slate-800/80 space-y-3">
+        <div className="pt-3 border-t border-slate-200/80 dark:border-slate-800/80 space-y-3">
           <label className="flex items-center justify-between gap-3 py-1 cursor-pointer">
-            <span className="text-xs text-slate-300">{uiMeta.motionLabel}</span>
-            <input
-              type="checkbox"
+            <span className="text-xs text-slate-700 dark:text-slate-300">{uiMeta.motionLabel}</span>
+            <StudioSwitch
               checked={config.animateReels}
-              onChange={(e) =>
-                onChange((prev) => ({ ...prev, animateReels: e.target.checked }))
+              onChange={(checked) =>
+                onChange((prev) => ({ ...prev, animateReels: checked }))
               }
-              className="h-4 w-4 accent-sky-500 rounded cursor-pointer"
             />
           </label>
 

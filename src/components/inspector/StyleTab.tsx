@@ -9,6 +9,7 @@ import { CustomFontSection } from './style/CustomFontSection';
 import { getDualStyleSpec } from './style/dualStyleSpec';
 import { ValorantRankSection } from './style/ValorantRankSection';
 import { ResetConfirmButton } from './ResetConfirmButton';
+import { StudioSwitch } from '../ui/StudioSwitch';
 
 interface StyleTabProps {
   config: MixtapeConfig;
@@ -31,7 +32,7 @@ export const StyleTab: React.FC<StyleTabProps> = ({
     return (
       <div className="space-y-4">
         <div>
-          <span className="block text-xs font-medium text-slate-400 mb-2">
+          <span className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-2">
             {dualSpec.heading}
           </span>
           <div className="space-y-2">
@@ -46,22 +47,24 @@ export const StyleTab: React.FC<StyleTabProps> = ({
                   className={`w-full text-left rounded-lg border p-3 transition-colors cursor-pointer ${
                     selected
                       ? dualSpec.selectedClasses[idx % dualSpec.selectedClasses.length]
-                      : 'border-slate-800 bg-[#11151d]/70 hover:border-slate-700'
+                      : 'border-slate-200 bg-slate-50/80 hover:border-slate-300 dark:border-slate-800 dark:bg-[#11151d]/70 dark:hover:border-slate-700'
                   }`}
                 >
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-semibold text-slate-100">{preset.label}</span>
+                    <span className="text-xs font-semibold text-slate-900 dark:text-slate-100">
+                      {preset.label}
+                    </span>
                     <div className="flex items-center gap-1">
                       {preset.swatches.map((swatch, i) => (
                         <span
                           key={`${id}-${i}`}
-                          className="h-3 w-3 rounded-xs border border-white/15"
+                          className="h-3 w-3 rounded-xs border border-black/15 dark:border-white/15"
                           style={{ backgroundColor: swatch }}
                         />
                       ))}
                     </div>
                   </div>
-                  <p className="mt-1 text-[11px] text-slate-400 leading-relaxed">
+                  <p className="mt-1 text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
                     {preset.description}
                   </p>
                 </button>
@@ -87,20 +90,19 @@ export const StyleTab: React.FC<StyleTabProps> = ({
           onChange={onChange}
         />
 
-        <div className="pt-3 border-t border-slate-800/80 space-y-2.5">
-          <span className="block text-xs font-medium text-slate-400">
+        <div className="pt-3 border-t border-slate-200/80 dark:border-slate-800/80 space-y-2.5">
+          <span className="block text-xs font-medium text-slate-600 dark:text-slate-400">
             {dualSpec.motionHeading}
           </span>
 
           <label className="flex items-center justify-between gap-3 py-1 cursor-pointer">
-            <span className="text-xs text-slate-300">{uiMeta.motionLabel}</span>
-            <input
-              type="checkbox"
+            <span className="text-xs text-slate-700 dark:text-slate-300">{uiMeta.motionLabel}</span>
+            <StudioSwitch
               checked={config.animateReels}
-              onChange={(e) =>
-                onChange((prev) => ({ ...prev, animateReels: e.target.checked }))
+              accentClass={dualSpec.accentCheckboxClass}
+              onChange={(checked) =>
+                onChange((prev) => ({ ...prev, animateReels: checked }))
               }
-              className={`h-4 w-4 ${dualSpec.accentCheckboxClass} rounded cursor-pointer`}
             />
           </label>
         </div>
@@ -111,7 +113,7 @@ export const StyleTab: React.FC<StyleTabProps> = ({
           onChange={onChange}
         />
 
-        <div className="pt-3 border-t border-slate-800/80">
+        <div className="pt-3 border-t border-slate-200/80 dark:border-slate-800/80">
           <ResetConfirmButton onConfirm={onResetDefault} />
         </div>
       </div>
@@ -121,7 +123,7 @@ export const StyleTab: React.FC<StyleTabProps> = ({
   return (
     <div className="space-y-4">
       <div>
-        <span className="block text-xs font-medium text-slate-400 mb-2">
+        <span className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-2">
           Cassette Stock &amp; Palette
         </span>
         <div className="space-y-2">
@@ -135,25 +137,27 @@ export const StyleTab: React.FC<StyleTabProps> = ({
                 onClick={() => onChange((prev) => ({ ...prev, themeId: id }))}
                 className={`w-full text-left rounded-lg border p-3 transition-colors cursor-pointer ${
                   selected
-                    ? 'border-sky-500 bg-sky-500/10'
-                    : 'border-slate-800 bg-[#11151d]/70 hover:border-slate-700'
+                    ? 'border-sky-500 bg-sky-50/80 dark:bg-sky-500/10'
+                    : 'border-slate-200 bg-slate-50/80 hover:border-slate-300 dark:border-slate-800 dark:bg-[#11151d]/70 dark:hover:border-slate-700'
                 }`}
               >
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-semibold text-slate-100">{preset.label}</span>
+                  <span className="text-xs font-semibold text-slate-900 dark:text-slate-100">
+                    {preset.label}
+                  </span>
                   <div className="flex items-center gap-1">
-                    {[preset.cardPaper, preset.headerBand, preset.barFill, preset.stripe1].map(
+                    {[preset.deckBg, preset.cardPaper, preset.headerBand, preset.stripe2].map(
                       (swatch, i) => (
                         <span
                           key={`${id}-${i}`}
-                          className="h-3 w-3 rounded-xs border border-black/30"
+                          className="h-3 w-3 rounded-xs border border-black/15 dark:border-black/30"
                           style={{ backgroundColor: swatch }}
                         />
                       )
                     )}
                   </div>
                 </div>
-                <p className="mt-1 text-[11px] text-slate-400 leading-relaxed">
+                <p className="mt-1 text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
                   {preset.description}
                 </p>
               </button>
@@ -178,31 +182,41 @@ export const StyleTab: React.FC<StyleTabProps> = ({
         onChange={onChange}
       />
 
-      <div className="pt-3 border-t border-slate-800/80 space-y-2.5">
-        <span className="block text-xs font-medium text-slate-400">SVG Motion</span>
+      <div className="pt-3 border-t border-slate-200/80 dark:border-slate-800/80 space-y-2.5">
+        <span className="block text-xs font-medium text-slate-600 dark:text-slate-400">
+          SVG Motion
+        </span>
 
         <label className="flex items-center justify-between gap-3 py-1 cursor-pointer">
-          <span className="text-xs text-slate-300">Animate spinning cassette reels</span>
-          <input
-            type="checkbox"
+          <span className="text-xs text-slate-700 dark:text-slate-300">
+            Animate spinning cassette reels
+          </span>
+          <StudioSwitch
             checked={config.animateReels}
-            onChange={(e) =>
-              onChange((prev) => ({ ...prev, animateReels: e.target.checked }))
+            accentClass={checkboxAccent}
+            onChange={(checked) =>
+              onChange((prev) => ({ ...prev, animateReels: checked }))
             }
-            className="h-4 w-4 accent-sky-500 rounded cursor-pointer"
           />
         </label>
 
         <label className="flex items-center justify-between gap-3 py-1 cursor-pointer">
-          <span className="text-xs text-slate-300">Animate scrolling spine ticker</span>
-          <input
-            type="checkbox"
+          <span
+            className={`text-xs ${
+              isCardVisible(config, 'spine.svg')
+                ? 'text-slate-700 dark:text-slate-300'
+                : 'text-slate-400 dark:text-slate-500'
+            }`}
+          >
+            Animate scrolling spine ticker
+          </span>
+          <StudioSwitch
             disabled={!isCardVisible(config, 'spine.svg')}
             checked={config.animateSpine}
-            onChange={(e) =>
-              onChange((prev) => ({ ...prev, animateSpine: e.target.checked }))
+            accentClass={checkboxAccent}
+            onChange={(checked) =>
+              onChange((prev) => ({ ...prev, animateSpine: checked }))
             }
-            className="h-4 w-4 accent-sky-500 rounded cursor-pointer disabled:opacity-40"
           />
         </label>
       </div>
@@ -213,7 +227,7 @@ export const StyleTab: React.FC<StyleTabProps> = ({
         onChange={onChange}
       />
 
-      <div className="pt-3 border-t border-slate-800/80">
+      <div className="pt-3 border-t border-slate-200/80 dark:border-slate-800/80">
         <ResetConfirmButton
           onConfirm={onResetDefault}
           label="Reset to Original Reference Template"

@@ -3,6 +3,7 @@ import { ChevronDown, ChevronUp } from 'lucide-react';
 import { getOrderedCardFilenames, isCardVisible } from '../../../config/defaults';
 import { TEMPLATE_REGISTRY } from '../../../config/templates';
 import { MixtapeConfig } from '../../../types/studio';
+import { StudioCheckbox } from '../../ui/StudioCheckbox';
 
 interface CardOrderSectionProps {
   config: MixtapeConfig;
@@ -80,15 +81,17 @@ export const CardOrderSection: React.FC<CardOrderSectionProps> = ({
   };
 
   return (
-    <div className="pt-3 border-t border-slate-800/80 space-y-2">
+    <div className="pt-3 border-t border-slate-200/80 dark:border-slate-800/80 space-y-2">
       <div className="flex items-center justify-between gap-2">
-        <span className="text-xs font-medium text-slate-400">Card Order &amp; Visibility</span>
+        <span className="text-xs font-medium text-slate-600 dark:text-slate-400">
+          Card Order &amp; Visibility
+        </span>
         <div className="flex items-center gap-2.5">
           {hasCustomOrder && (
             <button
               type="button"
               onClick={handleResetCardOrder}
-              className="text-[11px] font-medium text-slate-400 hover:text-slate-200 transition-colors cursor-pointer"
+              className="text-[11px] font-medium text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200 transition-colors cursor-pointer"
             >
               Reset order
             </button>
@@ -97,7 +100,7 @@ export const CardOrderSection: React.FC<CardOrderSectionProps> = ({
             <button
               type="button"
               onClick={handleShowAllCards}
-              className="text-[11px] font-medium text-sky-400 hover:text-sky-300 transition-colors cursor-pointer"
+              className="text-[11px] font-medium text-sky-600 hover:text-sky-700 dark:text-sky-400 dark:hover:text-sky-300 transition-colors cursor-pointer"
             >
               Show all
             </button>
@@ -122,7 +125,7 @@ export const CardOrderSection: React.FC<CardOrderSectionProps> = ({
                   disabled={index === 0}
                   title="Move card up"
                   aria-label={`Move ${meta.title} up`}
-                  className="p-0.5 rounded text-slate-400 hover:text-slate-100 hover:bg-slate-800 disabled:opacity-25 disabled:pointer-events-none transition-colors cursor-pointer"
+                  className="p-0.5 rounded text-slate-400 hover:text-slate-900 hover:bg-slate-200/70 dark:hover:text-slate-100 dark:hover:bg-slate-800 disabled:opacity-25 disabled:pointer-events-none transition-colors cursor-pointer"
                 >
                   <ChevronUp className="h-3.5 w-3.5" />
                 </button>
@@ -132,7 +135,7 @@ export const CardOrderSection: React.FC<CardOrderSectionProps> = ({
                   disabled={index === orderedCardKeys.length - 1}
                   title="Move card down"
                   aria-label={`Move ${meta.title} down`}
-                  className="p-0.5 rounded text-slate-400 hover:text-slate-100 hover:bg-slate-800 disabled:opacity-25 disabled:pointer-events-none transition-colors cursor-pointer"
+                  className="p-0.5 rounded text-slate-400 hover:text-slate-900 hover:bg-slate-200/70 dark:hover:text-slate-100 dark:hover:bg-slate-800 disabled:opacity-25 disabled:pointer-events-none transition-colors cursor-pointer"
                 >
                   <ChevronDown className="h-3.5 w-3.5" />
                 </button>
@@ -140,16 +143,18 @@ export const CardOrderSection: React.FC<CardOrderSectionProps> = ({
               <label className="flex flex-1 min-w-0 items-center justify-between gap-2.5 cursor-pointer">
                 <span
                   className={`text-xs truncate ${
-                    checked ? 'text-slate-300' : 'text-slate-500 line-through'
+                    checked
+                      ? 'text-slate-700 dark:text-slate-300'
+                      : 'text-slate-400 dark:text-slate-500 line-through'
                   }`}
                 >
                   {meta.title}
                 </span>
-                <input
-                  type="checkbox"
+                <StudioCheckbox
+                  size="sm"
                   checked={checked}
-                  onChange={(e) => handleToggleCard(filename, e.target.checked)}
-                  className={`h-4 w-4 shrink-0 ${checkboxAccent} rounded cursor-pointer`}
+                  accentClass={checkboxAccent}
+                  onChange={(nextChecked) => handleToggleCard(filename, nextChecked)}
                 />
               </label>
             </div>

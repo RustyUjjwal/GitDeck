@@ -20,16 +20,18 @@ import {
 import { TEMPLATE_REGISTRY } from './config/templates';
 import { downloadSingleSvg, downloadTemplateZip } from './export/bundle';
 import { generateReadmeMarkdown } from './export/markdown';
+import { useUiTheme } from './hooks/useUiTheme';
 import { fetchGitHubProfile, mergeGitHubSyncIntoConfig } from './services/githubClient';
 import { generateActiveTemplateSvgs, generateThemeLinkButtons } from './templates';
 import { EditorTab, MixtapeConfig, WorkspaceView } from './types/studio';
 import { copyTextToClipboard } from './utils/clipboard';
 
 export default function App() {
+  const { uiTheme, toggleUiTheme } = useUiTheme();
   const [config, setConfig] = useState<MixtapeConfig>(loadInitialConfig);
   const [view, setView] = useState<WorkspaceView>('preview');
   const [activeTab, setActiveTab] = useState<EditorTab>('profile');
-  const [githubBackdrop, setGithubBackdrop] = useState<'dark' | 'light'>('dark');
+  const [githubBackdrop, setGithubBackdrop] = useState<'dark' | 'light'>(uiTheme);
   const [galleryOpen, setGalleryOpen] = useState(false);
   const [mobilePane, setMobilePane] = useState<'editor' | 'canvas'>('canvas');
 
@@ -241,13 +243,21 @@ export default function App() {
           ? 'SVG Files'
           : 'Auto-Update';
 
+  const handleToggleUiTheme = () => {
+    const next = uiTheme === 'dark' ? 'light' : 'dark';
+    toggleUiTheme();
+    setGithubBackdrop(next);
+  };
+
   return (
-    <div className="min-h-screen flex flex-col bg-[#080b10] text-slate-100">
+    <div className="min-h-screen flex flex-col bg-[#f4f6fa] text-slate-900 dark:bg-[#080b10] dark:text-slate-100 transition-colors">
       <StudioHeader
         view={view}
         onChangeView={handleChangeView}
         downloadingZip={downloadingZip}
         onDownloadZip={handleDownloadZip}
+        uiTheme={uiTheme}
+        onToggleUiTheme={handleToggleUiTheme}
       />
 
       {(storageWarning || actionError) && (
@@ -255,8 +265,8 @@ export default function App() {
           role="status"
           className={`flex items-center justify-between gap-3 px-3.5 sm:px-6 py-2 border-b text-xs ${
             actionError
-              ? 'border-rose-500/30 bg-rose-500/10 text-rose-200'
-              : 'border-amber-500/30 bg-amber-500/10 text-amber-200'
+              ? 'border-rose-200 bg-rose-50 text-rose-800 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-200'
+              : 'border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-200'
           }`}
         >
           <div className="flex items-center gap-2 min-w-0">
@@ -273,7 +283,7 @@ export default function App() {
               if (actionError) setActionError(null);
               else setStorageWarning(false);
             }}
-            className="p-1 rounded hover:bg-white/10 transition-colors shrink-0 cursor-pointer"
+            className="p-1 rounded hover:bg-black/5 dark:hover:bg-white/10 transition-colors shrink-0 cursor-pointer"
           >
             <X className="h-3.5 w-3.5" />
           </button>
@@ -281,15 +291,15 @@ export default function App() {
       )}
 
       {/* Mobile / Tablet Pane Switcher (Customize vs Preview/Export) */}
-      <div className="lg:hidden sticky top-[93px] md:top-[57px] z-20 px-3.5 py-2 border-b border-slate-800/80 bg-[#0a0e15]/95 backdrop-blur-xs">
-        <div className="grid grid-cols-2 gap-1.5 rounded-lg border border-slate-800 bg-[#0d1117] p-1">
+      <div className="lg:hidden sticky top-[93px] md:top-[57px] z-20 px-3.5 py-2 border-b border-slate-200/90 bg-white/95 dark:border-slate-800/80 dark:bg-[#0a0e15]/95 backdrop-blur-xs">
+        <div className="grid grid-cols-2 gap-1.5 rounded-lg border border-slate-200 bg-slate-100 p-1 dark:border-slate-800 dark:bg-[#0d1117]">
           <button
             type="button"
             onClick={() => switchMobilePane('editor')}
             className={`inline-flex items-center justify-center gap-1.5 rounded-md py-1.5 text-xs font-medium transition-colors cursor-pointer ${
               mobilePane === 'editor'
-                ? 'bg-slate-800 text-slate-100 shadow-2xs'
-                : 'text-slate-400 hover:text-slate-200'
+                ? 'bg-white text-slate-900 shadow-2xs dark:bg-slate-800 dark:text-slate-100'
+                : 'text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200'
             }`}
           >
             <SlidersHorizontal className="h-3.5 w-3.5" />
@@ -300,8 +310,8 @@ export default function App() {
             onClick={() => switchMobilePane('canvas')}
             className={`inline-flex items-center justify-center gap-1.5 rounded-md py-1.5 text-xs font-medium transition-colors cursor-pointer ${
               mobilePane === 'canvas'
-                ? 'bg-slate-800 text-slate-100 shadow-2xs'
-                : 'text-slate-400 hover:text-slate-200'
+                ? 'bg-white text-slate-900 shadow-2xs dark:bg-slate-800 dark:text-slate-100'
+                : 'text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200'
             }`}
           >
             <Eye className="h-3.5 w-3.5" />

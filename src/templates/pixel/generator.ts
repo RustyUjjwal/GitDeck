@@ -192,6 +192,7 @@ function renderPixelPortraitFallback(x: number, y: number, size: number): string
 }
 
 interface PixelPalette {
+  isLight: boolean;
   wallBase: string;
   wallStripe: string;
   winFrame: string;
@@ -216,13 +217,68 @@ interface PixelPalette {
   inkBody: string;
   inkMuted: string;
   avatarFrame: string;
+  avatarInnerBorder: string;
+  floorBase: string;
+  floorHighlight: string;
+  floorLine: string;
+  woodMain: string;
+  woodDark: string;
+  woodLeg: string;
+  chairMain: string;
+  chairDark: string;
+  lampPole: string;
+  lampBase: string;
+  plaqueBorder: string;
   heatPalette: [string, string, string, string, string];
 }
 
 function getPixelPalette(config: MixtapeConfig): PixelPalette {
+  if (config.pixelStyleId === 'sunlit-studio') {
+    return {
+      isLight: true,
+      wallBase: '#f7f2e7',
+      wallStripe: '#efe7d6',
+      winFrame: '#8c6239',
+      winGlass: '#8ed3f4',
+      moonFill: '#facc15',
+      screenTop: '#16241f',
+      screenBot: '#0f1b17',
+      monitorOuter: '#dcd4c4',
+      monitorInner: '#bfb5a2',
+      monitorStandA: '#c9bfa9',
+      monitorStandB: '#b5aa94',
+      crtPrompt: '#e6f5ec',
+      crtLineA: '#4ade80',
+      crtLineB: '#86efac',
+      ledColor: '#16a34a',
+      heroBorder: '#cfc5b2',
+      cardBg: '#faf7f0',
+      cardBorder: '#d6ccba',
+      divider: '#e0d7c7',
+      accent: '#15803d',
+      inkPrimary: '#1c1917',
+      inkBody: '#44403c',
+      inkMuted: '#78716c',
+      avatarFrame: '#292524',
+      avatarInnerBorder: '#e7dfd0',
+      floorBase: '#c99768',
+      floorHighlight: '#d9ac80',
+      floorLine: '#ad7c50',
+      woodMain: '#b57b4c',
+      woodDark: '#8f5d35',
+      woodLeg: '#9e683d',
+      chairMain: '#5b6778',
+      chairDark: '#434d5c',
+      lampPole: '#6e7685',
+      lampBase: '#4c5463',
+      plaqueBorder: '#574a3a',
+      heatPalette: ['#e8e1d3', '#bbf7d0', '#4ade80', '#16a34a', '#166534'],
+    };
+  }
   const isAmber = config.pixelStyleId === 'amber-crt';
   if (isAmber) {
     return {
+      isLight: false,
       wallBase: '#201916',
       wallStripe: '#29201c',
       winFrame: '#16110f',
@@ -247,10 +303,23 @@ function getPixelPalette(config: MixtapeConfig): PixelPalette {
       inkBody: '#d9cfc3',
       inkMuted: '#9e9082',
       avatarFrame: '#efe4d4',
+      avatarInnerBorder: '#0d1117',
+      floorBase: '#3a2518',
+      floorHighlight: '#523624',
+      floorLine: '#2c1b11',
+      woodMain: '#6e482c',
+      woodDark: '#4d311d',
+      woodLeg: '#593922',
+      chairMain: '#2e3545',
+      chairDark: '#252b38',
+      lampPole: '#3b4354',
+      lampBase: '#2c3342',
+      plaqueBorder: '#0d1117',
       heatPalette: ['#241e19', '#5c3b14', '#8c5818', '#c47d20', '#f0b354'],
     };
   }
   return {
+    isLight: false,
     wallBase: '#171f33',
     wallStripe: '#1d263e',
     winFrame: '#0d1322',
@@ -275,6 +344,18 @@ function getPixelPalette(config: MixtapeConfig): PixelPalette {
     inkBody: '#d0d7de',
     inkMuted: '#8b949e',
     avatarFrame: '#e6edf3',
+    avatarInnerBorder: '#0d1117',
+    floorBase: '#3a2518',
+    floorHighlight: '#523624',
+    floorLine: '#2c1b11',
+    woodMain: '#6e482c',
+    woodDark: '#4d311d',
+    woodLeg: '#593922',
+    chairMain: '#2e3545',
+    chairDark: '#252b38',
+    lampPole: '#3b4354',
+    lampBase: '#2c3342',
+    plaqueBorder: '#0d1117',
     heatPalette: ['#1c2330', '#14532d', '#15803d', '#22c55e', '#4ade80'],
   };
 }
@@ -390,7 +471,7 @@ export function generatePixelHeroSvg(config: MixtapeConfig): string {
       <rect x="321" y="113" width="212" height="122" />
     </clipPath>
     <linearGradient id="pxLampCone" x1="50%" y1="0%" x2="50%" y2="100%">
-      <stop offset="0%" stop-color="#f7d969" stop-opacity="0.26" />
+      <stop offset="0%" stop-color="#f7d969" stop-opacity="${pal.isLight ? '0.14' : '0.26'}" />
       <stop offset="100%" stop-color="#f7d969" stop-opacity="0.02" />
     </linearGradient>
     <linearGradient id="pxScreenGlow" x1="0%" y1="0%" x2="0%" y2="100%">
@@ -406,29 +487,41 @@ export function generatePixelHeroSvg(config: MixtapeConfig): string {
     ${stripes.join('\n    ')}
 
     <!-- Wooden Plank Floor -->
-    <rect x="0" y="316" width="${width}" height="96" fill="#3a2518" />
-    <rect x="0" y="316" width="${width}" height="8" fill="#523624" />
-    <rect x="0" y="344" width="${width}" height="3" fill="#2c1b11" />
-    <rect x="0" y="370" width="${width}" height="3" fill="#2c1b11" />
-    <rect x="0" y="394" width="${width}" height="3" fill="#2c1b11" />
+    <rect x="0" y="316" width="${width}" height="96" fill="${pal.floorBase}" />
+    <rect x="0" y="316" width="${width}" height="8" fill="${pal.floorHighlight}" />
+    <rect x="0" y="344" width="${width}" height="3" fill="${pal.floorLine}" />
+    <rect x="0" y="370" width="${width}" height="3" fill="${pal.floorLine}" />
+    <rect x="0" y="394" width="${width}" height="3" fill="${pal.floorLine}" />
 
-    <!-- Night Sky Window (Top Left) -->
+    <!-- Sky Window (Top Left) -->
     <rect x="34" y="42" width="194" height="156" fill="${pal.winFrame}" />
     <rect x="42" y="50" width="84" height="66" fill="${pal.winGlass}" />
     <rect x="134" y="50" width="86" height="66" fill="${pal.winGlass}" />
     <rect x="42" y="124" width="84" height="66" fill="${pal.winGlass}" />
     <rect x="134" y="124" width="86" height="66" fill="${pal.winGlass}" />
-    <!-- Pixel stars & crescent moon -->
+    ${
+      pal.isLight
+        ? `<!-- Daytime pixel sun & fluffy clouds -->
+    <rect x="166" y="64" width="22" height="22" fill="${pal.moonFill}" />
+    <rect x="170" y="60" width="14" height="4" fill="#fde047" />
+    <rect x="170" y="86" width="14" height="4" fill="#fde047" />
+    <rect x="52" y="76" width="38" height="12" fill="#ffffff" opacity="0.92" />
+    <rect x="60" y="68" width="22" height="8" fill="#ffffff" opacity="0.92" />
+    <rect x="148" y="146" width="44" height="12" fill="#ffffff" opacity="0.88" />
+    <rect x="158" y="138" width="24" height="8" fill="#ffffff" opacity="0.88" />
+    <rect x="60" y="156" width="34" height="10" fill="#ffffff" opacity="0.82" />`
+        : `<!-- Pixel stars & crescent moon -->
     <rect class="win-star" x="64" y="72" width="4" height="4" fill="#ffffff" />
     <rect class="win-star" style="animation-delay:-1.4s" x="80" y="148" width="4" height="4" fill="#e2e8f0" />
     <rect class="win-star" style="animation-delay:-2.1s" x="176" y="156" width="4" height="4" fill="#93c5fd" />
     <rect x="154" y="64" width="4" height="4" fill="#cbd5e1" opacity="0.65" />
     <rect x="166" y="72" width="8" height="22" fill="${pal.moonFill}" />
     <rect x="174" y="86" width="14" height="8" fill="${pal.moonFill}" />
-    <rect x="190" y="102" width="4" height="4" fill="#94a3b8" opacity="0.5" />
+    <rect x="190" y="102" width="4" height="4" fill="#94a3b8" opacity="0.5" />`
+    }
     <!-- Windowsill -->
-    <rect x="24" y="196" width="214" height="12" fill="#6d472b" />
-    <rect x="24" y="204" width="214" height="4" fill="#4f331d" />
+    <rect x="24" y="196" width="214" height="12" fill="${pal.woodMain}" />
+    <rect x="24" y="204" width="214" height="4" fill="${pal.woodDark}" />
 
     <!-- Potted Pixel Plant -->
     <rect x="136" y="288" width="48" height="40" fill="#9c502b" />
@@ -440,13 +533,13 @@ export function generatePixelHeroSvg(config: MixtapeConfig): string {
     <rect x="164" y="252" width="24" height="10" fill="#3fb950" />
 
     <!-- Framed Nameplate Plaque -->
-    <rect x="${plaqueX}" y="38" width="${plaqueW}" height="44" fill="#f3ebd8" stroke="#0d1117" stroke-width="4" />
+    <rect x="${plaqueX}" y="38" width="${plaqueW}" height="44" fill="#f3ebd8" stroke="${pal.plaqueBorder}" stroke-width="4" />
     <text x="${plaqueX + plaqueW / 2}" y="68" text-anchor="middle" font-family="${MONO_STACK}" font-size="22" font-weight="800" letter-spacing="2.2" fill="#171b24">${escapeXml(
       plaqueName
     )}</text>
 
     <!-- Analog Wall Clock (Top Right) -->
-    <circle cx="754" cy="60" r="24" fill="#f3ebd8" stroke="#0d1117" stroke-width="4" />
+    <circle cx="754" cy="60" r="24" fill="#f3ebd8" stroke="${pal.plaqueBorder}" stroke-width="4" />
     <rect x="752" y="42" width="3" height="5" fill="#1e2430" opacity="0.35" />
     <rect x="752" y="73" width="3" height="5" fill="#1e2430" opacity="0.35" />
     <rect x="736" y="59" width="5" height="3" fill="#1e2430" opacity="0.35" />
@@ -459,8 +552,8 @@ export function generatePixelHeroSvg(config: MixtapeConfig): string {
     <polygon points="266,140 314,140 348,242 234,242" fill="url(#pxLampCone)" />
     <rect x="266" y="124" width="48" height="18" fill="#f7d969" />
     <rect x="266" y="138" width="48" height="4" fill="#d9b44a" />
-    <rect x="286" y="142" width="8" height="98" fill="#3b4354" />
-    <rect x="268" y="236" width="44" height="6" fill="#2c3342" />
+    <rect x="286" y="142" width="8" height="98" fill="${pal.lampPole}" />
+    <rect x="268" y="236" width="44" height="6" fill="${pal.lampBase}" />
 
     <!-- Pixel TV / Monitor Housing -->
     <rect x="311" y="103" width="232" height="142" fill="${pal.monitorOuter}" />
@@ -482,26 +575,26 @@ export function generatePixelHeroSvg(config: MixtapeConfig): string {
     </g>
 
     <!-- Wooden Desk -->
-    <rect x="248" y="242" width="358" height="18" fill="#6e482c" />
-    <rect x="248" y="256" width="358" height="6" fill="#4d311d" />
-    <rect x="264" y="262" width="12" height="58" fill="#593922" />
-    <rect x="578" y="262" width="12" height="58" fill="#593922" />
+    <rect x="248" y="242" width="358" height="18" fill="${pal.woodMain}" />
+    <rect x="248" y="256" width="358" height="6" fill="${pal.woodDark}" />
+    <rect x="264" y="262" width="12" height="58" fill="${pal.woodLeg}" />
+    <rect x="578" y="262" width="12" height="58" fill="${pal.woodLeg}" />
 
     <!-- White Coffee Mug + Steam -->
     <rect x="528" y="216" width="24" height="26" fill="#e6edf3" />
     <rect x="552" y="222" width="7" height="12" fill="#cbd5e1" />
-    <rect class="mug-steam" x="534" y="205" width="4" height="7" fill="#cbd5e1" />
-    <rect class="mug-steam" style="animation-delay:-1.1s" x="543" y="202" width="4" height="7" fill="#cbd5e1" />
+    <rect class="mug-steam" x="534" y="205" width="4" height="7" fill="${pal.isLight ? '#94a3b8' : '#cbd5e1'}" />
+    <rect class="mug-steam" style="animation-delay:-1.1s" x="543" y="202" width="4" height="7" fill="${pal.isLight ? '#94a3b8' : '#cbd5e1'}" />
 
     <!-- Desk Chair Silhouette -->
-    <rect x="472" y="220" width="12" height="50" fill="#2e3545" />
-    <rect x="418" y="270" width="66" height="12" fill="#2e3545" />
-    <rect x="446" y="282" width="12" height="48" fill="#252b38" />
+    <rect x="472" y="220" width="12" height="50" fill="${pal.chairMain}" />
+    <rect x="418" y="270" width="66" height="12" fill="${pal.chairMain}" />
+    <rect x="446" y="282" width="12" height="48" fill="${pal.chairDark}" />
 
     <!-- Upper Language Bookshelf -->
     ${booksSvg}
-    <rect x="668" y="160" width="172" height="10" fill="#6e482c" />
-    <rect x="668" y="167" width="172" height="3" fill="#4d311d" />
+    <rect x="668" y="160" width="172" height="10" fill="${pal.woodMain}" />
+    <rect x="668" y="167" width="172" height="3" fill="${pal.woodDark}" />
 
     <!-- Lower Trophy Shelf -->
     <g transform="translate(782, 206)">
@@ -515,8 +608,8 @@ export function generatePixelHeroSvg(config: MixtapeConfig): string {
         )
         .join('')}
     </g>
-    <rect x="668" y="227" width="172" height="10" fill="#6e482c" />
-    <rect x="668" y="234" width="172" height="3" fill="#4d311d" />
+    <rect x="668" y="227" width="172" height="10" fill="${pal.woodMain}" />
+    <rect x="668" y="234" width="172" height="3" fill="${pal.woodDark}" />
 
     <!-- Sleeping Orange Pixel Cat -->
     <g>
@@ -585,7 +678,7 @@ export function generatePixelAboutSvg(config: MixtapeConfig): string {
 
   <!-- Crisp framed square pixel avatar -->
   <rect x="${avX - 4}" y="${avY - 4}" width="${avSize + 8}" height="${avSize + 8}" fill="${pal.avatarFrame}" />
-  <rect x="${avX - 1}" y="${avY - 1}" width="${avSize + 2}" height="${avSize + 2}" fill="#0d1117" />
+  <rect x="${avX - 1}" y="${avY - 1}" width="${avSize + 2}" height="${avSize + 2}" fill="${pal.avatarInnerBorder}" />
   ${avatarContent}
 </svg>`;
 }

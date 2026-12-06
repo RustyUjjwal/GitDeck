@@ -39,7 +39,7 @@ export type ReadmeTemplateId =
   | 'cinema'
   | 'aviation';
 
-export type CircuitStyleId = 'cyberpunk' | 'obsidian';
+export type CircuitStyleId = 'cyberpunk' | 'obsidian' | 'ceramic-pcb';
 
 export interface CircuitStylePreset {
   id: CircuitStyleId;
@@ -104,7 +104,7 @@ export interface ValorantStylePreset {
   swatches: [string, string, string, string];
 }
 
-export type GtaViStyleId = 'vice-sunset' | 'leonida-night';
+export type GtaViStyleId = 'vice-sunset' | 'leonida-night' | 'ocean-drive-day';
 
 export interface GtaViStylePreset {
   id: GtaViStyleId;
@@ -120,26 +120,26 @@ export interface DualStylePreset<T extends string> {
   swatches: [string, string, string, string];
 }
 
-export type F1StyleId = 'carbon-telemetry' | 'heritage-racing';
+export type F1StyleId = 'carbon-telemetry' | 'heritage-racing' | 'paddock-white';
 export type ClassicOsStyleId = 'mac-classic' | 'phosphor-crt';
-export type VinylStyleId = 'warm-walnut' | 'midnight-pressing';
+export type VinylStyleId = 'warm-walnut' | 'midnight-pressing' | 'studio-ivory';
 export type GrimoireStyleId = 'obsidian-slate' | 'parchment-ink';
 export type BroadsheetStyleId = 'archival-newsprint' | 'noir-edition';
-export type ApolloStyleId = 'flight-deck' | 'blueprint';
+export type ApolloStyleId = 'flight-deck' | 'blueprint' | 'mission-manual';
 export type HoloStyleId = 'prismatic-dark' | 'pearl-foil';
 export type MetroStyleId = 'night-transit' | 'daylight-map';
 export type SolarStyleId = 'deep-space' | 'observatory-chart';
-export type GalaxyStyleId = 'nebula-aurora' | 'solar-dust';
-export type PixelStyleId = 'midnight-room' | 'amber-crt';
-export type SignalStyleId = 'midnight-blueprint' | 'radar-emerald';
+export type GalaxyStyleId = 'nebula-aurora' | 'solar-dust' | 'celestial-ivory';
+export type PixelStyleId = 'midnight-room' | 'amber-crt' | 'sunlit-studio';
+export type SignalStyleId = 'midnight-blueprint' | 'radar-emerald' | 'daylight-telemetry';
 export type ChronoStyleId = 'slate-steel' | 'ivory-dial';
 export type UkiyoeStyleId = 'washi-vermilion' | 'sumi-indigo';
 export type CadStyleId = 'prussian-blue' | 'graphite-vellum';
 export type BotanicalStyleId = 'archival-linen' | 'night-conservatory';
-export type CinemaStyleId = 'noir-silver' | 'warm-kodak';
+export type CinemaStyleId = 'noir-silver' | 'warm-kodak' | 'daylight-contact';
 export type AviationStyleId = 'terminal-dark' | 'lounge-cream';
 
-export type ThemePresetId = 'classic' | 'chrome' | 'crimson' | 'studio-mono';
+export type ThemePresetId = 'classic' | 'chrome' | 'crimson' | 'studio-mono' | 'daylight-deck';
 
 export interface ThemePalette {
   id: ThemePresetId;

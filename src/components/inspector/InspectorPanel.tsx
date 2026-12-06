@@ -45,7 +45,7 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
     : tabs[0].id;
 
   return (
-    <aside className="flex flex-col border-b lg:border-b-0 lg:border-r border-slate-800/80 bg-[#0c1017] lg:w-[396px] xl:w-[416px] shrink-0 lg:h-[calc(100vh-57px)]">
+    <aside className="flex flex-col border-b lg:border-b-0 lg:border-r border-slate-200/90 bg-white dark:border-slate-800/80 dark:bg-[#0c1017] lg:w-[396px] xl:w-[416px] shrink-0 lg:h-[calc(100vh-57px)] transition-colors">
       <GitHubSyncForm
         initialUsername={config.username}
         syncing={syncing}
@@ -61,11 +61,11 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
       />
 
       {/* Editor Section Tabs */}
-      <div className="px-4 sm:px-5 py-3 border-b border-slate-800/80 shrink-0">
+      <div className="px-4 sm:px-5 py-3 border-b border-slate-200/80 dark:border-slate-800/80 shrink-0">
         <div
           role="tablist"
           aria-label="Template editor sections"
-          className="grid grid-cols-3 gap-1.5 rounded-lg border border-slate-800/90 bg-[#090d14] p-1"
+          className="grid grid-cols-3 gap-1.5 rounded-lg border border-slate-200 bg-slate-100/90 p-1 dark:border-slate-800/90 dark:bg-[#090d14]"
         >
           {tabs.map((tab) => {
             const active = effectiveTab === tab.id;
@@ -78,8 +78,8 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
                 onClick={() => onChangeTab(tab.id)}
                 className={`relative flex items-center justify-center rounded-md px-2 py-2 text-xs font-medium transition-colors text-center truncate cursor-pointer ${
                   active
-                    ? 'bg-slate-800 text-slate-50 shadow-2xs ring-1 ring-sky-400/40'
-                    : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/45'
+                    ? 'bg-white text-slate-900 shadow-2xs ring-1 ring-sky-500/35 dark:bg-slate-800 dark:text-slate-50 dark:ring-sky-400/40'
+                    : 'text-slate-600 hover:text-slate-900 hover:bg-white/60 dark:text-slate-400 dark:hover:text-slate-200 dark:hover:bg-slate-800/45'
                 }`}
               >
                 <span className="truncate">{tab.label}</span>

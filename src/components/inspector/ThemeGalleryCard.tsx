@@ -72,11 +72,11 @@ export const ThemeGalleryCard: React.FC<ThemeGalleryCardProps> = ({
       onClick={() => onSelect(id)}
       className={`group flex flex-col text-left rounded-xl border transition-colors overflow-hidden cursor-pointer ${
         selected
-          ? 'border-sky-500/80 bg-[#111827] ring-1 ring-sky-500/40'
-          : 'border-slate-800/90 bg-[#0e131b] hover:border-slate-600'
+          ? 'border-sky-500 bg-sky-50/40 ring-1 ring-sky-500/40 dark:border-sky-500/80 dark:bg-[#111827]'
+          : 'border-slate-200 bg-white hover:border-slate-300 shadow-2xs dark:shadow-none dark:border-slate-800/90 dark:bg-[#0e131b] dark:hover:border-slate-600'
       }`}
     >
-      <div className="relative w-full aspect-[16/8.2] bg-[#080b10] flex items-center justify-center p-2.5 overflow-hidden border-b border-slate-800/70">
+      <div className="relative w-full aspect-[16/8.2] bg-slate-100/90 dark:bg-[#080b10] flex items-center justify-center p-2.5 overflow-hidden border-b border-slate-200/80 dark:border-slate-800/70">
         {previewUri ? (
           <img
             src={previewUri}
@@ -85,7 +85,7 @@ export const ThemeGalleryCard: React.FC<ThemeGalleryCardProps> = ({
             className="w-full h-full object-contain transition-transform duration-200 group-hover:scale-[1.015]"
           />
         ) : (
-          <div className="w-full h-full rounded-md bg-slate-900/80 border border-slate-800/70 flex items-center justify-center gap-2">
+          <div className="w-full h-full rounded-md bg-slate-200/60 border border-slate-200 dark:bg-slate-900/80 dark:border-slate-800/70 flex items-center justify-center gap-2">
             <span
               className="h-2.5 w-2.5 rounded-xs opacity-80"
               style={{ backgroundColor: THEME_SWATCHES[id] }}
@@ -97,22 +97,24 @@ export const ThemeGalleryCard: React.FC<ThemeGalleryCardProps> = ({
 
       <div className="px-3.5 py-3 space-y-1">
         <div className="flex items-center justify-between gap-2">
-          <span className="text-sm font-semibold text-slate-100 truncate">{def.label}</span>
+          <span className="text-sm font-semibold text-slate-900 dark:text-slate-100 truncate">
+            {def.label}
+          </span>
           {selected && (
-            <span className="inline-flex items-center gap-1 text-[11px] font-medium text-sky-400 shrink-0">
+            <span className="inline-flex items-center gap-1 text-[11px] font-medium text-sky-600 dark:text-sky-400 shrink-0">
               <Check className="h-3.5 w-3.5" />
               Active
             </span>
           )}
         </div>
-        <div className="flex items-center gap-1.5 text-[11px] text-slate-400 truncate">
+        <div className="flex items-center gap-1.5 text-[11px] text-slate-500 dark:text-slate-400 truncate">
           <span className="font-mono tabular-nums">{cardCount} cards</span>
           <span aria-hidden="true">·</span>
           <span className="font-mono tabular-nums">{styleCount} styles</span>
           {pair.isTrueDarkLight && (
             <>
               <span aria-hidden="true">·</span>
-              <span className="text-slate-300">Light &amp; Dark</span>
+              <span className="text-slate-700 dark:text-slate-300">Light &amp; Dark</span>
             </>
           )}
         </div>

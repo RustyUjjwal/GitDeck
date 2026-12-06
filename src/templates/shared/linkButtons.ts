@@ -297,23 +297,28 @@ function generateSolarLinkButton(config: MixtapeConfig, kind: LinkKind): string 
 function generateGalaxyLinkButton(config: MixtapeConfig, kind: LinkKind): string {
   const meta = getLinkMeta(kind);
   const isDust = config.galaxyStyleId === 'solar-dust';
+  const isIvory = config.galaxyStyleId === 'celestial-ivory';
   const label = meta.label;
   const width = meta.width;
   const height = 36;
   const borderId = `galaxy-btn-border-${kind}`;
   const glowId = `galaxy-btn-glow-${kind}`;
-  const accent = isDust
-    ? (meta.isPrimary ? '#e0a458' : '#c96f53')
-    : (meta.isPrimary ? '#818cf8' : '#38bdf8');
-  const secondary = isDust
-    ? (meta.isPrimary ? '#c96f53' : '#d49a6a')
-    : (meta.isPrimary ? '#38bdf8' : '#34d399');
-  const bg = isDust ? '#16110e' : '#070b1a';
-  const borderTop = isDust ? '#f5d9b2' : '#c7d2fe';
-  const speckMain = isDust ? '#f3dfc1' : '#e0e7ff';
-  const speckSub = isDust ? '#d8a47f' : '#93c5fd';
-  const textColor = isDust ? '#faf5ee' : '#f8fafc';
-  const iconColor = isDust ? '#faf5ee' : (meta.isPrimary ? '#eef2ff' : '#ecfeff');
+  const accent = isIvory
+    ? (meta.isPrimary ? '#4f46e5' : '#0284c7')
+    : isDust
+      ? (meta.isPrimary ? '#e0a458' : '#c96f53')
+      : (meta.isPrimary ? '#818cf8' : '#38bdf8');
+  const secondary = isIvory
+    ? (meta.isPrimary ? '#6366f1' : '#0d9488')
+    : isDust
+      ? (meta.isPrimary ? '#c96f53' : '#d49a6a')
+      : (meta.isPrimary ? '#38bdf8' : '#34d399');
+  const bg = isIvory ? '#f8f6f0' : isDust ? '#16110e' : '#070b1a';
+  const borderTop = isIvory ? '#a5b4fc' : isDust ? '#f5d9b2' : '#c7d2fe';
+  const speckMain = isIvory ? '#475569' : isDust ? '#f3dfc1' : '#e0e7ff';
+  const speckSub = isIvory ? '#6366f1' : isDust ? '#d8a47f' : '#93c5fd';
+  const textColor = isIvory ? '#0f172a' : isDust ? '#faf5ee' : '#f8fafc';
+  const iconColor = isIvory ? '#1e293b' : isDust ? '#faf5ee' : (meta.isPrimary ? '#eef2ff' : '#ecfeff');
   const icon = renderSocialIcon(kind, 18, 10, iconColor);
 
   const animCss = config.animateReels
@@ -353,15 +358,18 @@ function generateGalaxyLinkButton(config: MixtapeConfig, kind: LinkKind): string
 function generatePixelLinkButton(config: MixtapeConfig, kind: LinkKind): string {
   const meta = getLinkMeta(kind);
   const isAmber = config.pixelStyleId === 'amber-crt';
+  const isSunlit = config.pixelStyleId === 'sunlit-studio';
   const label = meta.upperLabel;
   const width = meta.width + 4;
   const height = 36;
-  const accent = isAmber
-    ? (meta.isPrimary ? '#e5a54b' : '#d97757')
-    : (meta.isPrimary ? '#4ade80' : '#38bdf8');
-  const bg = isAmber ? '#161311' : '#11151d';
-  const border = isAmber ? '#382f28' : '#2c374b';
-  const ink = isAmber ? '#faf4ec' : '#f8fafc';
+  const accent = isSunlit
+    ? (meta.isPrimary ? '#15803d' : '#0284c7')
+    : isAmber
+      ? (meta.isPrimary ? '#e5a54b' : '#d97757')
+      : (meta.isPrimary ? '#4ade80' : '#38bdf8');
+  const bg = isSunlit ? '#faf7f0' : isAmber ? '#161311' : '#11151d';
+  const border = isSunlit ? '#cfc5b2' : isAmber ? '#382f28' : '#2c374b';
+  const ink = isSunlit ? '#1c1917' : isAmber ? '#faf4ec' : '#f8fafc';
   const icon = renderSocialIcon(kind, 24, 10, ink);
 
   const animCss = config.animateReels
@@ -389,17 +397,20 @@ function generatePixelLinkButton(config: MixtapeConfig, kind: LinkKind): string 
 function generateSignalLinkButton(config: MixtapeConfig, kind: LinkKind): string {
   const meta = getLinkMeta(kind);
   const isEmerald = config.signalStyleId === 'radar-emerald';
+  const isDaylight = config.signalStyleId === 'daylight-telemetry';
   const label = meta.upperLabel;
   const width = meta.width + 4;
   const height = 36;
-  const accent = isEmerald
-    ? (meta.isPrimary ? '#34d399' : '#5eead4')
-    : (meta.isPrimary ? '#60a5fa' : '#38bdf8');
-  const bg = isEmerald ? '#071411' : '#070b18';
-  const border = isEmerald ? '#193d32' : '#22355f';
-  const ringStroke = isEmerald ? '#225949' : '#2d4780';
-  const iconColor = isEmerald ? '#d1fae5' : '#e2e8f0';
-  const textColor = isEmerald ? '#ecfdf5' : '#f1f5f9';
+  const accent = isDaylight
+    ? (meta.isPrimary ? '#2563eb' : '#0284c7')
+    : isEmerald
+      ? (meta.isPrimary ? '#34d399' : '#5eead4')
+      : (meta.isPrimary ? '#60a5fa' : '#38bdf8');
+  const bg = isDaylight ? '#ffffff' : isEmerald ? '#071411' : '#070b18';
+  const border = isDaylight ? '#cbd7ea' : isEmerald ? '#193d32' : '#22355f';
+  const ringStroke = isDaylight ? '#93b4e8' : isEmerald ? '#225949' : '#2d4780';
+  const iconColor = isDaylight ? '#1e293b' : isEmerald ? '#d1fae5' : '#e2e8f0';
+  const textColor = isDaylight ? '#0f172a' : isEmerald ? '#ecfdf5' : '#f1f5f9';
   const icon = renderSocialIcon(kind, 16, 10, iconColor);
 
   const animCss = config.animateReels
@@ -426,14 +437,21 @@ function generateSignalLinkButton(config: MixtapeConfig, kind: LinkKind): string
 function generateCircuitLinkButton(config: MixtapeConfig, kind: LinkKind): string {
   const meta = getLinkMeta(kind);
   const isCyberpunk = (config.circuitStyleId || 'cyberpunk') === 'cyberpunk';
+  const isCeramic = config.circuitStyleId === 'ceramic-pcb';
   const label = meta.upperLabel;
   const width = meta.width + 6;
   const height = 36;
-  const primary = isCyberpunk ? (meta.isPrimary ? '#ff2e97' : '#42e8e0') : '#42e8e0';
-  const secondary = isCyberpunk ? (meta.isPrimary ? '#42e8e0' : '#facc15') : '#42e8e0';
-  const bg = isCyberpunk ? '#080614' : '#090d14';
+  const primary = isCyberpunk
+    ? (meta.isPrimary ? '#ff2e97' : '#42e8e0')
+    : isCeramic
+      ? '#0b8a87'
+      : '#42e8e0';
+  const secondary = isCyberpunk ? (meta.isPrimary ? '#42e8e0' : '#facc15') : primary;
+  const bg = isCyberpunk ? '#080614' : isCeramic ? '#f3f6fa' : '#090d14';
+  const inkColor = isCeramic ? '#0f172a' : '#f4f5f9';
+  const borderStroke = isCeramic ? '#c5d2e0' : '#1d4450';
   const gradId = `cb-btn-grad-${kind}`;
-  const icon = renderSocialIcon(kind, 20, 10, '#f4f5f9');
+  const icon = renderSocialIcon(kind, 20, 10, inkColor);
 
   const animCss = config.animateReels
     ? `<style>
@@ -467,13 +485,13 @@ function generateCircuitLinkButton(config: MixtapeConfig, kind: LinkKind): strin
 
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img" aria-label="${meta.label}">
   ${animCss}
-  <polygon points="${poly}" fill="${bg}" stroke="#1d4450" stroke-width="1.4" />
+  <polygon points="${poly}" fill="${bg}" stroke="${borderStroke}" stroke-width="1.4" />
   <path d="M2 12 L9 12 L13 8" fill="none" stroke="${primary}" stroke-width="1.2" opacity="0.7" />
   <path d="M${width - 2} ${height - 12} L${width - 9} ${height - 12} L${width - 13} ${height - 8}" fill="none" stroke="${primary}" stroke-width="1.2" opacity="0.7" />
   <circle cx="13" cy="8" r="1.7" fill="${primary}" />
   <circle cx="${width - 13}" cy="${height - 8}" r="1.7" fill="${primary}" opacity="0.75" />
   ${icon}
-  <text x="44" y="22.5" font-family="${MONO_STACK}" font-size="11" font-weight="700" letter-spacing="1.4" fill="#f4f5f9">${label}</text>
+  <text x="44" y="22.5" font-family="${MONO_STACK}" font-size="11" font-weight="700" letter-spacing="1.4" fill="${inkColor}">${label}</text>
   <circle cx="${width - 18}" cy="18" r="5" fill="none" stroke="${primary}" stroke-width="1" opacity="0.55" />
   <circle class="cb-pad" cx="${width - 18}" cy="18" r="2.3" fill="${primary}" />
 </svg>`;
@@ -579,17 +597,21 @@ function generateValorantLinkButton(config: MixtapeConfig, kind: LinkKind): stri
 function generateGtaViLinkButton(config: MixtapeConfig, kind: LinkKind): string {
   const meta = getLinkMeta(kind);
   const isNight = config.gtaViStyleId === 'leonida-night';
+  const isDay = config.gtaViStyleId === 'ocean-drive-day';
   const label = meta.upperLabel;
   const width = meta.width + 6;
   const height = 36;
-  const bg = isNight ? '#111420' : '#181322';
-  const border = isNight ? '#2a3044' : '#3a2e4c';
-  const accent = meta.isPrimary
-    ? (isNight ? '#c9648e' : '#d47096')
-    : isNight
-      ? '#5cb3c4'
-      : '#68b5c2';
-  const ink = '#f1ecf2';
+  const bg = isDay ? '#faf4ec' : isNight ? '#111420' : '#181322';
+  const border = isDay ? '#dcd0c0' : isNight ? '#2a3044' : '#3a2e4c';
+  const accent = isDay
+    ? (meta.isPrimary ? '#d93d76' : '#0d8a9c')
+    : meta.isPrimary
+      ? (isNight ? '#c9648e' : '#d47096')
+      : isNight
+        ? '#5cb3c4'
+        : '#68b5c2';
+  const ink = isDay ? '#1a1c28' : '#f1ecf2';
+  const starFill = isDay ? '#b87a14' : '#d9b16e';
   const icon = renderSocialIcon(kind, 20, 10, ink);
 
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img" aria-label="${meta.label}">
@@ -597,7 +619,7 @@ function generateGtaViLinkButton(config: MixtapeConfig, kind: LinkKind): string 
   <rect x="6" y="7" width="3.5" height="22" rx="1.5" fill="${accent}" />
   ${icon}
   <text x="44" y="22.5" font-family="${MONO_STACK}" font-size="11" font-weight="800" letter-spacing="1.5" fill="${ink}">${label}</text>
-  <polygon points="${width - 16},12.2 ${width - 14.3},16.1 ${width - 10.2},16.4 ${width - 13.3},19.1 ${width - 12.4},23.2 ${width - 16},21 ${width - 19.6},23.2 ${width - 18.7},19.1 ${width - 21.8},16.4 ${width - 17.7},16.1" fill="#d9b16e" />
+  <polygon points="${width - 16},12.2 ${width - 14.3},16.1 ${width - 10.2},16.4 ${width - 13.3},19.1 ${width - 12.4},23.2 ${width - 16},21 ${width - 19.6},23.2 ${width - 18.7},19.1 ${width - 21.8},16.4 ${width - 17.7},16.1" fill="${starFill}" />
 </svg>`;
 }
 
@@ -687,14 +709,15 @@ function generateRawThemeLinkButtons(config: MixtapeConfig): GeneratedLinkButton
     });
   }
   if (config.templateId === 'cinema') {
+    const daylight = config.cinemaStyleId === 'daylight-contact';
     const kodak = config.cinemaStyleId === 'warm-kodak';
     return buildStyledBundle({
-      bg: kodak ? '#191410' : '#121316',
-      border: kodak ? '#3f3227' : '#2b2e35',
-      ink: kodak ? '#f0e6d8' : '#eceef0',
+      bg: daylight ? '#f5f1e8' : kodak ? '#191410' : '#121316',
+      border: daylight ? '#c7bca8' : kodak ? '#3f3227' : '#2b2e35',
+      ink: daylight ? '#1a1816' : kodak ? '#f0e6d8' : '#eceef0',
       rx: 5,
-      primaryAccent: kodak ? '#d89b52' : '#c2b59b',
-      secondaryAccent: kodak ? '#c46c52' : '#8d99ae',
+      primaryAccent: daylight ? '#b56e1e' : kodak ? '#d89b52' : '#c2b59b',
+      secondaryAccent: daylight ? '#8f3a2e' : kodak ? '#c46c52' : '#8d99ae',
     });
   }
   if (config.templateId === 'aviation') {
@@ -709,14 +732,15 @@ function generateRawThemeLinkButtons(config: MixtapeConfig): GeneratedLinkButton
     });
   }
   if (config.templateId === 'f1') {
+    const paddock = config.f1StyleId === 'paddock-white';
     const heritage = config.f1StyleId === 'heritage-racing';
     return buildStyledBundle({
-      bg: heritage ? '#0d1d17' : '#0d1015',
-      border: heritage ? '#294c3f' : '#27303f',
-      ink: heritage ? '#ede6d6' : '#f0f3f7',
+      bg: paddock ? '#f4f6f8' : heritage ? '#0d1d17' : '#0d1015',
+      border: paddock ? '#cfd6df' : heritage ? '#294c3f' : '#27303f',
+      ink: paddock ? '#111827' : heritage ? '#ede6d6' : '#f0f3f7',
       rx: 6,
-      primaryAccent: '#d93838',
-      secondaryAccent: heritage ? '#d4a853' : '#9d6de8',
+      primaryAccent: paddock ? '#d62828' : '#d93838',
+      secondaryAccent: paddock ? '#7c3aed' : heritage ? '#d4a853' : '#9d6de8',
     });
   }
   if (config.templateId === 'classicos') {
@@ -732,14 +756,15 @@ function generateRawThemeLinkButtons(config: MixtapeConfig): GeneratedLinkButton
     });
   }
   if (config.templateId === 'vinyl') {
+    const ivory = config.vinylStyleId === 'studio-ivory';
     const mid = config.vinylStyleId === 'midnight-pressing';
     return buildStyledBundle({
-      bg: mid ? '#0e1116' : '#19130f',
-      border: mid ? '#2b3444' : '#45352a',
-      ink: mid ? '#edf0f5' : '#f0e8dc',
+      bg: ivory ? '#f5f0e7' : mid ? '#0e1116' : '#19130f',
+      border: ivory ? '#d3c8b6' : mid ? '#2b3444' : '#45352a',
+      ink: ivory ? '#1c1917' : mid ? '#edf0f5' : '#f0e8dc',
       rx: 8,
-      primaryAccent: mid ? '#6da8c9' : '#c9854b',
-      secondaryAccent: mid ? '#a7c6d9' : '#dfb384',
+      primaryAccent: ivory ? '#b5632f' : mid ? '#6da8c9' : '#c9854b',
+      secondaryAccent: ivory ? '#8c4b22' : mid ? '#a7c6d9' : '#dfb384',
     });
   }
   if (config.templateId === 'grimoire') {
@@ -766,14 +791,15 @@ function generateRawThemeLinkButtons(config: MixtapeConfig): GeneratedLinkButton
     });
   }
   if (config.templateId === 'apollo') {
+    const manual = config.apolloStyleId === 'mission-manual';
     const bp = config.apolloStyleId === 'blueprint';
     return buildStyledBundle({
-      bg: bp ? '#10223b' : '#0f141a',
-      border: bp ? '#35598a' : '#2b3847',
-      ink: bp ? '#ebf2fa' : '#edf1f5',
+      bg: manual ? '#f4f1e8' : bp ? '#10223b' : '#0f141a',
+      border: manual ? '#c7bfae' : bp ? '#35598a' : '#2b3847',
+      ink: manual ? '#182230' : bp ? '#ebf2fa' : '#edf1f5',
       rx: 6,
-      primaryAccent: bp ? '#e07a47' : '#e09f45',
-      secondaryAccent: bp ? '#7ec4e8' : '#52b2bf',
+      primaryAccent: manual ? '#c2591e' : bp ? '#e07a47' : '#e09f45',
+      secondaryAccent: manual ? '#1d5b7a' : bp ? '#7ec4e8' : '#52b2bf',
     });
   }
   if (config.templateId === 'gtavi') {

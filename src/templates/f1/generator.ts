@@ -17,6 +17,7 @@ export interface GeneratedF1Bundle {
 
 interface F1Palette {
   isHeritage: boolean;
+  isLight: boolean;
   bg: string;
   surface: string;
   surfaceAlt: string;
@@ -34,10 +35,31 @@ interface F1Palette {
 }
 
 function getPalette(config: MixtapeConfig): F1Palette {
+  if (config.f1StyleId === 'paddock-white') {
+    return {
+      isHeritage: false,
+      isLight: true,
+      bg: '#f4f6f8',
+      surface: '#ffffff',
+      surfaceAlt: '#e9edf2',
+      border: '#cfd6df',
+      red: '#d62828',
+      purple: '#7c3aed',
+      green: '#15803d',
+      amber: '#b45309',
+      ink: '#111827',
+      inkMuted: '#4b5563',
+      inkSubtle: '#6b7280',
+      trackBase: '#d1d8e0',
+      barTrack: '#e2e8f0',
+      heat: ['#e5e9ef', '#a7d7bc', '#3a9b68', '#d62828', '#7c3aed'],
+    };
+  }
   const isHeritage = config.f1StyleId === 'heritage-racing';
   if (isHeritage) {
     return {
       isHeritage: true,
+      isLight: false,
       bg: '#0d1d17',
       surface: '#132820',
       surfaceAlt: '#1a352b',
@@ -56,6 +78,7 @@ function getPalette(config: MixtapeConfig): F1Palette {
   }
   return {
     isHeritage: false,
+    isLight: false,
     bg: '#0d1015',
     surface: '#141921',
     surfaceAlt: '#1c222d',
@@ -270,7 +293,7 @@ export function generateF1HeroSvg(config: MixtapeConfig): string {
     <text x="654" y="245" text-anchor="middle" font-family="${MONO_STACK}" font-size="8" font-weight="700" fill="${p.inkSubtle}">START / FINISH</text>
 
     <!-- Animated Race Car Telemetry Dot -->
-    <circle r="5" fill="${p.red}" stroke="#ffffff" stroke-width="1.5">
+    <circle r="5" fill="${p.red}" stroke="${p.isLight ? '#111827' : '#ffffff'}" stroke-width="1.5">
       ${
         config.animateReels
           ? `<animateMotion dur="7.5s" repeatCount="indefinite" path="${circuitPath}" />`
@@ -286,7 +309,7 @@ export function generateF1HeroSvg(config: MixtapeConfig): string {
     <!-- Bottom RPM Telemetry Bar -->
     <rect x="28" y="314" width="804" height="40" rx="7" fill="${p.surface}" stroke="${p.border}" stroke-width="1" />
     <rect x="40" y="324" width="44" height="20" rx="3" fill="${p.green}" />
-    <text x="62" y="338" text-anchor="middle" font-family="${MONO_STACK}" font-size="10" font-weight="800" fill="#0b120e">DRS</text>
+    <text x="62" y="338" text-anchor="middle" font-family="${MONO_STACK}" font-size="10" font-weight="800" fill="${p.isLight ? '#ffffff' : '#0b120e'}">DRS</text>
     <text x="98" y="338" font-family="${MONO_STACK}" font-size="10" font-weight="800" letter-spacing="1.2" fill="${p.ink}">REV // 12,400 RPM</text>
     ${revLeds}
     <text x="818" y="338" text-anchor="end" font-family="${MONO_STACK}" font-size="10.5" font-weight="800" fill="${p.amber}">GEAR 8</text>
@@ -425,12 +448,12 @@ export function generateF1CompoundsSvg(config: MixtapeConfig): string {
   const rowH = 44;
   const H = Math.max(180, 74 + genres.length * rowH + 18);
   const compounds = [
-    { code: 'S', label: 'SOFT', color: '#d93838' },
-    { code: 'M', label: 'MEDIUM', color: '#dca344' },
-    { code: 'H', label: 'HARD', color: '#cbd5e1' },
-    { code: 'I', label: 'INTER', color: '#3db87a' },
-    { code: 'W', label: 'WET', color: '#4d9de0' },
-    { code: 'C', label: 'TEST', color: '#9d6de8' },
+    { code: 'S', label: 'SOFT', color: p.red },
+    { code: 'M', label: 'MEDIUM', color: p.amber },
+    { code: 'H', label: 'HARD', color: p.isLight ? '#475569' : '#cbd5e1' },
+    { code: 'I', label: 'INTER', color: p.green },
+    { code: 'W', label: 'WET', color: p.isLight ? '#2563eb' : '#4d9de0' },
+    { code: 'C', label: 'TEST', color: p.purple },
   ];
 
   const rows = genres

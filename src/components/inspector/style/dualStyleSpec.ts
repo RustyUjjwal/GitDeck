@@ -50,7 +50,7 @@ export function getDualStyleSpec(
         activeId: config.chronoStyleId || 'slate-steel',
         selectedClasses: [
           'border-[#c8685a] bg-[#c8685a]/10',
-          'border-stone-300 bg-stone-300/10',
+          'border-stone-500 bg-stone-500/10 dark:border-stone-300 dark:bg-stone-300/10',
         ],
         onSelect: (id) =>
           onChange((prev) => ({
@@ -84,7 +84,7 @@ export function getDualStyleSpec(
         activeId: config.cadStyleId || 'prussian-blue',
         selectedClasses: [
           'border-sky-400 bg-sky-400/10',
-          'border-stone-300 bg-stone-300/10',
+          'border-stone-500 bg-stone-500/10 dark:border-stone-300 dark:bg-stone-300/10',
         ],
         onSelect: (id) =>
           onChange((prev) => ({ ...prev, cadStyleId: id as MixtapeConfig['cadStyleId'] })),
@@ -114,8 +114,9 @@ export function getDualStyleSpec(
         presets: CINEMA_STYLE_PRESETS,
         activeId: config.cinemaStyleId || 'noir-silver',
         selectedClasses: [
-          'border-stone-300 bg-stone-300/10',
+          'border-stone-500 bg-stone-500/10 dark:border-stone-300 dark:bg-stone-300/10',
           'border-amber-500 bg-amber-500/10',
+          'border-orange-500 bg-orange-500/10',
         ],
         onSelect: (id) =>
           onChange((prev) => ({
@@ -158,7 +159,7 @@ export function getDualStyleSpec(
         accentCheckboxClass: 'accent-blue-500',
         presets: METRO_STYLE_PRESETS,
         activeId: config.metroStyleId || 'night-transit',
-        selectedClasses: ['border-blue-500 bg-blue-500/10', 'border-stone-300 bg-stone-300/10'],
+        selectedClasses: ['border-blue-500 bg-blue-500/10', 'border-stone-500 bg-stone-500/10 dark:border-stone-300 dark:bg-stone-300/10'],
         onSelect: (id) =>
           onChange((prev) => ({ ...prev, metroStyleId: id as MixtapeConfig['metroStyleId'] })),
       };
@@ -180,7 +181,11 @@ export function getDualStyleSpec(
         accentCheckboxClass: 'accent-indigo-500',
         presets: GALAXY_STYLE_PRESETS,
         activeId: config.galaxyStyleId || 'nebula-aurora',
-        selectedClasses: ['border-indigo-500 bg-indigo-500/10', 'border-amber-500 bg-amber-500/10'],
+        selectedClasses: [
+          'border-indigo-500 bg-indigo-500/10',
+          'border-amber-500 bg-amber-500/10',
+          'border-teal-500 bg-teal-500/10',
+        ],
         onSelect: (id) =>
           onChange((prev) => ({ ...prev, galaxyStyleId: id as MixtapeConfig['galaxyStyleId'] })),
       };
@@ -191,7 +196,11 @@ export function getDualStyleSpec(
         accentCheckboxClass: 'accent-emerald-500',
         presets: PIXEL_STYLE_PRESETS,
         activeId: config.pixelStyleId || 'midnight-room',
-        selectedClasses: ['border-emerald-500 bg-emerald-500/10', 'border-amber-500 bg-amber-500/10'],
+        selectedClasses: [
+          'border-emerald-500 bg-emerald-500/10',
+          'border-amber-500 bg-amber-500/10',
+          'border-green-600 bg-green-600/10',
+        ],
         onSelect: (id) =>
           onChange((prev) => ({ ...prev, pixelStyleId: id as MixtapeConfig['pixelStyleId'] })),
       };
@@ -202,7 +211,11 @@ export function getDualStyleSpec(
         accentCheckboxClass: 'accent-blue-400',
         presets: SIGNAL_STYLE_PRESETS,
         activeId: config.signalStyleId || 'midnight-blueprint',
-        selectedClasses: ['border-blue-400 bg-blue-400/10', 'border-emerald-400 bg-emerald-400/10'],
+        selectedClasses: [
+          'border-blue-400 bg-blue-400/10',
+          'border-emerald-400 bg-emerald-400/10',
+          'border-sky-500 bg-sky-500/10',
+        ],
         onSelect: (id) =>
           onChange((prev) => ({ ...prev, signalStyleId: id as MixtapeConfig['signalStyleId'] })),
       };
@@ -213,7 +226,11 @@ export function getDualStyleSpec(
         accentCheckboxClass: 'accent-red-600',
         presets: F1_STYLE_PRESETS,
         activeId: config.f1StyleId || 'carbon-telemetry',
-        selectedClasses: ['border-red-500 bg-red-500/10', 'border-amber-500 bg-amber-500/10'],
+        selectedClasses: [
+          'border-red-500 bg-red-500/10',
+          'border-amber-500 bg-amber-500/10',
+          'border-stone-500 bg-stone-500/10 dark:border-stone-300 dark:bg-stone-300/10',
+        ],
         onSelect: (id) =>
           onChange((prev) => ({ ...prev, f1StyleId: id as MixtapeConfig['f1StyleId'] })),
       };
@@ -224,7 +241,7 @@ export function getDualStyleSpec(
         accentCheckboxClass: 'accent-emerald-400',
         presets: CLASSICOS_STYLE_PRESETS,
         activeId: config.classicOsStyleId || 'mac-classic',
-        selectedClasses: ['border-zinc-300 bg-zinc-300/10', 'border-emerald-400 bg-emerald-400/10'],
+        selectedClasses: ['border-zinc-500 bg-zinc-500/10 dark:border-zinc-300 dark:bg-zinc-300/10', 'border-emerald-400 bg-emerald-400/10'],
         onSelect: (id) =>
           onChange((prev) => ({
             ...prev,
@@ -238,7 +255,11 @@ export function getDualStyleSpec(
         accentCheckboxClass: 'accent-amber-500',
         presets: VINYL_STYLE_PRESETS,
         activeId: config.vinylStyleId || 'warm-walnut',
-        selectedClasses: ['border-amber-500 bg-amber-500/10', 'border-sky-400 bg-sky-400/10'],
+        selectedClasses: [
+          'border-amber-500 bg-amber-500/10',
+          'border-sky-400 bg-sky-400/10',
+          'border-stone-500 bg-stone-500/10 dark:border-stone-300 dark:bg-stone-300/10',
+        ],
         onSelect: (id) =>
           onChange((prev) => ({ ...prev, vinylStyleId: id as MixtapeConfig['vinylStyleId'] })),
       };
@@ -263,7 +284,7 @@ export function getDualStyleSpec(
         accentCheckboxClass: 'accent-stone-300',
         presets: BROADSHEET_STYLE_PRESETS,
         activeId: config.broadsheetStyleId || 'archival-newsprint',
-        selectedClasses: ['border-stone-300 bg-stone-300/10', 'border-red-400 bg-red-400/10'],
+        selectedClasses: ['border-stone-500 bg-stone-500/10 dark:border-stone-300 dark:bg-stone-300/10', 'border-red-400 bg-red-400/10'],
         onSelect: (id) =>
           onChange((prev) => ({
             ...prev,
@@ -277,7 +298,11 @@ export function getDualStyleSpec(
         accentCheckboxClass: 'accent-sky-400',
         presets: APOLLO_STYLE_PRESETS,
         activeId: config.apolloStyleId || 'flight-deck',
-        selectedClasses: ['border-amber-400 bg-amber-400/10', 'border-sky-400 bg-sky-400/10'],
+        selectedClasses: [
+          'border-amber-400 bg-amber-400/10',
+          'border-sky-400 bg-sky-400/10',
+          'border-orange-500 bg-orange-500/10',
+        ],
         onSelect: (id) =>
           onChange((prev) => ({ ...prev, apolloStyleId: id as MixtapeConfig['apolloStyleId'] })),
       };
@@ -291,6 +316,7 @@ export function getDualStyleSpec(
         selectedClasses: [
           'border-[#c9648e] bg-[#c9648e]/10',
           'border-[#5cb3c4] bg-[#5cb3c4]/10',
+          'border-[#d64579] bg-[#d64579]/10',
         ],
         onSelect: (id) =>
           onChange((prev) => ({ ...prev, gtaViStyleId: id as MixtapeConfig['gtaViStyleId'] })),
@@ -348,6 +374,7 @@ export function getDualStyleSpec(
         selectedClasses: [
           'border-fuchsia-500 bg-fuchsia-500/10',
           'border-[#42e8e0] bg-[#42e8e0]/10',
+          'border-teal-600 bg-teal-600/10',
         ],
         onSelect: (id) =>
           onChange((prev) => ({

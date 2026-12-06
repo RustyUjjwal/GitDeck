@@ -16,9 +16,11 @@ export const ValorantRankSection: React.FC<ValorantRankSectionProps> = ({ config
     onChange((prev) => ({ ...prev, valorantRankId: rankId }));
 
   return (
-    <div className="pt-3 border-t border-slate-800/80 space-y-2.5">
+    <div className="pt-3 border-t border-slate-200/80 dark:border-slate-800/80 space-y-2.5">
       <div className="flex items-center justify-between">
-        <span className="text-xs font-medium text-slate-400">Competitive Rank</span>
+        <span className="text-xs font-medium text-slate-600 dark:text-slate-400">
+          Competitive Rank
+        </span>
         <span
           className="text-[11px] font-mono font-semibold"
           style={{ color: resolvedRank.primary }}
@@ -32,12 +34,12 @@ export const ValorantRankSection: React.FC<ValorantRankSectionProps> = ({ config
         onClick={() => selectRank('auto')}
         className={`w-full flex items-center justify-between rounded-lg border px-3 py-2 text-xs transition-colors cursor-pointer ${
           currentRankId === 'auto'
-            ? 'border-sky-500/70 bg-sky-500/10 text-slate-100 font-semibold'
-            : 'border-slate-800 bg-[#11151d]/70 text-slate-300 hover:border-slate-700'
+            ? 'border-sky-500 bg-sky-50 text-slate-900 font-semibold dark:border-sky-500/70 dark:bg-sky-500/10 dark:text-slate-100'
+            : 'border-slate-200 bg-slate-50/80 text-slate-700 hover:border-slate-300 dark:border-slate-800 dark:bg-[#11151d]/70 dark:text-slate-300 dark:hover:border-slate-700'
         }`}
       >
         <span>Auto (by contributions)</span>
-        <span className="font-mono text-[11px] text-slate-400">
+        <span className="font-mono text-[11px] text-slate-500 dark:text-slate-400">
           {currentRankId === 'auto' ? resolvedRank.label : 'Dynamic'}
         </span>
       </button>
@@ -52,8 +54,8 @@ export const ValorantRankSection: React.FC<ValorantRankSectionProps> = ({ config
               onClick={() => selectRank(rank.id)}
               className={`flex items-center gap-1.5 rounded-md border px-2 py-1.5 text-left text-[11px] transition-colors cursor-pointer ${
                 selected
-                  ? 'bg-slate-800/90 text-white font-semibold'
-                  : 'border-slate-800 bg-[#11151d]/70 text-slate-300 hover:border-slate-700 hover:text-slate-100'
+                  ? 'text-slate-900 dark:text-white font-semibold'
+                  : 'border-slate-200 bg-slate-50/80 text-slate-700 hover:border-slate-300 hover:text-slate-900 dark:border-slate-800 dark:bg-[#11151d]/70 dark:text-slate-300 dark:hover:border-slate-700 dark:hover:text-slate-100'
               }`}
               style={
                 selected
@@ -62,7 +64,7 @@ export const ValorantRankSection: React.FC<ValorantRankSectionProps> = ({ config
               }
             >
               <span
-                className="h-2.5 w-2.5 rounded-xs shrink-0 ring-1 ring-white/15"
+                className="h-2.5 w-2.5 rounded-xs shrink-0 ring-1 ring-black/10 dark:ring-white/15"
                 style={{ backgroundColor: rank.primary }}
               />
               <span className="truncate">{rank.label}</span>

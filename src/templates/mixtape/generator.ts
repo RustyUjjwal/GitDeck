@@ -130,6 +130,7 @@ function getVuColorForRatio(ratio: number, themeId: MixtapeConfig['themeId']): s
  */
 export function generateCassetteHeroSvg(config: MixtapeConfig): string {
   const p = getPalette(config);
+  const isLight = config.themeId === 'daylight-deck';
   const width = 860;
   const height = 368;
 
@@ -169,19 +170,32 @@ export function generateCassetteHeroSvg(config: MixtapeConfig): string {
           </g>`
         : '';
 
+      const idxFill = isActive
+        ? isLight
+          ? '#3b6ca1'
+          : '#8fa7c2'
+        : isLight
+          ? '#8a8377'
+          : '#5e6b7a';
+      const titleFill = isActive
+        ? isLight
+          ? '#14171c'
+          : '#ffffff'
+        : isLight
+          ? '#3f454e'
+          : '#d5dde6';
+      const starFill =
+        track.stars > 0 ? (isLight ? '#b57b18' : '#e5b84b') : isLight ? '#8a8377' : '#657282';
+
       return `
       <g transform="translate(496, ${y})">
         ${activeEq}
-        <text x="0" y="1" font-family="${MONO_STACK}" font-size="11" font-weight="600" fill="${
-          isActive ? '#8fa7c2' : '#5e6b7a'
-        }">${numStr}</text>
+        <text x="0" y="1" font-family="${MONO_STACK}" font-size="11" font-weight="600" fill="${idxFill}">${numStr}</text>
         ${renderAlbumArtTile(track.name, 24, -10.5, 14, 2.5, track.languageColor)}
         <text x="46" y="1" font-family="${SANS_STACK}" font-size="13" font-weight="${
           isActive ? '700' : '600'
-        }" fill="${isActive ? '#ffffff' : '#d5dde6'}">${escapeXml(displayName)}</text>
-        <text x="330" y="1" text-anchor="end" font-family="${MONO_STACK}" font-size="11" fill="${
-          track.stars > 0 ? '#e5b84b' : '#657282'
-        }">${starText}</text>
+        }" fill="${titleFill}">${escapeXml(displayName)}</text>
+        <text x="330" y="1" text-anchor="end" font-family="${MONO_STACK}" font-size="11" fill="${starFill}">${starText}</text>
       </g>`;
     })
     .join('');
@@ -325,14 +339,14 @@ export function generateCassetteHeroSvg(config: MixtapeConfig): string {
     p.deckBorder
   }" stroke-width="1.5" />
 
-  <!-- LEFT: Molded Dark Graphite Cassette Shell enclosing Cream Label + NOW PLAYING console -->
+  <!-- LEFT: Molded Cassette Shell enclosing Cream Label + NOW PLAYING console -->
   <g id="cassette-shell">
     <!-- Outer plastic shell -->
-    <rect x="34" y="26" width="392" height="236" rx="14" fill="${p.shellColor}" stroke="#2f3a48" stroke-width="1.5" />
-    <rect x="40" y="32" width="380" height="224" rx="10" fill="none" stroke="#10151c" stroke-width="1" opacity="0.65" />
+    <rect x="34" y="26" width="392" height="236" rx="14" fill="${p.shellColor}" stroke="${isLight ? '#bfb6a6' : '#2f3a48'}" stroke-width="1.5" />
+    <rect x="40" y="32" width="380" height="224" rx="10" fill="none" stroke="${isLight ? '#d4ccbe' : '#10151c'}" stroke-width="1" opacity="0.65" />
 
     <!-- 4 Subtle Molded Corner Screws -->
-    <g fill="#12171e" stroke="#364252" stroke-width="1">
+    <g fill="${isLight ? '#d1c8b8' : '#12171e'}" stroke="${isLight ? '#a69d8e' : '#364252'}" stroke-width="1">
       <circle cx="46" cy="38" r="3.5" />
       <circle cx="414" cy="38" r="3.5" />
       <circle cx="46" cy="250" r="3.5" />
@@ -417,20 +431,20 @@ export function generateCassetteHeroSvg(config: MixtapeConfig): string {
     </g>
 
     <!-- Bottom Recessed NOW PLAYING Console inside Cassette Shell -->
-    <rect x="52" y="200" width="356" height="50" rx="7" fill="#12171f" stroke="#26303d" stroke-width="1" />
+    <rect x="52" y="200" width="356" height="50" rx="7" fill="${isLight ? '#faf7f1' : '#12171f'}" stroke="${isLight ? '#cbc2b2' : '#26303d'}" stroke-width="1" />
     <g transform="translate(64, 214)">
       <polygon points="0,0 5,3.2 0,6.4" fill="${p.spectrumAccent}" />
-      <text x="10" y="6" font-family="${MONO_STACK}" font-size="8.5" font-weight="700" fill="#73879c" letter-spacing="1.2">NOW PLAYING</text>
+      <text x="10" y="6" font-family="${MONO_STACK}" font-size="8.5" font-weight="700" fill="${isLight ? '#6b655c' : '#73879c'}" letter-spacing="1.2">NOW PLAYING</text>
 
-      <text x="0" y="23" font-family="${SANS_STACK}" font-size="13.5" font-weight="700" fill="#f3f6fa">${escapeXml(
+      <text x="0" y="23" font-family="${SANS_STACK}" font-size="13.5" font-weight="700" fill="${isLight ? '#181a1f' : '#f3f6fa'}">${escapeXml(
         truncate(activeTrack.name, 22)
       )}</text>
-      <text x="332" y="22" text-anchor="end" font-family="${MONO_STACK}" font-size="10.5" font-weight="500" fill="#8b98a8">★ ${
+      <text x="332" y="22" text-anchor="end" font-family="${MONO_STACK}" font-size="10.5" font-weight="500" fill="${isLight ? '#57534e' : '#8b98a8'}">★ ${
         activeTrack.stars
       } · ${escapeXml(truncate(activeTrack.language || 'Code', 14))}</text>
 
       <!-- Sleek Progress Bar at bottom of NOW PLAYING panel -->
-      <rect x="0" y="29" width="332" height="2.8" rx="1.4" fill="#232c38" />
+      <rect x="0" y="29" width="332" height="2.8" rx="1.4" fill="${isLight ? '#dfd8c8' : '#232c38'}" />
       <g transform="translate(0, 29)">
         <rect class="progress-fill" x="0" y="0" width="332" height="2.8" rx="1.4" fill="${p.spectrumAccent}" />
       </g>
@@ -439,18 +453,18 @@ export function generateCassetteHeroSvg(config: MixtapeConfig): string {
 
   <!-- RIGHT: TRACKLIST Panel -->
   <g id="tracklist-panel">
-    <text x="480" y="34" font-family="${MONO_STACK}" font-size="10.5" font-weight="700" fill="#707f90" letter-spacing="1.6">TRACKLIST</text>
+    <text x="480" y="34" font-family="${MONO_STACK}" font-size="10.5" font-weight="700" fill="${isLight ? '#6b655c' : '#707f90'}" letter-spacing="1.6">TRACKLIST</text>
     ${trackRowsSvg}
   </g>
 
   <!-- BOTTOM: 52-Week Steel-Blue Vertical Bar Graph ABOVE Footer Divider -->
   <g id="bottom-equalizer">
     ${spectrumBarsSvg}
-    <line x1="32" y1="${baselineY + 1}" x2="828" y2="${baselineY + 1}" stroke="#252e3a" stroke-width="1" />
-    <text x="32" y="349" font-family="${MONO_STACK}" font-size="10" font-weight="500" fill="#6f7e90" letter-spacing="0.2">${escapeXml(
+    <line x1="32" y1="${baselineY + 1}" x2="828" y2="${baselineY + 1}" stroke="${isLight ? '#d6cfc1' : '#252e3a'}" stroke-width="1" />
+    <text x="32" y="349" font-family="${MONO_STACK}" font-size="10" font-weight="500" fill="${isLight ? '#5f6773' : '#6f7e90'}" letter-spacing="0.2">${escapeXml(
       footerMeta
     )}</text>
-    <text x="828" y="349" text-anchor="end" font-family="${MONO_STACK}" font-size="9.5" font-weight="500" fill="#525f6e">mixtape</text>
+    <text x="828" y="349" text-anchor="end" font-family="${MONO_STACK}" font-size="9.5" font-weight="500" fill="${isLight ? '#7a808a' : '#525f6e'}">mixtape</text>
   </g>
 </svg>`;
 }
@@ -534,7 +548,7 @@ export function generateLinerNotesSvg(config: MixtapeConfig): string {
     <circle cx="779" cy="93" r="44" fill="none" stroke="${p.cardInk}" stroke-width="1.8" />
   </g>
 
-  <rect x="0.75" y="0.75" width="${width - 1.5}" height="${height - 1.5}" rx="5" fill="none" stroke="#242a32" stroke-width="1.2" />
+  <rect x="0.75" y="0.75" width="${width - 1.5}" height="${height - 1.5}" rx="5" fill="none" stroke="${config.themeId === 'daylight-deck' ? p.deckBorder : '#242a32'}" stroke-width="1.2" />
 </svg>`;
 }
 
@@ -590,14 +604,15 @@ export function generateTracksSvg(config: MixtapeConfig): string {
     ${rowsSvg}
   </g>
 
-  <rect x="0.75" y="0.75" width="${width - 1.5}" height="${height - 1.5}" rx="5" fill="none" stroke="#242a32" stroke-width="1.2" />
+  <rect x="0.75" y="0.75" width="${width - 1.5}" height="${height - 1.5}" rx="5" fill="none" stroke="${config.themeId === 'daylight-deck' ? p.deckBorder : '#242a32'}" stroke-width="1.2" />
 </svg>`;
 }
 
 /**
- * 4. Dark Track Chain Strip SVG (spine.svg)
+ * 4. Track Chain Strip SVG (spine.svg)
  */
 export function generateSpineSvg(config: MixtapeConfig): string {
+  const isLight = config.themeId === 'daylight-deck';
   const width = 860;
   const height = 34;
   const chain =
@@ -626,11 +641,11 @@ export function generateSpineSvg(config: MixtapeConfig): string {
       <rect x="6" y="0" width="${width - 12}" height="${height}" />
     </clipPath>
   </defs>
-  <rect x="0" y="0" width="${width}" height="${height}" rx="4" fill="#0d1117" />
+  <rect x="0.75" y="0.75" width="${width - 1.5}" height="${height - 1.5}" rx="4" fill="${isLight ? '#ebe6dc' : '#0d1117'}" stroke="${isLight ? '#cfc6b6' : 'none'}" stroke-width="${isLight ? '1.2' : '0'}" />
   <g clip-path="url(#spineClip)">
     <text class="${
       config.animateSpine ? 'spine-marquee' : ''
-    }" x="8" y="21" font-family="${MONO_STACK}" font-size="12" font-weight="600" fill="#e6edf3" letter-spacing="0.2">${escapeXml(
+    }" x="8" y="21" font-family="${MONO_STACK}" font-size="12" font-weight="600" fill="${isLight ? '#1f242b' : '#e6edf3'}" letter-spacing="0.2">${escapeXml(
     config.animateSpine ? fullChain : truncate(chain, 108)
   )}</text>
   </g>
@@ -702,7 +717,7 @@ export function generateGenresSvg(config: MixtapeConfig): string {
     ${rowsSvg}
   </g>
 
-  <rect x="0.75" y="0.75" width="${width - 1.5}" height="${height - 1.5}" rx="5" fill="none" stroke="#242a32" stroke-width="1.2" />
+  <rect x="0.75" y="0.75" width="${width - 1.5}" height="${height - 1.5}" rx="5" fill="none" stroke="${config.themeId === 'daylight-deck' ? p.deckBorder : '#242a32'}" stroke-width="1.2" />
 </svg>`;
 }
 
@@ -850,7 +865,7 @@ export function generateEqualizerSvg(config: MixtapeConfig): string {
     </g>
   </g>
 
-  <rect x="0.75" y="0.75" width="${width - 1.5}" height="${height - 1.5}" rx="5" fill="none" stroke="#242a32" stroke-width="1.2" />
+  <rect x="0.75" y="0.75" width="${width - 1.5}" height="${height - 1.5}" rx="5" fill="none" stroke="${config.themeId === 'daylight-deck' ? p.deckBorder : '#242a32'}" stroke-width="1.2" />
 </svg>`;
 }
 

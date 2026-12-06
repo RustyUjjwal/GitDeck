@@ -21,6 +21,22 @@ interface CinemaPalette {
 }
 
 function getPalette(config: MixtapeConfig): CinemaPalette {
+  if (config.cinemaStyleId === 'daylight-contact') {
+    return {
+      bg: '#f5f1e8',
+      surface: '#eae3d5',
+      surfaceAlt: '#dfd6c4',
+      sprocket: '#d0c6b3',
+      border: '#c7bca8',
+      gold: '#b56e1e',
+      crimson: '#8f3a2e',
+      ink: '#1a1816',
+      inkMuted: '#4e4840',
+      inkSubtle: '#746c62',
+      barTrack: '#dcd4c4',
+      heat: ['#e6dfd1', '#d6b687', '#c58c44', '#a8641b', '#7a4412'],
+    };
+  }
   if (config.cinemaStyleId === 'warm-kodak') {
     return {
       bg: '#181412',

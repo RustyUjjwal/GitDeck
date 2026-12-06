@@ -119,6 +119,13 @@ export const CINEMA_STYLE_PRESETS: Record<CinemaStyleId, DualStylePreset<CinemaS
       'Vintage cinema print stock in rich espresso-charcoal with warm film gold, parchment captions, and muted cinema crimson',
     swatches: ['#181412', '#231d19', '#dfa44a', '#c25748'],
   },
+  'daylight-contact': {
+    id: 'daylight-contact',
+    label: 'Daylight Contact',
+    description:
+      'Bright archival light-table contact sheet on warm ivory paper with charcoal sprocket frames, deep amber markers, and slate credits',
+    swatches: ['#f5f1e8', '#eae3d5', '#b56e1e', '#8f3a2e'],
+  },
 };
 
 export const AVIATION_STYLE_PRESETS: Record<AviationStyleId, DualStylePreset<AviationStyleId>> = {
@@ -204,6 +211,13 @@ export const GALAXY_STYLE_PRESETS: Record<GalaxyStyleId, DualStylePreset<GalaxyS
       'Warm obsidian-espresso cosmos with champagne-gold galactic core, copper nebula clouds, and calm bronze terminal framing',
     swatches: ['#120e0c', '#1a1411', '#e0a458', '#c96f53'],
   },
+  'celestial-ivory': {
+    id: 'celestial-ivory',
+    label: 'Celestial Ivory',
+    description:
+      'Luminous alabaster star chart with deep sapphire spiral arms, crisp indigo telemetry panels, and muted sea-teal nebulae',
+    swatches: ['#f4f6fb', '#ffffff', '#4338ca', '#0d9488'],
+  },
 };
 
 export const PIXEL_STYLE_PRESETS: Record<PixelStyleId, DualStylePreset<PixelStyleId>> = {
@@ -220,6 +234,13 @@ export const PIXEL_STYLE_PRESETS: Record<PixelStyleId, DualStylePreset<PixelStyl
     description:
       'Warm vintage 1980s study with espresso-umber walls, twilight dusk window, and rich amber-phosphor monitor & activity grid',
     swatches: ['#1f1916', '#161311', '#e5a54b', '#d97757'],
+  },
+  'sunlit-studio': {
+    id: 'sunlit-studio',
+    label: 'Sunlit Studio',
+    description:
+      'Bright daytime pixel study with warm cream striped wallpaper, blue-sky window, beige retro workstation, and crisp forest-green grid',
+    swatches: ['#f5f0e6', '#fffdf8', '#15803d', '#d97706'],
   },
 };
 
@@ -238,6 +259,13 @@ export const SIGNAL_STYLE_PRESETS: Record<SignalStyleId, DualStylePreset<SignalS
       'Calm dark-forest telemetry console with jade grid lines, soft mint radar rings, and emerald contribution starlight',
     swatches: ['#07120f', '#091713', '#34d399', '#5eead4'],
   },
+  'daylight-telemetry': {
+    id: 'daylight-telemetry',
+    label: 'Daylight Telemetry',
+    description:
+      'Crisp technical drafting sheet in cool alabaster white with precision cobalt scan rings, deep navy ink, and azure telemetry dots',
+    swatches: ['#f4f7fc', '#ffffff', '#2563eb', '#0284c7'],
+  },
 };
 
 export const F1_STYLE_PRESETS: Record<F1StyleId, DualStylePreset<F1StyleId>> = {
@@ -254,6 +282,13 @@ export const F1_STYLE_PRESETS: Record<F1StyleId, DualStylePreset<F1StyleId>> = {
     description:
       'Classic British racing green and warm cream livery with brass timing ticks and vintage paddock stripes',
     swatches: ['#0d1f19', '#163027', '#d4a853', '#ede6d6'],
+  },
+  'paddock-white': {
+    id: 'paddock-white',
+    label: 'Paddock White',
+    description:
+      'Crisp factory-white motorsport telemetry livery with racing crimson stripes, carbon-slate numerals, and purple fastest-lap badges',
+    swatches: ['#f6f7f9', '#ffffff', '#d62828', '#7c3aed'],
   },
 };
 
@@ -291,6 +326,13 @@ export const VINYL_STYLE_PRESETS: Record<VinylStyleId, DualStylePreset<VinylStyl
     description:
       'Matte charcoal audiophile deck with slate-blue vinyl sheen, brushed silver platter markings, and crisp white sleeve labels',
     swatches: ['#0e1116', '#181d26', '#6da8c9', '#e5e7eb'],
+  },
+  'studio-ivory': {
+    id: 'studio-ivory',
+    label: 'Studio Ivory',
+    description:
+      'Scandinavian birch & archival cream hi-fi turntable plinth with deep charcoal grooves, brushed aluminum tonearm, and warm copper trim',
+    swatches: ['#f5f0e7', '#ebe3d5', '#b5632f', '#1c1917'],
   },
 };
 
@@ -349,6 +391,13 @@ export const APOLLO_STYLE_PRESETS: Record<ApolloStyleId, DualStylePreset<ApolloS
       'Prussian aerospace drafting sheet with precision white schematics, mission-orange callouts, and orbital coordinate grids',
     swatches: ['#10223b', '#173052', '#e8f1fa', '#e07a47'],
   },
+  'mission-manual': {
+    id: 'mission-manual',
+    label: 'Mission Manual',
+    description:
+      'Archival NASA flight-plan paper manual in warm bone-white with deep aerospace navy diagrams, mission-orange callouts, and telemetry grids',
+    swatches: ['#f4f1e8', '#faf8f2', '#c2591e', '#1d5b7a'],
+  },
 };
 
 export const GTAVI_STYLE_PRESETS: Record<GtaViStyleId, GtaViStylePreset> = {
@@ -365,6 +414,13 @@ export const GTAVI_STYLE_PRESETS: Record<GtaViStyleId, GtaViStylePreset> = {
     description:
       'Moody midnight Ocean Drive palette with deep slate-indigo, soft seafoam teal, muted rose accents, and understated Art Deco trim',
     swatches: ['#0e1018', '#272442', '#5cb3c4', '#c9648e'],
+  },
+  'ocean-drive-day': {
+    id: 'ocean-drive-day',
+    label: 'Ocean Drive Day',
+    description:
+      'Sun-drenched pastel Art Deco Miami Beach daylight palette with warm limestone stucco, turquoise coastal skies, and coral flamingo accents',
+    swatches: ['#faf4ec', '#fffdf9', '#d64579', '#0e8599'],
   },
 };
 
@@ -662,6 +718,13 @@ export const CIRCUIT_STYLE_PRESETS: Record<CircuitStyleId, CircuitStylePreset> =
       'Clean dark-silicon default circuit theme with precision cyan traces, steel-teal rails, and zero neon noise',
     swatches: ['#070b12', '#0d1522', '#1c3b4a', '#42e8e0'],
   },
+  'ceramic-pcb': {
+    id: 'ceramic-pcb',
+    label: 'Ceramic PCB',
+    description:
+      'Matte alabaster ceramic circuit board with precision teal-copper traces, crisp charcoal IC packages, and clean daylight telemetry',
+    swatches: ['#f3f6fa', '#ffffff', '#0b8a87', '#c2632b'],
+  },
 };
 
 export const THEME_PRESETS: Record<ThemePresetId, ThemePalette> = {
@@ -761,5 +824,29 @@ export const THEME_PRESETS: Record<ThemePresetId, ThemePalette> = {
     barTrack: '#e1dfd8',
     eqBarPrimary: '#2c3038',
     eqBarPeak: '#64748b',
+  },
+  'daylight-deck': {
+    id: 'daylight-deck',
+    label: 'Daylight Deck',
+    description: 'Brushed silver-ivory hi-fi cassette deck with crisp archival linen cards and steel-blue meters',
+    deckBg: '#f3efe6',
+    deckBorder: '#d2cabd',
+    shellColor: '#e5dfd3',
+    labelBg: '#fcfaf5',
+    stripe1: '#2f659c',
+    stripe2: '#d48b28',
+    stripe3: '#c4583b',
+    spectrumColor: '#2f659c',
+    spectrumAccent: '#3d82c4',
+    cardPaper: '#fbf9f4',
+    cardInk: '#171c24',
+    cardMuted: '#586270',
+    cardDivider: '#dcd5c7',
+    headerBand: '#2f659c',
+    headerPinstripe: '#2f659c',
+    barFill: '#2f659c',
+    barTrack: '#e3ddd0',
+    eqBarPrimary: '#2f659c',
+    eqBarPeak: '#d48b28',
   },
 };

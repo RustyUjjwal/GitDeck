@@ -17,6 +17,7 @@ export interface GeneratedGtaViBundle {
 
 interface GtaPalette {
   isNight: boolean;
+  isLight: boolean;
   bg: string;
   surface: string;
   surfaceAlt: string;
@@ -42,10 +43,39 @@ interface GtaPalette {
 }
 
 function getPalette(config: MixtapeConfig): GtaPalette {
+  if (config.gtaViStyleId === 'ocean-drive-day') {
+    return {
+      isNight: false,
+      isLight: true,
+      bg: '#faf4ec',
+      surface: '#fffdf9',
+      surfaceAlt: '#f2e8dc',
+      border: '#dcd0c0',
+      borderAccent: '#d93d76',
+      pink: '#d93d76',
+      coral: '#d65f3e',
+      gold: '#b87a14',
+      cyan: '#0d8a9c',
+      cash: '#15803d',
+      ink: '#1a1c28',
+      inkMuted: '#4c5268',
+      inkSubtle: '#73798f',
+      skyTop: '#bae4f2',
+      skyMid1: '#dff1f7',
+      skyMid2: '#fce2d8',
+      skyHorizon: '#fbd3be',
+      oceanTop: '#6ec4cf',
+      oceanBottom: '#3e9fae',
+      silhouette: '#1d3544',
+      barTrack: '#e6dccf',
+      heat: ['#ede4d8', '#f2b8c9', '#e6789d', '#d93d76', '#0d8a9c'],
+    };
+  }
   const isNight = config.gtaViStyleId === 'leonida-night';
   if (isNight) {
     return {
       isNight: true,
+      isLight: false,
       bg: '#0e1018',
       surface: '#151824',
       surfaceAlt: '#1d2130',
@@ -72,6 +102,7 @@ function getPalette(config: MixtapeConfig): GtaPalette {
   }
   return {
     isNight: false,
+    isLight: false,
     bg: '#14101c',
     surface: '#1c1626',
     surfaceAlt: '#241d31',
@@ -375,12 +406,16 @@ export function generateGtaViHeroSvg(config: MixtapeConfig): string {
     <rect x="0" y="0" width="${W}" height="254" fill="url(#gta-sky)" />
     <rect x="0" y="254" width="${W}" height="${H - 254}" fill="url(#gta-ocean)" />
 
-    <!-- Stars in upper twilight sky -->
-    <circle cx="96" cy="56" r="1.2" fill="#ffffff" opacity="0.65" />
+    <!-- Stars in upper twilight sky (dark styles only) -->
+    ${
+      p.isLight
+        ? ''
+        : `<circle cx="96" cy="56" r="1.2" fill="#ffffff" opacity="0.65" />
     <circle cx="218" cy="48" r="1" fill="${p.cyan}" opacity="0.7" />
     <circle cx="348" cy="64" r="1.3" fill="#ffffff" opacity="0.6" />
     <circle cx="496" cy="52" r="1.1" fill="${p.gold}" opacity="0.7" />
-    <circle cx="628" cy="46" r="1" fill="#ffffff" opacity="0.55" />
+    <circle cx="628" cy="46" r="1" fill="#ffffff" opacity="0.55" />`
+    }
 
     <!-- Retro Striped Sunset Sun -->
     <g clip-path="url(#gta-sun-clip)">
@@ -410,7 +445,7 @@ export function generateGtaViHeroSvg(config: MixtapeConfig): string {
     ${renderPalmTree(836, 376, 1.22, true, p.silhouette, config.animateReels ? 'palm-r' : '')}
 
     <!-- Top Vice City HUD Strip -->
-    <rect x="0" y="0" width="${W}" height="42" fill="${p.silhouette}" fill-opacity="0.78" />
+    <rect x="0" y="0" width="${W}" height="42" fill="${p.isLight ? p.surface : p.silhouette}" fill-opacity="${p.isLight ? '0.92' : '0.78'}" />
     <line x1="0" y1="42" x2="${W}" y2="42" stroke="url(#gta-border-grad)" stroke-width="1.2" opacity="0.75" />
     <rect x="28" y="13" width="4" height="16" fill="${p.pink}" />
     <text x="40" y="25" font-family="${MONO_STACK}" font-size="10.5" font-weight="800" letter-spacing="2" fill="${p.ink}">WELCOME TO LEONIDA</text>
@@ -418,19 +453,19 @@ export function generateGtaViHeroSvg(config: MixtapeConfig): string {
 
     <!-- 5-Star Wanted Level Top Right -->
     <text x="708" y="25" text-anchor="end" font-family="${MONO_STACK}" font-size="9.5" font-weight="700" letter-spacing="1.4" fill="${p.inkMuted}">WANTED</text>
-    ${renderWantedRow(724, 21, wanted, 7.5, 22, p.gold, '#3c2c57', config.animateReels)}
+    ${renderWantedRow(724, 21, wanted, 7.5, 22, p.gold, p.isLight ? '#dfd4c6' : '#3c2c57', config.animateReels)}
 
     <!-- Left Foreground: Oversized GTA Emblem + Identity -->
     <text x="32" y="152" font-family="${DISPLAY_STACK}" font-size="112" font-weight="900" letter-spacing="6" fill="url(#gta-vi-grad)" opacity="0.13">GTA</text>
 
     <!-- Sharp shadow + Crisp Display Name -->
-    <text x="36" y="114" font-family="${DISPLAY_STACK}" font-size="${displayName.length > 15 ? 34 : 40}" font-weight="900" letter-spacing="1.8" fill="${p.silhouette}">${escapeXml(truncate(displayName, 20))}</text>
+    <text x="36" y="114" font-family="${DISPLAY_STACK}" font-size="${displayName.length > 15 ? 34 : 40}" font-weight="900" letter-spacing="1.8" fill="${p.isLight ? '#ffffff' : p.silhouette}" opacity="${p.isLight ? '0.75' : '1'}">${escapeXml(truncate(displayName, 20))}</text>
     <text x="34" y="112" font-family="${DISPLAY_STACK}" font-size="${displayName.length > 15 ? 34 : 40}" font-weight="900" letter-spacing="1.8" fill="${p.ink}">${escapeXml(truncate(displayName, 20))}</text>
 
     <text x="34" y="136" font-family="${MONO_STACK}" font-size="10" font-weight="800" letter-spacing="1.1" fill="${p.cyan}">@${escapeXml(truncate(username, 15))} · ${escapeXml(truncate(role, 15))} · ${escapeXml(truncate(location, 13))}</text>
 
     <!-- Bio Card Panel -->
-    <rect x="34" y="152" width="490" height="58" rx="8" fill="${p.silhouette}" fill-opacity="0.84" stroke="${p.border}" stroke-width="1" />
+    <rect x="34" y="152" width="490" height="58" rx="8" fill="${p.isLight ? p.surface : p.silhouette}" fill-opacity="${p.isLight ? '0.94' : '0.84'}" stroke="${p.border}" stroke-width="1" />
     <rect x="34" y="160" width="3.5" height="42" rx="1.5" fill="${p.pink}" opacity="0.85" />
     <text x="50" y="176" font-family="${SANS_STACK}" font-size="12.5" font-weight="500" fill="${p.ink}">${escapeXml(bioLines[0] || '')}</text>
     ${bioLines[1] ? `<text x="50" y="195" font-family="${SANS_STACK}" font-size="12.5" font-weight="500" fill="${p.inkMuted}">${escapeXml(bioLines[1])}</text>` : ''}
@@ -461,7 +496,7 @@ export function generateGtaViHeroSvg(config: MixtapeConfig): string {
           : renderPortraitFallback(572, 84, 240, 170, initials, p, 'gta-sky')
       }
       <!-- Bottom overlay ribbon inside portrait -->
-      <rect x="572" y="228" width="240" height="26" fill="${p.silhouette}" fill-opacity="0.82" />
+      <rect x="572" y="228" width="240" height="26" fill="${p.isLight ? p.surface : p.silhouette}" fill-opacity="${p.isLight ? '0.92' : '0.82'}" />
       <text x="584" y="245" font-family="${MONO_STACK}" font-size="9.5" font-weight="800" letter-spacing="1.6" fill="${p.gold}">LEONIDA</text>
       <text x="800" y="245" text-anchor="end" font-family="${MONO_STACK}" font-size="9.5" font-weight="700" letter-spacing="1" fill="${p.cyan}">YR.${String(config.yearsActive || 1).padStart(2, '0')}</text>
     </g>
@@ -549,7 +584,7 @@ export function generateGtaViDossierSvg(config: MixtapeConfig): string {
 
     <text x="28" y="27" font-family="${MONO_STACK}" font-size="10.5" font-weight="800" letter-spacing="2" fill="${p.ink}">LEONIDA STATE ID</text>
     <text x="190" y="27" font-family="${MONO_STACK}" font-size="10" font-weight="700" letter-spacing="1.4" fill="${p.pink}">// VICE CITY DOSSIER</text>
-    ${renderWantedRow(732, 23, wanted, 6.5, 20, p.gold, '#382452', false)}
+    ${renderWantedRow(732, 23, wanted, 6.5, 20, p.gold, p.isLight ? p.barTrack : '#382452', false)}
 
     <!-- Portrait -->
     <g clip-path="url(#gta-dossier-avatar)">

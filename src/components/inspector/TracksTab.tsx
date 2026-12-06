@@ -2,7 +2,16 @@ import React from 'react';
 import { ArrowDown, ArrowUp, Disc3, Plus, Trash2 } from 'lucide-react';
 import { LANGUAGE_COLOR_MAP } from '../../config/defaults';
 import { MixtapeConfig, TemplateUiMeta } from '../../types/studio';
+import { StudioSelect, StudioSelectOption } from '../ui/StudioSelect';
 import { INPUT_CLASS } from './styles';
+
+const BASE_LANGUAGE_OPTIONS: StudioSelectOption[] = Object.entries(LANGUAGE_COLOR_MAP).map(
+  ([lang, swatch]) => ({
+    value: lang,
+    label: lang,
+    swatch,
+  })
+);
 
 interface TracksTabProps {
   config: MixtapeConfig;
@@ -46,11 +55,11 @@ export const TracksTab: React.FC<TracksTabProps> = ({ config, uiMeta, onChange }
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between gap-2">
-        <p className="text-xs text-slate-400">{uiMeta.tracksHint}</p>
+        <p className="text-xs text-slate-500 dark:text-slate-400">{uiMeta.tracksHint}</p>
         <button
           type="button"
           onClick={addTrack}
-          className="inline-flex items-center gap-1 rounded-md border border-slate-700 bg-[#141923] px-2.5 py-1.5 text-xs font-medium text-slate-200 hover:bg-slate-800 transition-colors cursor-pointer shrink-0"
+          className="inline-flex items-center gap-1 rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-[#141923] dark:text-slate-200 dark:hover:bg-slate-800 transition-colors cursor-pointer shrink-0"
         >
           <Plus className="h-3.5 w-3.5" />
           {uiMeta.addTrackLabel}
@@ -64,8 +73,8 @@ export const TracksTab: React.FC<TracksTabProps> = ({ config, uiMeta, onChange }
             key={track.id}
             className={`rounded-lg border p-3 space-y-2.5 transition-colors ${
               isPlaying
-                ? 'border-amber-500/40 bg-amber-500/[0.04]'
-                : 'border-slate-800 bg-[#11151d]/70'
+                ? 'border-amber-300 bg-amber-50/70 dark:border-amber-500/40 dark:bg-amber-500/[0.04]'
+                : 'border-slate-200 bg-slate-50/80 dark:border-slate-800 dark:bg-[#11151d]/70'
             }`}
           >
             <div className="flex items-center justify-between gap-2">
@@ -80,8 +89,8 @@ export const TracksTab: React.FC<TracksTabProps> = ({ config, uiMeta, onChange }
                     onClick={() => onChange((prev) => ({ ...prev, nowPlayingIndex: idx }))}
                     className={`inline-flex items-center gap-1 rounded px-2 py-0.5 text-[11px] font-medium transition-colors cursor-pointer ${
                       isPlaying
-                        ? 'bg-amber-500/20 text-amber-300'
-                        : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800'
+                        ? 'bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300'
+                        : 'text-slate-500 hover:text-slate-900 hover:bg-slate-200/70 dark:text-slate-400 dark:hover:text-slate-200 dark:hover:bg-slate-800'
                     }`}
                   >
                     <Disc3 className="h-3 w-3" />
@@ -96,7 +105,7 @@ export const TracksTab: React.FC<TracksTabProps> = ({ config, uiMeta, onChange }
                   aria-label="Move track up"
                   disabled={idx === 0}
                   onClick={() => moveTrack(idx, -1)}
-                  className="p-1 text-slate-400 hover:text-slate-100 disabled:opacity-30 cursor-pointer"
+                  className="p-1 text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 disabled:opacity-30 cursor-pointer"
                 >
                   <ArrowUp className="h-3.5 w-3.5" />
                 </button>
@@ -105,7 +114,7 @@ export const TracksTab: React.FC<TracksTabProps> = ({ config, uiMeta, onChange }
                   aria-label="Move track down"
                   disabled={idx === config.tracks.length - 1}
                   onClick={() => moveTrack(idx, 1)}
-                  className="p-1 text-slate-400 hover:text-slate-100 disabled:opacity-30 cursor-pointer"
+                  className="p-1 text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 disabled:opacity-30 cursor-pointer"
                 >
                   <ArrowDown className="h-3.5 w-3.5" />
                 </button>
@@ -126,7 +135,7 @@ export const TracksTab: React.FC<TracksTabProps> = ({ config, uiMeta, onChange }
                       };
                     })
                   }
-                  className="p-1 text-slate-400 hover:text-rose-400 disabled:opacity-30 cursor-pointer"
+                  className="p-1 text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 disabled:opacity-30 cursor-pointer"
                 >
                   <Trash2 className="h-3.5 w-3.5" />
                 </button>
@@ -163,10 +172,22 @@ export const TracksTab: React.FC<TracksTabProps> = ({ config, uiMeta, onChange }
 
             <div className="grid grid-cols-3 gap-2">
               <div className="col-span-2">
-                <select
+                <StudioSelect
+                  ariaLabel={`Language for ${track.name}`}
                   value={track.language}
-                  onChange={(e) => {
-                    const lang = e.target.value;
+                  options={
+                    LANGUAGE_COLOR_MAP[track.language]
+                      ? BASE_LANGUAGE_OPTIONS
+                      : [
+                          ...BASE_LANGUAGE_OPTIONS,
+                          {
+                            value: track.language,
+                            label: track.language,
+                            swatch: track.languageColor || '#8b949e',
+                          },
+                        ]
+                  }
+                  onChange={(lang) => {
                     const color = LANGUAGE_COLOR_MAP[lang] || '#8b949e';
                     onChange((prev) => ({
                       ...prev,
@@ -175,17 +196,7 @@ export const TracksTab: React.FC<TracksTabProps> = ({ config, uiMeta, onChange }
                       ),
                     }));
                   }}
-                  className={`${INPUT_CLASS} py-1.5 text-xs`}
-                >
-                  {Object.keys(LANGUAGE_COLOR_MAP).map((lang) => (
-                    <option key={lang} value={lang}>
-                      {lang}
-                    </option>
-                  ))}
-                  {!LANGUAGE_COLOR_MAP[track.language] && (
-                    <option value={track.language}>{track.language}</option>
-                  )}
-                </select>
+                />
               </div>
               <div className="relative">
                 <span className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-[11px] text-amber-400">

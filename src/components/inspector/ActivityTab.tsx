@@ -80,30 +80,32 @@ export const ActivityTab: React.FC<ActivityTabProps> = ({ config, uiMeta, onChan
       </div>
 
       {uiMeta.showWeeklyCurve && (
-        <div className="pt-2 border-t border-slate-800/80 space-y-2.5">
+        <div className="pt-2 border-t border-slate-200/80 dark:border-slate-800/80 space-y-2.5">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-slate-400">{uiMeta.curveLabel}</span>
+            <span className="text-xs font-medium text-slate-600 dark:text-slate-400">
+              {uiMeta.curveLabel}
+            </span>
             <div className="flex items-center gap-2 text-[11px]">
               <button
                 type="button"
                 onClick={() => applyBarPreset('ramp')}
-                className="text-sky-400 hover:text-sky-300 cursor-pointer"
+                className="text-sky-600 hover:text-sky-700 dark:text-sky-400 dark:hover:text-sky-300 cursor-pointer"
               >
                 Rising
               </button>
-              <span className="text-slate-600">·</span>
+              <span className="text-slate-300 dark:text-slate-600">·</span>
               <button
                 type="button"
                 onClick={() => applyBarPreset('steady')}
-                className="text-sky-400 hover:text-sky-300 cursor-pointer"
+                className="text-sky-600 hover:text-sky-700 dark:text-sky-400 dark:hover:text-sky-300 cursor-pointer"
               >
                 Steady
               </button>
-              <span className="text-slate-600">·</span>
+              <span className="text-slate-300 dark:text-slate-600">·</span>
               <button
                 type="button"
                 onClick={() => applyBarPreset('peaks')}
-                className="text-sky-400 hover:text-sky-300 cursor-pointer"
+                className="text-sky-600 hover:text-sky-700 dark:text-sky-400 dark:hover:text-sky-300 cursor-pointer"
               >
                 Spikes
               </button>
@@ -115,7 +117,7 @@ export const ActivityTab: React.FC<ActivityTabProps> = ({ config, uiMeta, onChan
             pull your real 52-week calendar.
           </p>
 
-          <div className="flex items-end gap-[2px] h-24 sm:h-20 rounded-lg border border-slate-800 bg-[#11151d] p-2">
+          <div className="flex items-end gap-[2px] h-24 sm:h-20 rounded-lg border border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-[#11151d] p-2">
             {config.weeklyBars.map((val, i) => {
               const pct = Math.max(8, Math.round((val / maxVal) * 100));
               return (
@@ -135,7 +137,7 @@ export const ActivityTab: React.FC<ActivityTabProps> = ({ config, uiMeta, onChan
                 >
                   <span
                     style={{ height: `${pct}%` }}
-                    className="w-full rounded-t-[1px] bg-sky-400/75 group-hover:bg-amber-400 transition-colors"
+                    className="w-full rounded-t-[1px] bg-sky-500/80 dark:bg-sky-400/75 group-hover:bg-amber-500 dark:group-hover:bg-amber-400 transition-colors"
                   />
                 </button>
               );

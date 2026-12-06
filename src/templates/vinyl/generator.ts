@@ -16,6 +16,7 @@ export interface GeneratedVinylBundle {
 
 interface VinylPalette {
   isMidnight: boolean;
+  isLight: boolean;
   bg: string;
   plinth: string;
   surface: string;
@@ -33,10 +34,31 @@ interface VinylPalette {
 }
 
 function getPalette(config: MixtapeConfig): VinylPalette {
+  if (config.vinylStyleId === 'studio-ivory') {
+    return {
+      isMidnight: false,
+      isLight: true,
+      bg: '#f5f0e7',
+      plinth: '#ebe3d5',
+      surface: '#faf7f2',
+      border: '#d3c8b6',
+      accent: '#b5632f',
+      accentSoft: '#8c4b22',
+      vinyl: '#1b1816',
+      groove: '#352f2b',
+      metal: '#6e655c',
+      ink: '#1c1917',
+      inkMuted: '#575049',
+      inkSubtle: '#7a7168',
+      barTrack: '#dfd6c7',
+      heat: ['#e5ddd0', '#dbb998', '#c98e5b', '#b5632f', '#7d3f19'],
+    };
+  }
   const isMidnight = config.vinylStyleId === 'midnight-pressing';
   if (isMidnight) {
     return {
       isMidnight: true,
+      isLight: false,
       bg: '#0e1116',
       plinth: '#141922',
       surface: '#1a202b',
@@ -55,6 +77,7 @@ function getPalette(config: MixtapeConfig): VinylPalette {
   }
   return {
     isMidnight: false,
+    isLight: false,
     bg: '#19130f',
     plinth: '#241b15',
     surface: '#2d221b',
@@ -379,7 +402,7 @@ export function generateVinylPressingsSvg(config: MixtapeConfig): string {
         <circle cx="${vx}" cy="${vy}" r="3.2" fill="${p.bg}" stroke="${w.groove}" stroke-width="0.7" />
 
         <!-- Subtle Sleeve Edge Shadow over Vinyl -->
-        <rect x="${cx + cw - 40}" y="${vy - 41}" width="5" height="82" fill="#000000" opacity="0.34" />
+        <rect x="${cx + cw - 40}" y="${vy - 41}" width="5" height="82" fill="#000000" opacity="${p.isLight ? '0.18' : '0.34'}" />
 
         <!-- Album Jacket Sleeve -->
         <rect x="${cx}" y="${cy}" width="${cw - 40}" height="${ch}" rx="8" fill="${p.plinth}" stroke="${p.border}" stroke-width="1.2" />

@@ -135,7 +135,7 @@ export const ReadmePreview: React.FC<ReadmePreviewProps> = ({
         className={`rounded-xl border overflow-hidden transition-colors ${
           isDark
             ? 'bg-[#0d1117] border-[#30363d] text-[#e6edf3]'
-            : 'bg-white border-[#d0d7de] text-[#1f2328]'
+            : 'bg-white border-[#d0d7de] text-[#1f2328] shadow-xs dark:shadow-none'
         }`}
       >
         {/* GitHub File Bar */}
@@ -240,7 +240,11 @@ export const ReadmePreview: React.FC<ReadmePreviewProps> = ({
               <button
                 type="button"
                 onClick={onShowAllCards}
-                className="rounded-md border border-sky-500/50 bg-sky-500/10 px-3 py-1.5 text-xs font-medium text-sky-400 hover:bg-sky-500/20 transition-colors cursor-pointer"
+                className={`rounded-md border px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
+                  isDark
+                    ? 'border-sky-500/50 bg-sky-500/10 text-sky-400 hover:bg-sky-500/20'
+                    : 'border-sky-300 bg-sky-50 text-sky-700 hover:bg-sky-100'
+                }`}
               >
                 Show all cards
               </button>
@@ -283,7 +287,9 @@ export const ReadmePreview: React.FC<ReadmePreviewProps> = ({
               <button
                 type="button"
                 onClick={onShowAllCards}
-                className="font-medium text-sky-400 hover:text-sky-300 transition-colors cursor-pointer"
+                className={`font-medium transition-colors cursor-pointer ${
+                  isDark ? 'text-sky-400 hover:text-sky-300' : 'text-sky-600 hover:text-sky-700'
+                }`}
               >
                 Restore all
               </button>

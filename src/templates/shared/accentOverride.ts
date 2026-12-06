@@ -76,6 +76,8 @@ function getThemeAccentTokens(config: MixtapeConfig): ThemeAccentTokens {
           return { primary: ['#b83d32', '#d96b38', '#e0664a'], bright: ['#f59e0b', '#e5a93b'] };
         case 'studio-mono':
           return { primary: ['#2c3038'], bright: ['#cbd5e1', '#94a3b8'], dim: ['#646972'] };
+        case 'daylight-deck':
+          return { primary: ['#2f659c'], bright: ['#3d82c4', '#d48b28'], dim: ['#c4583b'] };
         default:
           return { primary: ['#4a7fb5', '#467ab0', '#4882bc'], bright: ['#5ea0e0', '#e5a93b'] };
       }
@@ -96,18 +98,30 @@ function getThemeAccentTokens(config: MixtapeConfig): ThemeAccentTokens {
           }
         : { primary: ['#fbbf24', '#f59e0b'], bright: ['#fde68a', '#38bdf8'], dim: ['#b45309'] };
     case 'galaxy':
+      if (config.galaxyStyleId === 'celestial-ivory') {
+        return { primary: ['#4f46e5', '#6366f1'], bright: ['#4338ca', '#818cf8', '#0284c7', '#0d9488'], dim: ['#3730a3'] };
+      }
       return config.galaxyStyleId === 'solar-dust'
         ? { primary: ['#e0a458', '#c96f53'], bright: ['#f3c98b'], dim: ['#8c5f32'] }
         : { primary: ['#818cf8', '#6366f1'], bright: ['#a5b4fc', '#14b8a6', '#38bdf8'], dim: ['#4338ca'] };
     case 'pixel':
+      if (config.pixelStyleId === 'sunlit-studio') {
+        return { primary: ['#15803d', '#16a34a'], bright: ['#4ade80', '#0284c7'], dim: ['#166534'] };
+      }
       return config.pixelStyleId === 'amber-crt'
         ? { primary: ['#e5a54b', '#f0b354', '#d97757'], bright: ['#fcd58d', '#f5c97a'], dim: ['#8c5e27'] }
         : { primary: ['#4ade80', '#34d399', '#22c55e'], bright: ['#86efac', '#f7d969', '#38bdf8'], dim: ['#166534'] };
     case 'signal':
+      if (config.signalStyleId === 'daylight-telemetry') {
+        return { primary: ['#2563eb', '#1d4ed8'], bright: ['#3b82f6', '#0284c7'], dim: ['#1e40af', '#6090e0'] };
+      }
       return config.signalStyleId === 'radar-emerald'
         ? { primary: ['#34d399', '#2e9e79'], bright: ['#5eead4', '#6ee7b7'], dim: ['#296e59', '#2d7a62'] }
         : { primary: ['#4c82f7', '#3b5ea8'], bright: ['#60a5fa', '#93c5fd', '#7aa8ff', '#38bdf8'], dim: ['#2c4987', '#263f73'] };
     case 'circuit':
+      if (config.circuitStyleId === 'ceramic-pcb') {
+        return { primary: ['#0b8a87', '#0d6e8c'], bright: ['#14b8a6', '#54c2bd'], dim: ['#065f5d'] };
+      }
       return config.circuitStyleId === 'obsidian'
         ? { primary: ['#42e8e0', '#2dd4bf'], bright: ['#7ff5ef'], dim: ['#1c3b4a'] }
         : { primary: ['#42e8e0', '#ff2e97'], bright: ['#7ff5ef', '#facc15'], dim: ['#227a78'] };
@@ -128,10 +142,16 @@ function getThemeAccentTokens(config: MixtapeConfig): ThemeAccentTokens {
         ? { primary: ['#ff4655', '#df3646', '#e63946'], bright: ['#ff6b78'], dim: ['#1b7a6e', '#0f8b7d'] }
         : { primary: ['#ff4655', '#e63946'], bright: ['#2ee8c2', '#ff6b78'], dim: ['#b8323e'] };
     case 'gtavi':
+      if (config.gtaViStyleId === 'ocean-drive-day') {
+        return { primary: ['#d93d76', '#d65f3e', '#b87a14'], bright: ['#0d8a9c', '#e6789d'], dim: ['#9f1239'] };
+      }
       return config.gtaViStyleId === 'leonida-night'
         ? { primary: ['#5cb3c4', '#c9648e'], bright: ['#88d4e3'] }
         : { primary: ['#cf8264', '#d47096', '#d9b16e'], bright: ['#f0c987', '#68b5c2'], dim: ['#7a425b'] };
     case 'f1':
+      if (config.f1StyleId === 'paddock-white') {
+        return { primary: ['#d62828', '#b45309'], bright: ['#7c3aed', '#15803d'], dim: ['#991b1b'] };
+      }
       return config.f1StyleId === 'heritage-racing'
         ? { primary: ['#d4a853', '#c94a3c', '#d93838', '#c89b3c'], bright: ['#e0b765', '#ebd08d'], dim: ['#c49844', '#8c6d2f'] }
         : { primary: ['#d93838', '#dc2626', '#ef4444'], bright: ['#9d6de8', '#f87171', '#a855f7'], dim: ['#991b1b'] };
@@ -140,6 +160,9 @@ function getThemeAccentTokens(config: MixtapeConfig): ThemeAccentTokens {
         ? { primary: ['#6ee7b7', '#34d399'], bright: ['#a7f3d0', '#d9a45b'], dim: ['#5bb894'] }
         : { primary: ['#4f46e5', '#27272a', '#2563eb'], bright: ['#60a5fa'], dim: ['#4b5563'] };
     case 'vinyl':
+      if (config.vinylStyleId === 'studio-ivory') {
+        return { primary: ['#b5632f', '#8c4b22'], bright: ['#c98e5b'], dim: ['#7d3f19'] };
+      }
       return config.vinylStyleId === 'midnight-pressing'
         ? { primary: ['#6da8c9', '#5694b8'], bright: ['#a7c6d9', '#9bc9e3'], dim: ['#3d6a85'] }
         : { primary: ['#c9854b', '#d97706'], bright: ['#dfb384', '#e3a974'], dim: ['#8a562a'] };
@@ -152,6 +175,9 @@ function getThemeAccentTokens(config: MixtapeConfig): ThemeAccentTokens {
         ? { primary: ['#c95649', '#b84337'], bright: ['#e37b6f'] }
         : { primary: ['#b83c2f', '#a63327'], bright: ['#d65c4f'] };
     case 'apollo':
+      if (config.apolloStyleId === 'mission-manual') {
+        return { primary: ['#c2591e', '#1d5b7a'], bright: ['#4b8eab', '#1f7a4c'], dim: ['#9a3412'] };
+      }
       return config.apolloStyleId === 'blueprint'
         ? { primary: ['#e07a47', '#f08c59'], bright: ['#f5a67d', '#7ec4e8'] }
         : { primary: ['#e09f45', '#52b2bf'], bright: ['#f2be72', '#7dd3df'] };
@@ -172,6 +198,9 @@ function getThemeAccentTokens(config: MixtapeConfig): ThemeAccentTokens {
         ? { primary: ['#7aa885', '#6ea87e', '#d19854'], bright: ['#98cca6', '#c89b6e'] }
         : { primary: ['#4a6e54', '#497354', '#b37a3a'], bright: ['#6c9a76'], dim: ['#9c6644'] };
     case 'cinema':
+      if (config.cinemaStyleId === 'daylight-contact') {
+        return { primary: ['#b56e1e', '#8f3a2e'], bright: ['#c58c44'], dim: ['#7a4412'] };
+      }
       return config.cinemaStyleId === 'warm-kodak'
         ? { primary: ['#d89b52', '#dfa44a', '#c25748'], bright: ['#f2c474'], dim: ['#c46c52'] }
         : { primary: ['#c2b59b', '#d89b4e', '#c98c3e'], bright: ['#edc082'], dim: ['#8d99ae'] };

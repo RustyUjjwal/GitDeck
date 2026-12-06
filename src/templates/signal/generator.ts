@@ -93,6 +93,38 @@ interface SignalPalette {
 }
 
 function getSignalPalette(config: MixtapeConfig): SignalPalette {
+  if (config.signalStyleId === 'daylight-telemetry') {
+    return {
+      bgStart: '#f4f7fc',
+      bgEnd: '#ebf1fa',
+      cardBg: '#ffffff',
+      border: '#cbd7ea',
+      gridLine: '#dce5f5',
+      divider: '#d4dfef',
+      dividerFaint: '#e2eaf7',
+      accent: '#2563eb',
+      accentLight: '#3b82f6',
+      accentBright: '#1d4ed8',
+      accentRing: '#93b4e8',
+      accentRule: '#6090e0',
+      inkPrimary: '#0f172a',
+      inkSecondary: '#1e293b',
+      inkBody: '#475569',
+      inkMuted: '#64748b',
+      inkSubtle: '#7b8ba3',
+      dotHighlight: '#2563eb',
+      dotBase: '#94a8c9',
+      tintMatrix:
+        '0.48 0.25 0.12 0 0.08  0.22 0.50 0.18 0 0.10  0.14 0.24 0.62 0 0.15  0 0 0 1 0',
+      badgeFill: '#e6effc',
+      badgeStroke: '#b2caf2',
+      nodeFill: '#3b82f6',
+      nodeBg: '#f4f7fc',
+      barTrack: '#e2e8f5',
+      energyLevels: ['#e5ecf7', '#bfdbfe', '#60a5fa', '#2563eb', '#1e40af'],
+      energyHalo: '#3b82f6',
+    };
+  }
   const isEmerald = config.signalStyleId === 'radar-emerald';
   if (isEmerald) {
     return {

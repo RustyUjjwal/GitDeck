@@ -33,6 +33,24 @@ interface ApolloPalette {
 }
 
 function getPalette(config: MixtapeConfig): ApolloPalette {
+  if (config.apolloStyleId === 'mission-manual') {
+    return {
+      isBlueprint: false,
+      bg: '#f4f1e8',
+      surface: '#faf8f2',
+      surfaceAlt: '#ebe6d9',
+      border: '#c7bfae',
+      grid: '#e2dccd',
+      amber: '#c2591e',
+      teal: '#1d5b7a',
+      go: '#1f7a4c',
+      ink: '#182230',
+      inkMuted: '#4b5868',
+      inkSubtle: '#6e7b8a',
+      barTrack: '#e2dcd0',
+      heat: ['#e6e0d2', '#a8cad9', '#4b8eab', '#1d5b7a', '#c2591e'],
+    };
+  }
   const isBlueprint = config.apolloStyleId === 'blueprint';
   if (isBlueprint) {
     return {

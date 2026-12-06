@@ -112,7 +112,7 @@ export const InteractivePreviewCard: React.FC<InteractivePreviewCardProps> = ({
           />
 
           {/* Hover & focus-within floating card action toolbar (compactly accessible on mobile) */}
-          <div className="pointer-events-auto lg:pointer-events-none opacity-95 lg:opacity-0 lg:group-hover:opacity-100 lg:group-focus-within:opacity-100 transition-opacity duration-200 absolute top-1.5 right-1.5 sm:top-2 sm:right-2 z-10 flex items-center gap-0.5 sm:gap-1 rounded-lg border border-slate-700/90 bg-[#0d1117]/95 px-1 sm:px-1.5 py-0.5 sm:py-1 shadow-lg backdrop-blur-xs">
+          <div className="pointer-events-auto lg:pointer-events-none opacity-95 lg:opacity-0 lg:group-hover:opacity-100 lg:group-focus-within:opacity-100 transition-opacity duration-200 absolute top-1.5 right-1.5 sm:top-2 sm:right-2 z-10 flex items-center gap-0.5 sm:gap-1 rounded-lg border border-slate-200/95 bg-white/95 dark:border-slate-700/90 dark:bg-[#0d1117]/95 px-1 sm:px-1.5 py-0.5 sm:py-1 shadow-lg backdrop-blur-xs">
             <span
               className="hidden sm:inline-flex pointer-events-auto items-center px-1 text-slate-400 cursor-grab active:cursor-grabbing"
               title="Drag card to reorder"
@@ -130,7 +130,7 @@ export const InteractivePreviewCard: React.FC<InteractivePreviewCardProps> = ({
               disabled={!canMoveUp}
               title="Move card up"
               aria-label={`Move ${title} up`}
-              className="pointer-events-auto rounded p-1 text-slate-300 hover:bg-slate-800 hover:text-white disabled:opacity-30 disabled:pointer-events-none transition-colors cursor-pointer"
+              className="pointer-events-auto rounded p-1 text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white disabled:opacity-30 disabled:pointer-events-none transition-colors cursor-pointer"
             >
               <ChevronUp className="h-3.5 w-3.5" />
             </button>
@@ -144,12 +144,12 @@ export const InteractivePreviewCard: React.FC<InteractivePreviewCardProps> = ({
               disabled={!canMoveDown}
               title="Move card down"
               aria-label={`Move ${title} down`}
-              className="pointer-events-auto rounded p-1 text-slate-300 hover:bg-slate-800 hover:text-white disabled:opacity-30 disabled:pointer-events-none transition-colors cursor-pointer"
+              className="pointer-events-auto rounded p-1 text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white disabled:opacity-30 disabled:pointer-events-none transition-colors cursor-pointer"
             >
               <ChevronDown className="h-3.5 w-3.5" />
             </button>
 
-            <span className="h-3.5 w-px bg-slate-700/80 mx-0.5" aria-hidden="true" />
+            <span className="h-3.5 w-px bg-slate-200 dark:bg-slate-700/80 mx-0.5" aria-hidden="true" />
 
             <button
               type="button"
@@ -159,7 +159,7 @@ export const InteractivePreviewCard: React.FC<InteractivePreviewCardProps> = ({
               }}
               title={`Edit ${title}`}
               aria-label={`Edit ${title}`}
-              className="pointer-events-auto inline-flex items-center gap-1 rounded px-1.5 py-1 text-[11px] font-medium text-sky-300 hover:bg-slate-800 hover:text-sky-200 transition-colors cursor-pointer whitespace-nowrap"
+              className="pointer-events-auto inline-flex items-center gap-1 rounded px-1.5 py-1 text-[11px] font-medium text-sky-600 hover:bg-sky-50 hover:text-sky-700 dark:text-sky-300 dark:hover:bg-slate-800 dark:hover:text-sky-200 transition-colors cursor-pointer whitespace-nowrap"
             >
               <Pencil className="h-3 w-3" />
               Edit
@@ -173,7 +173,7 @@ export const InteractivePreviewCard: React.FC<InteractivePreviewCardProps> = ({
               }}
               title={`Download ${filename}`}
               aria-label={`Download ${filename}`}
-              className="pointer-events-auto rounded p-1 text-slate-300 hover:bg-slate-800 hover:text-white transition-colors cursor-pointer"
+              className="pointer-events-auto rounded p-1 text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white transition-colors cursor-pointer"
             >
               <Download className="h-3.5 w-3.5" />
             </button>
@@ -186,7 +186,7 @@ export const InteractivePreviewCard: React.FC<InteractivePreviewCardProps> = ({
               }}
               title={`Hide ${title}`}
               aria-label={`Hide ${title}`}
-              className="pointer-events-auto rounded p-1 text-slate-300 hover:bg-slate-800 hover:text-rose-300 transition-colors cursor-pointer"
+              className="pointer-events-auto rounded p-1 text-slate-600 hover:bg-rose-50 hover:text-rose-600 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-rose-300 transition-colors cursor-pointer"
             >
               <EyeOff className="h-3.5 w-3.5" />
             </button>
