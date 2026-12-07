@@ -1,6 +1,0 @@
-{
-  "name": "Mixtape — GitHub README Studio",
-  "description": "Create and export an animated retro cassette mixtape GitHub profile README with live GitHub profile, repository tracklist, language genres, and 52-week contribution equalizer SVGs.",
-  "requestFramePermissions": [],
-  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
-}
