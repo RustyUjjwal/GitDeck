@@ -15,6 +15,13 @@
   status = 200
   force = true
 
+# Unknown API paths must 404 instead of falling through to the SPA index.html
+[[redirects]]
+  from = "/api/*"
+  to = "/.netlify/functions/github-sync"
+  status = 404
+  force = true
+  
 [[redirects]]
   from = "/*"
   to = "/index.html"
