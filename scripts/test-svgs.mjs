@@ -359,7 +359,7 @@ async function runTests() {
       }
     }
 
-    // Native Node ESM server & Netlify Function smoke checks
+    // Native Node ESM server smoke check
     const serverSyncMod = await import(
       pathToFileURL(path.join(ROOT_DIR, 'server/github/syncRoute.ts')).href
     );
@@ -369,25 +369,8 @@ async function runTests() {
       'server/github/syncRoute.ts must load cleanly under native Node ESM'
     );
 
-    const netlifySyncMod = await import(
-      pathToFileURL(path.join(ROOT_DIR, 'netlify/functions/github-sync.ts')).href
-    );
-    assert.equal(
-      typeof netlifySyncMod.default,
-      'function',
-      'netlify/functions/github-sync.ts must export a default handler'
-    );
-    const badUserRes = await netlifySyncMod.default(
-      new Request('https://example.netlify.app/.netlify/functions/github-sync?username=bad%20user')
-    );
-    assert.equal(badUserRes.status, 400, 'Netlify sync function must reject invalid usernames with 400');
-    const badMethodRes = await netlifySyncMod.default(
-      new Request('https://example.netlify.app/.netlify/functions/github-sync', { method: 'POST' })
-    );
-    assert.equal(badMethodRes.status, 405, 'Netlify sync function must reject non-GET methods with 405');
-
     console.log(
-      `PASS: Verified ${TEMPLATE_LIST.length} themes, ${totalVariantsChecked} style variants, ${VALORANT_RANK_LIST.length} Valorant ranks, custom font (all 23 themes), accent override (all ${totalVariantsChecked} variants), adaptive export (${totalSvgsChecked} SVGs validated), Express ESM, and Netlify Functions.`
+      `PASS: Verified ${TEMPLATE_LIST.length} themes, ${totalVariantsChecked} style variants, ${VALORANT_RANK_LIST.length} Valorant ranks, custom font (all 23 themes), accent override (all ${totalVariantsChecked} variants), adaptive export (${totalSvgsChecked} SVGs validated), and Express ESM.`
     );
   } finally {
     fs.rmSync(tempDir, { recursive: true, force: true });

@@ -69,7 +69,7 @@ All generated cards are pure, standalone SVGs with embedded CSS animations, base
 - **Mobile-Ready Studio Workspace:** Responsive across desktop, tablet, and phone with a scrollable navigation bar, a dedicated **Customize / Live Preview** switcher, a symmetrical 3×2 editor tab grid, and touch-friendly card controls.
 - **Direct Preview Editing & Drag-and-Drop Reordering:** Click any card directly on the README canvas to jump straight to its inspector tab, drag cards to reorder them, or use the floating toolbar to move, hide, or download individual SVGs.
 - **Custom Accent Color Overrides:** Override any theme's accent palette (per-theme or globally across all themes) with curated swatches, a color picker, or any hex code — automatically applied to every card and social link button.
-- **One-Click Live GitHub Sync (Zero Config Required):** Enter any GitHub username to fetch profile details, avatar (base64-embedded for GitHub Camo compatibility), top repositories, size-weighted language distribution, 52-week contribution heatmap, current/longest streaks, and recent commit/PR activity via `/api/github/:username`. Works out of the box with GitHub's free public API and automatically rolls back to public unauthenticated requests if `GITHUB_TOKEN` is absent or expired.
+- **One-Click Live GitHub Sync (Zero Config Required):** Enter any GitHub username to fetch profile details, avatar (base64-embedded for GitHub Camo compatibility), top repositories, size-weighted language distribution, 52-week contribution heatmap, current/longest streaks, and recent commit/PR activity via `/api/github/:username`. Uses GitHub's official GraphQL API for contributions and exact PR counts when `GITHUB_TOKEN` is set, falls back to public unauthenticated requests if a token is absent/expired, protects quota with bounded TTL caching + per-IP rate limiting, and flags unavailable stats cleanly instead of fabricating numbers.
 - **Custom Font Embedding & Size Guard (All Themes):** Upload `.ttf`, `.otf`, `.woff`, or `.woff2` fonts directly into any theme (or globally across all themes) with configurable scope (`Headings`, `Labels`, or `All Text`) and an automatic **Skip embedding in link buttons** guard for fonts ≥ 300 KB.
 - **Four-View Studio Workspace:**
   - **Preview:** Authentic GitHub repository README frame with Dark/Light backdrop toggle (live-previewing adaptive Dark/Light pairs), click-to-edit cards, and drag-and-drop ordering.
@@ -142,13 +142,13 @@ All generated cards are pure, standalone SVGs with embedded CSS animations, base
                                 │ GET /api/github/:username
                                 ▼
 ┌──────────────────────────────────────────────────────────────────────────┐
-│            Backend Runtime (Express server.ts OR Netlify Functions)      │
+│                     Backend Runtime (Express server.ts)                  │
 │                                                                          │
-│  • Local / Cloud Run: Express (server.ts) + server/github/syncRoute.ts   │
-│  • Netlify: netlify.toml redirect -> netlify/functions/github-sync.ts    │
-│  • Shared Sync Service (server/github/syncProfile.ts)                    │
-│      ├─► GitHub REST API: /users/:u, /repos, /events/public (auto-       │
-│      │   falls back to unauthenticated public API if token is absent)    │
+│  • Security & CORS Middleware (server/middleware/security.ts)            │
+│  • GitHub Sync Route (server/github/syncRoute.ts) + Per-IP Rate Limiter  │
+│  • Shared Sync Service (server/github/syncProfile.ts) + TTL Cache        │
+│      ├─► GitHub GraphQL + REST API: /users/:u, /repos, /events/public    │
+│      │   (auto-falls back to public API if token is absent/expired)      │
 │      ├─► Contributions Parser (server/github/contributions.ts)           │
 │      └─► Avatar Fetcher -> base64 data URI (server/github/avatar.ts)     │
 └──────────────────────────────────────────────────────────────────────────┘
@@ -172,8 +172,8 @@ All generated cards are pure, standalone SVGs with embedded CSS animations, base
 | Layer | Technologies |
 | :--- | :--- |
 | **Frontend** | React 19, TypeScript, Vite 8, Tailwind CSS v4 (`@tailwindcss/vite`), Lucide React |
-| **Backend / Serverless** | Node.js 22+, Express 4 (`server.ts`), Netlify Functions (`netlify/functions/github-sync.ts`), `tsx` |
-| **Export & Bundling** | JSZip, `esbuild` (virtual workflow script bundler & Netlify Functions bundler) |
+| **Backend** | Node.js 22.18+, Express 4 (`server.ts`), security & CORS middleware, `tsx` |
+| **Export & Bundling** | JSZip, `esbuild` (virtual workflow script bundler) |
 | **SVG & Animation** | Self-contained SVG 1.1, inline CSS `@keyframes`, base64 data URIs (avatars & custom fonts) |
 
 ---
@@ -182,22 +182,27 @@ All generated cards are pure, standalone SVGs with embedded CSS animations, base
 
 ```text
 .
-├── netlify.toml                       # Netlify build, Functions (esbuild), API redirects, SPA fallback & headers
-├── netlify/
-│   └── functions/
-│       └── github-sync.ts             # Serverless GET /api/github/:username handler for Netlify
-├── server.ts                          # Express entry point (PORT/3000, lazy dev Vite middleware, static dist/)
+├── server.ts                          # Express entry point (PORT/3000, security headers, API CORS, Vite dev middleware, static dist/)
 ├── server/
+│   ├── middleware/
+│   │   └── security.ts                # Security headers & same-origin / allowlisted /api/* CORS middleware
 │   └── github/
-│       ├── syncProfile.ts             # Shared GitHub sync service (with automatic unauthenticated fallback)
-│       ├── syncRoute.ts               # Express GET /api/github/:username route wrapper
-│       ├── contributions.ts           # GitHub contributions calendar HTML parser & streak calculator
+│       ├── syncProfile.ts             # Shared GitHub sync service (GraphQL-first, TTL cache, accurate 403/429 handling)
+│       ├── syncRoute.ts               # Express GET /api/github/:username route with per-IP rate limiting & cache headers
+│       ├── graphql.ts                 # Official GitHub GraphQL contribution calendar & PR count fetcher
+│       ├── cache.ts                   # Bounded in-memory TTL cache with in-flight request deduplication
+│       ├── rateLimit.ts               # Bounded sliding-window per-IP rate limiter
+│       ├── contributions.ts           # Best-effort HTML contributions parser with explicit availability flag
 │       └── avatar.ts                  # HTTPS-allowlisted avatar fetcher & base64 data URI encoder
 ├── public/
 │   └── gitdeck-logo.svg               # Animated GitDeck SVG brand mark & favicon
 ├── scripts/
 │   ├── github-action-entry.ts         # Entry point bundled into zero-dep scripts/update-readme.mjs
-│   └── test-svgs.mjs                  # Automated regression suite: SVGs, adaptive modes, Express ESM & Netlify
+│   ├── test-svgs.mjs                  # Automated SVG regression suite across all 23 themes & 59 variants
+│   └── tests/                         # Node unit tests (contributions, sanitize, sync/cache/rate limit, security/CORS)
+├── .github/
+│   └── workflows/
+│       └── ci.yml                     # GitHub Actions CI (npm install, lint, test, build on Node 22)
 ├── docs/
 │   └── previews/                      # Static showcase hero SVGs embedded in README.md
 ├── src/
@@ -217,7 +222,8 @@ All generated cards are pure, standalone SVGs with embedded CSS animations, base
 │   │   ├── presets.ts                 # Palette presets for all 23 themes & Valorant rank tiers
 │   │   ├── sanitize.ts                # Defensive config sanitization for imports & storage loads
 │   │   ├── storage.ts                 # localStorage persistence & URL hash preset codec
-│   │   ├── templates.ts               # TEMPLATE_REGISTRY (metadata, UI labels, card manifests for all 23 themes)
+│   │   ├── templates.ts               # Barrel assembling TEMPLATE_REGISTRY & TEMPLATE_LIST from modular category files
+│   │   ├── templates/                 # Category modules (types, retroAudio, cosmosTech, gamingPop, editorialCraft)
 │   │   └── themeCatalog.ts            # Category groupings, swatches, and style counts for Theme Gallery
 │   ├── hooks/
 │   │   └── useUiTheme.ts              # Light/Dark studio UI theme hook with localStorage persistence
@@ -229,7 +235,7 @@ All generated cards are pure, standalone SVGs with embedded CSS animations, base
 │   │   │   ├── accentOverride.ts      # Theme-aware primary/bright/dim accent color remapper
 │   │   │   ├── customFont.ts          # Universal @font-face SVG injector across all 23 themes & buttons
 │   │   │   ├── linkButtons.ts         # Theme-matched SVG social link button generators & dimensions
-│   │   │   └── svgUtils.ts            # Shared XML escaping and SVG formatting helpers
+│   │   │   └── svgUtils.ts            # Shared font stacks, XML escaping, line wrapping, hashing & formatting helpers
 │   │   └── <theme>/generator.ts       # 23 self-contained theme SVG generator modules
 │   ├── export/
 │   │   ├── markdown.ts                # Generates README.md (standard, GitHub Theme adaptive, or OS <picture>)
@@ -253,7 +259,7 @@ All generated cards are pure, standalone SVGs with embedded CSS animations, base
 
 ### Prerequisites
 
-- **Node.js 22+** (for running `npm start` via native Node TypeScript ESM; **Node.js 20+** works for `npm run dev`, `npm run build`, and GitHub Actions)
+- **Node.js 22.18+** (declared in `package.json` `engines` for running `npm start` via native Node TypeScript ESM; **Node.js 20+** works for `npm run dev`, `npm run build`, and GitHub Actions)
 - **npm** (or **bun**)
 
 ### Installation & Local Development
@@ -281,22 +287,23 @@ npm run dev
 | `npm run build` | Builds the production client bundle into `dist/` (and compiles the virtual workflow updater script). |
 | `npm start` | Runs `server.ts` directly with Node (`NODE_ENV=production` serves `dist/` on `PORT` or `3000`). |
 | `npm run lint` | Runs strict TypeScript type-checking (`tsc --noEmit`). |
-| `npm test` | Runs the automated regression suite across all 23 themes, style variants, accent/font hooks, adaptive exports, Express ESM startup, and Netlify Functions. |
+| `npm test` | Runs the automated SVG regression suite (23 themes / 59 variants) plus Node unit tests for contributions parsing, config sanitization, caching, rate limiting, sync error handling, and security/CORS headers. |
 | `npm run clean` | Removes `dist` and compiled server artifacts. |
 
 ---
 
 ## Environment Variables
 
-Copy `.env.example` to `.env` if you want higher GitHub API rate limits:
+Copy `.env.example` to `.env` if you want higher GitHub API rate limits or cross-origin API access:
 
 ```env
-# Optional GitHub Personal Access Token to raise GitHub REST API rate limits
-# from 60 req/hr (unauthenticated) to 5,000 req/hr for live profile sync.
+# Optional GitHub Personal Access Token to raise GitHub API rate limits
+# from 60 req/hr (unauthenticated) to 5,000 req/hr and enable GraphQL contribution lookups.
 GITHUB_TOKEN=""
 
-# Optional hosted URL reference.
-APP_URL="http://localhost:3000"
+# Optional comma-separated list of extra browser origins permitted to call /api/*
+# (same-origin requests are always allowed; arbitrary cross-origin requests are blocked).
+ALLOWED_ORIGINS=""
 ```
 
 > **Note:** `GITHUB_TOKEN` is completely optional. If missing, blank, or rejected (`401`), GitDeck automatically rolls back to GitHub's free unauthenticated public API so syncing works out of the box.

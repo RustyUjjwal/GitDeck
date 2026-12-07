@@ -1,10 +1,13 @@
 import { MixtapeConfig, TrackItem } from '../../types/studio';
-
-const SERIF_STACK = "Georgia, 'Times New Roman', 'Palatino Linotype', serif";
-const SANS_STACK =
-  "'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif";
-const MONO_STACK =
-  "'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace";
+import {
+  escapeXml,
+  getInitials,
+  MONO_STACK,
+  SANS_STACK,
+  SERIF_STACK,
+  truncate,
+  wrapLines,
+} from '../shared/svgUtils';
 
 export interface GeneratedBroadsheetBundle {
   'broadsheet-hero.svg': string;
@@ -58,45 +61,6 @@ function getPalette(config: MixtapeConfig): SheetPalette {
     barTrack: '#dfd7c8',
     heat: ['#e6dfd1', '#c7bfb0', '#8f887b', '#4d4a44', '#b83c2f'],
   };
-}
-
-function escapeXml(str: string): string {
-  return String(str)
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;');
-}
-
-function truncate(str: string, max: number): string {
-  if (!str) return '';
-  return str.length > max ? `${str.slice(0, max - 1).trimEnd()}…` : str;
-}
-
-function wrapLines(text: string, maxChars: number, maxLines: number): string[] {
-  const words = (text || '').trim().split(/\s+/).filter(Boolean);
-  if (words.length === 0) return [''];
-  const lines: string[] = [];
-  let current = '';
-  for (const w of words) {
-    const candidate = current ? `${current} ${w}` : w;
-    if (candidate.length <= maxChars) {
-      current = candidate;
-    } else {
-      if (current) lines.push(current);
-      current = w;
-      if (lines.length === maxLines - 1) break;
-    }
-  }
-  if (current && lines.length < maxLines) lines.push(truncate(current, maxChars));
-  return lines.slice(0, maxLines);
-}
-
-function getInitials(name: string, username: string): string {
-  const parts = (name || username || 'ED').trim().split(/\s+/).filter(Boolean);
-  if (parts.length >= 2) return `${parts[0][0]}${parts[1][0]}`.toUpperCase();
-  return (parts[0] || 'ED').slice(0, 2).toUpperCase();
 }
 
 export function generateBroadsheetHeroSvg(config: MixtapeConfig): string {

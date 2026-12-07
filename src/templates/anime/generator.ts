@@ -1,4 +1,12 @@
 import { AnimeStyleId, MixtapeConfig } from '../../types/studio';
+import {
+  escapeXml as esc,
+  formatCompactCount as formatCompact,
+  MONO_STACK,
+  SANS_STACK,
+  truncate,
+  wrapLines,
+} from '../shared/svgUtils';
 
 export interface GeneratedAnimeBundle {
   'anime-hero.svg': string;
@@ -7,11 +15,6 @@ export interface GeneratedAnimeBundle {
   'anime-abilities.svg': string;
   'anime-episodes.svg': string;
 }
-
-const SANS_STACK =
-  "-apple-system, BlinkMacSystemFont, 'Plus Jakarta Sans', 'Segoe UI', Helvetica, Arial, sans-serif";
-const MONO_STACK =
-  "'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace";
 
 interface AnimeVisualTheme {
   isInk: boolean;
@@ -117,59 +120,6 @@ function getAnimeTheme(styleId?: AnimeStyleId): AnimeVisualTheme {
     barTrack: '#1c1a3d',
     barColors: ['#f43f5e', '#f9a8d4', '#fbbf24', '#a78bfa', '#38bdf8', '#fb7185'],
   };
-}
-
-function esc(value: string): string {
-  return String(value ?? '')
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;');
-}
-
-function truncate(value: string, max: number): string {
-  const s = String(value ?? '').trim();
-  if (s.length <= max) return s;
-  return `${s.slice(0, Math.max(0, max - 1)).trimEnd()}…`;
-}
-
-function wrapLines(text: string, maxChars: number, maxLines: number): string[] {
-  const words = String(text ?? '').trim().split(/\s+/).filter(Boolean);
-  if (words.length === 0) return [];
-  const lines: string[] = [];
-  let current = '';
-
-  for (const word of words) {
-    const candidate = current ? `${current} ${word}` : word;
-    if (candidate.length <= maxChars) {
-      current = candidate;
-    } else {
-      if (current) {
-        lines.push(current);
-        if (lines.length >= maxLines) break;
-      }
-      current = word.length > maxChars ? `${word.slice(0, maxChars - 1)}…` : word;
-    }
-  }
-  if (current && lines.length < maxLines) {
-    lines.push(current);
-  }
-  if (lines.length === maxLines) {
-    const joined = lines.join(' ');
-    const original = words.join(' ');
-    if (joined.length < original.length && !lines[maxLines - 1].endsWith('…')) {
-      lines[maxLines - 1] = truncate(lines[maxLines - 1], maxChars);
-    }
-  }
-  return lines;
-}
-
-function formatCompact(n: number): string {
-  if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(1).replace(/\.0$/, '')}M`;
-  if (n >= 10_000) return `${Math.round(n / 1000)}K`;
-  if (n >= 1_000) return `${(n / 1_000).toFixed(1).replace(/\.0$/, '')}K`;
-  return n.toLocaleString();
 }
 
 function renderHankoStamp(x: number, y: number, kanji: string, color: string): string {

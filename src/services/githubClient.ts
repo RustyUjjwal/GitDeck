@@ -12,11 +12,15 @@ export interface GitHubSyncResponse {
   totalStars: number;
   yearsActive: number;
   pullRequests?: number;
+  pullRequestsAvailable?: boolean;
   recentCommits?: string[];
   avatarDataUri?: string;
   tracks: TrackItem[];
   genres: GenreItem[];
+  contributionsAvailable?: boolean;
+  contributionsSource?: 'graphql' | 'html' | 'unavailable';
   contributions?: {
+    available?: boolean;
     currentStreak?: number;
     longestStreak?: number;
     totalContributions?: number;
@@ -37,6 +41,15 @@ export function mergeGitHubSyncIntoConfig(
   prev: MixtapeConfig,
   data: GitHubSyncResponse
 ): MixtapeConfig {
+  const contributionsAvailable =
+    data.contributionsAvailable !== false && data.contributions?.available !== false;
+
+  const weeklyBars = contributionsAvailable
+    ? Array.isArray(data.contributions?.weeklyBars) && data.contributions.weeklyBars.length === 52
+      ? data.contributions.weeklyBars
+      : Array<number>(52).fill(0)
+    : Array<number>(52).fill(0);
+
   return {
     ...prev,
     username: data.username,
@@ -49,23 +62,15 @@ export function mergeGitHubSyncIntoConfig(
     repoCount: data.repoCount,
     totalStars: data.totalStars,
     yearsActive: data.yearsActive,
-    pullRequests:
-      typeof data.pullRequests === 'number' ? data.pullRequests : prev.pullRequests,
-    recentCommits:
-      Array.isArray(data.recentCommits) && data.recentCommits.length > 0
-        ? data.recentCommits
-        : prev.recentCommits,
+    pullRequests: typeof data.pullRequests === 'number' ? data.pullRequests : 0,
+    recentCommits: Array.isArray(data.recentCommits) ? data.recentCommits : [],
     avatarDataUri: data.avatarDataUri || '',
     nowPlayingIndex: 0,
     tracks: data.tracks.length > 0 ? data.tracks : prev.tracks,
     genres: data.genres.length > 0 ? data.genres : prev.genres,
-    currentStreak: data.contributions?.currentStreak ?? prev.currentStreak,
-    longestStreak: data.contributions?.longestStreak ?? prev.longestStreak,
-    totalContributions: data.contributions?.totalContributions ?? prev.totalContributions,
-    weeklyBars:
-      Array.isArray(data.contributions?.weeklyBars) &&
-      data.contributions.weeklyBars.length === 52
-        ? data.contributions.weeklyBars
-        : prev.weeklyBars,
+    currentStreak: contributionsAvailable ? (data.contributions?.currentStreak ?? 0) : 0,
+    longestStreak: contributionsAvailable ? (data.contributions?.longestStreak ?? 0) : 0,
+    totalContributions: contributionsAvailable ? (data.contributions?.totalContributions ?? 0) : 0,
+    weeklyBars,
   };
 }

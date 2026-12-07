@@ -366,7 +366,7 @@ async function refreshConfigFromGitHub(config: MixtapeConfig): Promise<MixtapeCo
   } else if (contribRes && contribRes.ok) {
     const html = await contribRes.text();
     const parsed = parseGitHubContributionsHtml(html);
-    if (parsed.totalContributions > 0 || parsed.weeklyBars.some((v) => v > 0)) {
+    if (parsed.available) {
       contributions = parsed;
     }
   }
@@ -413,9 +413,7 @@ async function refreshConfigFromGitHub(config: MixtapeConfig): Promise<MixtapeCo
   const resolvedPRs =
     typeof gqlData?.pullRequests === 'number'
       ? gqlData.pullRequests
-      : prEventCount > 0
-        ? Math.max(prEventCount, Math.round(contributions.totalContributions * 0.08))
-        : Math.max(config.pullRequests || 0, Math.round(contributions.totalContributions * 0.06));
+      : Math.max(config.pullRequests || 0, prEventCount);
 
   const createdYear = new Date(user.created_at).getFullYear();
   const yearsActive = Number.isFinite(createdYear)

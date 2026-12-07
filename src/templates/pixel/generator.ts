@@ -1,77 +1,14 @@
 import { MixtapeConfig } from '../../types/studio';
-
-function escapeXml(str: string): string {
-  return String(str || '')
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&apos;');
-}
-
-function truncate(str: string, maxLen: number): string {
-  const clean = (str || '').trim();
-  if (clean.length <= maxLen) return clean;
-  return `${clean.slice(0, Math.max(0, maxLen - 1)).trimEnd()}…`;
-}
-
-function wrapTwoLines(str: string, maxCharsPerLine: number): [string, string] {
-  const clean = (str || '').trim();
-  if (clean.length <= maxCharsPerLine) return [clean, ''];
-  const splitIdx = clean.lastIndexOf(' ', maxCharsPerLine);
-  if (splitIdx > Math.floor(maxCharsPerLine * 0.45)) {
-    const line1 = clean.slice(0, splitIdx).trim();
-    const rest = clean.slice(splitIdx + 1).trim();
-    return [line1, truncate(rest, maxCharsPerLine)];
-  }
-  return [clean.slice(0, maxCharsPerLine), truncate(clean.slice(maxCharsPerLine), maxCharsPerLine)];
-}
-
-function hashSeed(input: string): number {
-  let h = 2166136261;
-  for (let i = 0; i < input.length; i++) {
-    h ^= input.charCodeAt(i);
-    h = Math.imul(h, 16777619);
-  }
-  return Math.abs(h);
-}
-
-function formatCompactCount(n: number): string {
-  if (n >= 10000) return `${(n / 1000).toFixed(1).replace(/\.0$/, '')}K`;
-  if (n >= 1000) return `${(n / 1000).toFixed(1)}K`;
-  return n.toLocaleString();
-}
-
-function getLangShortBadge(lang: string): string {
-  const map: Record<string, string> = {
-    TypeScript: 'TS',
-    JavaScript: 'JS',
-    Python: 'PY',
-    MATLAB: 'ML',
-    CSS: 'CS',
-    HTML: 'HT',
-    Rust: 'RS',
-    Go: 'GO',
-    Java: 'JV',
-    'C++': 'C+',
-    C: 'C',
-    'C#': 'C#',
-    Vue: 'VU',
-    Svelte: 'SV',
-    Ruby: 'RB',
-    PHP: 'PH',
-    Swift: 'SW',
-    Kotlin: 'KT',
-    Shell: 'SH',
-    Dart: 'DT',
-  };
-  return map[lang] || (lang || 'CO').slice(0, 2).toUpperCase();
-}
-
-const SANS_STACK =
-  "-apple-system, BlinkMacSystemFont, 'Plus Jakarta Sans', 'Segoe UI', Helvetica, Arial, sans-serif";
-const MONO_STACK =
-  "'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace";
+import {
+  escapeXml,
+  formatCompactCount,
+  getLangShortBadge,
+  hashSeed,
+  MONO_STACK,
+  SANS_STACK,
+  truncate,
+  wrapTwoLines,
+} from '../shared/svgUtils';
 
 /**
  * Generates an animated 2-frame 8x8 symmetric retro pixel-art creature/invader sprite seeded by repo name

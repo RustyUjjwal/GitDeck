@@ -1,9 +1,12 @@
 import { LANGUAGE_COLOR_MAP } from '../../src/config/languageColors.ts';
 import { fetchAvatarAsDataUri } from './avatar.ts';
-import { parseGitHubContributionsHtml } from './contributions.ts';
+import { InMemoryTtlCache } from './cache.ts';
+import { parseGitHubContributionsHtml, type ParsedContributions } from './contributions.ts';
+import { fetchGitHubGraphQLStats } from './graphql.ts';
 
 const GITHUB_USERNAME_RE = /^[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,37}[a-zA-Z0-9])?$/;
 const GITHUB_FETCH_TIMEOUT_MS = 8000;
+const EMPTY_WEEKLY_BARS = Array<number>(52).fill(0);
 
 interface GitHubUserResponse {
   login: string;
@@ -38,9 +41,32 @@ interface GitHubEventResponse {
   };
 }
 
+export type ContributionsSource = 'graphql' | 'html' | 'unavailable';
+
 export interface SyncProfileResult {
   status: number;
   body: Record<string, unknown>;
+  cached?: boolean;
+  retryAfterSeconds?: number;
+}
+
+export interface SyncProfileOptions {
+  bypassCache?: boolean;
+}
+
+interface RateLimitInspection {
+  isRateLimit: boolean;
+  retryAfterSeconds?: number;
+  detailMessage?: string;
+}
+
+const syncProfileCache = new InMemoryTtlCache<SyncProfileResult>({
+  ttlMs: 5 * 60_000,
+  maxEntries: 250,
+});
+
+export function clearGitHubSyncCache(): void {
+  syncProfileCache.clear();
 }
 
 function normalizeGitHubToken(token?: string): string {
@@ -51,24 +77,60 @@ function normalizeGitHubToken(token?: string): string {
   return cleaned;
 }
 
-/**
- * Runtime-agnostic GitHub profile sync service shared by both
- * Express (`server/github/syncRoute.ts`) and Netlify Functions (`netlify/functions/github-sync.ts`).
- * Works with or without a GITHUB_TOKEN, automatically falling back to public unauthenticated requests.
- */
-export async function fetchSyncedGitHubProfile(
-  rawUsername: string,
-  githubToken?: string
-): Promise<SyncProfileResult> {
-  const username = (rawUsername || '').trim();
-  if (!GITHUB_USERNAME_RE.test(username)) {
-    return {
-      status: 400,
-      body: { error: 'Please enter a valid GitHub username.' },
-    };
+async function inspectRateLimitResponse(res: Response): Promise<RateLimitInspection> {
+  const remaining = res.headers?.get('x-ratelimit-remaining');
+  const resetHeader = res.headers?.get('x-ratelimit-reset');
+  const retryAfterHeader = res.headers?.get('retry-after');
+
+  let message = '';
+  try {
+    const body = (await res.clone().json()) as { message?: unknown };
+    if (typeof body?.message === 'string') {
+      message = body.message;
+    }
+  } catch {
+    // Response may not be JSON
   }
 
-  const token = normalizeGitHubToken(githubToken);
+  const isRateLimit =
+    res.status === 429 ||
+    remaining === '0' ||
+    Boolean(retryAfterHeader) ||
+    /rate limit/i.test(message);
+
+  let retryAfterSeconds: number | undefined;
+  if (retryAfterHeader) {
+    const parsed = parseInt(retryAfterHeader, 10);
+    if (Number.isFinite(parsed) && parsed > 0) {
+      retryAfterSeconds = parsed;
+    }
+  } else if (resetHeader) {
+    const resetEpochSec = parseInt(resetHeader, 10);
+    if (Number.isFinite(resetEpochSec)) {
+      const diff = Math.ceil(resetEpochSec - Date.now() / 1000);
+      if (diff > 0) retryAfterSeconds = diff;
+    }
+  }
+
+  return {
+    isRateLimit,
+    retryAfterSeconds,
+    detailMessage: message || undefined,
+  };
+}
+
+function formatRateLimitError(retryAfterSeconds?: number): string {
+  if (retryAfterSeconds && retryAfterSeconds > 0) {
+    const minutes = Math.max(1, Math.ceil(retryAfterSeconds / 60));
+    return `GitHub API rate limit reached. Try again in about ${minutes} minute${minutes === 1 ? '' : 's'} or edit fields manually.`;
+  }
+  return 'GitHub API rate limit reached. Try again in a few minutes or edit fields manually.';
+}
+
+async function fetchUncachedGitHubProfile(
+  username: string,
+  token: string
+): Promise<SyncProfileResult> {
   const buildApiHeaders = (useToken: boolean): Record<string, string> => {
     const base: Record<string, string> = {
       Accept: 'application/vnd.github+json',
@@ -82,7 +144,7 @@ export async function fetchSyncedGitHubProfile(
 
   try {
     const encoded = encodeURIComponent(username);
-    const fetchBundle = (useToken: boolean) => {
+    const fetchCoreBundle = (useToken: boolean) => {
       const apiHeaders = buildApiHeaders(useToken);
       return Promise.all([
         fetch(`https://api.github.com/users/${encoded}`, {
@@ -93,22 +155,28 @@ export async function fetchSyncedGitHubProfile(
           headers: apiHeaders,
           signal: AbortSignal.timeout(GITHUB_FETCH_TIMEOUT_MS),
         }),
-        fetch(`https://github.com/users/${encoded}/contributions`, {
-          headers: { 'User-Agent': 'gitdeck' },
-          signal: AbortSignal.timeout(GITHUB_FETCH_TIMEOUT_MS),
-        }).catch(() => null),
         fetch(`https://api.github.com/users/${encoded}/events/public?per_page=30`, {
           headers: apiHeaders,
           signal: AbortSignal.timeout(GITHUB_FETCH_TIMEOUT_MS),
         }).catch(() => null),
+        useToken && token
+          ? fetchGitHubGraphQLStats(username, token, GITHUB_FETCH_TIMEOUT_MS)
+          : Promise.resolve(null),
       ]);
     };
 
-    let [userRes, reposRes, contribRes, eventsRes] = await fetchBundle(Boolean(token));
+    let usedToken = Boolean(token);
+    let [userRes, reposRes, eventsRes, graphqlStats] = await fetchCoreBundle(usedToken);
 
-    // If a configured token is invalid or expired (401), automatically roll back to public API
-    if (token && userRes.status === 401) {
-      [userRes, reposRes, contribRes, eventsRes] = await fetchBundle(false);
+    // If a configured token is invalid/expired (401) or denied due to token scopes/SSO (non-rate-limit 403),
+    // automatically roll back to GitHub's public unauthenticated API.
+    if (usedToken && (userRes.status === 401 || userRes.status === 403)) {
+      const shouldRollback =
+        userRes.status === 401 || !(await inspectRateLimitResponse(userRes)).isRateLimit;
+      if (shouldRollback) {
+        usedToken = false;
+        [userRes, reposRes, eventsRes, graphqlStats] = await fetchCoreBundle(false);
+      }
     }
 
     if (userRes.status === 404) {
@@ -117,15 +185,27 @@ export async function fetchSyncedGitHubProfile(
         body: { error: `GitHub user "@${username}" was not found.` },
       };
     }
+
     if (userRes.status === 403 || userRes.status === 429) {
+      const inspection = await inspectRateLimitResponse(userRes);
+      if (inspection.isRateLimit) {
+        return {
+          status: 429,
+          retryAfterSeconds: inspection.retryAfterSeconds,
+          body: {
+            error: formatRateLimitError(inspection.retryAfterSeconds),
+          },
+        };
+      }
       return {
-        status: 429,
+        status: 403,
         body: {
           error:
-            'GitHub API rate limit reached. Try again in a few minutes or edit fields manually.',
+            'GitHub denied access to this profile (HTTP 403). Check permissions or edit fields manually.',
         },
       };
     }
+
     if (!userRes.ok) {
       return {
         status: 502,
@@ -174,23 +254,39 @@ export async function fetchSyncedGitHubProfile(
       color: LANGUAGE_COLOR_MAP[name] || '#64748b',
     }));
 
-    let contributions = {
-      totalContributions: Math.max(24, totalStars * 12 + sourceRepos.length * 10),
+    // Contributions: prefer official GraphQL API when a token is active; otherwise fall back to
+    // best-effort HTML parsing. Never fabricate synthetic stats if both fail.
+    let contributions: ParsedContributions = {
+      available: false,
+      totalContributions: 0,
       currentStreak: 0,
-      longestStreak: 4,
-      weeklyBars: Array.from({ length: 52 }, (_, i) => ((i * 7 + 3) % 9) * (i % 3 === 0 ? 2 : 1)),
+      longestStreak: 0,
+      weeklyBars: [...EMPTY_WEEKLY_BARS],
     };
+    let contributionsSource: ContributionsSource = 'unavailable';
 
-    if (contribRes && contribRes.ok) {
-      const html = await contribRes.text();
-      const parsed = parseGitHubContributionsHtml(html);
-      if (parsed.totalContributions > 0 || parsed.weeklyBars.some((v) => v > 0)) {
-        contributions = parsed;
+    if (graphqlStats?.contributions.available) {
+      contributions = graphqlStats.contributions;
+      contributionsSource = 'graphql';
+    } else {
+      const contribRes = await fetch(`https://github.com/users/${encoded}/contributions`, {
+        headers: { 'User-Agent': 'gitdeck' },
+        signal: AbortSignal.timeout(GITHUB_FETCH_TIMEOUT_MS),
+      }).catch(() => null);
+
+      if (contribRes && contribRes.ok) {
+        const html = await contribRes.text();
+        const parsed = parseGitHubContributionsHtml(html);
+        if (parsed.available) {
+          contributions = parsed;
+          contributionsSource = 'html';
+        }
       }
     }
 
     const recentCommits: string[] = [];
     let prEventCount = 0;
+    const eventsAvailable = Boolean(eventsRes && eventsRes.ok);
 
     if (eventsRes && eventsRes.ok) {
       try {
@@ -229,28 +325,13 @@ export async function fetchSyncedGitHubProfile(
       }
     }
 
-    if (recentCommits.length < 6) {
-      const pushedSorted = [...sourceRepos]
-        .sort((a, b) => (b.pushed_at || '').localeCompare(a.pushed_at || ''))
-        .slice(0, 8);
-      const verbs = ['feat', 'fix', 'chore', 'refactor', 'docs', 'perf'];
-      pushedSorted.forEach((r, idx) => {
-        if (recentCommits.length >= 8) return;
-        const verb = verbs[idx % verbs.length];
-        const desc = (r.description || `update ${r.language || 'core'} modules`)
-          .toLowerCase()
-          .slice(0, 42);
-        const entry = `${r.name}: ${verb}: ${desc}`;
-        if (!recentCommits.includes(entry)) {
-          recentCommits.push(entry);
-        }
-      });
-    }
-
-    const estimatedPRs =
-      prEventCount > 0
-        ? Math.max(prEventCount, Math.round(contributions.totalContributions * 0.08))
-        : Math.max(0, Math.round(contributions.totalContributions * 0.06));
+    const pullRequestsAvailable = graphqlStats?.pullRequests !== null && graphqlStats?.pullRequests !== undefined
+      ? true
+      : eventsAvailable;
+    const pullRequests =
+      typeof graphqlStats?.pullRequests === 'number'
+        ? graphqlStats.pullRequests
+        : prEventCount;
 
     const avatarDataUri = await fetchAvatarAsDataUri(user.avatar_url || '', user.login);
     const createdYear = new Date(user.created_at).getFullYear();
@@ -278,14 +359,14 @@ export async function fetchSyncedGitHubProfile(
         repoCount: user.public_repos,
         totalStars,
         yearsActive: yearsOnGithub,
-        pullRequests: estimatedPRs,
+        pullRequests,
+        pullRequestsAvailable,
         recentCommits,
         avatarDataUri,
         tracks,
-        genres:
-          genres.length > 0
-            ? genres
-            : [{ name: 'TypeScript', percent: 100, color: '#3178c6' }],
+        genres,
+        contributionsAvailable: contributions.available,
+        contributionsSource,
         contributions,
       },
     };
@@ -296,4 +377,40 @@ export async function fetchSyncedGitHubProfile(
       body: { error: 'Unexpected error while syncing GitHub profile.' },
     };
   }
+}
+
+/**
+ * Runtime-agnostic GitHub profile sync service used by Express (`server/github/syncRoute.ts`).
+ * Includes bounded TTL caching + in-flight deduplication, GraphQL-first contributions when a token is
+ * present, accurate 403 vs 429 error classification, and honest unavailable flags instead of fake data.
+ */
+export async function fetchSyncedGitHubProfile(
+  rawUsername: string,
+  githubToken?: string,
+  options: SyncProfileOptions = {}
+): Promise<SyncProfileResult> {
+  const username = (rawUsername || '').trim();
+  if (!GITHUB_USERNAME_RE.test(username)) {
+    return {
+      status: 400,
+      body: { error: 'Please enter a valid GitHub username.' },
+    };
+  }
+
+  const token = normalizeGitHubToken(githubToken);
+  if (options.bypassCache) {
+    return fetchUncachedGitHubProfile(username, token);
+  }
+
+  const cacheKey = `${username.toLowerCase()}:${token ? 'auth' : 'pub'}`;
+  const { value, cached } = await syncProfileCache.getOrFetch(
+    cacheKey,
+    () => fetchUncachedGitHubProfile(username, token),
+    (res) => res.status === 200
+  );
+
+  return {
+    ...value,
+    cached,
+  };
 }

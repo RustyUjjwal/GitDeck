@@ -1,12 +1,14 @@
 import React, { useEffect, useState } from 'react';
-import { AlertCircle, CheckCircle2, Loader2, RefreshCw } from 'lucide-react';
+import { AlertCircle, AlertTriangle, CheckCircle2, EyeOff, Loader2, RefreshCw } from 'lucide-react';
 
 interface GitHubSyncFormProps {
   initialUsername: string;
   syncing: boolean;
   syncError: string | null;
   syncSuccess: string | null;
+  syncWarning: string | null;
   onSyncGitHub: (username: string) => Promise<void>;
+  onHideActivityCards?: () => void;
 }
 
 export const GitHubSyncForm: React.FC<GitHubSyncFormProps> = ({
@@ -14,7 +16,9 @@ export const GitHubSyncForm: React.FC<GitHubSyncFormProps> = ({
   syncing,
   syncError,
   syncSuccess,
+  syncWarning,
   onSyncGitHub,
+  onHideActivityCards,
 }) => {
   const [syncInput, setSyncInput] = useState(initialUsername);
 
@@ -79,6 +83,24 @@ export const GitHubSyncForm: React.FC<GitHubSyncFormProps> = ({
         <div className="mt-2.5 flex items-start gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-2.5 py-2 text-xs text-emerald-700 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300">
           <CheckCircle2 className="h-3.5 w-3.5 mt-0.5 shrink-0" />
           <span>{syncSuccess}</span>
+        </div>
+      )}
+      {syncWarning && !syncError && (
+        <div className="mt-2 flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 px-2.5 py-2 text-xs text-amber-800 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-200">
+          <AlertTriangle className="h-3.5 w-3.5 mt-0.5 shrink-0" />
+          <div className="space-y-1.5 min-w-0">
+            <p className="leading-snug">{syncWarning}</p>
+            {onHideActivityCards && (
+              <button
+                type="button"
+                onClick={onHideActivityCards}
+                className="inline-flex items-center gap-1 rounded-md border border-amber-300 bg-white/80 px-2 py-1 text-[11px] font-medium text-amber-900 hover:bg-amber-100/70 dark:border-amber-500/40 dark:bg-amber-500/15 dark:text-amber-100 dark:hover:bg-amber-500/25 transition-colors cursor-pointer"
+              >
+                <EyeOff className="h-3 w-3" />
+                Hide activity card
+              </button>
+            )}
+          </div>
         </div>
       )}
     </div>

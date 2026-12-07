@@ -20,6 +20,8 @@ interface InspectorPanelProps {
   syncing: boolean;
   syncError: string | null;
   syncSuccess: string | null;
+  syncWarning: string | null;
+  onHideActivityCards: () => void;
   onResetDefault: () => void;
 }
 
@@ -33,6 +35,8 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
   syncing,
   syncError,
   syncSuccess,
+  syncWarning,
+  onHideActivityCards,
   onResetDefault,
 }) => {
   const uiMeta = TEMPLATE_REGISTRY[config.templateId].ui;
@@ -51,7 +55,9 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
         syncing={syncing}
         syncError={syncError}
         syncSuccess={syncSuccess}
+        syncWarning={syncWarning}
         onSyncGitHub={onSyncGitHub}
+        onHideActivityCards={onHideActivityCards}
       />
 
       <TemplateSelector

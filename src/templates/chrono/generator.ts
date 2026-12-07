@@ -1,9 +1,13 @@
 import { MixtapeConfig, TrackItem } from '../../types/studio';
-import { escapeXml, truncate } from '../shared/svgUtils';
-
-const DISPLAY_STACK = "'Georgia', 'Times New Roman', serif";
-const SANS_STACK = "-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif";
-const MONO_STACK = "'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace";
+import {
+  escapeXml,
+  getInitials,
+  MONO_STACK,
+  SANS_STACK,
+  SERIF_STACK as DISPLAY_STACK,
+  truncate,
+  wrapLines,
+} from '../shared/svgUtils';
 
 interface ChronoPalette {
   isLight: boolean;
@@ -57,33 +61,6 @@ function getPalette(config: MixtapeConfig): ChronoPalette {
     barTrack: '#1f2633',
     heat: ['#1b212c', '#3c3629', '#6b5b3c', '#a38652', '#d4af70'],
   };
-}
-
-function getInitials(name: string, username: string): string {
-  const parts = (name || username || 'CH').trim().split(/\s+/).filter(Boolean);
-  if (parts.length >= 2) return `${parts[0][0]}${parts[1][0]}`.toUpperCase();
-  return (parts[0] || 'CH').slice(0, 2).toUpperCase();
-}
-
-function wrapLines(text: string, maxChars: number, maxLines = 2): string[] {
-  const words = text.trim().split(/\s+/).filter(Boolean);
-  const lines: string[] = [];
-  let current = '';
-  for (const word of words) {
-    const candidate = current ? `${current} ${word}` : word;
-    if (candidate.length <= maxChars) {
-      current = candidate;
-    } else {
-      if (current) lines.push(current);
-      current = word;
-      if (lines.length === maxLines - 1) break;
-    }
-  }
-  if (current && lines.length < maxLines) lines.push(current);
-  if (lines.length === maxLines && words.join(' ').length > lines.join(' ').length) {
-    lines[maxLines - 1] = truncate(lines[maxLines - 1], maxChars - 1);
-  }
-  return lines;
 }
 
 function renderHorologyEmblem(index: number, x: number, y: number, p: ChronoPalette): string {

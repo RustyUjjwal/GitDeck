@@ -5,6 +5,7 @@ interface ContributionDay {
 }
 
 export interface ParsedContributions {
+  available: boolean;
   totalContributions: number;
   currentStreak: number;
   longestStreak: number;
@@ -13,9 +14,11 @@ export interface ParsedContributions {
 
 export function parseGitHubContributionsHtml(html: string): ParsedContributions {
   let totalContributions = 0;
+  let hasTotalHeader = false;
   const totalMatch = html.match(/([\d,]+)\s+contributions?\s+in\s+the\s+last\s+year/i);
   if (totalMatch) {
     totalContributions = parseInt(totalMatch[1].replace(/,/g, ''), 10) || 0;
+    hasTotalHeader = true;
   }
 
   const tooltipCounts = new Map<string, number>();
@@ -56,6 +59,7 @@ export function parseGitHubContributionsHtml(html: string): ParsedContributions 
     days.push({ date, count, level });
   }
 
+  const available = days.length > 0 || hasTotalHeader;
   days.sort((a, b) => a.date.localeCompare(b.date));
 
   if (totalContributions === 0 && days.length > 0) {
@@ -103,6 +107,7 @@ export function parseGitHubContributionsHtml(html: string): ParsedContributions 
   }
 
   return {
+    available,
     totalContributions,
     currentStreak,
     longestStreak,

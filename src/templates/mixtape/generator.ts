@@ -1,40 +1,15 @@
 import { MixtapeConfig, ThemePalette } from '../../types/studio';
 import { THEME_PRESETS } from '../../config/presets';
-
-function escapeXml(str: string): string {
-  return String(str || '')
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&apos;');
-}
-
-function truncate(str: string, maxLen: number): string {
-  const clean = (str || '').trim();
-  if (clean.length <= maxLen) return clean;
-  return `${clean.slice(0, Math.max(0, maxLen - 1)).trimEnd()}…`;
-}
+import {
+  escapeXml,
+  hashSeed,
+  MONO_STACK,
+  SANS_STACK,
+  truncate,
+} from '../shared/svgUtils';
 
 function getPalette(config: MixtapeConfig): ThemePalette {
   return THEME_PRESETS[config.themeId] || THEME_PRESETS.classic;
-}
-
-const SANS_STACK =
-  "-apple-system, BlinkMacSystemFont, 'Plus Jakarta Sans', 'Segoe UI', Helvetica, Arial, sans-serif";
-const MONO_STACK =
-  "'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace";
-
-/**
- * Deterministic string hash for generating retro 3x3 mosaic album-cover tiles
- */
-function hashSeed(input: string): number {
-  let h = 2166136261;
-  for (let i = 0; i < input.length; i++) {
-    h ^= input.charCodeAt(i);
-    h = Math.imul(h, 16777619);
-  }
-  return Math.abs(h);
 }
 
 const ALBUM_PALETTES = [

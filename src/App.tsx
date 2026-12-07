@@ -6,6 +6,7 @@ import { WorkflowView } from './components/export/WorkflowView';
 import { InspectorPanel } from './components/inspector/InspectorPanel';
 import { ThemeGalleryModal } from './components/inspector/ThemeGalleryModal';
 import { StudioHeader } from './components/layout/StudioHeader';
+import { inferEditorTabForCard } from './components/preview/InteractivePreviewCard';
 import { ReadmePreview } from './components/preview/ReadmePreview';
 import { getConfigForColorScheme } from './config/adaptiveTheme';
 import {
@@ -38,6 +39,7 @@ export default function App() {
   const [syncing, setSyncing] = useState(false);
   const [syncError, setSyncError] = useState<string | null>(null);
   const [syncSuccess, setSyncSuccess] = useState<string | null>(null);
+  const [syncWarning, setSyncWarning] = useState<string | null>(null);
 
   const [copiedMarkdown, setCopiedMarkdown] = useState(false);
   const [downloadingZip, setDownloadingZip] = useState(false);
@@ -84,11 +86,17 @@ export default function App() {
     setSyncing(true);
     setSyncError(null);
     setSyncSuccess(null);
+    setSyncWarning(null);
 
     try {
       const data = await fetchGitHubProfile(username);
       setConfig((prev) => mergeGitHubSyncIntoConfig(prev, data));
       setSyncSuccess(`Synced @${data.username} (${data.tracks.length} tracks loaded).`);
+      if (data.contributionsAvailable === false || data.contributions?.available === false) {
+        setSyncWarning(
+          'GitHub contribution history was unavailable, so activity counts were set to 0 instead of estimated. You can hide the activity card or enter values manually.'
+        );
+      }
     } catch (err) {
       setSyncError(
         err instanceof Error
@@ -98,6 +106,23 @@ export default function App() {
     } finally {
       setSyncing(false);
     }
+  };
+
+  const handleHideActivityCards = () => {
+    setConfig((prev) => {
+      const cardFiles = Object.keys(TEMPLATE_REGISTRY[prev.templateId].svgMeta);
+      const activityFiles = cardFiles.filter((file) => inferEditorTabForCard(file) === 'activity');
+      if (activityFiles.length === 0) return prev;
+      const nextHidden = { ...(prev.hiddenCards || {}) };
+      activityFiles.forEach((file) => {
+        nextHidden[file] = true;
+      });
+      return {
+        ...prev,
+        hiddenCards: nextHidden,
+      };
+    });
+    setSyncWarning(null);
   };
 
   const handleCopyMarkdown = async () => {
@@ -131,6 +156,7 @@ export default function App() {
     }));
     setSyncError(null);
     setSyncSuccess(null);
+    setSyncWarning(null);
     clearSavedConfig();
   };
 
@@ -332,6 +358,8 @@ export default function App() {
             syncing={syncing}
             syncError={syncError}
             syncSuccess={syncSuccess}
+            syncWarning={syncWarning}
+            onHideActivityCards={handleHideActivityCards}
             onResetDefault={handleResetDefault}
           />
         </div>

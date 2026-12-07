@@ -1,45 +1,12 @@
 import { MixtapeConfig } from '../../types/studio';
-
-function escapeXml(str: string): string {
-  return String(str || '')
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&apos;');
-}
-
-function truncate(str: string, maxLen: number): string {
-  const clean = (str || '').trim();
-  if (clean.length <= maxLen) return clean;
-  return `${clean.slice(0, Math.max(0, maxLen - 1)).trimEnd()}…`;
-}
-
-function wrapTwoLines(str: string, maxCharsPerLine: number): [string, string] {
-  const clean = (str || '').trim();
-  if (clean.length <= maxCharsPerLine) return [clean, ''];
-  const splitIdx = clean.lastIndexOf(' ', maxCharsPerLine);
-  if (splitIdx > Math.floor(maxCharsPerLine * 0.45)) {
-    const line1 = clean.slice(0, splitIdx).trim();
-    const rest = clean.slice(splitIdx + 1).trim();
-    return [line1, truncate(rest, maxCharsPerLine)];
-  }
-  return [clean.slice(0, maxCharsPerLine), truncate(clean.slice(maxCharsPerLine), maxCharsPerLine)];
-}
-
-function hashSeed(input: string): number {
-  let h = 2166136261;
-  for (let i = 0; i < input.length; i++) {
-    h ^= input.charCodeAt(i);
-    h = Math.imul(h, 16777619);
-  }
-  return Math.abs(h);
-}
-
-const SANS_STACK =
-  "-apple-system, BlinkMacSystemFont, 'Plus Jakarta Sans', 'Segoe UI', Helvetica, Arial, sans-serif";
-const MONO_STACK =
-  "'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace";
+import {
+  escapeXml,
+  hashSeed,
+  MONO_STACK,
+  SANS_STACK,
+  truncate,
+  wrapTwoLines,
+} from '../shared/svgUtils';
 
 function renderSolarPortraitFallback(cx: number, cy: number, r: number, initials: string): string {
   const s = r / 38;

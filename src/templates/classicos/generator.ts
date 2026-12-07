@@ -1,4 +1,5 @@
 import { MixtapeConfig, TrackItem } from '../../types/studio';
+import { escapeXml, getInitials, truncate, wrapLines } from '../shared/svgUtils';
 
 const SANS_STACK =
   "'Chicago', 'Geneva', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif";
@@ -63,45 +64,6 @@ function getPalette(config: MixtapeConfig): OsPalette {
     barTrack: '#e4e0d6',
     heat: ['#eae6dc', '#c7c2b6', '#8d8a82', '#4c4b47', '#18181b'],
   };
-}
-
-function escapeXml(str: string): string {
-  return String(str)
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;');
-}
-
-function truncate(str: string, max: number): string {
-  if (!str) return '';
-  return str.length > max ? `${str.slice(0, max - 1).trimEnd()}…` : str;
-}
-
-function wrapLines(text: string, maxChars: number, maxLines: number): string[] {
-  const words = (text || '').trim().split(/\s+/).filter(Boolean);
-  if (words.length === 0) return [''];
-  const lines: string[] = [];
-  let current = '';
-  for (const w of words) {
-    const candidate = current ? `${current} ${w}` : w;
-    if (candidate.length <= maxChars) {
-      current = candidate;
-    } else {
-      if (current) lines.push(current);
-      current = w;
-      if (lines.length === maxLines - 1) break;
-    }
-  }
-  if (current && lines.length < maxLines) lines.push(truncate(current, maxChars));
-  return lines.slice(0, maxLines);
-}
-
-function getInitials(name: string, username: string): string {
-  const parts = (name || username || 'OS').trim().split(/\s+/).filter(Boolean);
-  if (parts.length >= 2) return `${parts[0][0]}${parts[1][0]}`.toUpperCase();
-  return (parts[0] || 'OS').slice(0, 2).toUpperCase();
 }
 
 function renderTitleBar(x: number, y: number, w: number, title: string, p: OsPalette): string {

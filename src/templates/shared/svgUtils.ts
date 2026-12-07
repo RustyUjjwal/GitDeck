@@ -1,5 +1,14 @@
+export const SANS_STACK =
+  "-apple-system, BlinkMacSystemFont, 'Plus Jakarta Sans', 'Segoe UI', Helvetica, Arial, sans-serif";
+
+export const MONO_STACK =
+  "'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace";
+
+export const SERIF_STACK =
+  "Georgia, 'Times New Roman', 'Palatino Linotype', serif";
+
 export function escapeXml(str: string): string {
-  return String(str)
+  return String(str ?? '')
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
@@ -8,7 +17,109 @@ export function escapeXml(str: string): string {
 }
 
 export function truncate(str: string, max: number): string {
-  const s = String(str || '').trim();
+  const s = String(str ?? '').trim();
   if (s.length <= max) return s;
   return `${s.slice(0, Math.max(0, max - 1)).trimEnd()}…`;
+}
+
+export function hashSeed(input: string): number {
+  let h = 2166136261;
+  for (let i = 0; i < input.length; i++) {
+    h ^= input.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return Math.abs(h);
+}
+
+export function wrapLines(text: string, maxChars: number, maxLines = 2): string[] {
+  const words = String(text ?? '').trim().split(/\s+/).filter(Boolean);
+  if (words.length === 0) return [''];
+  const lines: string[] = [];
+  let current = '';
+
+  for (const word of words) {
+    const candidate = current ? `${current} ${word}` : word;
+    if (candidate.length <= maxChars) {
+      current = candidate;
+    } else {
+      if (current) {
+        lines.push(current);
+        if (lines.length >= maxLines) break;
+      }
+      current = word.length > maxChars ? `${word.slice(0, Math.max(0, maxChars - 1))}…` : word;
+    }
+  }
+  if (current && lines.length < maxLines) {
+    lines.push(current);
+  }
+  if (lines.length === maxLines) {
+    const joined = lines.join(' ');
+    const original = words.join(' ');
+    if (joined.length < original.length && !lines[maxLines - 1].endsWith('…')) {
+      lines[maxLines - 1] = truncate(lines[maxLines - 1], maxChars);
+    }
+  }
+  return lines.slice(0, maxLines);
+}
+
+export function wrapTwoLines(str: string, maxCharsPerLine: number): [string, string] {
+  const clean = String(str ?? '').trim();
+  if (clean.length <= maxCharsPerLine) return [clean, ''];
+  const splitIdx = clean.lastIndexOf(' ', maxCharsPerLine);
+  if (splitIdx > Math.floor(maxCharsPerLine * 0.45)) {
+    const line1 = clean.slice(0, splitIdx).trim();
+    const rest = clean.slice(splitIdx + 1).trim();
+    return [line1, truncate(rest, maxCharsPerLine)];
+  }
+  return [clean.slice(0, maxCharsPerLine), truncate(clean.slice(maxCharsPerLine), maxCharsPerLine)];
+}
+
+export function getInitials(name: string, username: string, fallback = 'GD'): string {
+  const parts = String(name || username || fallback)
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean);
+  if (parts.length >= 2) return `${parts[0][0]}${parts[1][0]}`.toUpperCase();
+  return (parts[0] || fallback).slice(0, 2).toUpperCase();
+}
+
+export function formatCompactCount(n: number): string {
+  if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(1).replace(/\.0$/, '')}M`;
+  if (n >= 10_000) return `${(n / 1_000).toFixed(1).replace(/\.0$/, '')}K`;
+  if (n >= 1_000) return `${(n / 1_000).toFixed(1).replace(/\.0$/, '')}K`;
+  return n.toLocaleString();
+}
+
+const LANG_SHORT_BADGES: Record<string, string> = {
+  TypeScript: 'TS',
+  JavaScript: 'JS',
+  Python: 'PY',
+  MATLAB: 'ML',
+  CSS: 'CS',
+  HTML: 'H5',
+  Rust: 'RS',
+  Go: 'GO',
+  Java: 'JV',
+  'C++': 'C+',
+  C: 'C',
+  'C#': 'C#',
+  Vue: 'VU',
+  Svelte: 'SV',
+  Ruby: 'RB',
+  PHP: 'PH',
+  Swift: 'SW',
+  Kotlin: 'KT',
+  Shell: 'SH',
+  Dart: 'DT',
+  Markdown: 'MD',
+};
+
+export function getLangShortBadge(lang: string): string {
+  return LANG_SHORT_BADGES[lang] || (lang || 'CO').slice(0, 2).toUpperCase();
+}
+
+export function cleanDomain(url: string): string {
+  const trimmed = String(url ?? '').trim();
+  if (!trimmed) return '';
+  return trimmed.replace(/^https?:\/\//i, '').replace(/\/+$/, '');
 }

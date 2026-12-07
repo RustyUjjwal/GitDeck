@@ -1,11 +1,15 @@
 import { MixtapeConfig, TrackItem } from '../../types/studio';
+import {
+  escapeXml,
+  getInitials,
+  MONO_STACK,
+  SANS_STACK,
+  truncate,
+  wrapLines,
+} from '../shared/svgUtils';
 
 const DISPLAY_STACK =
   "'Barlow Condensed', 'Impact', 'Arial Narrow', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
-const SANS_STACK =
-  "-apple-system, BlinkMacSystemFont, 'Plus Jakarta Sans', 'Segoe UI', Helvetica, Arial, sans-serif";
-const MONO_STACK =
-  "'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace";
 
 export interface GeneratedGtaViBundle {
   'gtavi-hero.svg': string;
@@ -128,41 +132,6 @@ function getPalette(config: MixtapeConfig): GtaPalette {
   };
 }
 
-function escapeXml(str: string): string {
-  return String(str)
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;');
-}
-
-function truncate(str: string, max: number): string {
-  if (!str) return '';
-  return str.length > max ? `${str.slice(0, max - 1).trimEnd()}…` : str;
-}
-
-function wrapLines(text: string, maxChars: number, maxLines: number): string[] {
-  const words = (text || '').trim().split(/\s+/).filter(Boolean);
-  if (words.length === 0) return [''];
-  const lines: string[] = [];
-  let current = '';
-  for (const w of words) {
-    const candidate = current ? `${current} ${w}` : w;
-    if (candidate.length <= maxChars) {
-      current = candidate;
-    } else {
-      if (current) lines.push(current);
-      current = w;
-      if (lines.length === maxLines - 1) break;
-    }
-  }
-  if (current && lines.length < maxLines) {
-    lines.push(truncate(current, maxChars));
-  }
-  return lines.slice(0, maxLines);
-}
-
 function computeWantedStars(config: MixtapeConfig): number {
   const score =
     config.totalContributions + config.totalStars * 8 + config.repoCount * 5 + config.longestStreak * 4;
@@ -254,14 +223,6 @@ function renderPortraitFallback(
     <path d="M ${x + w * 0.14},${y + h} Q ${x + w * 0.24},${y + h * 0.65} ${x + w * 0.34},${y + h * 0.42}" stroke="${p.silhouette}" stroke-width="5" fill="none" />
     <text x="${cx}" y="${cy + 12}" text-anchor="middle" font-family="${DISPLAY_STACK}" font-size="${Math.round(Math.min(w, h) * 0.34)}" font-weight="900" letter-spacing="3" fill="${p.silhouette}" stroke="#ffffff" stroke-width="1.2">${escapeXml(initials)}</text>
   </g>`;
-}
-
-function getInitials(name: string, username: string): string {
-  const parts = (name || username || 'VI').trim().split(/\s+/).filter(Boolean);
-  if (parts.length >= 2) {
-    return `${parts[0][0]}${parts[1][0]}`.toUpperCase();
-  }
-  return (parts[0] || 'VI').slice(0, 2).toUpperCase();
 }
 
 export function generateGtaViHeroSvg(config: MixtapeConfig): string {

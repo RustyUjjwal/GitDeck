@@ -2,11 +2,7 @@ import { GeneratedLinkButtonsBundle, MixtapeConfig, ReadmeTemplateId } from '../
 import { resolveValorantRank, THEME_PRESETS } from '../../config/presets';
 import { applyAccentOverrideToSvg, resolveActiveAccentOverride } from './accentOverride';
 import { applyCustomFontToSvg, resolveActiveCustomFont } from './customFont';
-
-const SANS_STACK =
-  "-apple-system, BlinkMacSystemFont, 'Plus Jakarta Sans', 'Segoe UI', Helvetica, Arial, sans-serif";
-const MONO_STACK =
-  "'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace";
+import { MONO_STACK, SANS_STACK } from './svgUtils';
 
 export type LinkKind = 'github' | 'website' | 'linkedin' | 'twitter' | 'email';
 

@@ -5,13 +5,17 @@ import {
   CUSTOM_FONT_FAMILY,
   resolveActiveCustomFont,
 } from '../shared/customFont';
+import {
+  escapeXml,
+  getInitials,
+  MONO_STACK,
+  SANS_STACK,
+  truncate,
+  wrapLines,
+} from '../shared/svgUtils';
 
 const DISPLAY_STACK =
   "'Barlow Condensed', 'DIN Condensed', 'Arial Narrow', 'Impact', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
-const SANS_STACK =
-  "-apple-system, BlinkMacSystemFont, 'Plus Jakarta Sans', 'Segoe UI', Helvetica, Arial, sans-serif";
-const MONO_STACK =
-  "'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace";
 
 export function buildValorantFontFaceCss(config: MixtapeConfig): string {
   const resolved = resolveActiveCustomFont(config);
@@ -156,41 +160,6 @@ function getPalette(config: MixtapeConfig, rank: ValorantRankMeta): ValorantPale
   };
 }
 
-function escapeXml(str: string): string {
-  return String(str)
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;');
-}
-
-function truncate(str: string, max: number): string {
-  if (!str) return '';
-  return str.length > max ? `${str.slice(0, max - 1).trimEnd()}…` : str;
-}
-
-function wrapLines(text: string, maxChars: number, maxLines: number): string[] {
-  const words = (text || '').trim().split(/\s+/).filter(Boolean);
-  if (words.length === 0) return [''];
-  const lines: string[] = [];
-  let current = '';
-  for (const w of words) {
-    const candidate = current ? `${current} ${w}` : w;
-    if (candidate.length <= maxChars) {
-      current = candidate;
-    } else {
-      if (current) lines.push(current);
-      current = w;
-      if (lines.length === maxLines - 1) break;
-    }
-  }
-  if (current && lines.length < maxLines) {
-    lines.push(truncate(current, maxChars));
-  }
-  return lines.slice(0, maxLines);
-}
-
 function chamferPoly(x: number, y: number, w: number, h: number, c: number): string {
   return [
     `${x + c},${y}`,
@@ -271,14 +240,6 @@ function renderAgentPortraitFallback(
     <polygon points="${cx},${cy - 26} ${cx + 20},${cy - 10} ${cx + 15},${cy + 19} ${cx},${cy + 27} ${cx - 15},${cy + 19} ${cx - 20},${cy - 10}" fill="${p.crimson}" fill-opacity="0.14" stroke="${p.radianite}" stroke-width="1" opacity="0.7" />
     <text x="${cx}" y="${cy + 9}" text-anchor="middle" font-family="${displayFont}" font-size="28" font-weight="900" letter-spacing="2" fill="#ece8e1">${escapeXml(initials)}</text>
   </g>`;
-}
-
-function getInitials(name: string, username: string): string {
-  const parts = (name || username || 'AG').trim().split(/\s+/).filter(Boolean);
-  if (parts.length >= 2) {
-    return `${parts[0][0]}${parts[1][0]}`.toUpperCase();
-  }
-  return (parts[0] || 'AG').slice(0, 2).toUpperCase();
 }
 
 function renderRankEmblem(rank: ValorantRankMeta, x: number, y: number, scale = 1): string {

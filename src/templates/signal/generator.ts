@@ -1,66 +1,14 @@
 import { MixtapeConfig } from '../../types/studio';
-
-function escapeXml(str: string): string {
-  return String(str || '')
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&apos;');
-}
-
-function truncate(str: string, maxLen: number): string {
-  const clean = (str || '').trim();
-  if (clean.length <= maxLen) return clean;
-  return `${clean.slice(0, Math.max(0, maxLen - 1)).trimEnd()}…`;
-}
-
-function hashSeed(input: string): number {
-  let h = 2166136261;
-  for (let i = 0; i < input.length; i++) {
-    h ^= input.charCodeAt(i);
-    h = Math.imul(h, 16777619);
-  }
-  return Math.abs(h);
-}
-
-function getLangShortBadge(lang: string): string {
-  const map: Record<string, string> = {
-    TypeScript: 'TS',
-    JavaScript: 'JS',
-    Python: 'PY',
-    MATLAB: 'ML',
-    CSS: 'CS',
-    HTML: 'H5',
-    Rust: 'RS',
-    Go: 'GO',
-    Java: 'JV',
-    'C++': 'C+',
-    C: 'C',
-    'C#': 'C#',
-    Vue: 'VU',
-    Svelte: 'SV',
-    Ruby: 'RB',
-    PHP: 'PH',
-    Swift: 'SW',
-    Kotlin: 'KT',
-    Shell: 'SH',
-    Dart: 'DT',
-    Markdown: 'MD',
-  };
-  return map[lang] || (lang || 'CO').slice(0, 2).toUpperCase();
-}
-
-function cleanDomain(url: string): string {
-  const trimmed = (url || '').trim();
-  if (!trimmed) return '';
-  return trimmed.replace(/^https?:\/\//i, '').replace(/\/+$/, '');
-}
-
-const SANS_STACK =
-  "-apple-system, BlinkMacSystemFont, 'Plus Jakarta Sans', 'Segoe UI', Helvetica, Arial, sans-serif";
-const MONO_STACK =
-  "'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace";
+import {
+  cleanDomain,
+  escapeXml,
+  getLangShortBadge,
+  hashSeed,
+  MONO_STACK,
+  SANS_STACK,
+  truncate,
+  wrapLines,
+} from '../shared/svgUtils';
 
 interface SignalPalette {
   bgStart: string;
@@ -188,36 +136,6 @@ function getSignalPalette(config: MixtapeConfig): SignalPalette {
     energyLevels: ['#16213d', '#203361', '#2e4e94', '#4c82f7', '#7aa8ff'],
     energyHalo: '#60a5fa',
   };
-}
-
-function wrapLines(text: string, maxChars: number, maxLines: number): string[] {
-  const clean = (text || '').trim().replace(/\s+/g, ' ');
-  if (!clean) return [];
-  const words = clean.split(' ');
-  const lines: string[] = [];
-  let current = '';
-
-  for (const word of words) {
-    const candidate = current ? `${current} ${word}` : word;
-    if (candidate.length <= maxChars) {
-      current = candidate;
-    } else if (!current) {
-      lines.push(truncate(word, maxChars));
-      if (lines.length >= maxLines) return lines;
-    } else {
-      lines.push(current);
-      if (lines.length >= maxLines) {
-        lines[maxLines - 1] = truncate(`${lines[maxLines - 1]} ${word}`, maxChars);
-        return lines;
-      }
-      current = word;
-    }
-  }
-
-  if (current && lines.length < maxLines) {
-    lines.push(current);
-  }
-  return lines.slice(0, maxLines);
 }
 
 function computeActiveDays(config: MixtapeConfig): number {

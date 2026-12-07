@@ -1,9 +1,14 @@
 import { MixtapeConfig, TrackItem } from '../../types/studio';
-import { escapeXml, truncate } from '../shared/svgUtils';
+import {
+  escapeXml,
+  getInitials,
+  MONO_STACK,
+  SANS_STACK,
+  truncate,
+  wrapLines,
+} from '../shared/svgUtils';
 
 const DISPLAY_STACK = "'DIN Alternate', 'Helvetica Neue', Arial, sans-serif";
-const SANS_STACK = "-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif";
-const MONO_STACK = "'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace";
 
 interface CinemaPalette {
   bg: string;
@@ -67,32 +72,6 @@ function getPalette(config: MixtapeConfig): CinemaPalette {
     barTrack: '#202631',
     heat: ['#1b2029', '#353e4e', '#58677f', '#9c835d', '#d89b4e'],
   };
-}
-
-function getInitials(name: string, username: string): string {
-  const parts = (name || username || 'FM').trim().split(/\s+/).filter(Boolean);
-  if (parts.length >= 2) return `${parts[0][0]}${parts[1][0]}`.toUpperCase();
-  return (parts[0] || 'FM').slice(0, 2).toUpperCase();
-}
-
-function wrapLines(text: string, maxChars: number, maxLines = 2): string[] {
-  const words = text.trim().split(/\s+/).filter(Boolean);
-  const lines: string[] = [];
-  let current = '';
-  for (const word of words) {
-    const candidate = current ? `${current} ${word}` : word;
-    if (candidate.length <= maxChars) current = candidate;
-    else {
-      if (current) lines.push(current);
-      current = word;
-      if (lines.length === maxLines - 1) break;
-    }
-  }
-  if (current && lines.length < maxLines) lines.push(current);
-  if (lines.length === maxLines && words.join(' ').length > lines.join(' ').length) {
-    lines[maxLines - 1] = truncate(lines[maxLines - 1], maxChars - 1);
-  }
-  return lines;
 }
 
 function renderSprocketRow(y: number, w: number, p: CinemaPalette): string {

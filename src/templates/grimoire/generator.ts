@@ -1,10 +1,14 @@
 import { MixtapeConfig, TrackItem } from '../../types/studio';
+import {
+  escapeXml,
+  getInitials,
+  MONO_STACK,
+  SANS_STACK,
+  truncate,
+  wrapLines,
+} from '../shared/svgUtils';
 
 const SERIF_STACK = "'Cinzel', 'Palatino Linotype', Georgia, 'Times New Roman', serif";
-const SANS_STACK =
-  "-apple-system, BlinkMacSystemFont, 'Plus Jakarta Sans', 'Segoe UI', Helvetica, Arial, sans-serif";
-const MONO_STACK =
-  "'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace";
 
 export interface GeneratedGrimoireBundle {
   'grimoire-hero.svg': string;
@@ -64,45 +68,6 @@ function getPalette(config: MixtapeConfig): GrimoirePalette {
     barTrack: '#262230',
     heat: ['#1a1821', '#3b2e26', '#6e4e2f', '#a67b3e', '#c95449'],
   };
-}
-
-function escapeXml(str: string): string {
-  return String(str)
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;');
-}
-
-function truncate(str: string, max: number): string {
-  if (!str) return '';
-  return str.length > max ? `${str.slice(0, max - 1).trimEnd()}…` : str;
-}
-
-function wrapLines(text: string, maxChars: number, maxLines: number): string[] {
-  const words = (text || '').trim().split(/\s+/).filter(Boolean);
-  if (words.length === 0) return [''];
-  const lines: string[] = [];
-  let current = '';
-  for (const w of words) {
-    const candidate = current ? `${current} ${w}` : w;
-    if (candidate.length <= maxChars) {
-      current = candidate;
-    } else {
-      if (current) lines.push(current);
-      current = w;
-      if (lines.length === maxLines - 1) break;
-    }
-  }
-  if (current && lines.length < maxLines) lines.push(truncate(current, maxChars));
-  return lines.slice(0, maxLines);
-}
-
-function getInitials(name: string, username: string): string {
-  const parts = (name || username || 'GR').trim().split(/\s+/).filter(Boolean);
-  if (parts.length >= 2) return `${parts[0][0]}${parts[1][0]}`.toUpperCase();
-  return (parts[0] || 'GR').slice(0, 2).toUpperCase();
 }
 
 function renderFiligreeCorners(w: number, h: number, color: string): string {

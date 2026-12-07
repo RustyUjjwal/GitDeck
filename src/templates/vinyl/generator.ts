@@ -1,10 +1,13 @@
 import { MixtapeConfig, TrackItem } from '../../types/studio';
-
-const SERIF_STACK = "Georgia, 'Times New Roman', serif";
-const SANS_STACK =
-  "-apple-system, BlinkMacSystemFont, 'Plus Jakarta Sans', 'Segoe UI', Helvetica, Arial, sans-serif";
-const MONO_STACK =
-  "'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace";
+import {
+  escapeXml,
+  getInitials,
+  MONO_STACK,
+  SANS_STACK,
+  SERIF_STACK,
+  truncate,
+  wrapLines,
+} from '../shared/svgUtils';
 
 export interface GeneratedVinylBundle {
   'vinyl-hero.svg': string;
@@ -93,45 +96,6 @@ function getPalette(config: MixtapeConfig): VinylPalette {
     barTrack: '#362920',
     heat: ['#241c17', '#4a3222', '#7a4f30', '#a86c3e', '#d9a066'],
   };
-}
-
-function escapeXml(str: string): string {
-  return String(str)
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;');
-}
-
-function truncate(str: string, max: number): string {
-  if (!str) return '';
-  return str.length > max ? `${str.slice(0, max - 1).trimEnd()}…` : str;
-}
-
-function wrapLines(text: string, maxChars: number, maxLines: number): string[] {
-  const words = (text || '').trim().split(/\s+/).filter(Boolean);
-  if (words.length === 0) return [''];
-  const lines: string[] = [];
-  let current = '';
-  for (const w of words) {
-    const candidate = current ? `${current} ${w}` : w;
-    if (candidate.length <= maxChars) {
-      current = candidate;
-    } else {
-      if (current) lines.push(current);
-      current = w;
-      if (lines.length === maxLines - 1) break;
-    }
-  }
-  if (current && lines.length < maxLines) lines.push(truncate(current, maxChars));
-  return lines.slice(0, maxLines);
-}
-
-function getInitials(name: string, username: string): string {
-  const parts = (name || username || 'LP').trim().split(/\s+/).filter(Boolean);
-  if (parts.length >= 2) return `${parts[0][0]}${parts[1][0]}`.toUpperCase();
-  return (parts[0] || 'LP').slice(0, 2).toUpperCase();
 }
 
 export function generateVinylHeroSvg(config: MixtapeConfig): string {

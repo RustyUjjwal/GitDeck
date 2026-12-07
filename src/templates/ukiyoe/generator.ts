@@ -1,9 +1,13 @@
 import { MixtapeConfig, TrackItem } from '../../types/studio';
-import { escapeXml, truncate } from '../shared/svgUtils';
-
-const SERIF_STACK = "'Georgia', 'Times New Roman', serif";
-const SANS_STACK = "-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif";
-const MONO_STACK = "'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace";
+import {
+  escapeXml,
+  getInitials,
+  MONO_STACK,
+  SANS_STACK,
+  SERIF_STACK,
+  truncate,
+  wrapLines,
+} from '../shared/svgUtils';
 
 interface UkiyoePalette {
   isDark: boolean;
@@ -57,32 +61,6 @@ function getPalette(config: MixtapeConfig): UkiyoePalette {
     barTrack: '#e3dac8',
     heat: ['#e7dfd0', '#bfd0dc', '#7ca0b8', '#31526d', '#b93b2f'],
   };
-}
-
-function getInitials(name: string, username: string): string {
-  const parts = (name || username || 'UK').trim().split(/\s+/).filter(Boolean);
-  if (parts.length >= 2) return `${parts[0][0]}${parts[1][0]}`.toUpperCase();
-  return (parts[0] || 'UK').slice(0, 2).toUpperCase();
-}
-
-function wrapLines(text: string, maxChars: number, maxLines = 2): string[] {
-  const words = text.trim().split(/\s+/).filter(Boolean);
-  const lines: string[] = [];
-  let current = '';
-  for (const word of words) {
-    const candidate = current ? `${current} ${word}` : word;
-    if (candidate.length <= maxChars) current = candidate;
-    else {
-      if (current) lines.push(current);
-      current = word;
-      if (lines.length === maxLines - 1) break;
-    }
-  }
-  if (current && lines.length < maxLines) lines.push(current);
-  if (lines.length === maxLines && words.join(' ').length > lines.join(' ').length) {
-    lines[maxLines - 1] = truncate(lines[maxLines - 1], maxChars - 1);
-  }
-  return lines;
 }
 
 function renderWoodblockCrest(index: number, x: number, y: number, p: UkiyoePalette): string {
