@@ -12,6 +12,25 @@ export interface ParsedContributions {
   weeklyBars: number[];
 }
 
+const EMPTY_WEEKLY_BARS = (): number[] => Array<number>(52).fill(0);
+
+function unavailableContributions(): ParsedContributions {
+  return {
+    available: false,
+    totalContributions: 0,
+    currentStreak: 0,
+    longestStreak: 0,
+    weeklyBars: EMPTY_WEEKLY_BARS(),
+  };
+}
+
+/**
+ * Parses GitHub's public `/users/:username/contributions` calendar HTML.
+ *
+ * Strictly requires exact per-day counts (via `<tool-tip for="...">` or `data-count="..."`)
+ * for every active day (`data-level > 0`). If GitHub changes its markup so active days lack
+ * exact counts, returns `{ available: false }` instead of guessing counts from color levels.
+ */
 export function parseGitHubContributionsHtml(html: string): ParsedContributions {
   let totalContributions = 0;
   let hasTotalHeader = false;
@@ -27,49 +46,68 @@ export function parseGitHubContributionsHtml(html: string): ParsedContributions 
   while ((ttMatch = tooltipRe.exec(html)) !== null) {
     const cellId = ttMatch[1];
     const text = ttMatch[2].trim();
-    const numMatch = text.match(/(\d+)\s+contribution/i);
-    tooltipCounts.set(cellId, numMatch ? parseInt(numMatch[1], 10) : 0);
+    const numMatch = text.match(/([\d,]+)\s+contribution/i);
+    if (numMatch) {
+      tooltipCounts.set(cellId, parseInt(numMatch[1].replace(/,/g, ''), 10) || 0);
+    } else if (/no\s+contributions/i.test(text)) {
+      tooltipCounts.set(cellId, 0);
+    }
   }
 
   const days: ContributionDay[] = [];
+  let missingExactActiveCount = false;
+
   const tdRe = /<td[^>]*class="[^"]*ContributionCalendar-day[^"]*"[^>]*>/gi;
   let tdMatch: RegExpExecArray | null;
   while ((tdMatch = tdRe.exec(html)) !== null) {
     const tag = tdMatch[0];
     const dateMatch = tag.match(/data-date="(\d{4}-\d{2}-\d{2})"/);
     const levelMatch = tag.match(/data-level="(\d+)"/);
+    const countAttrMatch = tag.match(/data-count="(\d+)"/);
     const idMatch = tag.match(/id="([^"]+)"/);
     if (!dateMatch) continue;
 
     const date = dateMatch[1];
     const level = levelMatch ? parseInt(levelMatch[1], 10) : 0;
-    const count =
-      idMatch && tooltipCounts.has(idMatch[1])
-        ? (tooltipCounts.get(idMatch[1]) ?? 0)
-        : level === 0
-          ? 0
-          : level === 1
-            ? 1
-            : level === 2
-              ? 3
-              : level === 3
-                ? 6
-                : 10;
+
+    let count: number | null = null;
+    if (idMatch && tooltipCounts.has(idMatch[1])) {
+      count = tooltipCounts.get(idMatch[1]) ?? 0;
+    } else if (countAttrMatch) {
+      count = parseInt(countAttrMatch[1], 10) || 0;
+    } else if (level === 0) {
+      // Level 0 deterministically represents zero contributions.
+      count = 0;
+    }
+
+    if (count === null) {
+      missingExactActiveCount = true;
+      continue;
+    }
 
     days.push({ date, count, level });
   }
 
+  // Never publish approximate totals or weekly bars when active cells are missing exact counts.
+  if (missingExactActiveCount) {
+    return unavailableContributions();
+  }
+
   const available = days.length > 0 || hasTotalHeader;
+  if (!available) {
+    return unavailableContributions();
+  }
+
   days.sort((a, b) => a.date.localeCompare(b.date));
 
-  if (totalContributions === 0 && days.length > 0) {
+  if (!hasTotalHeader && days.length > 0) {
     totalContributions = days.reduce((sum, d) => sum + d.count, 0);
   }
 
   let longestStreak = 0;
   let running = 0;
   for (const day of days) {
-    if (day.count > 0 || day.level > 0) {
+    if (day.count > 0) {
       running += 1;
       if (running > longestStreak) longestStreak = running;
     } else {
@@ -80,10 +118,11 @@ export function parseGitHubContributionsHtml(html: string): ParsedContributions 
   let currentStreak = 0;
   if (days.length > 0) {
     let idx = days.length - 1;
-    if (days[idx].count === 0 && days[idx].level === 0 && idx > 0) {
+    // Allow today to still be 0 without breaking yesterday's active streak.
+    if (days[idx].count === 0 && idx > 0) {
       idx -= 1;
     }
-    while (idx >= 0 && (days[idx].count > 0 || days[idx].level > 0)) {
+    while (idx >= 0 && days[idx].count > 0) {
       currentStreak += 1;
       idx -= 1;
     }
@@ -107,10 +146,10 @@ export function parseGitHubContributionsHtml(html: string): ParsedContributions 
   }
 
   return {
-    available,
+    available: true,
     totalContributions,
     currentStreak,
     longestStreak,
-    weeklyBars: weeklyBars.length === 52 ? weeklyBars : Array<number>(52).fill(0),
+    weeklyBars: weeklyBars.length === 52 ? weeklyBars : EMPTY_WEEKLY_BARS(),
   };
 }

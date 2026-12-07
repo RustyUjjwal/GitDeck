@@ -1,3 +1,4 @@
+import { LANGUAGE_COLOR_MAP } from '../../src/config/languageColors.ts';
 import type { ParsedContributions } from './contributions.ts';
 
 const GITHUB_GRAPHQL_ENDPOINT = 'https://api.github.com/graphql';
@@ -8,9 +9,22 @@ interface GraphQLContributionDay {
   date: string;
 }
 
+interface GraphQLPinnedRepoNode {
+  name?: string;
+  description?: string | null;
+  stargazerCount?: number;
+  url?: string;
+  primaryLanguage?: {
+    name?: string | null;
+    color?: string | null;
+  } | null;
+}
+
 interface GraphQLContributionsPayload {
   data?: {
     user?: {
+      avatarUrl?: string;
+      followers?: { totalCount?: number };
       pullRequests?: { totalCount?: number };
       contributionsCollection?: {
         contributionCalendar?: {
@@ -20,19 +34,45 @@ interface GraphQLContributionsPayload {
           }>;
         };
       };
+      pinnedItems?: {
+        nodes?: Array<GraphQLPinnedRepoNode | null>;
+      };
     } | null;
   };
   errors?: Array<{ message?: string; type?: string }>;
 }
 
-export interface GraphQLProfileStats {
-  contributions: ParsedContributions;
-  pullRequests: number | null;
+export interface GraphQLPinnedTrack {
+  id: string;
+  name: string;
+  description: string;
+  stars: number;
+  language: string;
+  languageColor: string;
+  url: string;
 }
 
-const CONTRIBUTIONS_QUERY = `
+export interface GraphQLProfileStats {
+  avatarUrl?: string;
+  followers?: number;
+  contributions: ParsedContributions;
+  pullRequests: number | null;
+  pinnedRepos: GraphQLPinnedTrack[];
+}
+
+export interface GraphQLFetchOptions {
+  timeoutMs?: number;
+  includePinnedRepos?: boolean;
+  userAgent?: string;
+}
+
+const CORE_CONTRIBUTIONS_QUERY = `
   query ($login: String!) {
     user(login: $login) {
+      avatarUrl
+      followers {
+        totalCount
+      }
       pullRequests(states: [OPEN, MERGED, CLOSED]) {
         totalCount
       }
@@ -43,6 +83,45 @@ const CONTRIBUTIONS_QUERY = `
             contributionDays {
               contributionCount
               date
+            }
+          }
+        }
+      }
+    }
+  }
+`;
+
+const CONTRIBUTIONS_AND_PINNED_QUERY = `
+  query ($login: String!) {
+    user(login: $login) {
+      avatarUrl
+      followers {
+        totalCount
+      }
+      pullRequests(states: [OPEN, MERGED, CLOSED]) {
+        totalCount
+      }
+      contributionsCollection {
+        contributionCalendar {
+          totalContributions
+          weeks {
+            contributionDays {
+              contributionCount
+              date
+            }
+          }
+        }
+      }
+      pinnedItems(first: 6, types: REPOSITORY) {
+        nodes {
+          ... on Repository {
+            name
+            description
+            stargazerCount
+            url
+            primaryLanguage {
+              name
+              color
             }
           }
         }
@@ -82,15 +161,24 @@ export function computeStreaksFromContributionDays(
 }
 
 /**
- * Fetches official GitHub contribution calendar + total PR count via GitHub GraphQL API.
- * Requires a valid GITHUB_TOKEN. Returns null if the query fails so callers can fall back cleanly.
+ * Fetches official GitHub contribution calendar, total PR count, and optional pinned repositories
+ * via the GitHub GraphQL API with an explicit fetch timeout.
+ * Returns null if the request fails so callers can fall back cleanly.
  */
 export async function fetchGitHubGraphQLStats(
   username: string,
   token: string,
-  timeoutMs: number = GITHUB_GRAPHQL_TIMEOUT_MS
+  optionsOrTimeout: number | GraphQLFetchOptions = GITHUB_GRAPHQL_TIMEOUT_MS
 ): Promise<GraphQLProfileStats | null> {
   if (!token) return null;
+
+  const opts: GraphQLFetchOptions =
+    typeof optionsOrTimeout === 'number'
+      ? { timeoutMs: optionsOrTimeout }
+      : optionsOrTimeout;
+  const timeoutMs = opts.timeoutMs ?? GITHUB_GRAPHQL_TIMEOUT_MS;
+  const includePinnedRepos = Boolean(opts.includePinnedRepos);
+  const userAgent = opts.userAgent || 'gitdeck';
 
   try {
     const res = await fetch(GITHUB_GRAPHQL_ENDPOINT, {
@@ -99,10 +187,10 @@ export async function fetchGitHubGraphQLStats(
         Accept: 'application/vnd.github+json',
         Authorization: `Bearer ${token}`,
         'Content-Type': 'application/json',
-        'User-Agent': 'gitdeck',
+        'User-Agent': userAgent,
       },
       body: JSON.stringify({
-        query: CONTRIBUTIONS_QUERY,
+        query: includePinnedRepos ? CONTRIBUTIONS_AND_PINNED_QUERY : CORE_CONTRIBUTIONS_QUERY,
         variables: { login: username },
       }),
       signal: AbortSignal.timeout(timeoutMs),
@@ -114,42 +202,46 @@ export async function fetchGitHubGraphQLStats(
 
     const json = (await res.json()) as GraphQLContributionsPayload;
     const gqlUser = json?.data?.user;
-    const calendar = gqlUser?.contributionsCollection?.contributionCalendar;
-    if (!gqlUser || !calendar || !Array.isArray(calendar.weeks)) {
+    if (!gqlUser) {
       return null;
     }
 
+    const calendar = gqlUser.contributionsCollection?.contributionCalendar;
     const allDays: Array<{ date: string; count: number }> = [];
     const rawWeeklyTotals: number[] = [];
 
-    for (const week of calendar.weeks) {
-      const days = Array.isArray(week.contributionDays) ? week.contributionDays : [];
-      let weekTotal = 0;
-      for (const day of days) {
-        const count = Number.isFinite(day.contributionCount)
-          ? Math.max(0, Math.round(day.contributionCount))
-          : 0;
-        allDays.push({ date: day.date || '', count });
-        weekTotal += count;
+    if (calendar && Array.isArray(calendar.weeks)) {
+      for (const week of calendar.weeks) {
+        const days = Array.isArray(week.contributionDays) ? week.contributionDays : [];
+        let weekTotal = 0;
+        for (const day of days) {
+          const count = Number.isFinite(day.contributionCount)
+            ? Math.max(0, Math.round(day.contributionCount))
+            : 0;
+          allDays.push({ date: day.date || '', count });
+          weekTotal += count;
+        }
+        rawWeeklyTotals.push(weekTotal);
       }
-      rawWeeklyTotals.push(weekTotal);
     }
 
-    if (allDays.length === 0) {
-      return null;
-    }
-
+    const contributionsAvailable = allDays.length > 0;
     allDays.sort((a, b) => a.date.localeCompare(b.date));
-    const streaks = computeStreaksFromContributionDays(allDays);
-    const weeklyBars =
-      rawWeeklyTotals.length >= 52
+    const streaks = contributionsAvailable
+      ? computeStreaksFromContributionDays(allDays)
+      : { currentStreak: 0, longestStreak: 0 };
+    const weeklyBars = contributionsAvailable
+      ? rawWeeklyTotals.length >= 52
         ? rawWeeklyTotals.slice(rawWeeklyTotals.length - 52)
-        : [...Array<number>(52 - rawWeeklyTotals.length).fill(0), ...rawWeeklyTotals];
+        : [...Array<number>(52 - rawWeeklyTotals.length).fill(0), ...rawWeeklyTotals]
+      : Array<number>(52).fill(0);
 
-    const totalContributions =
-      typeof calendar.totalContributions === 'number' && Number.isFinite(calendar.totalContributions)
+    const totalContributions = contributionsAvailable
+      ? typeof calendar?.totalContributions === 'number' &&
+        Number.isFinite(calendar.totalContributions)
         ? Math.max(0, Math.round(calendar.totalContributions))
-        : allDays.reduce((sum, d) => sum + d.count, 0);
+        : allDays.reduce((sum, d) => sum + d.count, 0)
+      : 0;
 
     const pullRequests =
       typeof gqlUser.pullRequests?.totalCount === 'number' &&
@@ -157,15 +249,40 @@ export async function fetchGitHubGraphQLStats(
         ? Math.max(0, Math.round(gqlUser.pullRequests.totalCount))
         : null;
 
+    const pinnedNodes = (gqlUser.pinnedItems?.nodes ?? []).filter(
+      (n): n is GraphQLPinnedRepoNode => Boolean(n && n.name)
+    );
+    const pinnedRepos: GraphQLPinnedTrack[] = pinnedNodes.map((node, idx) => {
+      const lang = node.primaryLanguage?.name || 'Other';
+      return {
+        id: `track-pin-${idx + 1}`,
+        name: node.name || 'repo',
+        description: node.description || `${lang} repository by @${username}`,
+        stars: node.stargazerCount || 0,
+        language: lang,
+        languageColor: node.primaryLanguage?.color || LANGUAGE_COLOR_MAP[lang] || '#8b949e',
+        url: node.url || `https://github.com/${username}/${node.name}`,
+      };
+    });
+
+    const followers =
+      typeof gqlUser.followers?.totalCount === 'number' &&
+      Number.isFinite(gqlUser.followers.totalCount)
+        ? Math.max(0, Math.round(gqlUser.followers.totalCount))
+        : undefined;
+
     return {
+      avatarUrl: gqlUser.avatarUrl,
+      followers,
       contributions: {
-        available: true,
+        available: contributionsAvailable,
         totalContributions,
         currentStreak: streaks.currentStreak,
         longestStreak: streaks.longestStreak,
         weeklyBars,
       },
       pullRequests,
+      pinnedRepos,
     };
   } catch {
     return null;

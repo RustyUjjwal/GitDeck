@@ -1,243 +1,17 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { fetchAvatarAsDataUri } from '../server/github/avatar';
-import { parseGitHubContributionsHtml } from '../server/github/contributions';
-import { resolveAdaptiveConfigs } from '../src/config/adaptiveTheme';
 import {
-  formatSocialLinks,
-  isCardVisible,
-  LANGUAGE_COLOR_MAP,
-  sanitizeConfig,
-} from '../src/config/defaults';
+  fetchSyncedGitHubProfile,
+  GITHUB_USERNAME_RE,
+  type SyncedProfilePayload,
+  type SyncProfileResult,
+} from '../server/github/syncProfile';
+import { resolveAdaptiveConfigs } from '../src/config/adaptiveTheme';
+import { formatSocialLinks, isCardVisible, sanitizeConfig } from '../src/config/defaults';
 import { TEMPLATE_REGISTRY } from '../src/config/templates';
 import { generateReadmeMarkdown } from '../src/export/markdown';
-import {
-  generateActiveTemplateSvgs,
-  generateThemeLinkButtons,
-} from '../src/templates';
-import { MixtapeConfig, TrackItem } from '../src/types/studio';
-
-const GITHUB_USERNAME_RE = /^[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,37}[a-zA-Z0-9])?$/;
-
-interface GitHubUserResponse {
-  login: string;
-  avatar_url?: string;
-  followers: number;
-  public_repos: number;
-  created_at: string;
-}
-
-interface GitHubRepoResponse {
-  name: string;
-  description?: string | null;
-  stargazers_count: number;
-  language?: string | null;
-  fork: boolean;
-  html_url: string;
-  pushed_at?: string;
-  size?: number;
-}
-
-interface GitHubEventResponse {
-  type?: string;
-  repo?: { name?: string };
-  payload?: {
-    commits?: Array<{ message?: string }>;
-    pull_request?: { title?: string };
-  };
-}
-
-interface GraphQLPinnedRepoNode {
-  name?: string;
-  description?: string | null;
-  stargazerCount?: number;
-  url?: string;
-  primaryLanguage?: {
-    name?: string | null;
-    color?: string | null;
-  } | null;
-}
-
-interface GraphQLContributionDay {
-  contributionCount: number;
-  date: string;
-}
-
-interface GraphQLStatsResult {
-  avatarUrl?: string;
-  followers?: number;
-  pullRequests?: number;
-  contributions?: {
-    totalContributions: number;
-    currentStreak: number;
-    longestStreak: number;
-    weeklyBars: number[];
-  };
-  pinnedRepos: TrackItem[];
-}
-
-function computeStreaksFromDays(days: GraphQLContributionDay[]): {
-  currentStreak: number;
-  longestStreak: number;
-} {
-  let longest = 0;
-  let running = 0;
-  for (const day of days) {
-    if (day.contributionCount > 0) {
-      running += 1;
-      if (running > longest) longest = running;
-    } else {
-      running = 0;
-    }
-  }
-
-  let current = 0;
-  const lastIdx = days.length - 1;
-  // Allow today to still be 0 without breaking yesterday's active streak
-  let idx = lastIdx;
-  if (idx >= 0 && days[idx].contributionCount === 0) {
-    idx -= 1;
-  }
-  while (idx >= 0 && days[idx].contributionCount > 0) {
-    current += 1;
-    idx -= 1;
-  }
-
-  return { currentStreak: current, longestStreak: longest };
-}
-
-async function fetchGitHubGraphQL(
-  username: string,
-  token: string
-): Promise<GraphQLStatsResult | null> {
-  const query = `
-    query ($login: String!) {
-      user(login: $login) {
-        avatarUrl
-        followers { totalCount }
-        pullRequests(states: [OPEN, MERGED, CLOSED]) { totalCount }
-        contributionsCollection {
-          contributionCalendar {
-            totalContributions
-            weeks {
-              contributionDays {
-                contributionCount
-                date
-              }
-            }
-          }
-        }
-        pinnedItems(first: 6, types: REPOSITORY) {
-          nodes {
-            ... on Repository {
-              name
-              description
-              stargazerCount
-              url
-              primaryLanguage {
-                name
-                color
-              }
-            }
-          }
-        }
-      }
-    }
-  `;
-
-  try {
-    const res = await fetch('https://api.github.com/graphql', {
-      method: 'POST',
-      headers: {
-        Accept: 'application/vnd.github+json',
-        Authorization: `Bearer ${token}`,
-        'Content-Type': 'application/json',
-        'User-Agent': 'gitdeck-action',
-      },
-      body: JSON.stringify({ query, variables: { login: username } }),
-    });
-
-    if (!res.ok) {
-      return null;
-    }
-
-    const json = (await res.json()) as {
-      data?: {
-        user?: {
-          avatarUrl?: string;
-          followers?: { totalCount?: number };
-          pullRequests?: { totalCount?: number };
-          contributionsCollection?: {
-            contributionCalendar?: {
-              totalContributions?: number;
-              weeks?: Array<{ contributionDays?: GraphQLContributionDay[] }>;
-            };
-          };
-          pinnedItems?: { nodes?: Array<GraphQLPinnedRepoNode | null> };
-        } | null;
-      };
-    };
-
-    const gqlUser = json?.data?.user;
-    if (!gqlUser) return null;
-
-    const weeks = gqlUser.contributionsCollection?.contributionCalendar?.weeks ?? [];
-    const allDays: GraphQLContributionDay[] = [];
-    const rawWeeklyTotals: number[] = [];
-    for (const week of weeks) {
-      const days = week.contributionDays ?? [];
-      let weekTotal = 0;
-      for (const day of days) {
-        allDays.push(day);
-        weekTotal += day.contributionCount || 0;
-      }
-      rawWeeklyTotals.push(weekTotal);
-    }
-
-    const paddedWeeks =
-      rawWeeklyTotals.length >= 52
-        ? rawWeeklyTotals.slice(rawWeeklyTotals.length - 52)
-        : [...new Array(52 - rawWeeklyTotals.length).fill(0), ...rawWeeklyTotals];
-
-    const streaks = computeStreaksFromDays(allDays);
-    const totalContributions =
-      gqlUser.contributionsCollection?.contributionCalendar?.totalContributions ?? 0;
-
-    const pinnedNodes = (gqlUser.pinnedItems?.nodes ?? []).filter(
-      (n): n is GraphQLPinnedRepoNode => Boolean(n && n.name)
-    );
-    const pinnedRepos: TrackItem[] = pinnedNodes.map((node, idx) => {
-      const lang = node.primaryLanguage?.name || 'Other';
-      return {
-        id: `track-pin-${idx + 1}`,
-        name: node.name || 'repo',
-        description: node.description || `${lang} repository by @${username}`,
-        stars: node.stargazerCount || 0,
-        language: lang,
-        languageColor: node.primaryLanguage?.color || LANGUAGE_COLOR_MAP[lang] || '#8b949e',
-        url: node.url || `https://github.com/${username}/${node.name}`,
-      };
-    });
-
-    return {
-      avatarUrl: gqlUser.avatarUrl,
-      followers: gqlUser.followers?.totalCount,
-      pullRequests: gqlUser.pullRequests?.totalCount,
-      contributions:
-        allDays.length > 0
-          ? {
-              totalContributions,
-              currentStreak: streaks.currentStreak,
-              longestStreak: streaks.longestStreak,
-              weeklyBars: paddedWeeks,
-            }
-          : undefined,
-      pinnedRepos,
-    };
-  } catch {
-    return null;
-  }
-}
+import { generateActiveTemplateSvgs, generateThemeLinkButtons } from '../src/templates';
+import { MixtapeConfig } from '../src/types/studio';
 
 function applyThemeRotation(config: MixtapeConfig): MixtapeConfig {
   const wf = config.workflow;
@@ -246,13 +20,40 @@ function applyThemeRotation(config: MixtapeConfig): MixtapeConfig {
   }
   const idx = wf.rotationPool.indexOf(config.templateId);
   const nextTemplateId =
-    idx >= 0
-      ? wf.rotationPool[(idx + 1) % wf.rotationPool.length]
-      : wf.rotationPool[0];
+    idx >= 0 ? wf.rotationPool[(idx + 1) % wf.rotationPool.length] : wf.rotationPool[0];
   return {
     ...config,
     templateId: nextTemplateId,
   };
+}
+
+function formatSyncFailureMessage(username: string, result: SyncProfileResult): string {
+  const detail =
+    'error' in result.body && typeof result.body.error === 'string'
+      ? result.body.error
+      : `GitHub sync failed with HTTP ${result.status}.`;
+
+  if (result.status === 429) {
+    const retryNote =
+      typeof result.retryAfterSeconds === 'number' && result.retryAfterSeconds > 0
+        ? ` Retry after ~${Math.max(1, Math.ceil(result.retryAfterSeconds / 60))} min.`
+        : '';
+    return `GitHub API rate limit reached for @${username} (HTTP 429).${retryNote} ${detail} Add a GH_STATS_TOKEN repository secret to raise API limits. Existing README.md and SVGs were left unchanged.`;
+  }
+
+  if (result.status === 403) {
+    return `GitHub denied access for @${username} (HTTP 403): ${detail} Check GH_STATS_TOKEN / GITHUB_TOKEN permissions. Existing README.md and SVGs were left unchanged.`;
+  }
+
+  if (result.status === 404) {
+    return `GitHub user "@${username}" was not found (HTTP 404). Verify "username" in studio-config.json. Existing README.md and SVGs were left unchanged.`;
+  }
+
+  if (result.status === 504) {
+    return `GitHub API request timed out while syncing @${username} (HTTP 504): ${detail} Existing README.md and SVGs were left unchanged.`;
+  }
+
+  return `GitHub sync failed for @${username} (HTTP ${result.status}): ${detail} Existing README.md and SVGs were left unchanged.`;
 }
 
 async function refreshConfigFromGitHub(config: MixtapeConfig): Promise<MixtapeConfig> {
@@ -261,211 +62,76 @@ async function refreshConfigFromGitHub(config: MixtapeConfig): Promise<MixtapeCo
     throw new Error(`Invalid GitHub username "${rawUsername}" in studio-config.json.`);
   }
 
-  const token = (process.env.GH_STATS_TOKEN || process.env.GITHUB_TOKEN || '').trim();
-  const headers: Record<string, string> = {
-    Accept: 'application/vnd.github+json',
-    'User-Agent': 'gitdeck-action',
-  };
-  if (token) {
-    headers.Authorization = `Bearer ${token}`;
-  }
-
+  const statsToken = (process.env.GH_STATS_TOKEN || '').trim();
+  const defaultToken = (process.env.GITHUB_TOKEN || '').trim();
+  const token = statsToken || defaultToken;
   const wf = config.workflow;
-  const encoded = encodeURIComponent(rawUsername);
 
-  const [userRes, reposRes, contribRes, eventsRes, gqlData] = await Promise.all([
-    fetch(`https://api.github.com/users/${encoded}`, { headers }),
-    fetch(`https://api.github.com/users/${encoded}/repos?sort=updated&per_page=100&type=owner`, {
-      headers,
-    }),
-    fetch(`https://github.com/users/${encoded}/contributions`, {
-      headers: { 'User-Agent': 'gitdeck-action' },
-    }).catch(() => null),
-    fetch(`https://api.github.com/users/${encoded}/events/public?per_page=30`, {
-      headers,
-    }).catch(() => null),
-    wf.useGraphQL && token ? fetchGitHubGraphQL(rawUsername, token) : Promise.resolve(null),
-  ]);
-
-  if (!userRes.ok) {
-    throw new Error(`GitHub user request failed (${userRes.status} ${userRes.statusText}).`);
+  if (wf.useGraphQL && !statsToken) {
+    console.warn(
+      'Notice: GH_STATS_TOKEN is not set. Using default GITHUB_TOKEN (public stats only); add a GH_STATS_TOKEN secret with read:user scope to include private contributions.'
+    );
   }
 
-  const user = (await userRes.json()) as GitHubUserResponse;
-  const rawRepos = reposRes.ok ? ((await reposRes.json()) as GitHubRepoResponse[]) : [];
-  const ownRepos = rawRepos.filter(
-    (r) => !r.fork && r.name.toLowerCase() !== user.login.toLowerCase()
-  );
-  const sourceRepos = ownRepos.length > 0 ? ownRepos : rawRepos;
-  const totalStars = rawRepos.reduce((sum, r) => sum + (r.stargazers_count || 0), 0);
-
-  const sortedRepos = [...sourceRepos].sort((a, b) => {
-    if (b.stargazers_count !== a.stargazers_count) {
-      return b.stargazers_count - a.stargazers_count;
-    }
-    return (b.pushed_at || '').localeCompare(a.pushed_at || '');
+  const result = await fetchSyncedGitHubProfile(rawUsername, token, {
+    bypassCache: true,
+    useGraphQL: wf.useGraphQL,
+    includePinnedRepos: wf.usePinnedRepos,
+    fetchAvatar: wf.syncAvatar || !config.avatarDataUri,
+    userAgent: 'gitdeck-action',
   });
 
-  const topTracks: TrackItem[] = sortedRepos.slice(0, 8).map((r, idx) => ({
-    id: `track-${idx + 1}`,
-    name: r.name,
-    description: r.description || `${r.language || 'Code'} repository by @${user.login}`,
-    stars: r.stargazers_count || 0,
-    language: r.language || 'Other',
-    languageColor: LANGUAGE_COLOR_MAP[r.language || ''] || '#8b949e',
-    url: r.html_url,
-  }));
-
-  let liveTracks: TrackItem[] = topTracks;
-  if (wf.usePinnedRepos && gqlData && gqlData.pinnedRepos.length > 0) {
-    const seen = new Set(gqlData.pinnedRepos.map((t) => t.name.toLowerCase()));
-    const combined: TrackItem[] = [...gqlData.pinnedRepos];
-    for (const track of topTracks) {
-      if (combined.length >= 8) break;
-      if (!seen.has(track.name.toLowerCase())) {
-        seen.add(track.name.toLowerCase());
-        combined.push(track);
-      }
-    }
-    liveTracks = combined.map((t, idx) => ({ ...t, id: `track-${idx + 1}` }));
+  if (result.status !== 200 || 'error' in result.body) {
+    throw new Error(formatSyncFailureMessage(rawUsername, result));
   }
 
-  const repoStarLookup = new Map<string, number>();
-  for (const r of rawRepos) {
-    repoStarLookup.set(r.name.toLowerCase(), r.stargazers_count || 0);
-  }
-  if (gqlData) {
-    for (const p of gqlData.pinnedRepos) {
-      repoStarLookup.set(p.name.toLowerCase(), p.stars);
-    }
-  }
-
-  const langWeights = new Map<string, number>();
-  for (const r of sourceRepos) {
-    if (!r.language) continue;
-    const weight = Math.max(1, Math.round(Math.sqrt(Math.max(1, r.size || 1))));
-    langWeights.set(r.language, (langWeights.get(r.language) || 0) + weight);
-  }
-  const sortedLangs = [...langWeights.entries()].sort((a, b) => b[1] - a[1]).slice(0, 5);
-  const totalLangWeight = sortedLangs.reduce((s, [, w]) => s + w, 0) || 1;
-  const liveGenres = sortedLangs.map(([name, w]) => ({
-    name,
-    percent: Math.max(1, Math.round((w / totalLangWeight) * 100)),
-    color: LANGUAGE_COLOR_MAP[name] || '#64748b',
-  }));
-
-  let contributions = {
-    totalContributions: config.totalContributions,
-    currentStreak: config.currentStreak,
-    longestStreak: config.longestStreak,
-    weeklyBars: config.weeklyBars,
-  };
-
-  if (gqlData?.contributions) {
-    contributions = gqlData.contributions;
-  } else if (contribRes && contribRes.ok) {
-    const html = await contribRes.text();
-    const parsed = parseGitHubContributionsHtml(html);
-    if (parsed.available) {
-      contributions = parsed;
-    }
-  }
-
-  const recentCommits: string[] = [];
-  let prEventCount = 0;
-  if (eventsRes && eventsRes.ok) {
-    try {
-      const events = (await eventsRes.json()) as GitHubEventResponse[];
-      if (Array.isArray(events)) {
-        for (const ev of events) {
-          const fullRepo = ev.repo?.name || '';
-          const shortRepo = fullRepo.includes('/')
-            ? fullRepo.split('/').pop() || fullRepo
-            : fullRepo;
-          if (ev.type === 'PushEvent' && Array.isArray(ev.payload?.commits)) {
-            for (const c of ev.payload.commits) {
-              const firstLine = (c.message || '').split('\n')[0].trim();
-              if (!firstLine) continue;
-              const entry = shortRepo ? `${shortRepo}: ${firstLine}` : firstLine;
-              if (!recentCommits.includes(entry)) {
-                recentCommits.push(entry);
-              }
-              if (recentCommits.length >= 10) break;
-            }
-          } else if (ev.type === 'PullRequestEvent') {
-            prEventCount += 1;
-            const title = (ev.payload?.pull_request?.title || '').trim();
-            if (title && recentCommits.length < 10) {
-              const entry = shortRepo ? `${shortRepo}: pr: ${title}` : `pr: ${title}`;
-              if (!recentCommits.includes(entry)) {
-                recentCommits.push(entry);
-              }
-            }
-          }
-          if (recentCommits.length >= 10) break;
-        }
-      }
-    } catch {
-      // Ignore malformed event payloads
-    }
-  }
-
-  const resolvedPRs =
-    typeof gqlData?.pullRequests === 'number'
-      ? gqlData.pullRequests
-      : Math.max(config.pullRequests || 0, prEventCount);
-
-  const createdYear = new Date(user.created_at).getFullYear();
-  const yearsActive = Number.isFinite(createdYear)
-    ? Math.max(1, new Date().getFullYear() - createdYear)
-    : config.yearsActive;
-
-  let avatarDataUri = config.avatarDataUri;
-  if (wf.syncAvatar || !avatarDataUri) {
-    const freshAvatar = await fetchAvatarAsDataUri(
-      gqlData?.avatarUrl || user.avatar_url || '',
-      user.login
-    );
-    if (freshAvatar) {
-      avatarDataUri = freshAvatar;
-    }
-  }
+  const synced: SyncedProfilePayload = result.body;
+  const repoStars = result.meta?.repoStars ?? {};
+  const usedGraphQLPullRequests = Boolean(result.meta?.usedGraphQLPullRequests);
 
   const next: MixtapeConfig = {
     ...config,
-    username: user.login,
-    avatarDataUri,
+    username: synced.username,
+    avatarDataUri: synced.avatarDataUri || config.avatarDataUri,
   };
 
   if (wf.syncStats) {
-    next.followers =
-      typeof gqlData?.followers === 'number' ? gqlData.followers : user.followers;
-    next.repoCount = user.public_repos;
-    next.totalStars = totalStars;
-    next.yearsActive = yearsActive;
-    next.pullRequests = resolvedPRs;
-    next.totalContributions = contributions.totalContributions;
-    next.currentStreak = contributions.currentStreak;
-    next.longestStreak = contributions.longestStreak;
-    next.weeklyBars = contributions.weeklyBars;
+    next.followers = synced.followers;
+    next.repoCount = synced.repoCount;
+    next.totalStars = synced.totalStars;
+    next.yearsActive = synced.yearsActive;
+    next.pullRequests = usedGraphQLPullRequests
+      ? synced.pullRequests
+      : Math.max(config.pullRequests || 0, synced.pullRequests);
+
+    if (synced.contributionsAvailable && synced.contributions.available) {
+      next.totalContributions = synced.contributions.totalContributions;
+      next.currentStreak = synced.contributions.currentStreak;
+      next.longestStreak = synced.contributions.longestStreak;
+      next.weeklyBars = synced.contributions.weeklyBars;
+    } else {
+      console.warn(
+        `Warning: Exact contribution calendar stats were unavailable for @${synced.username} (source: ${synced.contributionsSource}). Keeping previously saved contribution stats.`
+      );
+    }
   }
 
-  if (wf.syncTracks && liveTracks.length > 0) {
-    next.tracks = liveTracks;
-    next.nowPlayingIndex = Math.min(next.nowPlayingIndex, Math.max(0, liveTracks.length - 1));
+  if (wf.syncTracks && synced.tracks.length > 0) {
+    next.tracks = synced.tracks;
+    next.nowPlayingIndex = Math.min(next.nowPlayingIndex, Math.max(0, synced.tracks.length - 1));
   } else if (wf.syncStats) {
     next.tracks = config.tracks.map((track) => {
-      const liveStars = repoStarLookup.get(track.name.toLowerCase());
+      const liveStars = repoStars[track.name.toLowerCase()];
       return typeof liveStars === 'number' ? { ...track, stars: liveStars } : track;
     });
   }
 
-  if (wf.syncLanguages && liveGenres.length > 0) {
-    next.genres = liveGenres;
+  if (wf.syncLanguages && synced.genres.length > 0) {
+    next.genres = synced.genres;
   }
 
-  if (wf.syncCommits && recentCommits.length > 0) {
-    next.recentCommits = recentCommits;
+  if (wf.syncCommits && synced.recentCommits.length > 0) {
+    next.recentCommits = synced.recentCommits;
   }
 
   return next;
@@ -572,6 +238,7 @@ async function main(): Promise<void> {
 }
 
 main().catch((err) => {
-  console.error('Failed to update profile README:', err);
+  const message = err instanceof Error ? err.message : String(err);
+  console.error(`Failed to update profile README: ${message}`);
   process.exit(1);
 });

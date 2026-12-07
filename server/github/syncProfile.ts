@@ -2,10 +2,10 @@ import { LANGUAGE_COLOR_MAP } from '../../src/config/languageColors.ts';
 import { fetchAvatarAsDataUri } from './avatar.ts';
 import { InMemoryTtlCache } from './cache.ts';
 import { parseGitHubContributionsHtml, type ParsedContributions } from './contributions.ts';
-import { fetchGitHubGraphQLStats } from './graphql.ts';
+import { fetchGitHubGraphQLStats, type GraphQLPinnedTrack } from './graphql.ts';
 
-const GITHUB_USERNAME_RE = /^[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,37}[a-zA-Z0-9])?$/;
-const GITHUB_FETCH_TIMEOUT_MS = 8000;
+export const GITHUB_USERNAME_RE = /^[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,37}[a-zA-Z0-9])?$/;
+export const GITHUB_FETCH_TIMEOUT_MS = 8000;
 const EMPTY_WEEKLY_BARS = Array<number>(52).fill(0);
 
 interface GitHubUserResponse {
@@ -43,15 +43,71 @@ interface GitHubEventResponse {
 
 export type ContributionsSource = 'graphql' | 'html' | 'unavailable';
 
+export interface SyncedTrack {
+  id: string;
+  name: string;
+  description: string;
+  stars: number;
+  language: string;
+  languageColor: string;
+  url: string;
+}
+
+export interface SyncedGenre {
+  name: string;
+  percent: number;
+  color: string;
+}
+
+export interface SyncedProfilePayload {
+  username: string;
+  displayName: string;
+  bio: string;
+  location: string;
+  role: string;
+  website: string;
+  followers: number;
+  repoCount: number;
+  totalStars: number;
+  yearsActive: number;
+  pullRequests: number;
+  pullRequestsAvailable: boolean;
+  recentCommits: string[];
+  avatarDataUri: string;
+  tracks: SyncedTrack[];
+  genres: SyncedGenre[];
+  contributionsAvailable: boolean;
+  contributionsSource: ContributionsSource;
+  contributions: ParsedContributions;
+}
+
+export interface SyncProfileMeta {
+  /** Lowercased repo name -> star count across all fetched repos & pinned repos. */
+  repoStars: Record<string, number>;
+  /** True when pullRequests came from exact GraphQL totalCount rather than recent public events. */
+  usedGraphQLPullRequests: boolean;
+}
+
 export interface SyncProfileResult {
   status: number;
-  body: Record<string, unknown>;
+  body: SyncedProfilePayload | { error: string };
   cached?: boolean;
   retryAfterSeconds?: number;
+  meta?: SyncProfileMeta;
 }
 
 export interface SyncProfileOptions {
   bypassCache?: boolean;
+  /** Whether to query GitHub GraphQL when a token is provided (defaults to true). */
+  useGraphQL?: boolean;
+  /** Whether to request and prioritize pinned repos via GraphQL (defaults to false). */
+  includePinnedRepos?: boolean;
+  /** Whether to fetch and base64-encode the user's avatar (defaults to true). */
+  fetchAvatar?: boolean;
+  /** Custom User-Agent header for upstream GitHub API requests. */
+  userAgent?: string;
+  /** Per-request fetch timeout in milliseconds (defaults to 8000). */
+  timeoutMs?: number;
 }
 
 interface RateLimitInspection {
@@ -69,12 +125,18 @@ export function clearGitHubSyncCache(): void {
   syncProfileCache.clear();
 }
 
-function normalizeGitHubToken(token?: string): string {
+export function normalizeGitHubToken(token?: string): string {
   const cleaned = (token || '').trim();
   if (!cleaned || /^your[_-]/i.test(cleaned) || cleaned === 'MY_GITHUB_TOKEN') {
     return '';
   }
   return cleaned;
+}
+
+function isTimeoutError(err: unknown): boolean {
+  if (!err || typeof err !== 'object') return false;
+  const name = 'name' in err ? String((err as { name?: unknown }).name) : '';
+  return name === 'TimeoutError' || name === 'AbortError';
 }
 
 async function inspectRateLimitResponse(res: Response): Promise<RateLimitInspection> {
@@ -127,14 +189,146 @@ function formatRateLimitError(retryAfterSeconds?: number): string {
   return 'GitHub API rate limit reached. Try again in a few minutes or edit fields manually.';
 }
 
+function buildTracksAndGenres(
+  login: string,
+  rawRepos: GitHubRepoResponse[],
+  pinnedRepos: GraphQLPinnedTrack[],
+  prioritizePinned: boolean
+): {
+  tracks: SyncedTrack[];
+  genres: SyncedGenre[];
+  totalStars: number;
+  repoStars: Record<string, number>;
+} {
+  const ownRepos = rawRepos.filter(
+    (r) => !r.fork && r.name.toLowerCase() !== login.toLowerCase()
+  );
+  const sourceRepos = ownRepos.length > 0 ? ownRepos : rawRepos;
+  const totalStars = rawRepos.reduce((sum, r) => sum + (r.stargazers_count || 0), 0);
+
+  const sortedRepos = [...sourceRepos].sort((a, b) => {
+    if (b.stargazers_count !== a.stargazers_count) {
+      return b.stargazers_count - a.stargazers_count;
+    }
+    return (b.pushed_at || '').localeCompare(a.pushed_at || '');
+  });
+
+  const topTracks: SyncedTrack[] = sortedRepos.slice(0, 8).map((r, idx) => ({
+    id: `track-${idx + 1}`,
+    name: r.name,
+    description: r.description || `${r.language || 'Code'} repository by @${login}`,
+    stars: r.stargazers_count || 0,
+    language: r.language || 'Other',
+    languageColor: LANGUAGE_COLOR_MAP[r.language || ''] || '#8b949e',
+    url: r.html_url,
+  }));
+
+  let tracks = topTracks;
+  if (prioritizePinned && pinnedRepos.length > 0) {
+    const seen = new Set(pinnedRepos.map((t) => t.name.toLowerCase()));
+    const combined: SyncedTrack[] = [...pinnedRepos];
+    for (const track of topTracks) {
+      if (combined.length >= 8) break;
+      if (!seen.has(track.name.toLowerCase())) {
+        seen.add(track.name.toLowerCase());
+        combined.push(track);
+      }
+    }
+    tracks = combined.map((t, idx) => ({ ...t, id: `track-${idx + 1}` }));
+  }
+
+  const repoStars: Record<string, number> = {};
+  for (const r of rawRepos) {
+    repoStars[r.name.toLowerCase()] = r.stargazers_count || 0;
+  }
+  for (const p of pinnedRepos) {
+    repoStars[p.name.toLowerCase()] = p.stars;
+  }
+
+  const langWeights = new Map<string, number>();
+  for (const r of sourceRepos) {
+    if (!r.language) continue;
+    const weight = Math.max(1, Math.round(Math.sqrt(Math.max(1, r.size || 1))));
+    langWeights.set(r.language, (langWeights.get(r.language) || 0) + weight);
+  }
+
+  const sortedLangs = [...langWeights.entries()].sort((a, b) => b[1] - a[1]).slice(0, 5);
+  const totalLangWeight = sortedLangs.reduce((s, [, w]) => s + w, 0) || 1;
+  const genres: SyncedGenre[] = sortedLangs.map(([name, w]) => ({
+    name,
+    percent: Math.max(1, Math.round((w / totalLangWeight) * 100)),
+    color: LANGUAGE_COLOR_MAP[name] || '#64748b',
+  }));
+
+  return { tracks, genres, totalStars, repoStars };
+}
+
+async function parsePublicEvents(eventsRes: Response | null): Promise<{
+  recentCommits: string[];
+  prEventCount: number;
+  eventsAvailable: boolean;
+}> {
+  const recentCommits: string[] = [];
+  let prEventCount = 0;
+  const eventsAvailable = Boolean(eventsRes && eventsRes.ok);
+
+  if (!eventsRes || !eventsRes.ok) {
+    return { recentCommits, prEventCount, eventsAvailable };
+  }
+
+  try {
+    const events = (await eventsRes.json()) as GitHubEventResponse[];
+    if (Array.isArray(events)) {
+      for (const ev of events) {
+        const fullRepo = ev.repo?.name || '';
+        const shortRepo = fullRepo.includes('/')
+          ? fullRepo.split('/').pop() || fullRepo
+          : fullRepo;
+        if (ev.type === 'PushEvent' && Array.isArray(ev.payload?.commits)) {
+          for (const c of ev.payload.commits) {
+            const firstLine = (c.message || '').split('\n')[0].trim();
+            if (!firstLine) continue;
+            const entry = shortRepo ? `${shortRepo}: ${firstLine}` : firstLine;
+            if (!recentCommits.includes(entry)) {
+              recentCommits.push(entry);
+            }
+            if (recentCommits.length >= 10) break;
+          }
+        } else if (ev.type === 'PullRequestEvent') {
+          prEventCount += 1;
+          const title = (ev.payload?.pull_request?.title || '').trim();
+          if (title && recentCommits.length < 10) {
+            const entry = shortRepo ? `${shortRepo}: pr: ${title}` : `pr: ${title}`;
+            if (!recentCommits.includes(entry)) {
+              recentCommits.push(entry);
+            }
+          }
+        }
+        if (recentCommits.length >= 10) break;
+      }
+    }
+  } catch {
+    // Ignore malformed event payloads
+  }
+
+  return { recentCommits, prEventCount, eventsAvailable };
+}
+
 async function fetchUncachedGitHubProfile(
   username: string,
-  token: string
+  token: string,
+  options: SyncProfileOptions
 ): Promise<SyncProfileResult> {
+  const timeoutMs = options.timeoutMs ?? GITHUB_FETCH_TIMEOUT_MS;
+  const userAgent = options.userAgent || 'gitdeck';
+  const useGraphQL = options.useGraphQL !== false;
+  const includePinnedRepos = Boolean(options.includePinnedRepos);
+  const shouldFetchAvatar = options.fetchAvatar !== false;
+
   const buildApiHeaders = (useToken: boolean): Record<string, string> => {
     const base: Record<string, string> = {
       Accept: 'application/vnd.github+json',
-      'User-Agent': 'gitdeck',
+      'User-Agent': userAgent,
     };
     if (useToken && token) {
       base.Authorization = `Bearer ${token}`;
@@ -149,18 +343,22 @@ async function fetchUncachedGitHubProfile(
       return Promise.all([
         fetch(`https://api.github.com/users/${encoded}`, {
           headers: apiHeaders,
-          signal: AbortSignal.timeout(GITHUB_FETCH_TIMEOUT_MS),
+          signal: AbortSignal.timeout(timeoutMs),
         }),
         fetch(`https://api.github.com/users/${encoded}/repos?sort=updated&per_page=100&type=owner`, {
           headers: apiHeaders,
-          signal: AbortSignal.timeout(GITHUB_FETCH_TIMEOUT_MS),
+          signal: AbortSignal.timeout(timeoutMs),
         }),
         fetch(`https://api.github.com/users/${encoded}/events/public?per_page=30`, {
           headers: apiHeaders,
-          signal: AbortSignal.timeout(GITHUB_FETCH_TIMEOUT_MS),
+          signal: AbortSignal.timeout(timeoutMs),
         }).catch(() => null),
-        useToken && token
-          ? fetchGitHubGraphQLStats(username, token, GITHUB_FETCH_TIMEOUT_MS)
+        useToken && token && useGraphQL
+          ? fetchGitHubGraphQLStats(username, token, {
+              timeoutMs,
+              includePinnedRepos,
+              userAgent,
+            })
           : Promise.resolve(null),
       ]);
     };
@@ -209,53 +407,24 @@ async function fetchUncachedGitHubProfile(
     if (!userRes.ok) {
       return {
         status: 502,
-        body: { error: 'Could not fetch profile from GitHub right now.' },
+        body: {
+          error: `Could not fetch profile from GitHub right now (HTTP ${userRes.status}).`,
+        },
       };
     }
 
     const user = (await userRes.json()) as GitHubUserResponse;
     const rawRepos = reposRes.ok ? ((await reposRes.json()) as GitHubRepoResponse[]) : [];
 
-    const ownRepos = rawRepos.filter(
-      (r) => !r.fork && r.name.toLowerCase() !== user.login.toLowerCase()
+    const { tracks, genres, totalStars, repoStars } = buildTracksAndGenres(
+      user.login,
+      rawRepos,
+      graphqlStats?.pinnedRepos ?? [],
+      includePinnedRepos
     );
-    const sourceRepos = ownRepos.length > 0 ? ownRepos : rawRepos;
-    const totalStars = rawRepos.reduce((sum, r) => sum + (r.stargazers_count || 0), 0);
 
-    const sortedRepos = [...sourceRepos].sort((a, b) => {
-      if (b.stargazers_count !== a.stargazers_count) {
-        return b.stargazers_count - a.stargazers_count;
-      }
-      return (b.pushed_at || '').localeCompare(a.pushed_at || '');
-    });
-
-    const tracks = sortedRepos.slice(0, 8).map((r, idx) => ({
-      id: `track-${idx + 1}`,
-      name: r.name,
-      description: r.description || `${r.language || 'Code'} repository by @${user.login}`,
-      stars: r.stargazers_count || 0,
-      language: r.language || 'Other',
-      languageColor: LANGUAGE_COLOR_MAP[r.language || ''] || '#8b949e',
-      url: r.html_url,
-    }));
-
-    const langWeights = new Map<string, number>();
-    for (const r of sourceRepos) {
-      if (!r.language) continue;
-      const weight = Math.max(1, Math.round(Math.sqrt(Math.max(1, r.size || 1))));
-      langWeights.set(r.language, (langWeights.get(r.language) || 0) + weight);
-    }
-
-    const sortedLangs = [...langWeights.entries()].sort((a, b) => b[1] - a[1]).slice(0, 5);
-    const totalLangWeight = sortedLangs.reduce((s, [, w]) => s + w, 0) || 1;
-    const genres = sortedLangs.map(([name, w]) => ({
-      name,
-      percent: Math.max(1, Math.round((w / totalLangWeight) * 100)),
-      color: LANGUAGE_COLOR_MAP[name] || '#64748b',
-    }));
-
-    // Contributions: prefer official GraphQL API when a token is active; otherwise fall back to
-    // best-effort HTML parsing. Never fabricate synthetic stats if both fail.
+    // Contributions: prefer official GraphQL API when active; otherwise fall back to strict
+    // HTML parsing (no guessed counts). Never fabricate synthetic stats if both fail.
     let contributions: ParsedContributions = {
       available: false,
       totalContributions: 0,
@@ -270,8 +439,8 @@ async function fetchUncachedGitHubProfile(
       contributionsSource = 'graphql';
     } else {
       const contribRes = await fetch(`https://github.com/users/${encoded}/contributions`, {
-        headers: { 'User-Agent': 'gitdeck' },
-        signal: AbortSignal.timeout(GITHUB_FETCH_TIMEOUT_MS),
+        headers: { 'User-Agent': userAgent },
+        signal: AbortSignal.timeout(timeoutMs),
       }).catch(() => null);
 
       if (contribRes && contribRes.ok) {
@@ -284,58 +453,23 @@ async function fetchUncachedGitHubProfile(
       }
     }
 
-    const recentCommits: string[] = [];
-    let prEventCount = 0;
-    const eventsAvailable = Boolean(eventsRes && eventsRes.ok);
+    const { recentCommits, prEventCount, eventsAvailable } = await parsePublicEvents(eventsRes);
 
-    if (eventsRes && eventsRes.ok) {
-      try {
-        const events = (await eventsRes.json()) as GitHubEventResponse[];
-        if (Array.isArray(events)) {
-          for (const ev of events) {
-            const fullRepo = ev.repo?.name || '';
-            const shortRepo = fullRepo.includes('/')
-              ? fullRepo.split('/').pop() || fullRepo
-              : fullRepo;
-            if (ev.type === 'PushEvent' && Array.isArray(ev.payload?.commits)) {
-              for (const c of ev.payload.commits) {
-                const firstLine = (c.message || '').split('\n')[0].trim();
-                if (!firstLine) continue;
-                const entry = shortRepo ? `${shortRepo}: ${firstLine}` : firstLine;
-                if (!recentCommits.includes(entry)) {
-                  recentCommits.push(entry);
-                }
-                if (recentCommits.length >= 10) break;
-              }
-            } else if (ev.type === 'PullRequestEvent') {
-              prEventCount += 1;
-              const title = (ev.payload?.pull_request?.title || '').trim();
-              if (title && recentCommits.length < 10) {
-                const entry = shortRepo ? `${shortRepo}: pr: ${title}` : `pr: ${title}`;
-                if (!recentCommits.includes(entry)) {
-                  recentCommits.push(entry);
-                }
-              }
-            }
-            if (recentCommits.length >= 10) break;
-          }
-        }
-      } catch {
-        // Ignore malformed event payloads
-      }
-    }
-
-    const pullRequestsAvailable = graphqlStats?.pullRequests !== null && graphqlStats?.pullRequests !== undefined
-      ? true
-      : eventsAvailable;
+    const usedGraphQLPullRequests =
+      graphqlStats?.pullRequests !== null && graphqlStats?.pullRequests !== undefined;
+    const pullRequestsAvailable = usedGraphQLPullRequests || eventsAvailable;
     const pullRequests =
       typeof graphqlStats?.pullRequests === 'number'
         ? graphqlStats.pullRequests
         : prEventCount;
 
-    const avatarDataUri = await fetchAvatarAsDataUri(user.avatar_url || '', user.login);
+    const avatarDataUri = shouldFetchAvatar
+      ? await fetchAvatarAsDataUri(graphqlStats?.avatarUrl || user.avatar_url || '', user.login)
+      : '';
     const createdYear = new Date(user.created_at).getFullYear();
-    const yearsOnGithub = Math.max(1, new Date().getFullYear() - createdYear);
+    const yearsOnGithub = Number.isFinite(createdYear)
+      ? Math.max(1, new Date().getFullYear() - createdYear)
+      : 1;
 
     const topLang = genres[0]?.name || 'Software';
     const defaultBio =
@@ -355,7 +489,10 @@ async function fetchUncachedGitHubProfile(
             ? user.blog
             : `https://${user.blog}`
           : '',
-        followers: user.followers,
+        followers:
+          typeof graphqlStats?.followers === 'number'
+            ? graphqlStats.followers
+            : user.followers,
         repoCount: user.public_repos,
         totalStars,
         yearsActive: yearsOnGithub,
@@ -369,8 +506,20 @@ async function fetchUncachedGitHubProfile(
         contributionsSource,
         contributions,
       },
+      meta: {
+        repoStars,
+        usedGraphQLPullRequests,
+      },
     };
   } catch (err) {
+    if (isTimeoutError(err)) {
+      return {
+        status: 504,
+        body: {
+          error: `GitHub API request timed out after ${Math.round(timeoutMs / 1000)}s. Please try again later.`,
+        },
+      };
+    }
     console.error('GitHub sync error:', err);
     return {
       status: 500,
@@ -380,9 +529,12 @@ async function fetchUncachedGitHubProfile(
 }
 
 /**
- * Runtime-agnostic GitHub profile sync service used by Express (`server/github/syncRoute.ts`).
- * Includes bounded TTL caching + in-flight deduplication, GraphQL-first contributions when a token is
- * present, accurate 403 vs 429 error classification, and honest unavailable flags instead of fake data.
+ * Shared GitHub profile sync service used by both Express (`server/github/syncRoute.ts`)
+ * and the standalone GitHub Actions updater (`scripts/github-action-entry.ts`).
+ *
+ * Includes per-request fetch timeouts, bounded TTL caching + in-flight deduplication,
+ * GraphQL-first contributions & pinned repos, accurate 403/429/504 error classification,
+ * and honest unavailable flags instead of guessed or synthetic data.
  */
 export async function fetchSyncedGitHubProfile(
   rawUsername: string,
@@ -399,13 +551,13 @@ export async function fetchSyncedGitHubProfile(
 
   const token = normalizeGitHubToken(githubToken);
   if (options.bypassCache) {
-    return fetchUncachedGitHubProfile(username, token);
+    return fetchUncachedGitHubProfile(username, token, options);
   }
 
-  const cacheKey = `${username.toLowerCase()}:${token ? 'auth' : 'pub'}`;
+  const cacheKey = `${username.toLowerCase()}:${token ? 'auth' : 'pub'}:${options.includePinnedRepos ? 'pin' : 'std'}`;
   const { value, cached } = await syncProfileCache.getOrFetch(
     cacheKey,
-    () => fetchUncachedGitHubProfile(username, token),
+    () => fetchUncachedGitHubProfile(username, token, options),
     (res) => res.status === 200
   );
 

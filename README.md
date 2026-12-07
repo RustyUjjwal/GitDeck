@@ -161,9 +161,9 @@ All generated cards are pure, standalone SVGs with embedded CSS animations, base
 2. **Universal Custom Font Injection (`src/templates/shared/customFont.ts`):**
    After a theme generates its raw SVGs, `generateActiveTemplateSvgs` checks `config.customFonts[templateId]` (or `config.customFonts.global`). When active, `applyCustomFontToSvg` embeds an inline `@font-face` block and rewrites matching `<text>` nodes according to the chosen scope (`display`, `all`, or `full`), optionally skipping link buttons (`skipLinkButtons`) to keep small badges lightweight.
 3. **Build-Time Bundling of the GitHub Actions Updater (`vite.config.ts`):**
-   A custom Vite plugin resolves `virtual:workflow-updater-script` by invoking `esbuild` on `scripts/github-action-entry.ts` (including all 23 SVG generators, markdown generator, and GitHub sync helpers). The resulting minified ESM bundle is embedded right inside the app so downloading a ZIP immediately delivers a zero-dependency `scripts/update-readme.mjs` ready for Node 20 in GitHub Actions.
-4. **Live Contribution Parsing (`server/github/contributions.ts`):**
-   Parses GitHub's public `/users/:username/contributions` calendar HTML into a 52-week array, total contribution count, current streak, and longest streak — requiring no OAuth or API token for public profiles, while the GitHub Actions script also supports GitHub GraphQL when `GH_STATS_TOKEN` is provided.
+   A custom Vite plugin resolves `virtual:workflow-updater-script` by invoking `esbuild` on `scripts/github-action-entry.ts` — which reuses the same shared `server/github/syncProfile.ts` engine (including timeouts, GraphQL/pinned repos, repo ranking, language weighting, and error classification) alongside all 23 SVG generators and markdown generator. The resulting minified ESM bundle is embedded right inside the app so downloading a ZIP immediately delivers a zero-dependency `scripts/update-readme.mjs` ready for Node 20 in GitHub Actions.
+4. **Exact Contribution Parsing (`server/github/contributions.ts`):**
+   Prefers GitHub's official GraphQL API (`server/github/graphql.ts`) when a token is configured, and falls back to parsing `/users/:username/contributions` HTML when unauthenticated. Active days strictly require exact counts from GitHub's tooltips (or `data-count`) — if GitHub's markup shifts so exact counts cannot be read, the parser returns `available: false` instead of guessing numbers from color levels.
 
 ---
 
@@ -279,15 +279,27 @@ cp .env.example .env
 npm run dev
 ```
 
+### Production Build & Start
+
+In production, `server.ts` serves the compiled frontend from `dist/` alongside `/api/github/:username`. Always build `dist/` before starting the production server:
+
+```bash
+# 1. Build the production frontend bundle into dist/
+npm run build
+
+# 2. Start the Express server serving dist/ and /api/* on PORT (default 3000)
+NODE_ENV=production npm start
+```
+
 ### Available Scripts
 
 | Command | Description |
 | :--- | :--- |
 | `npm run dev` | Starts Express (`server.ts`) with Vite middleware in development mode on port `3000`. |
 | `npm run build` | Builds the production client bundle into `dist/` (and compiles the virtual workflow updater script). |
-| `npm start` | Runs `server.ts` directly with Node (`NODE_ENV=production` serves `dist/` on `PORT` or `3000`). |
+| `npm start` | Runs `server.ts` directly with Node. With `NODE_ENV=production`, requires `npm run build` first so `dist/index.html` exists. |
 | `npm run lint` | Runs strict TypeScript type-checking (`tsc --noEmit`). |
-| `npm test` | Runs the automated SVG regression suite (23 themes / 59 variants) plus Node unit tests for contributions parsing, config sanitization, caching, rate limiting, sync error handling, and security/CORS headers. |
+| `npm test` | Runs the automated SVG regression suite (23 themes / 59 variants) plus Node unit tests for contributions parsing, config sanitization, caching, rate limiting, sync/timeout/pinned-repo handling, and security/CORS headers. |
 | `npm run clean` | Removes `dist` and compiled server artifacts. |
 
 ---

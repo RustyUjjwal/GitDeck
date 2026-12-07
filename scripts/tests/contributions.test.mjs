@@ -75,9 +75,9 @@ describe('parseGitHubContributionsHtml', () => {
     assert.ok(broken.weeklyBars.every((v) => v === 0));
   });
 
-  it('falls back to level estimates when tooltip tags are missing', () => {
+  it('marks contributions unavailable when active cells are missing exact tooltip counts (never guesses)', () => {
     const html = buildCalendarHtml({
-      totalHeader: '',
+      totalHeader: '120 contributions in the last year',
       days: [
         { date: '2026-01-01', level: 1 },
         { date: '2026-01-02', level: 4 },
@@ -85,9 +85,29 @@ describe('parseGitHubContributionsHtml', () => {
     });
 
     const parsed = parseGitHubContributionsHtml(html);
+    assert.equal(parsed.available, false);
+    assert.equal(parsed.totalContributions, 0);
+    assert.equal(parsed.longestStreak, 0);
+    assert.equal(parsed.currentStreak, 0);
+    assert.ok(parsed.weeklyBars.every((v) => v === 0));
+  });
+
+  it('supports explicit data-count attributes when tooltips are omitted', () => {
+    const html = `
+      <div>
+        <h2>7 contributions in the last year</h2>
+        <table><tbody><tr>
+          <td data-date="2026-01-01" data-level="1" data-count="2" class="ContributionCalendar-day"></td>
+          <td data-date="2026-01-02" data-level="2" data-count="5" class="ContributionCalendar-day"></td>
+        </tr></tbody></table>
+      </div>
+    `;
+
+    const parsed = parseGitHubContributionsHtml(html);
     assert.equal(parsed.available, true);
-    assert.equal(parsed.totalContributions, 11);
+    assert.equal(parsed.totalContributions, 7);
     assert.equal(parsed.longestStreak, 2);
     assert.equal(parsed.currentStreak, 2);
+    assert.equal(parsed.weeklyBars[51], 7);
   });
 });

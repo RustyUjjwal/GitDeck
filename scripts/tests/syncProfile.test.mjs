@@ -216,6 +216,71 @@ describe('fetchSyncedGitHubProfile', () => {
     assert.equal(r3.cached, true);
     assert.equal(userFetchCount, 1, 'Subsequent call within TTL should hit in-memory cache');
   });
+
+  it('prioritizes GraphQL pinned repositories when includePinnedRepos is enabled', async () => {
+    globalThis.fetch = async (url) => {
+      const target = String(url);
+      if (target === 'https://api.github.com/graphql') {
+        return jsonResponse({
+          data: {
+            user: {
+              followers: { totalCount: 105 },
+              pullRequests: { totalCount: 19 },
+              contributionsCollection: {
+                contributionCalendar: {
+                  totalContributions: 12,
+                  weeks: [
+                    {
+                      contributionDays: [{ date: '2026-01-01', contributionCount: 12 }],
+                    },
+                  ],
+                },
+              },
+              pinnedItems: {
+                nodes: [
+                  {
+                    name: 'pinned-showcase',
+                    description: 'Pinned repo',
+                    stargazerCount: 9,
+                    url: 'https://github.com/octocat/pinned-showcase',
+                    primaryLanguage: { name: 'Rust', color: '#dea584' },
+                  },
+                ],
+              },
+            },
+          },
+        });
+      }
+      if (target.endsWith('/users/octocat')) return jsonResponse(SAMPLE_USER);
+      if (target.includes('/repos')) return jsonResponse(SAMPLE_REPOS);
+      if (target.includes('/events/public')) return jsonResponse([]);
+      return jsonResponse({}, 404);
+    };
+
+    const res = await fetchSyncedGitHubProfile('octocat', 'ghp_valid_token', {
+      bypassCache: true,
+      includePinnedRepos: true,
+      fetchAvatar: false,
+    });
+    assert.equal(res.status, 200);
+    assert.equal(res.body.tracks[0].name, 'pinned-showcase');
+    assert.equal(res.body.tracks[1].name, 'gitdeck');
+    assert.equal(res.body.followers, 105);
+    assert.equal(res.meta?.repoStars['pinned-showcase'], 9);
+    assert.equal(res.meta?.repoStars.gitdeck, 50);
+  });
+
+  it('returns HTTP 504 with a clear message when upstream GitHub requests time out', async () => {
+    globalThis.fetch = async () => {
+      const err = new Error('The operation was aborted due to timeout');
+      err.name = 'TimeoutError';
+      throw err;
+    };
+
+    const res = await fetchSyncedGitHubProfile('octocat', '', { bypassCache: true });
+    assert.equal(res.status, 504);
+    assert.ok(String(res.body.error).toLowerCase().includes('timed out'));
+  });
 });
 
 describe('InMemoryTtlCache & SlidingWindowRateLimiter', () => {
