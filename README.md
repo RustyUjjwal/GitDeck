@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="./public/gitdeck-logo.svg" alt="GitDeck logo" width="96" height="96" />
+  <img src="./public/gitdeck-logo.svg" alt="GitDeck logo" width="250" height="250" />
 </p>
 
 # GitDeck — GitHub Profile README Studio
