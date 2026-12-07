@@ -1,4 +1,4 @@
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Clock, GitBranch, Upload } from 'lucide-react';
 import { sanitizeConfig } from '../../config/defaults';
 import { TEMPLATE_REGISTRY } from '../../config/templates';
@@ -6,7 +6,7 @@ import {
   generateStudioConfigJson,
   generateWorkflowYaml,
   getWorkflowScheduleOption,
-  getWorkflowUpdaterScript,
+  loadWorkflowUpdaterScript,
   WORKFLOW_SCHEDULE_OPTIONS,
 } from '../../export/workflow';
 import {
@@ -99,9 +99,24 @@ export const WorkflowView: React.FC<WorkflowViewProps> = ({
   const assetFolder = `${TEMPLATE_REGISTRY[config.templateId].folder}/`;
   const scheduleOption = getWorkflowScheduleOption(workflow.schedule);
 
+  const [updaterScript, setUpdaterScript] = useState<string | null>(null);
+
   const workflowYaml = useMemo(() => generateWorkflowYaml(config), [config]);
   const configJson = useMemo(() => generateStudioConfigJson(config), [config]);
-  const updaterScript = useMemo(() => getWorkflowUpdaterScript(), []);
+
+  useEffect(() => {
+    let cancelled = false;
+    void loadWorkflowUpdaterScript()
+      .then((source) => {
+        if (!cancelled) setUpdaterScript(source);
+      })
+      .catch(() => {
+        if (!cancelled) setUpdaterScript(null);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const updateWorkflow = (patch: Partial<WorkflowSettings>) => {
     onChange((prev) => ({

@@ -75,6 +75,31 @@ function assertValidSvg(svg, label) {
   assert.ok(!/="undefined"/.test(trimmed), `${label}: contains ="undefined"`);
 }
 
+function assertEscapedHostileSvg(svg, label) {
+  assertValidSvg(svg, label);
+  const lower = svg.toLowerCase();
+  assert.ok(!lower.includes('<script'), `${label}: unescaped <script tag detected in SVG output`);
+  assert.ok(!lower.includes('</script>'), `${label}: unescaped </script> tag detected in SVG output`);
+  assert.ok(!lower.includes('<img '), `${label}: unescaped <img> tag detected in SVG output`);
+  assert.ok(!lower.includes('<b>bold</b>'), `${label}: unescaped <b> tag detected in SVG output`);
+  assert.ok(!lower.includes('<tag>'), `${label}: unescaped <tag> detected in SVG output`);
+
+  // Inspect every XML tag (<...>) outside <style> blocks for injected attributes or unsafe URIs
+  const withoutStyle = svg.replace(/<style[\s\S]*?<\/style>/gi, '');
+  const tags = withoutStyle.match(/<[^>]+>/g) || [];
+  for (const tag of tags) {
+    const tagLower = tag.toLowerCase();
+    assert.ok(
+      !/\son[a-z]+\s*=/i.test(tag),
+      `${label}: injected event handler attribute detected in SVG tag: ${tag.slice(0, 120)}`
+    );
+    assert.ok(
+      !tagLower.includes('javascript:'),
+      `${label}: unsafe javascript: URI detected in SVG tag: ${tag.slice(0, 120)}`
+    );
+  }
+}
+
 async function runTests() {
   const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'gitdeck-svg-test-'));
   const bundleFile = path.join(tempDir, 'suite.mjs');
@@ -359,6 +384,76 @@ async function runTests() {
       }
     }
 
+    // Hostile-input XML/XSS escaping check across all 23 themes (cards, hero preview, link buttons)
+    const hostileConfigBase = {
+      ...DEFAULT_MIXTAPE_CONFIG,
+      username: 'bad"><script>alert(1)</script>',
+      displayName: '<script>alert("name")</script> & "Dev"',
+      bio: 'Building <img src=x onerror=alert(1)> & "fast" tools < 1ms',
+      location: 'Earth" onload="alert(1)',
+      role: 'Lead <script>x</script> Engineer',
+      website: 'javascript:alert(1)',
+      email: '"><script>alert(2)</script>@example.com',
+      twitter: 'bad"onload="x',
+      linkedin: 'https://linkedin.com/in/test"><script>alert(3)</script>',
+      customFooter: 'Footer <script>alert(4)</script> & "quotes"',
+      sideALabel: 'SIDE A <script>x</script>',
+      sideBLabel: 'SIDE B "onload="alert(1)',
+      avatarDataUri: 'javascript:alert(1)" onload="alert(2)',
+      tracks: [
+        {
+          id: 't1',
+          name: '<script>alert("repo")</script>',
+          description: 'Desc " onload="alert(1) & <img src=x onerror=alert(2)>',
+          language: 'Type<Script>',
+          languageColor: '#ff0000" onload="alert(1)',
+          stars: 99,
+          url: 'javascript:alert(1)',
+          duration: '3:14',
+        },
+        {
+          id: 't2',
+          name: 'repo & "quotes" <tag>',
+          description: "Single 'quote' & <b>bold</b>",
+          language: 'Rust',
+          languageColor: '#dea584',
+          stars: 42,
+          url: 'https://github.com/octocat/repo',
+          duration: '4:20',
+        },
+      ],
+      genres: [
+        { name: 'Type<script>Script', percent: 60, color: '#3178c6" onload="x' },
+        { name: 'Go & "Rust"', percent: 40, color: '#00add8' },
+      ],
+      recentCommits: [
+        'feat: fix <script>alert(1)</script> & "escaping"',
+        'chore: sanitize <img src=x onerror=alert(1)>',
+      ],
+    };
+
+    let totalHostileSvgsChecked = 0;
+    for (const template of TEMPLATE_LIST) {
+      const hostileConfig = {
+        ...hostileConfigBase,
+        templateId: template.id,
+      };
+      const hostileSvgs = generateActiveTemplateSvgs(hostileConfig);
+      for (const [filename, svg] of Object.entries(hostileSvgs)) {
+        assertEscapedHostileSvg(svg, `hostile/${template.id}/${filename}`);
+        totalHostileSvgsChecked++;
+      }
+      const hostileHero = generateHeroPreviewSvg(hostileConfig);
+      assertEscapedHostileSvg(hostileHero, `hostile/${template.id}/hero-preview`);
+      totalHostileSvgsChecked++;
+
+      const hostileButtons = generateThemeLinkButtons(hostileConfig);
+      for (const [filename, svg] of Object.entries(hostileButtons)) {
+        assertEscapedHostileSvg(svg, `hostile/${template.id}/${filename}`);
+        totalHostileSvgsChecked++;
+      }
+    }
+
     // Native Node ESM server smoke check
     const serverSyncMod = await import(
       pathToFileURL(path.join(ROOT_DIR, 'server/github/syncRoute.ts')).href
@@ -370,7 +465,7 @@ async function runTests() {
     );
 
     console.log(
-      `PASS: Verified ${TEMPLATE_LIST.length} themes, ${totalVariantsChecked} style variants, ${VALORANT_RANK_LIST.length} Valorant ranks, custom font (all 23 themes), accent override (all ${totalVariantsChecked} variants), adaptive export (${totalSvgsChecked} SVGs validated), and Express ESM.`
+      `PASS: Verified ${TEMPLATE_LIST.length} themes, ${totalVariantsChecked} style variants, ${VALORANT_RANK_LIST.length} Valorant ranks, custom font (all 23 themes), accent override (all ${totalVariantsChecked} variants), hostile-input escaping (${totalHostileSvgsChecked} SVGs), adaptive export (${totalSvgsChecked} SVGs validated), and Express ESM.`
     );
   } finally {
     fs.rmSync(tempDir, { recursive: true, force: true });

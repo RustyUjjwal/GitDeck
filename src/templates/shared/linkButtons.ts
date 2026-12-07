@@ -2,7 +2,8 @@ import { GeneratedLinkButtonsBundle, MixtapeConfig, ReadmeTemplateId } from '../
 import { resolveValorantRank, THEME_PRESETS } from '../../config/presets';
 import { applyAccentOverrideToSvg, resolveActiveAccentOverride } from './accentOverride';
 import { applyCustomFontToSvg, resolveActiveCustomFont } from './customFont';
-import { MONO_STACK, SANS_STACK } from './svgUtils';
+import { sanitizeConfigForSvgRender } from './postProcess';
+import { MONO_STACK, sanitizeSvgColor, SANS_STACK } from './svgUtils';
 
 export type LinkKind = 'github' | 'website' | 'linkedin' | 'twitter' | 'email';
 
@@ -212,10 +213,12 @@ function generateMetroLinkButton(config: MixtapeConfig, kind: LinkKind): string 
     kind === 'github' ? 0 : kind === 'website' ? 1 : kind === 'linkedin' ? 2 : kind === 'twitter' ? 3 : 4;
   const fallbackColors = ['#3b82f6', '#22c55e', '#f59e0b', '#a855f7', '#06b6d4'];
   const activeAccent = resolveActiveAccentOverride(config);
-  const lineColor =
+  const lineColor = sanitizeSvgColor(
     meta.isPrimary && activeAccent
       ? activeAccent.color
-      : config.genres[lineIndex]?.color || fallbackColors[lineIndex];
+      : config.genres[lineIndex]?.color || fallbackColors[lineIndex],
+    fallbackColors[lineIndex]
+  );
   const width = meta.width + 12;
   const height = 36;
   const bg = isDaylight ? '#fbfaf6' : '#0f141e';
@@ -832,11 +835,12 @@ function generateRawThemeLinkButtons(config: MixtapeConfig): GeneratedLinkButton
 }
 
 export function generateThemeLinkButtons(config: MixtapeConfig): GeneratedLinkButtonsBundle {
-  const bundle = generateRawThemeLinkButtons(config);
-  const resolved = resolveActiveCustomFont(config);
+  const safeConfig = sanitizeConfigForSvgRender(config);
+  const bundle = generateRawThemeLinkButtons(safeConfig);
+  const resolved = resolveActiveCustomFont(safeConfig);
   const shouldEmbedFont = Boolean(resolved && !resolved.font.skipLinkButtons);
   const transform = (svg: string): string => {
-    const tinted = applyAccentOverrideToSvg(svg, config);
+    const tinted = applyAccentOverrideToSvg(svg, safeConfig);
     return shouldEmbedFont && resolved
       ? applyCustomFontToSvg(tinted, resolved.font, { isLinkButton: true })
       : tinted;

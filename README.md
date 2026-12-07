@@ -183,6 +183,10 @@ All generated cards are pure, standalone SVGs with embedded CSS animations, base
 ```text
 .
 ├── server.ts                          # Express entry point (PORT/3000, security headers, API CORS, Vite dev middleware, static dist/)
+├── netlify.toml                       # Netlify publish config (Vite build, Node 22 esbuild functions, redirects & headers)
+├── netlify/
+│   └── functions/
+│       └── github-sync.ts             # Netlify Functions v2 /api/github/:username handler sharing server/github/syncProfile.ts
 ├── server/
 │   ├── middleware/
 │   │   └── security.ts                # Security headers & same-origin / allowlisted /api/* CORS middleware
@@ -230,17 +234,20 @@ All generated cards are pure, standalone SVGs with embedded CSS animations, base
 │   ├── services/
 │   │   └── githubClient.ts            # Frontend client for /api/github/:username & config merging
 │   ├── templates/
-│   │   ├── index.ts                   # Theme dispatcher, accent override & custom font hooks, preview helper
+│   │   ├── index.ts                   # Synchronous theme dispatcher for Node, Actions & tests
+│   │   ├── asyncLoader.ts             # Per-theme dynamic chunk loader with in-memory caching for the browser studio
 │   │   ├── shared/
 │   │   │   ├── accentOverride.ts      # Theme-aware primary/bright/dim accent color remapper
 │   │   │   ├── customFont.ts          # Universal @font-face SVG injector across all 23 themes & buttons
 │   │   │   ├── linkButtons.ts         # Theme-matched SVG social link button generators & dimensions
-│   │   │   └── svgUtils.ts            # Shared font stacks, XML escaping, line wrapping, hashing & formatting helpers
-│   │   └── <theme>/generator.ts       # 23 self-contained theme SVG generator modules
+│   │   │   ├── postProcess.ts         # Shared SVG render sanitization, accent tinting & custom font pipeline
+│   │   │   └── svgUtils.ts            # Shared font stacks, XML escaping, color/avatar sanitization & formatting helpers
+│   │   └── <theme>/generator.ts       # 23 self-contained theme SVG generator modules (lazy-loaded per theme)
 │   ├── export/
 │   │   ├── markdown.ts                # Generates README.md (standard, GitHub Theme adaptive, or OS <picture>)
-│   │   ├── bundle.ts                  # JSZip bundle builder & file download helpers
-│   │   └── workflow.ts                # GitHub Actions YAML, cron presets, and studio-config.json generator
+│   │   ├── download.ts                # Lightweight single-file SVG & JSON/text download helpers
+│   │   ├── bundle.ts                  # On-demand JSZip bundle builder (lazy-loaded on ZIP download)
+│   │   └── workflow.ts                # GitHub Actions YAML, cron presets, studio-config.json & lazy updater script loader
 │   └── components/
 │       ├── ui/                        # StudioSwitch, StudioCheckbox, StudioSelect, StudioColorSwatch & accents
 │       ├── layout/                    # StudioHeader (responsive nav + UI theme toggle) & GitDeckLogo
@@ -279,9 +286,9 @@ cp .env.example .env
 npm run dev
 ```
 
-### Production Build & Start
+### Production Build & Start (Node / Express)
 
-In production, `server.ts` serves the compiled frontend from `dist/` alongside `/api/github/:username`. Always build `dist/` before starting the production server:
+In Node/Express production hosting, `server.ts` serves the compiled frontend from `dist/` alongside `/api/github/:username`. Always build `dist/` before starting the production server:
 
 ```bash
 # 1. Build the production frontend bundle into dist/
@@ -291,6 +298,18 @@ npm run build
 NODE_ENV=production npm start
 ```
 
+### Deploying to Netlify
+
+The repository includes `netlify.toml` and `netlify/functions/github-sync.ts`, so it can be published directly to Netlify with zero extra setup:
+
+1. Connect the repository in Netlify (or deploy via `netlify deploy --prod`).
+2. Netlify automatically detects `netlify.toml`:
+   - **Build command:** `npm run build`
+   - **Publish directory:** `dist`
+   - **Functions directory:** `netlify/functions` (`esbuild` bundler on Node 22)
+   - **Redirects:** `/api/github/:username` routes to `/.netlify/functions/github-sync`, and `/*` falls back to `/index.html`.
+3. *(Optional)* Add `GITHUB_TOKEN` (for 5,000 req/hr + GraphQL contributions/PRs) and `ALLOWED_ORIGINS` under **Site configuration → Environment variables** in Netlify.
+
 ### Available Scripts
 
 | Command | Description |
@@ -298,15 +317,15 @@ NODE_ENV=production npm start
 | `npm run dev` | Starts Express (`server.ts`) with Vite middleware in development mode on port `3000`. |
 | `npm run build` | Builds the production client bundle into `dist/` (and compiles the virtual workflow updater script). |
 | `npm start` | Runs `server.ts` directly with Node. With `NODE_ENV=production`, requires `npm run build` first so `dist/index.html` exists. |
-| `npm run lint` | Runs strict TypeScript type-checking (`tsc --noEmit`). |
-| `npm test` | Runs the automated SVG regression suite (23 themes / 59 variants) plus Node unit tests for contributions parsing, config sanitization, caching, rate limiting, sync/timeout/pinned-repo handling, and security/CORS headers. |
+| `npm run lint` | Runs strict TypeScript type-checking (`tsc --noEmit` with `"strict": true`). |
+| `npm test` | Runs the automated SVG regression & hostile-input XML escaping suite (all 23 themes / 59 variants) plus Node unit & Express HTTP route tests for contributions parsing, config sanitization, caching, rate limiting, `trust proxy`, client sync merge, and security/CORS headers. |
 | `npm run clean` | Removes `dist` and compiled server artifacts. |
 
 ---
 
 ## Environment Variables
 
-Copy `.env.example` to `.env` if you want higher GitHub API rate limits or cross-origin API access:
+Copy `.env.example` to `.env` if you want higher GitHub API rate limits, cross-origin API access, or reverse-proxy IP resolution:
 
 ```env
 # Optional GitHub Personal Access Token to raise GitHub API rate limits
@@ -316,6 +335,10 @@ GITHUB_TOKEN=""
 # Optional comma-separated list of extra browser origins permitted to call /api/*
 # (same-origin requests are always allowed; arbitrary cross-origin requests are blocked).
 ALLOWED_ORIGINS=""
+
+# Optional Express "trust proxy" setting (defaults to false so spoofed X-Forwarded-For /
+# X-Forwarded-Host headers are ignored). Set to "1" when behind a single trusted reverse proxy.
+TRUST_PROXY=""
 ```
 
 > **Note:** `GITHUB_TOKEN` is completely optional. If missing, blank, or rejected (`401`), GitDeck automatically rolls back to GitHub's free unauthenticated public API so syncing works out of the box.
@@ -329,7 +352,8 @@ ALLOWED_ORIGINS=""
 Fetches and normalizes live GitHub data for the studio inspector.
 
 - **Validation:** Rejects invalid usernames with `400 Bad Request`.
-- **Rate Limits / Errors:** Returns `404` if the user does not exist, `429` if GitHub API rate limits are hit, and `502`/`500` on upstream errors.
+- **Rate Limits & Caching:** Enforces a per-IP sliding-window limit (`20 req/min`, returning `429` with `Retry-After`) and a 5-minute TTL response cache (`X-Cache: HIT|MISS`) inside the Express process. Both stores are in-memory per Node process (they reset on restart); multi-instance deployments should enforce shared limits and caching at the reverse proxy or edge layer and configure `TRUST_PROXY` accordingly.
+- **Errors:** Returns `404` if the user does not exist, `429` if rate limits are hit, `403` for non-rate-limit GitHub authorization errors, `504` on upstream timeout, and `502`/`500` on upstream errors.
 - **Response (`200 OK`):**
   ```json
   {

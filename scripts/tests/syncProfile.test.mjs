@@ -1,7 +1,11 @@
 import assert from 'node:assert/strict';
 import { afterEach, beforeEach, describe, it } from 'node:test';
 import { InMemoryTtlCache } from '../../server/github/cache.ts';
-import { extractClientIp, SlidingWindowRateLimiter } from '../../server/github/rateLimit.ts';
+import {
+  parseTrustProxySetting,
+  resolveClientIp,
+  SlidingWindowRateLimiter,
+} from '../../server/github/rateLimit.ts';
 import { clearGitHubSyncCache, fetchSyncedGitHubProfile } from '../../server/github/syncProfile.ts';
 
 const originalFetch = globalThis.fetch;
@@ -295,9 +299,19 @@ describe('InMemoryTtlCache & SlidingWindowRateLimiter', () => {
     assert.equal(cache.get('b', 1500), undefined);
   });
 
-  it('enforces sliding-window per-IP rate limits and extracts client IPs', () => {
-    assert.equal(extractClientIp('203.0.113.5, 10.0.0.1', '127.0.0.1'), '203.0.113.5');
-    assert.equal(extractClientIp(undefined, '127.0.0.1'), '127.0.0.1');
+  it('parses TRUST_PROXY safely, normalizes client IPs, and enforces sliding-window rate limits', () => {
+    assert.equal(parseTrustProxySetting(undefined), false);
+    assert.equal(parseTrustProxySetting(''), false);
+    assert.equal(parseTrustProxySetting('false'), false);
+    assert.equal(parseTrustProxySetting('0'), false);
+    assert.equal(parseTrustProxySetting('1'), 1);
+    assert.equal(parseTrustProxySetting('2'), 2);
+    assert.equal(parseTrustProxySetting('true'), true);
+    assert.equal(parseTrustProxySetting('loopback'), 'loopback');
+
+    assert.equal(resolveClientIp('::ffff:203.0.113.5', '127.0.0.1'), '203.0.113.5');
+    assert.equal(resolveClientIp(undefined, '::ffff:127.0.0.1'), '127.0.0.1');
+    assert.equal(resolveClientIp('', ''), 'local');
 
     const limiter = new SlidingWindowRateLimiter({ windowMs: 10_000, maxRequests: 2 });
     const d1 = limiter.check('1.2.3.4', 1000);

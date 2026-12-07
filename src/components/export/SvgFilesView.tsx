@@ -3,8 +3,8 @@ import { Check, Copy, Download, Moon, Sun } from 'lucide-react';
 import { getAdaptiveThemePair } from '../../config/adaptiveTheme';
 import { formatSocialLinks, isCardVisible } from '../../config/defaults';
 import { TEMPLATE_REGISTRY } from '../../config/templates';
-import { downloadSingleSvg } from '../../export/bundle';
-import { toSvgDataUri } from '../../templates';
+import { downloadSingleSvg } from '../../export/download';
+import { toSvgDataUri } from '../../templates/shared/svgUtils';
 import {
   GeneratedLinkButtonsBundle,
   GeneratedSvgMap,

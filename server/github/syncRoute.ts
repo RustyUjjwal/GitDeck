@@ -1,8 +1,6 @@
 import { Router } from 'express';
-import { extractClientIp, SlidingWindowRateLimiter } from './rateLimit.ts';
+import { resolveClientIp, SlidingWindowRateLimiter } from './rateLimit.ts';
 import { fetchSyncedGitHubProfile } from './syncProfile.ts';
-
-export const githubSyncRouter = Router();
 
 export const githubSyncRateLimiter = new SlidingWindowRateLimiter({
   windowMs: 60_000,
@@ -10,32 +8,42 @@ export const githubSyncRateLimiter = new SlidingWindowRateLimiter({
   maxTrackedKeys: 1000,
 });
 
-githubSyncRouter.get('/:username', async (req, res) => {
-  const clientIp = extractClientIp(req.headers['x-forwarded-for'], req.socket.remoteAddress);
-  const decision = githubSyncRateLimiter.check(clientIp);
+export function createGitHubSyncRouter(
+  limiter: SlidingWindowRateLimiter = githubSyncRateLimiter
+): Router {
+  const router = Router();
 
-  res.setHeader('X-RateLimit-Limit', String(decision.limit));
-  res.setHeader('X-RateLimit-Remaining', String(decision.remaining));
-  res.setHeader('X-RateLimit-Reset', String(Math.ceil(decision.resetAt / 1000)));
+  router.get('/:username', async (req, res) => {
+    const clientIp = resolveClientIp(req.ip, req.socket?.remoteAddress);
+    const decision = limiter.check(clientIp);
 
-  if (!decision.allowed) {
-    res.setHeader('Retry-After', String(decision.retryAfterSeconds));
-    res.setHeader('Cache-Control', 'no-store');
-    res.status(429).json({
-      error: `Too many sync requests. Please wait ${decision.retryAfterSeconds}s and try again.`,
-    });
-    return;
-  }
+    res.setHeader('X-RateLimit-Limit', String(decision.limit));
+    res.setHeader('X-RateLimit-Remaining', String(decision.remaining));
+    res.setHeader('X-RateLimit-Reset', String(Math.ceil(decision.resetAt / 1000)));
 
-  const result = await fetchSyncedGitHubProfile(
-    req.params.username || '',
-    process.env.GITHUB_TOKEN
-  );
+    if (!decision.allowed) {
+      res.setHeader('Retry-After', String(decision.retryAfterSeconds));
+      res.setHeader('Cache-Control', 'no-store');
+      res.status(429).json({
+        error: `Too many sync requests. Please wait ${decision.retryAfterSeconds}s and try again.`,
+      });
+      return;
+    }
 
-  if (result.retryAfterSeconds) {
-    res.setHeader('Retry-After', String(result.retryAfterSeconds));
-  }
-  res.setHeader('X-Cache', result.cached ? 'HIT' : 'MISS');
-  res.setHeader('Cache-Control', result.status === 200 ? 'public, max-age=300' : 'no-store');
-  res.status(result.status).json(result.body);
-});
+    const result = await fetchSyncedGitHubProfile(
+      req.params.username || '',
+      process.env.GITHUB_TOKEN
+    );
+
+    if (result.retryAfterSeconds) {
+      res.setHeader('Retry-After', String(result.retryAfterSeconds));
+    }
+    res.setHeader('X-Cache', result.cached ? 'HIT' : 'MISS');
+    res.setHeader('Cache-Control', result.status === 200 ? 'public, max-age=300' : 'no-store');
+    res.status(result.status).json(result.body);
+  });
+
+  return router;
+}
+
+export const githubSyncRouter = createGitHubSyncRouter(githubSyncRateLimiter);

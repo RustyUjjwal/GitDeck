@@ -378,7 +378,7 @@ export function generateVinylPressingsSvg(config: MixtapeConfig): string {
         <text x="${cx + 16}" y="${cy + 76}" font-family="${SANS_STACK}" font-size="11.5" fill="${p.inkMuted}">${escapeXml(desc[0] || '')}</text>
         ${desc[1] ? `<text x="${cx + 16}" y="${cy + 92}" font-family="${SANS_STACK}" font-size="11.5" fill="${p.inkMuted}">${escapeXml(desc[1])}</text>` : ''}
 
-        <circle cx="${cx + 21}" cy="${cy + 108}" r="3.5" fill="${track.languageColor || p.accent}" />
+        <circle cx="${cx + 21}" cy="${cy + 108}" r="3.5" fill="${escapeXml(track.languageColor || p.accent)}" />
         <text x="${cx + 31}" y="${cy + 111.5}" font-family="${MONO_STACK}" font-size="9.5" font-weight="700" fill="${p.ink}">${escapeXml(truncate(track.language || 'Vinyl', 16))}</text>
       </g>`;
     })

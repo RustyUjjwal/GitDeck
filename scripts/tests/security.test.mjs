@@ -96,4 +96,50 @@ describe('server security middleware', () => {
     assert.equal(preflightRes.statusCode, 204);
     assert.equal(preflightRes.headers.get('access-control-allow-origin'), 'https://studio.example.com');
   });
+
+  it('ignores spoofed x-forwarded-host unless Express trust proxy is enabled', () => {
+    const cors = createApiCorsMiddleware('');
+
+    // trust proxy disabled -> spoofed x-forwarded-host matching evil origin must be rejected
+    const untrustedRes = createMockRes();
+    let untrustedNext = false;
+    cors(
+      {
+        method: 'GET',
+        app: { get: () => false },
+        headers: {
+          origin: 'https://evil.example.net',
+          host: 'localhost:3000',
+          'x-forwarded-host': 'evil.example.net',
+        },
+      },
+      untrustedRes,
+      () => {
+        untrustedNext = true;
+      }
+    );
+    assert.equal(untrustedNext, false);
+    assert.equal(untrustedRes.statusCode, 403);
+
+    // trust proxy enabled -> x-forwarded-host from trusted reverse proxy is honored
+    const trustedRes = createMockRes();
+    let trustedNext = false;
+    cors(
+      {
+        method: 'GET',
+        app: { get: () => 1 },
+        headers: {
+          origin: 'https://app.example.com',
+          host: '127.0.0.1:3000',
+          'x-forwarded-host': 'app.example.com',
+        },
+      },
+      trustedRes,
+      () => {
+        trustedNext = true;
+      }
+    );
+    assert.equal(trustedNext, true);
+    assert.equal(trustedRes.headers.get('access-control-allow-origin'), 'https://app.example.com');
+  });
 });

@@ -8,7 +8,7 @@ import {
   FolderArchive,
   Terminal,
 } from 'lucide-react';
-import { downloadTextFile } from '../../../export/bundle';
+import { downloadTextFile } from '../../../export/download';
 import { copyTextToClipboard } from '../../../utils/clipboard';
 
 type PreviewFileKey = 'workflow' | 'config' | 'script';
@@ -16,7 +16,7 @@ type PreviewFileKey = 'workflow' | 'config' | 'script';
 interface WorkflowFileInspectorProps {
   workflowYaml: string;
   configJson: string;
-  updaterScript: string;
+  updaterScript: string | null;
   assetFolder: string;
   onDownloadZip: () => void;
 }
@@ -31,10 +31,9 @@ export const WorkflowFileInspector: React.FC<WorkflowFileInspectorProps> = ({
   const [activeFile, setActiveFile] = useState<PreviewFileKey>('workflow');
   const [copiedKey, setCopiedKey] = useState<PreviewFileKey | null>(null);
 
-  const scriptSizeKb = Math.max(
-    1,
-    Math.round(new TextEncoder().encode(updaterScript).length / 1024)
-  );
+  const scriptSizeKb = updaterScript
+    ? Math.max(1, Math.round(new TextEncoder().encode(updaterScript).length / 1024))
+    : null;
 
   const activeFileMeta = useMemo(() => {
     if (activeFile === 'workflow') {
@@ -57,9 +56,11 @@ export const WorkflowFileInspector: React.FC<WorkflowFileInspectorProps> = ({
       path: 'scripts/update-readme.mjs',
       downloadName: 'update-readme.mjs',
       mimeType: 'text/javascript;charset=utf-8',
-      content: updaterScript,
+      content: updaterScript ?? '',
     };
   }, [activeFile, configJson, updaterScript, workflowYaml]);
+
+  const isScriptPending = activeFile === 'script' && !updaterScript;
 
   const handleCopyActive = async () => {
     const ok = await copyTextToClipboard(activeFileMeta.content);
@@ -124,8 +125,9 @@ export const WorkflowFileInspector: React.FC<WorkflowFileInspectorProps> = ({
         <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
+            disabled={isScriptPending}
             onClick={handleCopyActive}
-            className="inline-flex items-center gap-1.5 rounded-md border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-[#21262d] dark:text-slate-200 dark:hover:bg-slate-700 transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 rounded-md border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100 disabled:opacity-50 disabled:cursor-not-allowed dark:border-slate-700 dark:bg-[#21262d] dark:text-slate-200 dark:hover:bg-slate-700 transition-colors cursor-pointer"
           >
             {copiedKey === activeFile ? (
               <>
@@ -142,8 +144,9 @@ export const WorkflowFileInspector: React.FC<WorkflowFileInspectorProps> = ({
 
           <button
             type="button"
+            disabled={isScriptPending}
             onClick={handleDownloadActive}
-            className="inline-flex items-center gap-1.5 rounded-md border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-[#21262d] dark:text-slate-200 dark:hover:bg-slate-700 transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 rounded-md border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100 disabled:opacity-50 disabled:cursor-not-allowed dark:border-slate-700 dark:bg-[#21262d] dark:text-slate-200 dark:hover:bg-slate-700 transition-colors cursor-pointer"
           >
             <Download className="h-3.5 w-3.5" />
             Download File
@@ -170,7 +173,8 @@ export const WorkflowFileInspector: React.FC<WorkflowFileInspectorProps> = ({
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pb-4 border-b border-slate-200 dark:border-slate-800">
             <div>
               <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
-                Self-Contained Node 20 Updater Script ({scriptSizeKb} KB)
+                Self-Contained Node 20 Updater Script
+                {scriptSizeKb ? ` (${scriptSizeKb} KB)` : ''}
               </h3>
               <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
                 Pre-bundled ESM module with all 23 GitDeck themes, GraphQL support, theme
@@ -215,13 +219,21 @@ export const WorkflowFileInspector: React.FC<WorkflowFileInspectorProps> = ({
           </div>
 
           <div className="rounded-lg border border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-[#080b10] p-3.5">
-            <div className="text-[11px] font-mono text-slate-500 mb-2">
-              Bundled script preview (first 480 chars — use Copy or Download File for full{' '}
-              {scriptSizeKb} KB bundle):
-            </div>
-            <pre className="overflow-x-auto font-mono text-[11px] leading-5 text-slate-600 dark:text-slate-400 whitespace-pre-wrap break-all">
-              <code>{updaterScript.slice(0, 480)}...</code>
-            </pre>
+            {updaterScript ? (
+              <>
+                <div className="text-[11px] font-mono text-slate-500 mb-2">
+                  Bundled script preview (first 480 chars — use Copy or Download File for full{' '}
+                  {scriptSizeKb} KB bundle):
+                </div>
+                <pre className="overflow-x-auto font-mono text-[11px] leading-5 text-slate-600 dark:text-slate-400 whitespace-pre-wrap break-all">
+                  <code>{updaterScript.slice(0, 480)}...</code>
+                </pre>
+              </>
+            ) : (
+              <div className="text-xs font-mono text-slate-500">
+                Loading bundled updater script...
+              </div>
+            )}
           </div>
         </div>
       ) : (

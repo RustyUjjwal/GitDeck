@@ -12,8 +12,34 @@ export interface RateLimiterOptions {
   maxTrackedKeys?: number;
 }
 
+export type TrustProxyValue = boolean | number | string;
+
+/**
+ * Parses Express's `trust proxy` configuration from the TRUST_PROXY env var.
+ * Defaults to `false` so spoofed `X-Forwarded-For` headers are ignored unless
+ * explicitly configured behind a trusted reverse proxy (e.g. `TRUST_PROXY=1`).
+ */
+export function parseTrustProxySetting(raw?: string): TrustProxyValue {
+  const cleaned = (raw || '').trim();
+  if (!cleaned) return false;
+
+  const lower = cleaned.toLowerCase();
+  if (lower === 'false' || lower === '0' || lower === 'off' || lower === 'no') {
+    return false;
+  }
+  if (lower === 'true' || lower === 'on' || lower === 'yes') {
+    return true;
+  }
+  if (/^\d+$/.test(cleaned)) {
+    const hops = Number.parseInt(cleaned, 10);
+    return hops > 0 ? hops : false;
+  }
+  return cleaned;
+}
+
 /**
  * Bounded per-client sliding-window rate limiter to protect upstream GitHub quota.
+ * Note: In-memory per process; multi-instance deployments should enforce shared limits at the edge/proxy.
  */
 export class SlidingWindowRateLimiter {
   windowMs: number;
@@ -88,16 +114,13 @@ export class SlidingWindowRateLimiter {
   }
 }
 
-export function extractClientIp(
-  forwardedForHeader: string | string[] | undefined,
-  remoteAddress?: string
-): string {
-  const rawForwarded = Array.isArray(forwardedForHeader)
-    ? forwardedForHeader[0]
-    : forwardedForHeader;
-  if (typeof rawForwarded === 'string' && rawForwarded.trim()) {
-    const first = rawForwarded.split(',')[0]?.trim();
-    if (first) return first;
-  }
-  return remoteAddress?.trim() || 'local';
+/**
+ * Resolves the normalized client IP from Express's `req.ip` (which only trusts
+ * `X-Forwarded-For` when `app.set('trust proxy', ...)` is explicitly enabled)
+ * with fallback to the raw socket address.
+ */
+export function resolveClientIp(reqIp?: string, remoteAddress?: string): string {
+  const candidate = (reqIp || remoteAddress || '').trim();
+  if (!candidate) return 'local';
+  return candidate.replace(/^::ffff:/i, '');
 }

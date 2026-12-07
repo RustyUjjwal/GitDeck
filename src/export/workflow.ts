@@ -1,4 +1,3 @@
-import updaterScriptSource from 'virtual:workflow-updater-script';
 import { TEMPLATE_REGISTRY } from '../config/templates';
 import { MixtapeConfig, WorkflowSchedule } from '../types/studio';
 
@@ -131,6 +130,13 @@ export function generateStudioConfigJson(config: MixtapeConfig): string {
   return `${JSON.stringify(config, null, 2)}\n`;
 }
 
-export function getWorkflowUpdaterScript(): string {
-  return updaterScriptSource;
+let cachedUpdaterScript: string | null = null;
+
+export async function loadWorkflowUpdaterScript(): Promise<string> {
+  if (cachedUpdaterScript !== null) {
+    return cachedUpdaterScript;
+  }
+  const mod = await import('virtual:workflow-updater-script');
+  cachedUpdaterScript = mod.default;
+  return cachedUpdaterScript;
 }

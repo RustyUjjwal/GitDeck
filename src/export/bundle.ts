@@ -1,35 +1,28 @@
-import JSZip from 'jszip';
+import type JSZip from 'jszip';
 import { resolveAdaptiveConfigs } from '../config/adaptiveTheme';
 import { formatSocialLinks, isCardVisible } from '../config/defaults';
 import { TEMPLATE_REGISTRY } from '../config/templates';
-import { generateActiveTemplateSvgs, generateThemeLinkButtons } from '../templates';
+import { generateActiveTemplateSvgsAsync } from '../templates/asyncLoader';
+import { generateThemeLinkButtons } from '../templates/shared/linkButtons';
 import { MixtapeConfig } from '../types/studio';
+import { downloadSingleSvg, downloadTextFile, triggerBlobDownload } from './download';
 import { generateReadmeMarkdown } from './markdown';
 import {
   generateStudioConfigJson,
   generateWorkflowYaml,
   getWorkflowScheduleOption,
-  getWorkflowUpdaterScript,
+  loadWorkflowUpdaterScript,
 } from './workflow';
 
-function triggerDownload(blob: Blob, filename: string): void {
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = filename;
-  document.body.appendChild(link);
-  link.click();
-  document.body.removeChild(link);
-  URL.revokeObjectURL(url);
-}
+export { downloadSingleSvg, downloadTextFile };
 
-function addConfigSvgsToFolder(
+async function addConfigSvgsToFolder(
   targetFolder: JSZip,
   prefixPath: string,
   config: MixtapeConfig,
   fileList: string[]
-): void {
-  const svgs = generateActiveTemplateSvgs(config);
+): Promise<void> {
+  const svgs = await generateActiveTemplateSvgsAsync(config);
   Object.entries(svgs).forEach(([filename, content]) => {
     if (!isCardVisible(config, filename)) {
       return;
@@ -48,7 +41,8 @@ function addConfigSvgsToFolder(
 }
 
 export async function downloadTemplateZip(config: MixtapeConfig): Promise<void> {
-  const zip = new JSZip();
+  const { default: JSZipCtor } = await import('jszip');
+  const zip = new JSZipCtor();
   const template = TEMPLATE_REGISTRY[config.templateId];
   const readme = generateReadmeMarkdown(config);
 
@@ -63,21 +57,22 @@ export async function downloadTemplateZip(config: MixtapeConfig): Promise<void> 
       const darkFolder = folder.folder('dark');
       const lightFolder = folder.folder('light');
       if (darkFolder) {
-        addConfigSvgsToFolder(darkFolder, `${template.folder}/dark`, darkConfig, fileList);
+        await addConfigSvgsToFolder(darkFolder, `${template.folder}/dark`, darkConfig, fileList);
       }
       if (lightFolder) {
-        addConfigSvgsToFolder(lightFolder, `${template.folder}/light`, lightConfig, fileList);
+        await addConfigSvgsToFolder(lightFolder, `${template.folder}/light`, lightConfig, fileList);
       }
     } else {
-      addConfigSvgsToFolder(folder, template.folder, config, fileList);
+      await addConfigSvgsToFolder(folder, template.folder, config, fileList);
     }
   }
 
   const includeWorkflow = config.workflow?.enabled !== false;
   if (includeWorkflow) {
+    const updaterScript = await loadWorkflowUpdaterScript();
     zip.file('.github/workflows/update-readme.yml', generateWorkflowYaml(config));
     zip.file('studio-config.json', generateStudioConfigJson(config));
-    zip.file('scripts/update-readme.mjs', getWorkflowUpdaterScript());
+    zip.file('scripts/update-readme.mjs', updaterScript);
     fileList.push(
       '.github/workflows/update-readme.yml',
       'studio-config.json',
@@ -128,20 +123,5 @@ ${autoUpdateSection}`;
   zip.file('SETUP.txt', instructions);
 
   const blob = await zip.generateAsync({ type: 'blob' });
-  triggerDownload(blob, `${config.username || 'profile'}-${template.folder}-readme.zip`);
+  triggerBlobDownload(blob, `${config.username || 'profile'}-${template.folder}-readme.zip`);
 }
-
-export function downloadSingleSvg(filename: string, svgContent: string): void {
-  const blob = new Blob([svgContent], { type: 'image/svg+xml;charset=utf-8' });
-  triggerDownload(blob, filename);
-}
-
-export function downloadTextFile(
-  filename: string,
-  content: string,
-  mimeType = 'text/plain;charset=utf-8'
-): void {
-  const blob = new Blob([content], { type: mimeType });
-  triggerDownload(blob, filename);
-}
-

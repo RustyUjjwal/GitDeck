@@ -133,7 +133,7 @@ function renderMiniGemIcon(seed: string, x: number, y: number, size: number, col
   const h = hashSeed(seed || 'gem');
   const cell = size / 3;
   const clipId = `hgem-${h}-${Math.round(x)}-${Math.round(y)}`;
-  const palette = [color, '#c084fc', '#38bdf8', '#1e1b2e'];
+  const palette = [escapeXml(color), '#c084fc', '#38bdf8', '#1e1b2e'];
   const rects: string[] = [];
 
   for (let r = 0; r < 3; r++) {

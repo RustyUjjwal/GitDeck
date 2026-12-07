@@ -7,7 +7,7 @@ import {
   sanitizeConfig,
 } from '../../config/defaults';
 import { TEMPLATE_REGISTRY } from '../../config/templates';
-import { downloadTextFile } from '../../export/bundle';
+import { downloadTextFile } from '../../export/download';
 import { MixtapeConfig } from '../../types/studio';
 import { copyTextToClipboard } from '../../utils/clipboard';
 import { ResetConfirmButton } from './ResetConfirmButton';

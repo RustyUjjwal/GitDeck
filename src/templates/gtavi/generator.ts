@@ -608,7 +608,7 @@ export function generateGtaViHeistsSvg(config: MixtapeConfig): string {
         <text x="${cx + 18}" y="${cy + 77}" font-family="${SANS_STACK}" font-size="11.5" fill="${p.inkMuted}">${escapeXml(descLines[0] || '')}</text>
         ${descLines[1] ? `<text x="${cx + 18}" y="${cy + 93}" font-family="${SANS_STACK}" font-size="11.5" fill="${p.inkMuted}">${escapeXml(descLines[1])}</text>` : ''}
 
-        <circle cx="${cx + 22}" cy="${cy + 109}" r="3.5" fill="${track.languageColor || accent}" />
+        <circle cx="${cx + 22}" cy="${cy + 109}" r="3.5" fill="${escapeXml(track.languageColor || accent)}" />
         <text x="${cx + 32}" y="${cy + 112.5}" font-family="${MONO_STACK}" font-size="9.5" font-weight="700" letter-spacing="0.9" fill="${p.ink}">${escapeXml(truncate(track.language || 'CODE', 16).toUpperCase())}</text>
         <text x="${cx + cw - 18}" y="${cy + 112.5}" text-anchor="end" font-family="${MONO_STACK}" font-size="9" font-weight="800" letter-spacing="1.2" fill="${p.cash}">PAYOUT READY</text>
       </g>`;

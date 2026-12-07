@@ -1,9 +1,10 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Check } from 'lucide-react';
 import { ADAPTIVE_THEME_PAIRS } from '../../config/adaptiveTheme';
 import { TEMPLATE_REGISTRY } from '../../config/templates';
 import { getThemeStyleCount, THEME_SWATCHES } from '../../config/themeCatalog';
-import { generateHeroPreviewSvg, toSvgDataUri } from '../../templates';
+import { generateHeroPreviewSvgAsync } from '../../templates/asyncLoader';
+import { toSvgDataUri } from '../../templates/shared/svgUtils';
 import { MixtapeConfig, ReadmeTemplateId } from '../../types/studio';
 
 interface ThemeGalleryCardProps {
@@ -56,13 +57,28 @@ export const ThemeGalleryCard: React.FC<ThemeGalleryCardProps> = ({
     return () => observer.disconnect();
   }, [hasEnteredView, scrollRootRef]);
 
-  const previewUri = useMemo(() => {
-    if (!hasEnteredView) return null;
-    const svg = generateHeroPreviewSvg({
+  const [previewUri, setPreviewUri] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!hasEnteredView) return;
+    let cancelled = false;
+    void generateHeroPreviewSvgAsync({
       ...config,
       templateId: id,
-    });
-    return toSvgDataUri(svg);
+    })
+      .then((svg) => {
+        if (!cancelled) {
+          setPreviewUri(toSvgDataUri(svg));
+        }
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setPreviewUri(null);
+        }
+      });
+    return () => {
+      cancelled = true;
+    };
   }, [config, hasEnteredView, id]);
 
   return (

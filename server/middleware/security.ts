@@ -73,10 +73,11 @@ export function createApiCorsMiddleware(allowedOriginsEnv?: string) {
       return;
     }
 
-    const requestHost =
-      (Array.isArray(req.headers['x-forwarded-host'])
-        ? req.headers['x-forwarded-host'][0]
-        : req.headers['x-forwarded-host']) || req.headers.host;
+    const trustProxy = Boolean(req.app?.get?.('trust proxy'));
+    const forwardedHost = Array.isArray(req.headers['x-forwarded-host'])
+      ? req.headers['x-forwarded-host'][0]
+      : req.headers['x-forwarded-host'];
+    const requestHost = (trustProxy ? forwardedHost : undefined) || req.headers.host;
 
     if (!isOriginAllowed(originHeader, requestHost, extraAllowed)) {
       res.status(403).json({ error: 'Cross-origin request blocked.' });

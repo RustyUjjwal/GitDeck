@@ -3,7 +3,10 @@ import react from '@vitejs/plugin-react';
 import * as esbuild from 'esbuild';
 import fs from 'fs';
 import path from 'path';
+import { fileURLToPath } from 'url';
 import { defineConfig } from 'vite';
+
+const rootDir = path.dirname(fileURLToPath(import.meta.url));
 
 const WORKFLOW_VIRTUAL_ID = 'virtual:workflow-updater-script';
 const RESOLVED_WORKFLOW_VIRTUAL_ID = `\0${WORKFLOW_VIRTUAL_ID}`;
@@ -28,7 +31,7 @@ export default defineConfig(() => {
             return null;
           }
           const result = await esbuild.build({
-            entryPoints: [path.resolve(__dirname, 'scripts/github-action-entry.ts')],
+            entryPoints: [path.resolve(rootDir, 'scripts/github-action-entry.ts')],
             bundle: true,
             platform: 'node',
             format: 'esm',

@@ -7,7 +7,7 @@ import {
   isCardVisible,
 } from '../../config/defaults';
 import { TEMPLATE_REGISTRY } from '../../config/templates';
-import { toSvgDataUri } from '../../templates';
+import { toSvgDataUri } from '../../templates/shared/svgUtils';
 import {
   EditorTab,
   GeneratedLinkButtonsBundle,
@@ -224,7 +224,20 @@ export const ReadmePreview: React.FC<ReadmePreviewProps> = ({
 
         {/* Rendered README Canvas */}
         <div className="p-3 sm:p-7 space-y-3 sm:space-y-4">
-          {config.templateId === 'galaxy' ? (
+          {Object.keys(activeSvgs).length === 0 ? (
+            <div className="space-y-3 py-2" aria-busy="true" aria-label="Loading theme preview">
+              <div
+                className={`h-48 rounded-lg animate-pulse ${
+                  isDark ? 'bg-[#161b22]' : 'bg-[#f6f8fa]'
+                }`}
+              />
+              <div
+                className={`h-36 rounded-lg animate-pulse ${
+                  isDark ? 'bg-[#161b22]' : 'bg-[#f6f8fa]'
+                }`}
+              />
+            </div>
+          ) : config.templateId === 'galaxy' ? (
             <GalaxyReadmeBody
               config={config}
               uris={svgUris}

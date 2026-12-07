@@ -123,3 +123,21 @@ export function cleanDomain(url: string): string {
   if (!trimmed) return '';
   return trimmed.replace(/^https?:\/\//i, '').replace(/\/+$/, '');
 }
+
+const HEX_COLOR_RE = /^#(?:[0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})$/i;
+const SAFE_IMAGE_DATA_URI_RE =
+  /^data:image\/(?:png|jpeg|jpg|gif|webp);base64,[A-Za-z0-9+/=]+$/i;
+
+export function sanitizeSvgColor(color: string | undefined, fallback = '#38bdf8'): string {
+  const trimmed = String(color ?? '').trim();
+  return HEX_COLOR_RE.test(trimmed) ? trimmed : fallback;
+}
+
+export function sanitizeSvgAvatarDataUri(uri: string | undefined): string {
+  const trimmed = String(uri ?? '').trim();
+  return SAFE_IMAGE_DATA_URI_RE.test(trimmed) ? trimmed : '';
+}
+
+export function toSvgDataUri(svg: string): string {
+  return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+}

@@ -1,10 +1,6 @@
-import { useEffect, useMemo, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { AlertTriangle, Eye, SlidersHorizontal, X } from 'lucide-react';
-import { MarkdownExportView } from './components/export/MarkdownExportView';
-import { SvgFilesView } from './components/export/SvgFilesView';
-import { WorkflowView } from './components/export/WorkflowView';
 import { InspectorPanel } from './components/inspector/InspectorPanel';
-import { ThemeGalleryModal } from './components/inspector/ThemeGalleryModal';
 import { StudioHeader } from './components/layout/StudioHeader';
 import { inferEditorTabForCard } from './components/preview/InteractivePreviewCard';
 import { ReadmePreview } from './components/preview/ReadmePreview';
@@ -19,13 +15,46 @@ import {
   saveConfig,
 } from './config/defaults';
 import { TEMPLATE_REGISTRY } from './config/templates';
-import { downloadSingleSvg, downloadTemplateZip } from './export/bundle';
+import { downloadSingleSvg } from './export/download';
 import { generateReadmeMarkdown } from './export/markdown';
 import { useUiTheme } from './hooks/useUiTheme';
 import { fetchGitHubProfile, mergeGitHubSyncIntoConfig } from './services/githubClient';
-import { generateActiveTemplateSvgs, generateThemeLinkButtons } from './templates';
-import { EditorTab, MixtapeConfig, WorkspaceView } from './types/studio';
+import {
+  generateCachedTemplateSvgs,
+  loadTemplateGenerator,
+} from './templates/asyncLoader';
+import { generateThemeLinkButtons } from './templates/shared/linkButtons';
+import { EditorTab, GeneratedSvgMap, MixtapeConfig, WorkspaceView } from './types/studio';
 import { copyTextToClipboard } from './utils/clipboard';
+
+const MarkdownExportView = lazy(() =>
+  import('./components/export/MarkdownExportView').then((m) => ({
+    default: m.MarkdownExportView,
+  }))
+);
+const SvgFilesView = lazy(() =>
+  import('./components/export/SvgFilesView').then((m) => ({
+    default: m.SvgFilesView,
+  }))
+);
+const WorkflowView = lazy(() =>
+  import('./components/export/WorkflowView').then((m) => ({
+    default: m.WorkflowView,
+  }))
+);
+const ThemeGalleryModal = lazy(() =>
+  import('./components/inspector/ThemeGalleryModal').then((m) => ({
+    default: m.ThemeGalleryModal,
+  }))
+);
+
+function ViewLoadingFallback() {
+  return (
+    <div className="w-full max-w-[920px] mx-auto py-12 flex items-center justify-center">
+      <div className="text-xs font-mono text-slate-500 dark:text-slate-400">Loading view...</div>
+    </div>
+  );
+}
 
 export default function App() {
   const { uiTheme, toggleUiTheme } = useUiTheme();
@@ -72,10 +101,31 @@ export default function App() {
     [config, githubBackdrop]
   );
 
-  const activeSvgs = useMemo(
-    () => generateActiveTemplateSvgs(effectivePreviewConfig),
-    [effectivePreviewConfig]
-  );
+  const [templateChunkTick, setTemplateChunkTick] = useState(0);
+  const lastRenderedSvgsRef = useRef<GeneratedSvgMap>({});
+
+  useEffect(() => {
+    let cancelled = false;
+    void loadTemplateGenerator(effectivePreviewConfig.templateId).then(() => {
+      if (!cancelled) {
+        setTemplateChunkTick((tick) => tick + 1);
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [effectivePreviewConfig.templateId]);
+
+  const activeSvgs = useMemo(() => {
+    void templateChunkTick;
+    const generated = generateCachedTemplateSvgs(effectivePreviewConfig);
+    if (generated) {
+      lastRenderedSvgsRef.current = generated;
+      return generated;
+    }
+    return lastRenderedSvgsRef.current;
+  }, [effectivePreviewConfig, templateChunkTick]);
+
   const linkButtons = useMemo(
     () => generateThemeLinkButtons(effectivePreviewConfig),
     [effectivePreviewConfig]
@@ -90,11 +140,15 @@ export default function App() {
 
     try {
       const data = await fetchGitHubProfile(username);
+      const isSameUser =
+        config.username.trim().toLowerCase() === data.username.trim().toLowerCase();
       setConfig((prev) => mergeGitHubSyncIntoConfig(prev, data));
       setSyncSuccess(`Synced @${data.username} (${data.tracks.length} tracks loaded).`);
       if (data.contributionsAvailable === false || data.contributions?.available === false) {
         setSyncWarning(
-          'GitHub contribution history was unavailable, so activity counts were set to 0 instead of estimated. You can hide the activity card or enter values manually.'
+          isSameUser
+            ? 'GitHub contribution history was unavailable, so your previous activity stats were kept. You can also hide the activity card or edit values manually.'
+            : 'GitHub contribution history was unavailable, so activity counts were set to 0 instead of estimated. You can hide the activity card or enter values manually.'
         );
       }
     } catch (err) {
@@ -141,6 +195,7 @@ export default function App() {
     setDownloadingZip(true);
     setActionError(null);
     try {
+      const { downloadTemplateZip } = await import('./export/bundle');
       await downloadTemplateZip(config);
     } catch {
       setActionError('Could not build the ZIP bundle. Try exporting individual files from SVG Files.');
@@ -389,41 +444,51 @@ export default function App() {
           )}
 
           {view === 'markdown' && (
-            <MarkdownExportView
-              config={config}
-              markdown={markdown}
-              onCopyMarkdown={handleCopyMarkdown}
-              copiedMarkdown={copiedMarkdown}
-              onDownloadZip={handleDownloadZip}
-            />
+            <Suspense fallback={<ViewLoadingFallback />}>
+              <MarkdownExportView
+                config={config}
+                markdown={markdown}
+                onCopyMarkdown={handleCopyMarkdown}
+                copiedMarkdown={copiedMarkdown}
+                onDownloadZip={handleDownloadZip}
+              />
+            </Suspense>
           )}
 
           {view === 'svgs' && (
-            <SvgFilesView
-              config={config}
-              activeSvgs={activeSvgs}
-              linkButtons={linkButtons}
-              githubBackdrop={githubBackdrop}
-              onToggleBackdrop={setGithubBackdrop}
-            />
+            <Suspense fallback={<ViewLoadingFallback />}>
+              <SvgFilesView
+                config={config}
+                activeSvgs={activeSvgs}
+                linkButtons={linkButtons}
+                githubBackdrop={githubBackdrop}
+                onToggleBackdrop={setGithubBackdrop}
+              />
+            </Suspense>
           )}
 
           {view === 'workflow' && (
-            <WorkflowView
-              config={config}
-              onChange={setConfig}
-              onDownloadZip={handleDownloadZip}
-            />
+            <Suspense fallback={<ViewLoadingFallback />}>
+              <WorkflowView
+                config={config}
+                onChange={setConfig}
+                onDownloadZip={handleDownloadZip}
+              />
+            </Suspense>
           )}
         </main>
       </div>
 
-      <ThemeGalleryModal
-        open={galleryOpen}
-        config={config}
-        onSelectTemplate={(templateId) => setConfig((prev) => ({ ...prev, templateId }))}
-        onClose={() => setGalleryOpen(false)}
-      />
+      {galleryOpen && (
+        <Suspense fallback={null}>
+          <ThemeGalleryModal
+            open={galleryOpen}
+            config={config}
+            onSelectTemplate={(templateId) => setConfig((prev) => ({ ...prev, templateId }))}
+            onClose={() => setGalleryOpen(false)}
+          />
+        </Suspense>
+      )}
     </div>
   );
 }

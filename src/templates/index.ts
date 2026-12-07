@@ -26,10 +26,11 @@ import { generateAllUkiyoeSvgs, generateUkiyoeHeroSvg } from './ukiyoe/generator
 import { generateAllValorantSvgs, generateValorantHeroSvg } from './valorant/generator';
 import { generateAllVinylSvgs, generateVinylHeroSvg } from './vinyl/generator';
 
-import { applyAccentOverrideToSvg } from './shared/accentOverride';
-import { applyCustomFontToSvg, resolveActiveCustomFont } from './shared/customFont';
+import { postProcessSvg, sanitizeConfigForSvgRender } from './shared/postProcess';
+import { toSvgDataUri } from './shared/svgUtils';
 
 export { generateThemeLinkButtons, getLinkButtonDimensions } from './shared/linkButtons';
+export { toSvgDataUri };
 
 function generateRawTemplateSvgs(config: MixtapeConfig): GeneratedSvgMap {
   switch (config.templateId) {
@@ -135,36 +136,19 @@ function generateRawHeroSvg(config: MixtapeConfig): string {
   }
 }
 
-function postProcessSvg(svg: string, config: MixtapeConfig): string {
-  const tinted = applyAccentOverrideToSvg(svg, config);
-  const resolved = resolveActiveCustomFont(config);
-  if (!resolved) {
-    return tinted;
-  }
-  // Valorant natively handles 'display' and 'all' with bespoke placement;
-  // for 'full' (All Text) and all other 22 themes, apply universal font injection.
-  if (config.templateId === 'valorant' && resolved.font.scope !== 'full') {
-    return tinted;
-  }
-  return applyCustomFontToSvg(tinted, resolved.font);
-}
-
 export function generateActiveTemplateSvgs(config: MixtapeConfig): GeneratedSvgMap {
-  const rawSvgs = generateRawTemplateSvgs(config);
+  const safeConfig = sanitizeConfigForSvgRender(config);
+  const rawSvgs = generateRawTemplateSvgs(safeConfig);
   return Object.fromEntries(
-    Object.entries(rawSvgs).map(([filename, svg]) => [filename, postProcessSvg(svg, config)])
+    Object.entries(rawSvgs).map(([filename, svg]) => [filename, postProcessSvg(svg, safeConfig)])
   );
 }
 
 export function generateHeroPreviewSvg(config: MixtapeConfig): string {
-  const staticConfig: MixtapeConfig = {
+  const staticConfig: MixtapeConfig = sanitizeConfigForSvgRender({
     ...config,
     animateReels: false,
     animateSpine: false,
-  };
+  });
   return postProcessSvg(generateRawHeroSvg(staticConfig), staticConfig);
-}
-
-export function toSvgDataUri(svg: string): string {
-  return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
 }

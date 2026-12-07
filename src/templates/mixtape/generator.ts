@@ -46,7 +46,7 @@ function renderAlbumArtTile(
       // Horizontal symmetry on outer columns gives a clean retro album badge look
       const symCol = col === 2 ? 0 : col;
       const bit = (h >> ((row * 2 + symCol) * 3)) & 3;
-      const fill = colors[bit % colors.length];
+      const fill = escapeXml(colors[bit % colors.length]);
       rects.push(
         `<rect x="${(x + col * cell).toFixed(2)}" y="${(y + row * cell).toFixed(
           2
