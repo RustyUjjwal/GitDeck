@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { AlertTriangle, Eye, SlidersHorizontal, X } from 'lucide-react';
 import { InspectorPanel } from './components/inspector/InspectorPanel';
+import { StudioFooter } from './components/layout/StudioFooter';
 import { StudioHeader } from './components/layout/StudioHeader';
 import { inferEditorTabForCard } from './components/preview/InteractivePreviewCard';
 import { ReadmePreview } from './components/preview/ReadmePreview';
@@ -422,7 +423,7 @@ export default function App() {
         <main
           className={`${
             mobilePane === 'canvas' ? 'block' : 'hidden'
-          } lg:block flex-1 lg:h-[calc(100vh-57px)] lg:overflow-y-auto px-3 py-4 sm:px-6 sm:py-7 lg:px-8 lg:py-8`}
+          } lg:block flex-1 min-w-0 px-3 py-4 sm:px-6 sm:py-7 lg:px-8 lg:py-8`}
         >
           {view === 'preview' && (
             <ReadmePreview
@@ -478,6 +479,8 @@ export default function App() {
           )}
         </main>
       </div>
+
+      <StudioFooter />
 
       {galleryOpen && (
         <Suspense fallback={null}>

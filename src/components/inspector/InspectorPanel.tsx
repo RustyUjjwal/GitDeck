@@ -49,7 +49,7 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
     : tabs[0].id;
 
   return (
-    <aside className="flex flex-col border-b lg:border-b-0 lg:border-r border-slate-200/90 bg-white dark:border-slate-800/80 dark:bg-[#0c1017] lg:w-[396px] xl:w-[416px] shrink-0 lg:h-[calc(100vh-57px)] transition-colors">
+    <aside className="flex flex-col border-b lg:border-b-0 lg:border-r border-slate-200/90 bg-white dark:border-slate-800/80 dark:bg-[#0c1017] lg:w-[396px] xl:w-[416px] shrink-0 lg:sticky lg:top-[57px] lg:h-[calc(100vh-57px)] transition-colors">
       <GitHubSyncForm
         initialUsername={config.username}
         syncing={syncing}
