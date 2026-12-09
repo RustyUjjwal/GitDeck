@@ -9,6 +9,7 @@ import {
 } from '../../config/themeCatalog';
 import { MixtapeConfig, ReadmeTemplateId } from '../../types/studio';
 import { GitDeckLogo } from '../layout/GitDeckLogo';
+import { SEARCH_INPUT_CLASS } from './styles';
 import { ThemeGalleryCard } from './ThemeGalleryCard';
 
 interface ThemeGalleryModalProps {
@@ -130,7 +131,7 @@ export const ThemeGalleryModal: React.FC<ThemeGalleryModalProps> = ({
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Search themes or palettes..."
-                className="w-full rounded-lg border border-slate-300 bg-slate-50 pl-8 pr-7 py-1.5 text-xs text-slate-900 placeholder:text-slate-400 focus:border-sky-500 focus:bg-white focus:outline-none dark:border-slate-800 dark:bg-[#080b10] dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-sky-500/70"
+                className={`${SEARCH_INPUT_CLASS} rounded-lg`}
               />
               {query && (
                 <button
@@ -158,7 +159,7 @@ export const ThemeGalleryModal: React.FC<ThemeGalleryModalProps> = ({
               type="button"
               onClick={onClose}
               aria-label="Close theme gallery"
-              className="rounded-lg border border-slate-300 bg-white p-2 text-slate-500 hover:text-slate-900 hover:border-slate-400 dark:border-slate-800 dark:bg-[#111620] dark:text-slate-400 dark:hover:text-slate-100 dark:hover:border-slate-700 transition-colors cursor-pointer shrink-0"
+              className="rounded-lg border border-slate-300 bg-white p-2 text-slate-500 hover:text-slate-900 hover:border-slate-400 hover:bg-slate-50 dark:border-slate-800 dark:bg-[#111620] dark:text-slate-400 dark:hover:text-slate-100 dark:hover:border-slate-700 dark:hover:bg-slate-800/80 transition-colors cursor-pointer shrink-0"
             >
               <X className="h-4 w-4" />
             </button>

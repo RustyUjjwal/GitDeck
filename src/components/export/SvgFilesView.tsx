@@ -166,9 +166,7 @@ export const SvgFilesView: React.FC<SvgFilesViewProps> = ({
 
             <div
               className={`p-4 ${
-                githubBackdrop === 'light'
-                  ? 'bg-slate-100/70 dark:bg-[#f6f8fa]'
-                  : 'bg-slate-100/80 dark:bg-[#0a0d12]'
+                githubBackdrop === 'light' ? 'bg-[#f6f8fa]' : 'bg-[#0a0d12]'
               }`}
             >
               <img

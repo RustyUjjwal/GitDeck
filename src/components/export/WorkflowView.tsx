@@ -328,7 +328,7 @@ export const WorkflowView: React.FC<WorkflowViewProps> = ({
                 value={workflow.branch}
                 onChange={(e) => updateWorkflow({ branch: e.target.value })}
                 placeholder="main"
-                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-mono text-xs text-slate-900 placeholder:text-slate-400 focus:border-sky-500 focus:outline-none dark:border-slate-700/90 dark:bg-[#161b22] dark:text-slate-100 dark:placeholder:text-slate-500"
+                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-mono text-xs text-slate-900 placeholder:text-slate-400 hover:border-slate-400 focus:border-sky-500 focus:bg-white focus:outline-none focus:ring-1 focus:ring-sky-500/40 dark:border-slate-700/90 dark:bg-[#161b22] dark:text-slate-100 dark:placeholder:text-slate-500 dark:hover:border-slate-600 dark:focus:border-sky-500/80 dark:focus:bg-[#161b22] transition-colors"
               />
             </div>
 
@@ -345,7 +345,7 @@ export const WorkflowView: React.FC<WorkflowViewProps> = ({
                 value={workflow.commitMessage}
                 onChange={(e) => updateWorkflow({ commitMessage: e.target.value })}
                 placeholder="chore(readme): refresh live GitHub stats & SVGs"
-                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-mono text-xs text-slate-900 placeholder:text-slate-400 focus:border-sky-500 focus:outline-none dark:border-slate-700/90 dark:bg-[#161b22] dark:text-slate-100 dark:placeholder:text-slate-500"
+                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-mono text-xs text-slate-900 placeholder:text-slate-400 hover:border-slate-400 focus:border-sky-500 focus:bg-white focus:outline-none focus:ring-1 focus:ring-sky-500/40 dark:border-slate-700/90 dark:bg-[#161b22] dark:text-slate-100 dark:placeholder:text-slate-500 dark:hover:border-slate-600 dark:focus:border-sky-500/80 dark:focus:bg-[#161b22] transition-colors"
               />
             </div>
           </div>

@@ -42,7 +42,7 @@ export const CustomFontSection: React.FC<CustomFontSectionProps> = ({
     : 'border-sky-500 bg-sky-50 text-sky-900 dark:bg-sky-500/15 dark:text-white';
   const uploadHoverClass = isValorant
     ? 'hover:border-[#e11d48]/70 dark:hover:border-[#ff4655]/70'
-    : 'hover:border-sky-500/70';
+    : 'hover:border-sky-500/70 dark:hover:border-sky-400/70';
 
   const handleUploadCustomFont = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];

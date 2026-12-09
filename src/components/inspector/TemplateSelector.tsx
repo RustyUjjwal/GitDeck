@@ -3,6 +3,7 @@ import { Check, ChevronDown, ChevronLeft, ChevronRight, LayoutGrid, Search, X } 
 import { TEMPLATE_LIST, TEMPLATE_REGISTRY } from '../../config/templates';
 import { THEME_CATEGORIES, THEME_SWATCHES } from '../../config/themeCatalog';
 import { ReadmeTemplateId } from '../../types/studio';
+import { SEARCH_INPUT_CLASS } from './styles';
 
 interface TemplateSelectorProps {
   selectedId: ReadmeTemplateId;
@@ -161,7 +162,7 @@ export const TemplateSelector: React.FC<TemplateSelectorProps> = ({
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder={`Search ${TEMPLATE_LIST.length} themes...`}
-                className="w-full rounded-md border border-slate-300 bg-slate-50 pl-8 pr-7 py-1.5 text-xs text-slate-900 placeholder:text-slate-400 focus:border-sky-500 focus:bg-white focus:outline-none dark:border-slate-800 dark:bg-[#0b0f17] dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-sky-500/70"
+                className={`${SEARCH_INPUT_CLASS} rounded-md`}
               />
               {query && (
                 <button
