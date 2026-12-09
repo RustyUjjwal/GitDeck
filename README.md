@@ -298,18 +298,6 @@ npm run build
 NODE_ENV=production npm start
 ```
 
-### Deploying to Netlify
-
-The repository includes `netlify.toml` and `netlify/functions/github-sync.ts`, so it can be published directly to Netlify with zero extra setup:
-
-1. Connect the repository in Netlify (or deploy via `netlify deploy --prod`).
-2. Netlify automatically detects `netlify.toml`:
-   - **Build command:** `npm run build`
-   - **Publish directory:** `dist`
-   - **Functions directory:** `netlify/functions` (`esbuild` bundler on Node 22)
-   - **Redirects:** `/api/github/:username` routes to `/.netlify/functions/github-sync`, and `/*` falls back to `/index.html`.
-3. *(Optional)* Add `GITHUB_TOKEN` (for 5,000 req/hr + GraphQL contributions/PRs) and `ALLOWED_ORIGINS` under **Site configuration → Environment variables** in Netlify.
-
 ### Available Scripts
 
 | Command | Description |
