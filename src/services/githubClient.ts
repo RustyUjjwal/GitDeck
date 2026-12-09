@@ -7,6 +7,9 @@ export interface GitHubSyncResponse {
   location: string;
   role: string;
   website: string;
+  twitter?: string;
+  linkedin?: string;
+  email?: string;
   followers: number;
   repoCount: number;
   totalStars: number;
@@ -75,7 +78,10 @@ export function mergeGitHubSyncIntoConfig(
     bio: data.bio,
     location: data.location,
     role: data.role,
-    website: data.website || `https://github.com/${data.username}`,
+    website: data.website || (isSameUser && prev.website ? prev.website : `https://github.com/${data.username}`),
+    twitter: data.twitter || (isSameUser ? prev.twitter || '' : ''),
+    linkedin: data.linkedin || (isSameUser ? prev.linkedin || '' : ''),
+    email: data.email || (isSameUser ? prev.email || '' : ''),
     followers: data.followers,
     repoCount: data.repoCount,
     totalStars: data.totalStars,

@@ -66,6 +66,7 @@ export default defineConfig(() => {
       },
     ],
     server: {
+      allowedHosts: true as const,
       hmr: !disableHmr,
       watch: disableHmr ? null : {},
     },

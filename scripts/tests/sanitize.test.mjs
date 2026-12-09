@@ -151,5 +151,21 @@ describe('sanitizeConfig', () => {
     assert.equal(out.workflow.branch, 'mainrm-rf/');
     assert.equal(out.workflow.commitMessage, 'chore: update with newline');
     assert.deepEqual(out.workflow.rotationPool, ['mixtape', 'valorant']);
+    assert.equal(out.workflow.syncProfile, true);
+
+    const legacyOut = sanitizeConfig({
+      workflow: {
+        schedule: 'daily',
+        syncStats: true,
+      },
+    });
+    assert.equal(legacyOut.workflow.syncProfile, true);
+
+    const disabledOut = sanitizeConfig({
+      workflow: {
+        syncProfile: false,
+      },
+    });
+    assert.equal(disabledOut.workflow.syncProfile, false);
   });
 });

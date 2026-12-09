@@ -20,10 +20,19 @@ interface GraphQLPinnedRepoNode {
   } | null;
 }
 
+interface GraphQLSocialAccountNode {
+  provider?: string | null;
+  url?: string | null;
+}
+
 interface GraphQLContributionsPayload {
   data?: {
     user?: {
       avatarUrl?: string;
+      status?: { message?: string | null } | null;
+      socialAccounts?: {
+        nodes?: Array<GraphQLSocialAccountNode | null>;
+      } | null;
       followers?: { totalCount?: number };
       pullRequests?: { totalCount?: number };
       contributionsCollection?: {
@@ -54,6 +63,9 @@ export interface GraphQLPinnedTrack {
 
 export interface GraphQLProfileStats {
   avatarUrl?: string;
+  statusMessage?: string;
+  linkedin?: string;
+  twitter?: string;
   followers?: number;
   contributions: ParsedContributions;
   pullRequests: number | null;
@@ -70,6 +82,15 @@ const CORE_CONTRIBUTIONS_QUERY = `
   query ($login: String!) {
     user(login: $login) {
       avatarUrl
+      status {
+        message
+      }
+      socialAccounts(first: 10) {
+        nodes {
+          provider
+          url
+        }
+      }
       followers {
         totalCount
       }
@@ -95,6 +116,15 @@ const CONTRIBUTIONS_AND_PINNED_QUERY = `
   query ($login: String!) {
     user(login: $login) {
       avatarUrl
+      status {
+        message
+      }
+      socialAccounts(first: 10) {
+        nodes {
+          provider
+          url
+        }
+      }
       followers {
         totalCount
       }
@@ -271,8 +301,27 @@ export async function fetchGitHubGraphQLStats(
         ? Math.max(0, Math.round(gqlUser.followers.totalCount))
         : undefined;
 
+    const statusMessage = (gqlUser.status?.message || '').trim() || undefined;
+    const socialNodes = (gqlUser.socialAccounts?.nodes ?? []).filter(
+      (n): n is GraphQLSocialAccountNode => Boolean(n && typeof n.url === 'string' && n.url.trim())
+    );
+    let linkedin: string | undefined;
+    let twitter: string | undefined;
+    for (const node of socialNodes) {
+      const provider = (node.provider || '').toUpperCase();
+      const url = (node.url || '').trim();
+      if (!linkedin && (provider === 'LINKEDIN' || /linkedin\.com/i.test(url))) {
+        linkedin = url;
+      } else if (!twitter && (provider === 'TWITTER' || /(?:twitter\.com|x\.com)/i.test(url))) {
+        twitter = url;
+      }
+    }
+
     return {
       avatarUrl: gqlUser.avatarUrl,
+      statusMessage,
+      linkedin,
+      twitter,
       followers,
       contributions: {
         available: contributionsAvailable,

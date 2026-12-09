@@ -158,6 +158,7 @@ export const DEFAULT_MIXTAPE_CONFIG: MixtapeConfig = {
   workflow: {
     enabled: true,
     schedule: 'daily',
+    syncProfile: true,
     syncStats: true,
     syncTracks: true,
     syncLanguages: true,

@@ -166,6 +166,7 @@ export function sanitizeConfig(parsed: Partial<MixtapeConfig>): MixtapeConfig {
     workflow: {
       enabled: typeof wf?.enabled === 'boolean' ? wf.enabled : defaults.workflow.enabled,
       schedule: pickValid(wf?.schedule, ['6h', '12h', 'daily', 'weekly'] as const, defaults.workflow.schedule),
+      syncProfile: typeof wf?.syncProfile === 'boolean' ? wf.syncProfile : defaults.workflow.syncProfile,
       syncStats: typeof wf?.syncStats === 'boolean' ? wf.syncStats : defaults.workflow.syncStats,
       syncTracks: typeof wf?.syncTracks === 'boolean' ? wf.syncTracks : defaults.workflow.syncTracks,
       syncLanguages: typeof wf?.syncLanguages === 'boolean' ? wf.syncLanguages : defaults.workflow.syncLanguages,

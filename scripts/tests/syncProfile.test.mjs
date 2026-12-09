@@ -274,6 +274,70 @@ describe('fetchSyncedGitHubProfile', () => {
     assert.equal(res.meta?.repoStars.gitdeck, 50);
   });
 
+  it('extracts public profile fields including bio, name, location, status/role, website, email, twitter, and linkedin', async () => {
+    globalThis.fetch = async (url) => {
+      const target = String(url);
+      if (target === 'https://api.github.com/graphql') {
+        return jsonResponse({
+          data: {
+            user: {
+              status: { message: 'Shipping GitDeck v2' },
+              socialAccounts: {
+                nodes: [
+                  { provider: 'LINKEDIN', url: 'https://www.linkedin.com/in/octocat' },
+                  { provider: 'TWITTER', url: 'https://x.com/octocat_gql' },
+                ],
+              },
+              followers: { totalCount: 120 },
+              pullRequests: { totalCount: 15 },
+              contributionsCollection: {
+                contributionCalendar: {
+                  totalContributions: 50,
+                  weeks: [{ contributionDays: [{ date: '2026-01-01', contributionCount: 50 }] }],
+                },
+              },
+            },
+          },
+        });
+      }
+      if (target.endsWith('/users/octocat')) {
+        return jsonResponse({
+          ...SAMPLE_USER,
+          company: null,
+          twitter_username: 'octocat',
+          email: 'octocat@github.com',
+        });
+      }
+      if (target.includes('/repos')) return jsonResponse(SAMPLE_REPOS);
+      if (target.includes('/events/public')) return jsonResponse([]);
+      return jsonResponse({}, 404);
+    };
+
+    const res = await fetchSyncedGitHubProfile('octocat', 'ghp_valid_token', {
+      bypassCache: true,
+      fetchAvatar: false,
+    });
+    assert.equal(res.status, 200);
+    assert.equal(res.body.displayName, 'The Octocat');
+    assert.equal(res.body.bio, 'Building tools');
+    assert.equal(res.body.location, 'San Francisco');
+    assert.equal(res.body.role, 'Shipping GitDeck v2');
+    assert.equal(res.body.website, 'https://github.blog');
+    assert.equal(res.body.twitter, '@octocat');
+    assert.equal(res.body.linkedin, 'https://www.linkedin.com/in/octocat');
+    assert.equal(res.body.email, 'octocat@github.com');
+    assert.deepEqual(res.meta?.publicProfile, {
+      displayName: 'The Octocat',
+      bio: 'Building tools',
+      location: 'San Francisco',
+      role: 'Shipping GitDeck v2',
+      website: 'https://github.blog',
+      twitter: '@octocat',
+      linkedin: 'https://www.linkedin.com/in/octocat',
+      email: 'octocat@github.com',
+    });
+  });
+
   it('returns HTTP 504 with a clear message when upstream GitHub requests time out', async () => {
     globalThis.fetch = async () => {
       const err = new Error('The operation was aborted due to timeout');

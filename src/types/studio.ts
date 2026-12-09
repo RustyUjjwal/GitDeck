@@ -248,6 +248,7 @@ export type WorkflowSchedule = '6h' | '12h' | 'daily' | 'weekly';
 export interface WorkflowSettings {
   enabled: boolean;
   schedule: WorkflowSchedule;
+  syncProfile: boolean;
   syncStats: boolean;
   syncTracks: boolean;
   syncLanguages: boolean;

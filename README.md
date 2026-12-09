@@ -180,6 +180,9 @@ All generated cards are pure, standalone SVGs with embedded CSS animations, base
 
 ## Project Structure
 
+<details>
+<summary><strong>Browse project file tree</strong></summary>
+
 ```text
 .
 ├── server.ts                          # Express entry point (PORT/3000, security headers, API CORS, Vite dev middleware, static dist/)
@@ -191,9 +194,10 @@ All generated cards are pure, standalone SVGs with embedded CSS animations, base
 │   ├── middleware/
 │   │   └── security.ts                # Security headers & same-origin / allowlisted /api/* CORS middleware
 │   └── github/
-│       ├── syncProfile.ts             # Shared GitHub sync service (GraphQL-first, TTL cache, accurate 403/429 handling)
+│       ├── syncProfile.ts             # Shared GitHub sync service (GraphQL-first, public profile fields, TTL cache, 403/429 handling)
+│       ├── workflowMerge.ts           # Modular config merge helper for GitHub Actions public profile & stats sync
 │       ├── syncRoute.ts               # Express GET /api/github/:username route with per-IP rate limiting & cache headers
-│       ├── graphql.ts                 # Official GitHub GraphQL contribution calendar & PR count fetcher
+│       ├── graphql.ts                 # Official GitHub GraphQL contributions, status, social links, PRs & pinned repos fetcher
 │       ├── cache.ts                   # Bounded in-memory TTL cache with in-flight request deduplication
 │       ├── rateLimit.ts               # Bounded sliding-window per-IP rate limiter
 │       ├── contributions.ts           # Best-effort HTML contributions parser with explicit availability flag
@@ -203,7 +207,7 @@ All generated cards are pure, standalone SVGs with embedded CSS animations, base
 ├── scripts/
 │   ├── github-action-entry.ts         # Entry point bundled into zero-dep scripts/update-readme.mjs
 │   ├── test-svgs.mjs                  # Automated SVG regression suite across all 23 themes & 59 variants
-│   └── tests/                         # Node unit tests (contributions, sanitize, sync/cache/rate limit, security/CORS)
+│   └── tests/                         # Node unit tests (contributions, sanitize, sync/cache/rate limit, workflow merge, security/CORS)
 ├── .github/
 │   └── workflows/
 │       └── ci.yml                     # GitHub Actions CI (npm install, lint, test, build on Node 22)
@@ -250,15 +254,17 @@ All generated cards are pure, standalone SVGs with embedded CSS animations, base
 │   │   └── workflow.ts                # GitHub Actions YAML, cron presets, studio-config.json & lazy updater script loader
 │   └── components/
 │       ├── ui/                        # StudioSwitch, StudioCheckbox, StudioSelect, StudioColorSwatch & accents
-│       ├── layout/                    # StudioHeader (responsive nav + UI theme toggle) & GitDeckLogo
+│       ├── layout/                    # StudioHeader, StudioFooter & GitDeckLogo
 │       ├── preview/                   # ReadmePreview, InteractivePreviewCard, GalaxyReadmeBody, LinkButtonsRow
-│       ├── inspector/                 # GitHubSyncForm, TemplateSelector, ThemeGalleryModal/Card, ResetConfirmButton & 6 tabs
-│       └── export/                    # MarkdownExportView, SvgFilesView, WorkflowView
+│       ├── inspector/                 # GitHubSyncForm, TemplateSelector, ThemeGalleryModal/Card, ResetConfirmButton, style/ & 6 tabs
+│       └── export/                    # MarkdownExportView, SvgFilesView, WorkflowView & workflow/
 ├── index.html                         # HTML entry point & Google Fonts (Plus Jakarta Sans, DM Sans, JetBrains Mono)
 ├── vite.config.ts                     # Vite config + virtual:workflow-updater-script esbuild plugin
 ├── tsconfig.json                      # TypeScript configuration
 └── .env.example                       # Environment variable template
 ```
+
+</details>
 
 ---
 
@@ -351,6 +357,9 @@ Fetches and normalizes live GitHub data for the studio inspector.
     "location": "San Francisco",
     "role": "GitHub",
     "website": "https://github.blog",
+    "twitter": "@github",
+    "linkedin": "https://www.linkedin.com/in/octocat",
+    "email": "octocat@github.com",
     "followers": 12400,
     "repoCount": 42,
     "totalStars": 3180,
@@ -411,7 +420,7 @@ When **Auto-Update** is enabled in the studio, the exported ZIP includes a stand
 - **Schedules:** `Every 6 hours` (`0 */6 * * *`), `Every 12 hours` (`0 */12 * * *`), `Daily` (`0 0 * * *`), or `Weekly` (`0 0 * * 0`), plus manual `workflow_dispatch`.
 - **Permissions:** In your profile repo, verify **Settings → Actions → General → Workflow permissions** allows **Read and write permissions** (the workflow also declares `permissions: { contents: write }`).
 - **Optional Private Stats & Pinned Repos:** Add a repository secret named `GH_STATS_TOKEN` (a GitHub Personal Access Token with `read:user` scope) to pull GraphQL private contribution totals, exact pull request counts, and pinned repositories. Without it, the default `GITHUB_TOKEN` works automatically for public stats.
-- **Granular Sync Toggles:** Choose independently whether scheduled runs refresh stats, repositories/pinned repos, languages, recent commits, and avatar — while keeping your custom bio, fonts, and layout untouched.
+- **Granular Sync Toggles:** Choose independently whether scheduled runs refresh public profile details (display name, bio, location, role/status, website, email, and social links), stats, repositories/pinned repos, languages, recent commits, and avatar — while keeping your custom fonts, theme palette, and layout intact.
 - **Theme Auto-Rotation:** Enable **Rotate Themes** and pick 2+ themes in your rotation pool; each scheduled run cycles to the next theme, regenerates its SVGs, and updates `README.md` automatically.
 - **Local Dry-Run:** Test the updater locally without hitting GitHub APIs via:
   ```bash

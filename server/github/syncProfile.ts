@@ -15,6 +15,8 @@ interface GitHubUserResponse {
   location?: string | null;
   company?: string | null;
   blog?: string | null;
+  twitter_username?: string | null;
+  email?: string | null;
   avatar_url?: string;
   followers: number;
   public_repos: number;
@@ -59,6 +61,17 @@ export interface SyncedGenre {
   color: string;
 }
 
+export interface PublicProfileFields {
+  displayName: string;
+  bio: string;
+  location: string;
+  role: string;
+  website: string;
+  twitter: string;
+  linkedin: string;
+  email: string;
+}
+
 export interface SyncedProfilePayload {
   username: string;
   displayName: string;
@@ -66,6 +79,9 @@ export interface SyncedProfilePayload {
   location: string;
   role: string;
   website: string;
+  twitter: string;
+  linkedin: string;
+  email: string;
   followers: number;
   repoCount: number;
   totalStars: number;
@@ -86,6 +102,8 @@ export interface SyncProfileMeta {
   repoStars: Record<string, number>;
   /** True when pullRequests came from exact GraphQL totalCount rather than recent public events. */
   usedGraphQLPullRequests: boolean;
+  /** Exact non-fallback public profile values returned by GitHub REST/GraphQL APIs. */
+  publicProfile: PublicProfileFields;
 }
 
 export interface SyncProfileResult {
@@ -471,24 +489,53 @@ async function fetchUncachedGitHubProfile(
       ? Math.max(1, new Date().getFullYear() - createdYear)
       : 1;
 
+    const rawDisplayName = (user.name || '').trim();
+    const rawBio = (user.bio || '').trim();
+    const rawLocation = (user.location || '').trim();
+    const rawCompany = (user.company || '').trim().replace(/^@/, '').trim();
+    const rawStatus = (graphqlStats?.statusMessage || '').trim();
+    const rawRole = rawCompany || rawStatus;
+    const rawBlog = (user.blog || '').trim();
+    const rawWebsite = rawBlog
+      ? /^https?:\/\//i.test(rawBlog)
+        ? rawBlog
+        : `https://${rawBlog}`
+      : '';
+    const rawTwitterHandle = (user.twitter_username || '').trim().replace(/^@/, '');
+    const rawTwitter = rawTwitterHandle
+      ? `@${rawTwitterHandle}`
+      : (graphqlStats?.twitter || '').trim();
+    const rawLinkedin = (graphqlStats?.linkedin || '').trim();
+    const rawEmail = (user.email || '').trim();
+
+    const publicProfile: PublicProfileFields = {
+      displayName: rawDisplayName,
+      bio: rawBio,
+      location: rawLocation,
+      role: rawRole,
+      website: rawWebsite,
+      twitter: rawTwitter,
+      linkedin: rawLinkedin,
+      email: rawEmail,
+    };
+
     const topLang = genres[0]?.name || 'Software';
     const defaultBio =
-      user.bio ||
+      rawBio ||
       `${topLang} developer.${tracks[0] ? ` Working on ${tracks[0].name} right now.` : ''}`;
 
     return {
       status: 200,
       body: {
         username: user.login,
-        displayName: user.name || user.login,
+        displayName: rawDisplayName || user.login,
         bio: defaultBio,
-        location: user.location || 'Earth',
-        role: user.company ? user.company.replace(/^@/, '') : 'Developer',
-        website: user.blog
-          ? user.blog.startsWith('http')
-            ? user.blog
-            : `https://${user.blog}`
-          : '',
+        location: rawLocation || 'Earth',
+        role: rawRole || 'Developer',
+        website: rawWebsite,
+        twitter: rawTwitter,
+        linkedin: rawLinkedin,
+        email: rawEmail,
         followers:
           typeof graphqlStats?.followers === 'number'
             ? graphqlStats.followers
@@ -509,6 +556,7 @@ async function fetchUncachedGitHubProfile(
       meta: {
         repoStars,
         usedGraphQLPullRequests,
+        publicProfile,
       },
     };
   } catch (err) {

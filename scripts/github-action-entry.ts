@@ -3,9 +3,9 @@ import path from 'node:path';
 import {
   fetchSyncedGitHubProfile,
   GITHUB_USERNAME_RE,
-  type SyncedProfilePayload,
   type SyncProfileResult,
 } from '../server/github/syncProfile';
+import { applySyncedProfileToWorkflowConfig } from '../server/github/workflowMerge';
 import { resolveAdaptiveConfigs } from '../src/config/adaptiveTheme';
 import { formatSocialLinks, isCardVisible, sanitizeConfig } from '../src/config/defaults';
 import { TEMPLATE_REGISTRY } from '../src/config/templates';
@@ -85,56 +85,13 @@ async function refreshConfigFromGitHub(config: MixtapeConfig): Promise<MixtapeCo
     throw new Error(formatSyncFailureMessage(rawUsername, result));
   }
 
-  const synced: SyncedProfilePayload = result.body;
-  const repoStars = result.meta?.repoStars ?? {};
-  const usedGraphQLPullRequests = Boolean(result.meta?.usedGraphQLPullRequests);
-
-  const next: MixtapeConfig = {
-    ...config,
-    username: synced.username,
-    avatarDataUri: synced.avatarDataUri || config.avatarDataUri,
-  };
-
-  if (wf.syncStats) {
-    next.followers = synced.followers;
-    next.repoCount = synced.repoCount;
-    next.totalStars = synced.totalStars;
-    next.yearsActive = synced.yearsActive;
-    next.pullRequests = usedGraphQLPullRequests
-      ? synced.pullRequests
-      : Math.max(config.pullRequests || 0, synced.pullRequests);
-
-    if (synced.contributionsAvailable && synced.contributions.available) {
-      next.totalContributions = synced.contributions.totalContributions;
-      next.currentStreak = synced.contributions.currentStreak;
-      next.longestStreak = synced.contributions.longestStreak;
-      next.weeklyBars = synced.contributions.weeklyBars;
-    } else {
+  return applySyncedProfileToWorkflowConfig(config, result.body, result.meta, {
+    onMissingContributions: (username, source) => {
       console.warn(
-        `Warning: Exact contribution calendar stats were unavailable for @${synced.username} (source: ${synced.contributionsSource}). Keeping previously saved contribution stats.`
+        `Warning: Exact contribution calendar stats were unavailable for @${username} (source: ${source}). Keeping previously saved contribution stats.`
       );
-    }
-  }
-
-  if (wf.syncTracks && synced.tracks.length > 0) {
-    next.tracks = synced.tracks;
-    next.nowPlayingIndex = Math.min(next.nowPlayingIndex, Math.max(0, synced.tracks.length - 1));
-  } else if (wf.syncStats) {
-    next.tracks = config.tracks.map((track) => {
-      const liveStars = repoStars[track.name.toLowerCase()];
-      return typeof liveStars === 'number' ? { ...track, stars: liveStars } : track;
-    });
-  }
-
-  if (wf.syncLanguages && synced.genres.length > 0) {
-    next.genres = synced.genres;
-  }
-
-  if (wf.syncCommits && synced.recentCommits.length > 0) {
-    next.recentCommits = synced.recentCommits;
-  }
-
-  return next;
+    },
+  });
 }
 
 async function main(): Promise<void> {

@@ -30,6 +30,7 @@ interface WorkflowViewProps {
 interface SyncToggleItem {
   key: keyof Pick<
     WorkflowSettings,
+    | 'syncProfile'
     | 'syncStats'
     | 'syncTracks'
     | 'usePinnedRepos'
@@ -43,6 +44,12 @@ interface SyncToggleItem {
 }
 
 const SYNC_TOGGLES: ReadonlyArray<SyncToggleItem> = [
+  {
+    key: 'syncProfile',
+    label: 'Public Profile Details',
+    description:
+      'Refresh display name, bio, location, role/status, website, email, and public social links from GitHub.',
+  },
   {
     key: 'syncStats',
     label: 'Stats, Streaks & Activity Graph',
