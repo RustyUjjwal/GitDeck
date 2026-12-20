@@ -82,14 +82,14 @@ export const StudioHeader: React.FC<StudioHeaderProps> = ({
 
   return (
     <header className="sticky top-0 z-30 border-b border-[#e2e2dd] bg-[#f6f6f4] dark:border-[#2a2a26] dark:bg-[#111110] transition-colors">
-      <div className="flex items-center justify-between gap-2.5 sm:gap-5 px-3.5 sm:px-6 h-[54px] sm:h-[56px]">
+      <div className="flex items-center justify-between lg:grid lg:grid-cols-[1fr_auto_1fr] gap-2.5 sm:gap-4 px-3.5 sm:px-6 h-[54px] sm:h-[56px]">
         <a
           href="#top"
           onClick={(e) => {
             e.preventDefault();
             onChangeView('preview');
           }}
-          className="inline-flex items-center gap-2 whitespace-nowrap shrink-0 text-[#171717] dark:text-[#f0f0ec] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-500 rounded-sm"
+          className="inline-flex lg:justify-self-start items-center gap-2 whitespace-nowrap shrink-0 text-[#171717] dark:text-[#f0f0ec] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-500 rounded-sm"
         >
           <GitDeckLogo tight className="h-[22px] sm:h-[23px] w-auto shrink-0" />
           <span className="font-display text-[15px] sm:text-[16px] font-bold leading-none tracking-[-0.025em]">
@@ -100,7 +100,7 @@ export const StudioHeader: React.FC<StudioHeaderProps> = ({
         <nav
           ref={desktopNav.navRef}
           aria-label="Primary workspace views"
-          className="relative hidden md:flex items-center gap-5 lg:gap-6 text-[13px] font-medium"
+          className="relative hidden md:flex lg:justify-self-center items-center gap-4 lg:gap-6 text-[13px] font-medium"
         >
           {NAV_ITEMS.map((item) => {
             const active = view === item.id;
@@ -133,7 +133,7 @@ export const StudioHeader: React.FC<StudioHeaderProps> = ({
           />
         </nav>
 
-        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <div className="flex lg:justify-self-end items-center gap-1.5 sm:gap-2 shrink-0">
           <button
             type="button"
             onClick={onOpenCommandPalette}
