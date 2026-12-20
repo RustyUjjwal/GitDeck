@@ -144,9 +144,13 @@ export const ReadmePreview: React.FC<ReadmePreviewProps> = ({
   };
 
   return (
-    <div className={`w-full mx-auto ${splitPreview ? 'max-w-[1320px] space-y-3' : 'max-w-[920px]'}`}>
+    <div
+      className={`w-full mx-auto transition-[max-width] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+        splitPreview ? 'max-w-[1320px] space-y-3' : 'max-w-[920px]'
+      }`}
+    >
       {splitPreview ? (
-        <>
+        <div key="compare-view" className="space-y-3 anim-view-enter">
           <div className="flex flex-wrap items-center justify-between gap-2.5 px-3 sm:px-4 py-2 rounded-lg border border-[#e2e2dd] bg-white dark:border-[#2a2a26] dark:bg-[#171715] text-xs">
             <div className="flex items-center gap-2 font-mono text-[#171717] dark:text-[#f0f0ec]">
               <BookOpen className="h-3.5 w-3.5 opacity-70" />
@@ -196,11 +200,12 @@ export const ReadmePreview: React.FC<ReadmePreviewProps> = ({
             lightLinkButtons={lightLinkButtons || linkButtons}
             onEnableAdaptive={onEnableAdaptive}
           />
-        </>
+        </div>
       ) : (
       /* Authentic GitHub Repository README Frame */
       <div
-        className={`rounded-xl border overflow-hidden transition-colors ${
+        key="single-view"
+        className={`anim-view-enter rounded-xl border overflow-hidden transition-colors ${
           isDark
             ? 'bg-[#0d1117] border-[#30363d] text-[#e6edf3]'
             : 'bg-white border-[#d0d7de] text-[#1f2328] shadow-xs dark:shadow-none'
@@ -305,7 +310,11 @@ export const ReadmePreview: React.FC<ReadmePreviewProps> = ({
         </div>
 
         {/* Rendered README Canvas */}
-        <div className="p-3 sm:p-7 space-y-3 sm:space-y-4">
+        <div
+          className={`p-3 sm:p-7 space-y-3 sm:space-y-4 transition-colors duration-200 ${
+            isDark ? 'bg-[#0d1117] text-[#e6edf3]' : 'bg-white text-[#1f2328]'
+          }`}
+        >
           {Object.keys(activeSvgs).length === 0 ? (
             <div className="space-y-3 py-2" aria-busy="true" aria-label="Loading theme preview">
               <div

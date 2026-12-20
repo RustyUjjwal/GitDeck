@@ -8,11 +8,13 @@ import {
   ThemeCategoryId,
 } from '../../config/themeCatalog';
 import { MixtapeConfig, ReadmeTemplateId } from '../../types/studio';
+import { TransitionPhase } from '../../hooks/useAnimatedPresence';
 import { SEARCH_INPUT_CLASS } from './styles';
 import { ThemeGalleryCard } from './ThemeGalleryCard';
 
 interface ThemeGalleryModalProps {
   open: boolean;
+  phase?: TransitionPhase;
   config: MixtapeConfig;
   favoriteIds: ReadmeTemplateId[];
   onToggleFavorite: (id: ReadmeTemplateId) => void;
@@ -25,6 +27,7 @@ type ToneFilter = 'all' | 'dual' | 'dark';
 
 export const ThemeGalleryModal: React.FC<ThemeGalleryModalProps> = ({
   open,
+  phase = 'enter',
   config,
   favoriteIds,
   onToggleFavorite,
@@ -96,7 +99,9 @@ export const ThemeGalleryModal: React.FC<ThemeGalleryModalProps> = ({
     }
   };
 
-  if (!open) return null;
+  if (!open && phase !== 'exit') return null;
+
+  const isExiting = phase === 'exit';
 
   return (
     <div
@@ -104,11 +109,15 @@ export const ThemeGalleryModal: React.FC<ThemeGalleryModalProps> = ({
       aria-modal="true"
       aria-label="Browse README Theme Gallery"
       onClick={onClose}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 dark:bg-black/75 p-2 sm:p-6"
+      className={`fixed inset-0 z-50 flex items-center justify-center bg-black/55 dark:bg-black/75 p-2 sm:p-6 ${
+        isExiting ? 'anim-backdrop-exit' : 'anim-backdrop-enter'
+      }`}
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-6xl max-h-[92vh] sm:max-h-[88vh] flex flex-col rounded-xl border border-[#d6d6d0] bg-[#fafaf8] dark:border-[#30302b] dark:bg-[#151513] shadow-2xl overflow-hidden"
+        className={`w-full max-w-6xl max-h-[92vh] sm:max-h-[88vh] flex flex-col rounded-xl border border-[#d6d6d0] bg-[#fafaf8] dark:border-[#30302b] dark:bg-[#151513] shadow-2xl overflow-hidden ${
+          isExiting ? 'anim-surface-exit' : 'anim-surface-enter'
+        }`}
       >
         {/* Modal Header */}
         <div className="flex flex-wrap items-center justify-between gap-3 sm:gap-4 px-4 sm:px-6 py-4 border-b border-[#e2e2dd] dark:border-[#2a2a26] shrink-0">

@@ -21,11 +21,13 @@ import {
 import { ADAPTIVE_THEME_PAIRS } from '../../config/adaptiveTheme';
 import { TEMPLATE_REGISTRY } from '../../config/templates';
 import { THEME_CATEGORIES, THEME_SWATCHES } from '../../config/themeCatalog';
+import { TransitionPhase } from '../../hooks/useAnimatedPresence';
 import { UiTheme } from '../../hooks/useUiTheme';
 import { EditorTab, ReadmeTemplateId, WorkspaceView } from '../../types/studio';
 
 interface CommandPaletteProps {
   open: boolean;
+  phase?: TransitionPhase;
   selectedTemplateId: ReadmeTemplateId;
   favoriteIds: ReadmeTemplateId[];
   onToggleFavorite: (id: ReadmeTemplateId) => void;
@@ -64,6 +66,7 @@ interface CommandItem {
 
 export const CommandPalette: React.FC<CommandPaletteProps> = ({
   open,
+  phase = 'enter',
   selectedTemplateId,
   favoriteIds,
   onToggleFavorite,
@@ -380,8 +383,9 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
     el?.scrollIntoView({ block: 'nearest' });
   }, [activeIndex]);
 
-  if (!open) return null;
+  if (!open && phase !== 'exit') return null;
 
+  const isExiting = phase === 'exit';
   const groups: CommandItem['group'][] = ['Favorites', 'Actions', 'Views', 'Themes'];
 
   return (
@@ -390,11 +394,15 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
       aria-modal="true"
       aria-label="Quick command palette"
       onClick={onClose}
-      className="fixed inset-0 z-50 flex items-start justify-center bg-black/45 dark:bg-black/70 px-3 pt-[10vh] sm:pt-[12vh]"
+      className={`fixed inset-0 z-50 flex items-start justify-center bg-black/45 dark:bg-black/70 px-3 pt-[10vh] sm:pt-[12vh] ${
+        isExiting ? 'anim-backdrop-exit' : 'anim-backdrop-enter'
+      }`}
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-xl rounded-xl border border-[#d6d6d0] bg-[#fafaf8] shadow-2xl dark:border-[#34342e] dark:bg-[#171715] overflow-hidden"
+        className={`w-full max-w-xl rounded-xl border border-[#d6d6d0] bg-[#fafaf8] shadow-2xl dark:border-[#34342e] dark:bg-[#171715] overflow-hidden ${
+          isExiting ? 'anim-surface-exit' : 'anim-surface-enter'
+        }`}
       >
         <div className="flex items-center gap-2.5 border-b border-[#e2e2dd] px-3.5 py-3 dark:border-[#2a2a26]">
           <Search className="h-4 w-4 text-[#8c8c85] dark:text-[#6f6f68] shrink-0" />

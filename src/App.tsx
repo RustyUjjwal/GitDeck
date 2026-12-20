@@ -18,6 +18,7 @@ import {
 import { TEMPLATE_REGISTRY } from './config/templates';
 import { downloadSingleSvg } from './export/download';
 import { generateReadmeMarkdown } from './export/markdown';
+import { useAnimatedPresence, useViewTransition } from './hooks/useAnimatedPresence';
 import { useConfigHistory } from './hooks/useConfigHistory';
 import { useFavoriteThemes } from './hooks/useFavoriteThemes';
 import { useUiTheme } from './hooks/useUiTheme';
@@ -56,6 +57,13 @@ const CommandPalette = lazy(() =>
   }))
 );
 
+const WORKSPACE_VIEW_ORDER: readonly WorkspaceView[] = [
+  'preview',
+  'markdown',
+  'svgs',
+  'workflow',
+];
+
 function ViewLoadingFallback() {
   return (
     <div className="w-full max-w-[920px] mx-auto py-12 flex items-center justify-center">
@@ -83,6 +91,14 @@ export default function App() {
   const [galleryOpen, setGalleryOpen] = useState(false);
   const [commandOpen, setCommandOpen] = useState(false);
   const [mobilePane, setMobilePane] = useState<'editor' | 'canvas'>('canvas');
+
+  const { displayValue: renderedView, phase: viewPhase } = useViewTransition<WorkspaceView>(
+    view,
+    WORKSPACE_VIEW_ORDER,
+    115
+  );
+  const galleryPresence = useAnimatedPresence(galleryOpen, 140);
+  const commandPresence = useAnimatedPresence(commandOpen, 140);
 
   const [syncing, setSyncing] = useState(false);
   const [syncError, setSyncError] = useState<string | null>(null);
@@ -466,13 +482,20 @@ export default function App() {
 
       {/* Mobile / Tablet Pane Switcher (Customize vs Preview/Export) */}
       <div className="lg:hidden sticky top-[93px] md:top-[56px] z-20 px-3.5 py-2 border-b border-[#e2e2dd] bg-[#f6f6f4] dark:border-[#2a2a26] dark:bg-[#111110]">
-        <div className="grid grid-cols-2 gap-1 rounded-md border border-[#e2e2dd] bg-[#ecece8] p-0.5 dark:border-[#2a2a26] dark:bg-[#171715]">
+        <div className="relative grid grid-cols-2 rounded-md border border-[#e2e2dd] bg-[#ecece8] p-0.5 dark:border-[#2a2a26] dark:bg-[#171715]">
+          <span
+            aria-hidden="true"
+            className="layout-glide pointer-events-none absolute top-0.5 bottom-0.5 left-0.5 w-[calc(50%-2px)] rounded-[4px] bg-white dark:bg-[#262622] shadow-2xs"
+            style={{
+              transform: mobilePane === 'canvas' ? 'translate3d(100%, 0, 0)' : 'translate3d(0, 0, 0)',
+            }}
+          />
           <button
             type="button"
             onClick={() => switchMobilePane('editor')}
-            className={`inline-flex items-center justify-center gap-1.5 rounded-[4px] py-1.5 text-xs font-medium transition-colors cursor-pointer ${
+            className={`relative z-10 inline-flex items-center justify-center gap-1.5 rounded-[4px] py-1.5 text-xs font-medium transition-colors cursor-pointer ${
               mobilePane === 'editor'
-                ? 'bg-white text-[#171717] dark:bg-[#262622] dark:text-[#f0f0ec]'
+                ? 'text-[#171717] dark:text-[#f0f0ec]'
                 : 'text-[#6b6b66] hover:text-[#171717] dark:text-[#8c8c85] dark:hover:text-[#f0f0ec]'
             }`}
           >
@@ -482,9 +505,9 @@ export default function App() {
           <button
             type="button"
             onClick={() => switchMobilePane('canvas')}
-            className={`inline-flex items-center justify-center gap-1.5 rounded-[4px] py-1.5 text-xs font-medium transition-colors cursor-pointer ${
+            className={`relative z-10 inline-flex items-center justify-center gap-1.5 rounded-[4px] py-1.5 text-xs font-medium transition-colors cursor-pointer ${
               mobilePane === 'canvas'
-                ? 'bg-white text-[#171717] dark:bg-[#262622] dark:text-[#f0f0ec]'
+                ? 'text-[#171717] dark:text-[#f0f0ec]'
                 : 'text-[#6b6b66] hover:text-[#171717] dark:text-[#8c8c85] dark:hover:text-[#f0f0ec]'
             }`}
           >
@@ -495,7 +518,9 @@ export default function App() {
       </div>
 
       <div className="flex-1 flex flex-col lg:flex-row">
-        <div className={`${mobilePane === 'editor' ? 'block' : 'hidden'} lg:block lg:shrink-0`}>
+        <div
+          className={`${mobilePane === 'editor' ? 'block anim-view-enter' : 'hidden'} lg:block lg:animate-none lg:shrink-0`}
+        >
           <InspectorPanel
             config={config}
             activeTab={activeTab}
@@ -517,79 +542,85 @@ export default function App() {
 
         <main
           className={`${
-            mobilePane === 'canvas' ? 'block' : 'hidden'
-          } lg:block flex-1 min-w-0 px-3 py-4 sm:px-6 sm:py-6 lg:px-7 lg:py-7`}
+            mobilePane === 'canvas' ? 'block anim-view-enter' : 'hidden'
+          } lg:block lg:animate-none flex-1 min-w-0 px-3 py-4 sm:px-6 sm:py-6 lg:px-7 lg:py-7 overflow-x-hidden`}
         >
-          {view === 'preview' && (
-            <ReadmePreview
-              config={config}
-              activeSvgs={activeSvgs}
-              linkButtons={linkButtons}
-              darkSvgs={darkSvgs}
-              lightSvgs={lightSvgs}
-              darkLinkButtons={darkLinkButtons}
-              lightLinkButtons={lightLinkButtons}
-              splitPreview={splitPreview}
-              onToggleSplitPreview={() => setSplitPreview((prev) => !prev)}
-              onEnableAdaptive={() =>
-                commitConfig((prev) => ({ ...prev, adaptiveColorScheme: true }))
-              }
-              githubBackdrop={githubBackdrop}
-              onToggleBackdrop={setGithubBackdrop}
-              onCopyMarkdown={handleCopyMarkdown}
-              copiedMarkdown={copiedMarkdown}
-              onSwitchToCode={() => handleChangeView('markdown')}
-              onSelectTab={handleSelectTabFromPreview}
-              onReorderCard={handleReorderCard}
-              onMoveCard={handleMoveCard}
-              onHideCard={handleHideCard}
-              onShowAllCards={handleShowAllCards}
-              onDownloadCard={handleDownloadCard}
-            />
-          )}
-
-          {view === 'markdown' && (
-            <Suspense fallback={<ViewLoadingFallback />}>
-              <MarkdownExportView
-                config={config}
-                markdown={markdown}
-                onCopyMarkdown={handleCopyMarkdown}
-                copiedMarkdown={copiedMarkdown}
-                onDownloadZip={handleDownloadZip}
-              />
-            </Suspense>
-          )}
-
-          {view === 'svgs' && (
-            <Suspense fallback={<ViewLoadingFallback />}>
-              <SvgFilesView
+          <div
+            key={renderedView}
+            className={viewPhase === 'exit' ? 'anim-view-exit' : 'anim-view-enter'}
+          >
+            {renderedView === 'preview' && (
+              <ReadmePreview
                 config={config}
                 activeSvgs={activeSvgs}
                 linkButtons={linkButtons}
+                darkSvgs={darkSvgs}
+                lightSvgs={lightSvgs}
+                darkLinkButtons={darkLinkButtons}
+                lightLinkButtons={lightLinkButtons}
+                splitPreview={splitPreview}
+                onToggleSplitPreview={() => setSplitPreview((prev) => !prev)}
+                onEnableAdaptive={() =>
+                  commitConfig((prev) => ({ ...prev, adaptiveColorScheme: true }))
+                }
                 githubBackdrop={githubBackdrop}
                 onToggleBackdrop={setGithubBackdrop}
+                onCopyMarkdown={handleCopyMarkdown}
+                copiedMarkdown={copiedMarkdown}
+                onSwitchToCode={() => handleChangeView('markdown')}
+                onSelectTab={handleSelectTabFromPreview}
+                onReorderCard={handleReorderCard}
+                onMoveCard={handleMoveCard}
+                onHideCard={handleHideCard}
+                onShowAllCards={handleShowAllCards}
+                onDownloadCard={handleDownloadCard}
               />
-            </Suspense>
-          )}
+            )}
 
-          {view === 'workflow' && (
-            <Suspense fallback={<ViewLoadingFallback />}>
-              <WorkflowView
-                config={config}
-                onChange={setConfig}
-                onDownloadZip={handleDownloadZip}
-              />
-            </Suspense>
-          )}
+            {renderedView === 'markdown' && (
+              <Suspense fallback={<ViewLoadingFallback />}>
+                <MarkdownExportView
+                  config={config}
+                  markdown={markdown}
+                  onCopyMarkdown={handleCopyMarkdown}
+                  copiedMarkdown={copiedMarkdown}
+                  onDownloadZip={handleDownloadZip}
+                />
+              </Suspense>
+            )}
+
+            {renderedView === 'svgs' && (
+              <Suspense fallback={<ViewLoadingFallback />}>
+                <SvgFilesView
+                  config={config}
+                  activeSvgs={activeSvgs}
+                  linkButtons={linkButtons}
+                  githubBackdrop={githubBackdrop}
+                  onToggleBackdrop={setGithubBackdrop}
+                />
+              </Suspense>
+            )}
+
+            {renderedView === 'workflow' && (
+              <Suspense fallback={<ViewLoadingFallback />}>
+                <WorkflowView
+                  config={config}
+                  onChange={setConfig}
+                  onDownloadZip={handleDownloadZip}
+                />
+              </Suspense>
+            )}
+          </div>
         </main>
       </div>
 
       <StudioFooter />
 
-      {galleryOpen && (
+      {galleryPresence.rendered && (
         <Suspense fallback={null}>
           <ThemeGalleryModal
             open={galleryOpen}
+            phase={galleryPresence.phase}
             config={config}
             favoriteIds={favoriteIds}
             onToggleFavorite={toggleFavorite}
@@ -599,10 +630,11 @@ export default function App() {
         </Suspense>
       )}
 
-      {commandOpen && (
+      {commandPresence.rendered && (
         <Suspense fallback={null}>
           <CommandPalette
             open={commandOpen}
+            phase={commandPresence.phase}
             selectedTemplateId={config.templateId}
             favoriteIds={favoriteIds}
             onToggleFavorite={toggleFavorite}

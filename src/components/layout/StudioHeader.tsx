@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useCallback, useLayoutEffect, useRef, useState } from 'react';
 import { Download, Loader2, Moon, Redo2, Search, Sun, Undo2 } from 'lucide-react';
 import { UiTheme } from '../../hooks/useUiTheme';
 import { WorkspaceView } from '../../types/studio';
@@ -25,6 +25,44 @@ const NAV_ITEMS: ReadonlyArray<{ id: WorkspaceView; label: string }> = [
   { id: 'workflow', label: 'Auto-Update' },
 ];
 
+interface IndicatorStyle {
+  x: number;
+  width: number;
+  visible: boolean;
+}
+
+function useNavIndicator(view: WorkspaceView) {
+  const navRef = useRef<HTMLElement>(null);
+  const itemRefs = useRef<Partial<Record<WorkspaceView, HTMLButtonElement | null>>>({});
+  const [indicator, setIndicator] = useState<IndicatorStyle>({ x: 0, width: 0, visible: false });
+
+  const measure = useCallback(() => {
+    const el = itemRefs.current[view];
+    const container = navRef.current;
+    if (!el || !container || container.offsetParent === null) return;
+    setIndicator({
+      x: el.offsetLeft,
+      width: el.offsetWidth,
+      visible: true,
+    });
+  }, [view]);
+
+  useLayoutEffect(() => {
+    measure();
+    const container = navRef.current;
+    if (!container || typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(measure);
+    observer.observe(container);
+    window.addEventListener('resize', measure);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('resize', measure);
+    };
+  }, [measure]);
+
+  return { navRef, itemRefs, indicator };
+}
+
 export const StudioHeader: React.FC<StudioHeaderProps> = ({
   view,
   onChangeView,
@@ -39,6 +77,8 @@ export const StudioHeader: React.FC<StudioHeaderProps> = ({
   onOpenCommandPalette,
 }) => {
   const isDark = uiTheme === 'dark';
+  const desktopNav = useNavIndicator(view);
+  const mobileNav = useNavIndicator(view);
 
   return (
     <header className="sticky top-0 z-30 border-b border-[#e2e2dd] bg-[#f6f6f4] dark:border-[#2a2a26] dark:bg-[#111110] transition-colors">
@@ -58,14 +98,18 @@ export const StudioHeader: React.FC<StudioHeaderProps> = ({
         </a>
 
         <nav
+          ref={desktopNav.navRef}
           aria-label="Primary workspace views"
-          className="hidden md:flex items-center gap-5 lg:gap-6 text-[13px] font-medium"
+          className="relative hidden md:flex items-center gap-5 lg:gap-6 text-[13px] font-medium"
         >
           {NAV_ITEMS.map((item) => {
             const active = view === item.id;
             return (
               <button
                 key={item.id}
+                ref={(node) => {
+                  desktopNav.itemRefs.current[item.id] = node;
+                }}
                 type="button"
                 onClick={() => onChangeView(item.id)}
                 className={`relative py-[18px] text-[13px] transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:text-[#171717] dark:focus-visible:text-[#f0f0ec] ${
@@ -75,12 +119,18 @@ export const StudioHeader: React.FC<StudioHeaderProps> = ({
                 }`}
               >
                 {item.label}
-                {active && (
-                  <span className="absolute inset-x-0 bottom-[-1px] h-[1.5px] bg-[#171717] dark:bg-[#f0f0ec]" />
-                )}
               </button>
             );
           })}
+          <span
+            aria-hidden="true"
+            className="layout-glide pointer-events-none absolute left-0 bottom-[-1px] h-[1.5px] bg-[#171717] dark:bg-[#f0f0ec]"
+            style={{
+              width: desktopNav.indicator.width,
+              transform: `translate3d(${desktopNav.indicator.x}px, 0, 0)`,
+              opacity: desktopNav.indicator.visible ? 1 : 0,
+            }}
+          />
         </nav>
 
         <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
@@ -151,14 +201,18 @@ export const StudioHeader: React.FC<StudioHeaderProps> = ({
 
       {/* Mobile workspace navigation bar */}
       <nav
+        ref={mobileNav.navRef}
         aria-label="Mobile workspace views"
-        className="md:hidden flex items-center gap-1 px-2 border-t border-[#e2e2dd] dark:border-[#2a2a26] overflow-x-auto no-scrollbar"
+        className="relative md:hidden flex items-center gap-1 px-2 border-t border-[#e2e2dd] dark:border-[#2a2a26] overflow-x-auto no-scrollbar"
       >
         {NAV_ITEMS.map((item) => {
           const active = view === item.id;
           return (
             <button
               key={item.id}
+              ref={(node) => {
+                mobileNav.itemRefs.current[item.id] = node;
+              }}
               type="button"
               onClick={() => onChangeView(item.id)}
               className={`relative flex-1 min-w-fit px-3 py-2.5 text-xs font-medium text-center transition-colors whitespace-nowrap cursor-pointer ${
@@ -168,12 +222,18 @@ export const StudioHeader: React.FC<StudioHeaderProps> = ({
               }`}
             >
               {item.label}
-              {active && (
-                <span className="absolute inset-x-2 bottom-[-1px] h-[1.5px] bg-[#171717] dark:bg-[#f0f0ec]" />
-              )}
             </button>
           );
         })}
+        <span
+          aria-hidden="true"
+          className="layout-glide pointer-events-none absolute left-0 bottom-0 h-[1.5px] bg-[#171717] dark:bg-[#f0f0ec]"
+          style={{
+            width: Math.max(0, mobileNav.indicator.width - 16),
+            transform: `translate3d(${mobileNav.indicator.x + 8}px, 0, 0)`,
+            opacity: mobileNav.indicator.visible ? 1 : 0,
+          }}
+        />
       </nav>
     </header>
   );

@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import { TEMPLATE_LIST, TEMPLATE_REGISTRY } from '../../config/templates';
 import { THEME_CATEGORIES, THEME_SWATCHES } from '../../config/themeCatalog';
+import { useAnimatedPresence } from '../../hooks/useAnimatedPresence';
 import { ReadmeTemplateId } from '../../types/studio';
 import { SEARCH_INPUT_CLASS } from './styles';
 
@@ -31,6 +32,7 @@ export const TemplateSelector: React.FC<TemplateSelectorProps> = ({
 }) => {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
+  const dropdownPresence = useAnimatedPresence(open, 120);
   const containerRef = useRef<HTMLDivElement>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
 
@@ -233,11 +235,13 @@ export const TemplateSelector: React.FC<TemplateSelectorProps> = ({
         </div>
       </div>
 
-      {open && (
+      {dropdownPresence.rendered && (
         <div
           role="listbox"
           aria-label="Choose README theme"
-          className="absolute left-4 right-4 sm:left-5 sm:right-5 top-[calc(100%-2px)] z-30 rounded-lg border border-[#d6d6d0] bg-white shadow-lg shadow-black/8 dark:border-[#383832] dark:bg-[#171715] dark:shadow-2xl dark:shadow-black/50 overflow-hidden"
+          className={`absolute left-4 right-4 sm:left-5 sm:right-5 top-[calc(100%-2px)] z-30 rounded-lg border border-[#d6d6d0] bg-white shadow-lg shadow-black/8 dark:border-[#383832] dark:bg-[#171715] dark:shadow-2xl dark:shadow-black/50 overflow-hidden ${
+            dropdownPresence.phase === 'exit' ? 'anim-popover-exit' : 'anim-popover-enter'
+          }`}
         >
           <div className="p-2 border-b border-[#e2e2dd] dark:border-[#2a2a26]">
             <div className="relative">
