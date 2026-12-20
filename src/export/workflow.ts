@@ -1,3 +1,4 @@
+import { sanitizeGitBranch } from '../config/sanitize';
 import { TEMPLATE_REGISTRY } from '../config/templates';
 import { MixtapeConfig, WorkflowSchedule } from '../types/studio';
 
@@ -43,8 +44,7 @@ export function getWorkflowScheduleOption(schedule: WorkflowSchedule): WorkflowS
 }
 
 function sanitizeBranch(branch: string | undefined): string {
-  const cleaned = (branch || 'main').trim().replace(/[^a-zA-Z0-9._/-]/g, '');
-  return cleaned || 'main';
+  return sanitizeGitBranch(branch || 'main');
 }
 
 function sanitizeCommitMessage(message: string | undefined): string {

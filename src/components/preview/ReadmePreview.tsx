@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { BookOpen, Check, Copy, Moon, Sun } from 'lucide-react';
+import { BookOpen, Check, Columns2, Copy, Moon, Sun } from 'lucide-react';
 import { getAdaptiveThemePair } from '../../config/adaptiveTheme';
 import {
   formatLastUpdatedLabel,
@@ -14,6 +14,7 @@ import {
   GeneratedSvgMap,
   MixtapeConfig,
 } from '../../types/studio';
+import { DualBackdropPreview } from './DualBackdropPreview';
 import { GalaxyReadmeBody } from './GalaxyReadmeBody';
 import {
   inferEditorTabForCard,
@@ -26,6 +27,13 @@ interface ReadmePreviewProps {
   config: MixtapeConfig;
   activeSvgs: GeneratedSvgMap;
   linkButtons: GeneratedLinkButtonsBundle;
+  darkSvgs?: GeneratedSvgMap;
+  lightSvgs?: GeneratedSvgMap;
+  darkLinkButtons?: GeneratedLinkButtonsBundle;
+  lightLinkButtons?: GeneratedLinkButtonsBundle;
+  splitPreview: boolean;
+  onToggleSplitPreview: () => void;
+  onEnableAdaptive: () => void;
   githubBackdrop: 'dark' | 'light';
   onToggleBackdrop: (mode: 'dark' | 'light') => void;
   onCopyMarkdown: () => void;
@@ -43,6 +51,13 @@ export const ReadmePreview: React.FC<ReadmePreviewProps> = ({
   config,
   activeSvgs,
   linkButtons,
+  darkSvgs,
+  lightSvgs,
+  darkLinkButtons,
+  lightLinkButtons,
+  splitPreview,
+  onToggleSplitPreview,
+  onEnableAdaptive,
   githubBackdrop,
   onToggleBackdrop,
   onCopyMarkdown,
@@ -129,8 +144,61 @@ export const ReadmePreview: React.FC<ReadmePreviewProps> = ({
   };
 
   return (
-    <div className="w-full max-w-[920px] mx-auto">
-      {/* Authentic GitHub Repository README Frame */}
+    <div className={`w-full mx-auto ${splitPreview ? 'max-w-[1320px] space-y-3' : 'max-w-[920px]'}`}>
+      {splitPreview ? (
+        <>
+          <div className="flex flex-wrap items-center justify-between gap-2.5 px-3 sm:px-4 py-2 rounded-lg border border-[#e2e2dd] bg-white dark:border-[#2a2a26] dark:bg-[#171715] text-xs">
+            <div className="flex items-center gap-2 font-mono text-[#171717] dark:text-[#f0f0ec]">
+              <BookOpen className="h-3.5 w-3.5 opacity-70" />
+              <span className="font-semibold">{config.username || 'username'}</span>
+              <span className="text-[#8c8c85]">/</span>
+              <span>README.md</span>
+              <span className="hidden sm:inline font-sans text-[11px] text-[#6b6b66] dark:text-[#8c8c85]">
+                · Side-by-side comparison
+              </span>
+            </div>
+
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={onToggleSplitPreview}
+                className="inline-flex items-center gap-1.5 rounded-md border border-[#171717] bg-[#171717] px-2.5 py-1 text-[11px] font-medium text-[#fafaf8] hover:bg-[#2c2c2a] dark:border-[#f0f0ec] dark:bg-[#f0f0ec] dark:text-[#111110] dark:hover:bg-white transition-colors cursor-pointer"
+              >
+                <Columns2 className="h-3 w-3" />
+                Single view
+              </button>
+              <button
+                type="button"
+                onClick={onCopyMarkdown}
+                className="inline-flex items-center gap-1.5 rounded-md border border-[#d6d6d0] bg-white px-2.5 py-1 text-[11px] font-medium text-[#171717] hover:bg-[#efefeb] dark:border-[#34342e] dark:bg-[#1c1c1a] dark:text-[#f0f0ec] dark:hover:bg-[#262622] transition-colors cursor-pointer"
+              >
+                {copiedMarkdown ? (
+                  <>
+                    <Check className="h-3 w-3 text-emerald-600 dark:text-emerald-400" />
+                    Copied
+                  </>
+                ) : (
+                  <>
+                    <Copy className="h-3 w-3" />
+                    Copy MD
+                  </>
+                )}
+              </button>
+            </div>
+          </div>
+
+          <DualBackdropPreview
+            config={config}
+            orderedFilenames={orderedFilenames}
+            darkSvgs={darkSvgs || activeSvgs}
+            lightSvgs={lightSvgs || activeSvgs}
+            darkLinkButtons={darkLinkButtons || linkButtons}
+            lightLinkButtons={lightLinkButtons || linkButtons}
+            onEnableAdaptive={onEnableAdaptive}
+          />
+        </>
+      ) : (
+      /* Authentic GitHub Repository README Frame */
       <div
         className={`rounded-xl border overflow-hidden transition-colors ${
           isDark
@@ -183,6 +251,20 @@ export const ReadmePreview: React.FC<ReadmePreviewProps> = ({
                 Code
               </button>
             </div>
+
+            <button
+              type="button"
+              onClick={onToggleSplitPreview}
+              title="Compare Dark and Light GitHub README side-by-side"
+              className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-[11px] font-medium transition-colors cursor-pointer ${
+                isDark
+                  ? 'border-[#30363d] bg-[#21262d] text-[#c9d1d9] hover:bg-[#30363d]'
+                  : 'border-[#d0d7de] bg-white text-[#24292f] hover:bg-[#f3f4f6]'
+              }`}
+            >
+              <Columns2 className="h-3 w-3" />
+              <span className="hidden sm:inline">Compare</span>
+            </button>
 
             <button
               type="button"
@@ -255,8 +337,8 @@ export const ReadmePreview: React.FC<ReadmePreviewProps> = ({
                 onClick={onShowAllCards}
                 className={`rounded-md border px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
                   isDark
-                    ? 'border-sky-500/50 bg-sky-500/10 text-sky-400 hover:bg-sky-500/20'
-                    : 'border-sky-300 bg-sky-50 text-sky-700 hover:bg-sky-100'
+                    ? 'border-[#30363d] bg-[#21262d] text-[#e6edf3] hover:bg-[#30363d]'
+                    : 'border-[#d0d7de] bg-[#f6f8fa] text-[#1f2328] hover:bg-[#eaeef2]'
                 }`}
               >
                 Show all cards
@@ -300,8 +382,8 @@ export const ReadmePreview: React.FC<ReadmePreviewProps> = ({
               <button
                 type="button"
                 onClick={onShowAllCards}
-                className={`font-medium transition-colors cursor-pointer ${
-                  isDark ? 'text-sky-400 hover:text-sky-300' : 'text-sky-600 hover:text-sky-700'
+                className={`font-medium underline underline-offset-4 transition-colors cursor-pointer ${
+                  isDark ? 'text-[#e6edf3] hover:text-white' : 'text-[#1f2328] hover:text-black'
                 }`}
               >
                 Restore all
@@ -325,6 +407,7 @@ export const ReadmePreview: React.FC<ReadmePreviewProps> = ({
           </div>
         </div>
       </div>
+      )}
     </div>
   );
 };

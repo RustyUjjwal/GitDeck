@@ -16,9 +16,9 @@ export const ValorantRankSection: React.FC<ValorantRankSectionProps> = ({ config
     onChange((prev) => ({ ...prev, valorantRankId: rankId }));
 
   return (
-    <div className="pt-3 border-t border-slate-200/80 dark:border-slate-800/80 space-y-2.5">
+    <div className="pt-3 border-t border-[#e2e2dd] dark:border-[#2a2a26] space-y-2.5">
       <div className="flex items-center justify-between">
-        <span className="text-xs font-medium text-slate-600 dark:text-slate-400">
+        <span className="text-xs font-medium text-[#52524e] dark:text-[#a8a8a0]">
           Competitive Rank
         </span>
         <span
@@ -32,14 +32,14 @@ export const ValorantRankSection: React.FC<ValorantRankSectionProps> = ({ config
       <button
         type="button"
         onClick={() => selectRank('auto')}
-        className={`w-full flex items-center justify-between rounded-lg border px-3 py-2 text-xs transition-colors cursor-pointer ${
+        className={`w-full flex items-center justify-between rounded-md border px-3 py-2 text-xs transition-colors cursor-pointer ${
           currentRankId === 'auto'
-            ? 'border-sky-500 bg-sky-50 text-slate-900 font-semibold dark:border-sky-500/70 dark:bg-sky-500/10 dark:text-slate-100'
-            : 'border-slate-200 bg-slate-50/80 text-slate-700 hover:border-slate-300 dark:border-slate-800 dark:bg-[#11151d]/70 dark:text-slate-300 dark:hover:border-slate-700'
+            ? 'border-[#171717] bg-[#efefeb] text-[#171717] font-semibold dark:border-[#f0f0ec] dark:bg-[#232320] dark:text-[#f0f0ec]'
+            : 'border-[#e2e2dd] bg-white text-[#40403d] hover:border-[#b9b9b1] dark:border-[#2a2a26] dark:bg-[#1a1a17] dark:text-[#c9c9c1] dark:hover:border-[#474740]'
         }`}
       >
         <span>Auto (by contributions)</span>
-        <span className="font-mono text-[11px] text-slate-500 dark:text-slate-400">
+        <span className="font-mono text-[11px] text-[#6b6b66] dark:text-[#8c8c85]">
           {currentRankId === 'auto' ? resolvedRank.label : 'Dynamic'}
         </span>
       </button>
@@ -54,8 +54,8 @@ export const ValorantRankSection: React.FC<ValorantRankSectionProps> = ({ config
               onClick={() => selectRank(rank.id)}
               className={`flex items-center gap-1.5 rounded-md border px-2 py-1.5 text-left text-[11px] transition-colors cursor-pointer ${
                 selected
-                  ? 'text-slate-900 dark:text-white font-semibold'
-                  : 'border-slate-200 bg-slate-50/80 text-slate-700 hover:border-slate-300 hover:text-slate-900 dark:border-slate-800 dark:bg-[#11151d]/70 dark:text-slate-300 dark:hover:border-slate-700 dark:hover:text-slate-100'
+                  ? 'text-[#171717] dark:text-white font-semibold'
+                  : 'border-[#e2e2dd] bg-white text-[#40403d] hover:border-[#b9b9b1] dark:border-[#2a2a26] dark:bg-[#1a1a17] dark:text-[#c9c9c1] dark:hover:border-[#474740]'
               }`}
               style={
                 selected

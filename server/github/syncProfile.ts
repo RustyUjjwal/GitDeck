@@ -218,15 +218,23 @@ function buildTracksAndGenres(
   totalStars: number;
   repoStars: Record<string, number>;
 } {
-  const ownRepos = rawRepos.filter(
+  const validRepos = rawRepos.filter(
+    (r): r is GitHubRepoResponse => Boolean(r && typeof r === 'object' && typeof r.name === 'string' && r.name)
+  );
+  const ownRepos = validRepos.filter(
     (r) => !r.fork && r.name.toLowerCase() !== login.toLowerCase()
   );
-  const sourceRepos = ownRepos.length > 0 ? ownRepos : rawRepos;
-  const totalStars = rawRepos.reduce((sum, r) => sum + (r.stargazers_count || 0), 0);
+  const sourceRepos = ownRepos.length > 0 ? ownRepos : validRepos;
+  const totalStars = validRepos.reduce(
+    (sum, r) => sum + (Number.isFinite(r.stargazers_count) ? Math.max(0, r.stargazers_count) : 0),
+    0
+  );
 
   const sortedRepos = [...sourceRepos].sort((a, b) => {
-    if (b.stargazers_count !== a.stargazers_count) {
-      return b.stargazers_count - a.stargazers_count;
+    const bStars = Number.isFinite(b.stargazers_count) ? b.stargazers_count : 0;
+    const aStars = Number.isFinite(a.stargazers_count) ? a.stargazers_count : 0;
+    if (bStars !== aStars) {
+      return bStars - aStars;
     }
     return (b.pushed_at || '').localeCompare(a.pushed_at || '');
   });
@@ -256,11 +264,13 @@ function buildTracksAndGenres(
   }
 
   const repoStars: Record<string, number> = {};
-  for (const r of rawRepos) {
-    repoStars[r.name.toLowerCase()] = r.stargazers_count || 0;
+  for (const r of validRepos) {
+    repoStars[r.name.toLowerCase()] = Number.isFinite(r.stargazers_count)
+      ? Math.max(0, r.stargazers_count)
+      : 0;
   }
   for (const p of pinnedRepos) {
-    repoStars[p.name.toLowerCase()] = p.stars;
+    repoStars[p.name.toLowerCase()] = Number.isFinite(p.stars) ? Math.max(0, p.stars) : 0;
   }
 
   const langWeights = new Map<string, number>();
@@ -298,12 +308,14 @@ async function parsePublicEvents(eventsRes: Response | null): Promise<{
     const events = (await eventsRes.json()) as GitHubEventResponse[];
     if (Array.isArray(events)) {
       for (const ev of events) {
+        if (!ev || typeof ev !== 'object') continue;
         const fullRepo = ev.repo?.name || '';
         const shortRepo = fullRepo.includes('/')
           ? fullRepo.split('/').pop() || fullRepo
           : fullRepo;
         if (ev.type === 'PushEvent' && Array.isArray(ev.payload?.commits)) {
           for (const c of ev.payload.commits) {
+            if (!c || typeof c !== 'object') continue;
             const firstLine = (c.message || '').split('\n')[0].trim();
             if (!firstLine) continue;
             const entry = shortRepo ? `${shortRepo}: ${firstLine}` : firstLine;
@@ -432,7 +444,17 @@ async function fetchUncachedGitHubProfile(
     }
 
     const user = (await userRes.json()) as GitHubUserResponse;
-    const rawRepos = reposRes.ok ? ((await reposRes.json()) as GitHubRepoResponse[]) : [];
+    let rawRepos: GitHubRepoResponse[] = [];
+    if (reposRes.ok) {
+      try {
+        const parsedRepos: unknown = await reposRes.json();
+        if (Array.isArray(parsedRepos)) {
+          rawRepos = parsedRepos as GitHubRepoResponse[];
+        }
+      } catch {
+        rawRepos = [];
+      }
+    }
 
     const { tracks, genres, totalStars, repoStars } = buildTracksAndGenres(
       user.login,
@@ -496,11 +518,16 @@ async function fetchUncachedGitHubProfile(
     const rawStatus = (graphqlStats?.statusMessage || '').trim();
     const rawRole = rawCompany || rawStatus;
     const rawBlog = (user.blog || '').trim();
-    const rawWebsite = rawBlog
-      ? /^https?:\/\//i.test(rawBlog)
-        ? rawBlog
-        : `https://${rawBlog}`
-      : '';
+    const compactBlog = rawBlog.replace(/[\x00-\x20\x7f]+/g, '');
+    const hasUnsafeBlogScheme = /^(?:javascript|vbscript|data|file):/i.test(compactBlog);
+    const rawWebsite =
+      rawBlog && !hasUnsafeBlogScheme
+        ? /^https?:\/\//i.test(rawBlog)
+          ? rawBlog
+          : /^[a-z][a-z0-9+.-]*:/i.test(compactBlog)
+            ? ''
+            : `https://${rawBlog}`
+        : '';
     const rawTwitterHandle = (user.twitter_username || '').trim().replace(/^@/, '');
     const rawTwitter = rawTwitterHandle
       ? `@${rawTwitterHandle}`
@@ -537,10 +564,14 @@ async function fetchUncachedGitHubProfile(
         linkedin: rawLinkedin,
         email: rawEmail,
         followers:
-          typeof graphqlStats?.followers === 'number'
-            ? graphqlStats.followers
-            : user.followers,
-        repoCount: user.public_repos,
+          typeof graphqlStats?.followers === 'number' && Number.isFinite(graphqlStats.followers)
+            ? Math.max(0, Math.round(graphqlStats.followers))
+            : Number.isFinite(user.followers)
+              ? Math.max(0, Math.round(user.followers))
+              : 0,
+        repoCount: Number.isFinite(user.public_repos)
+          ? Math.max(0, Math.round(user.public_repos))
+          : 0,
         totalStars,
         yearsActive: yearsOnGithub,
         pullRequests,
@@ -602,7 +633,8 @@ export async function fetchSyncedGitHubProfile(
     return fetchUncachedGitHubProfile(username, token, options);
   }
 
-  const cacheKey = `${username.toLowerCase()}:${token ? 'auth' : 'pub'}:${options.includePinnedRepos ? 'pin' : 'std'}`;
+  const avatarFlag = options.fetchAvatar === false ? 'noav' : 'av';
+  const cacheKey = `${username.toLowerCase()}:${token ? 'auth' : 'pub'}:${options.includePinnedRepos ? 'pin' : 'std'}:${avatarFlag}`;
   const { value, cached } = await syncProfileCache.getOrFetch(
     cacheKey,
     () => fetchUncachedGitHubProfile(username, token, options),

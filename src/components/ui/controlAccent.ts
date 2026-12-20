@@ -25,20 +25,20 @@ function isLightHex(hex: string): boolean {
 }
 
 export interface ResolvedControlAccent {
-  fill: string;
+  fill: string | null;
   inkClass: string;
 }
 
 export function resolveControlAccent(accentClass?: string): ResolvedControlAccent {
-  if (!accentClass) {
-    return { fill: '#0ea5e9', inkClass: 'text-slate-950' };
+  if (!accentClass || accentClass === 'accent-sky-500') {
+    return { fill: null, inkClass: 'text-[#fafaf8] dark:text-[#111110]' };
   }
 
   const preset = ACCENT_HEX_MAP[accentClass];
   if (preset) {
     return {
       fill: preset.fill,
-      inkClass: preset.darkInk ? 'text-slate-950' : 'text-white',
+      inkClass: preset.darkInk ? 'text-[#111110]' : 'text-white',
     };
   }
 
@@ -47,9 +47,9 @@ export function resolveControlAccent(accentClass?: string): ResolvedControlAccen
     const hex = hexMatch[1];
     return {
       fill: hex,
-      inkClass: isLightHex(hex) ? 'text-slate-950' : 'text-white',
+      inkClass: isLightHex(hex) ? 'text-[#111110]' : 'text-white',
     };
   }
 
-  return { fill: '#0ea5e9', inkClass: 'text-slate-950' };
+  return { fill: null, inkClass: 'text-[#fafaf8] dark:text-[#111110]' };
 }

@@ -122,6 +122,10 @@ ${autoUpdateSection}`;
 
   zip.file('SETUP.txt', instructions);
 
+  const safeZipUser =
+    (typeof config.username === 'string' ? config.username : '')
+      .trim()
+      .replace(/[^a-zA-Z0-9-]/g, '') || 'profile';
   const blob = await zip.generateAsync({ type: 'blob' });
-  triggerBlobDownload(blob, `${config.username || 'profile'}-${template.folder}-readme.zip`);
+  triggerBlobDownload(blob, `${safeZipUser}-${template.folder}-readme.zip`);
 }

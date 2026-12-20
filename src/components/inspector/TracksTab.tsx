@@ -55,11 +55,11 @@ export const TracksTab: React.FC<TracksTabProps> = ({ config, uiMeta, onChange }
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between gap-2">
-        <p className="text-xs text-slate-500 dark:text-slate-400">{uiMeta.tracksHint}</p>
+        <p className="text-xs text-[#6b6b66] dark:text-[#8c8c85]">{uiMeta.tracksHint}</p>
         <button
           type="button"
           onClick={addTrack}
-          className="inline-flex items-center gap-1 rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-[#141923] dark:text-slate-200 dark:hover:bg-slate-800 transition-colors cursor-pointer shrink-0"
+          className="inline-flex items-center gap-1 rounded-md border border-[#d6d6d0] bg-white px-2.5 py-1.5 text-xs font-medium text-[#171717] hover:bg-[#efefeb] dark:border-[#30302b] dark:bg-[#1c1c1a] dark:text-[#f0f0ec] dark:hover:bg-[#262622] transition-colors cursor-pointer shrink-0"
         >
           <Plus className="h-3.5 w-3.5" />
           {uiMeta.addTrackLabel}
@@ -71,15 +71,15 @@ export const TracksTab: React.FC<TracksTabProps> = ({ config, uiMeta, onChange }
         return (
           <div
             key={track.id}
-            className={`rounded-lg border p-3 space-y-2.5 transition-colors ${
+            className={`rounded-md border p-3 space-y-2.5 transition-colors ${
               isPlaying
-                ? 'border-amber-300 bg-amber-50/70 dark:border-amber-500/40 dark:bg-amber-500/[0.04]'
-                : 'border-slate-200 bg-slate-50/80 dark:border-slate-800 dark:bg-[#11151d]/70'
+                ? 'border-amber-400/70 bg-amber-50/60 dark:border-amber-500/40 dark:bg-amber-950/20'
+                : 'border-[#e2e2dd] bg-white dark:border-[#2a2a26] dark:bg-[#1a1a17]'
             }`}
           >
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
-                <span className="font-mono text-xs font-semibold text-slate-500 tabular-nums">
+                <span className="font-mono text-xs font-semibold text-[#6f6f68] dark:text-[#8d8d86] tabular-nums">
                   {uiMeta.trackPrefix}
                   {String(idx + 1).padStart(2, '0')}
                 </span>
@@ -90,7 +90,7 @@ export const TracksTab: React.FC<TracksTabProps> = ({ config, uiMeta, onChange }
                     className={`inline-flex items-center gap-1 rounded px-2 py-0.5 text-[11px] font-medium transition-colors cursor-pointer ${
                       isPlaying
                         ? 'bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300'
-                        : 'text-slate-500 hover:text-slate-900 hover:bg-slate-200/70 dark:text-slate-400 dark:hover:text-slate-200 dark:hover:bg-slate-800'
+                        : 'text-[#6f6f68] hover:text-[#171717] hover:bg-[#efefeb] dark:text-[#8d8d86] dark:hover:text-[#f0f0ec] dark:hover:bg-[#232320]'
                     }`}
                   >
                     <Disc3 className="h-3 w-3" />
@@ -105,7 +105,7 @@ export const TracksTab: React.FC<TracksTabProps> = ({ config, uiMeta, onChange }
                   aria-label="Move track up"
                   disabled={idx === 0}
                   onClick={() => moveTrack(idx, -1)}
-                  className="p-1 text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 disabled:opacity-30 cursor-pointer"
+                  className="p-1 text-[#7c7c75] hover:text-[#171717] dark:hover:text-[#f0f0ec] disabled:opacity-30 cursor-pointer"
                 >
                   <ArrowUp className="h-3.5 w-3.5" />
                 </button>
@@ -114,7 +114,7 @@ export const TracksTab: React.FC<TracksTabProps> = ({ config, uiMeta, onChange }
                   aria-label="Move track down"
                   disabled={idx === config.tracks.length - 1}
                   onClick={() => moveTrack(idx, 1)}
-                  className="p-1 text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 disabled:opacity-30 cursor-pointer"
+                  className="p-1 text-[#7c7c75] hover:text-[#171717] dark:hover:text-[#f0f0ec] disabled:opacity-30 cursor-pointer"
                 >
                   <ArrowDown className="h-3.5 w-3.5" />
                 </button>
@@ -135,7 +135,7 @@ export const TracksTab: React.FC<TracksTabProps> = ({ config, uiMeta, onChange }
                       };
                     })
                   }
-                  className="p-1 text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 disabled:opacity-30 cursor-pointer"
+                  className="p-1 text-[#7c7c75] hover:text-rose-600 dark:hover:text-rose-400 disabled:opacity-30 cursor-pointer"
                 >
                   <Trash2 className="h-3.5 w-3.5" />
                 </button>

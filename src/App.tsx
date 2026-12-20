@@ -18,6 +18,8 @@ import {
 import { TEMPLATE_REGISTRY } from './config/templates';
 import { downloadSingleSvg } from './export/download';
 import { generateReadmeMarkdown } from './export/markdown';
+import { useConfigHistory } from './hooks/useConfigHistory';
+import { useFavoriteThemes } from './hooks/useFavoriteThemes';
 import { useUiTheme } from './hooks/useUiTheme';
 import { fetchGitHubProfile, mergeGitHubSyncIntoConfig } from './services/githubClient';
 import {
@@ -48,22 +50,38 @@ const ThemeGalleryModal = lazy(() =>
     default: m.ThemeGalleryModal,
   }))
 );
+const CommandPalette = lazy(() =>
+  import('./components/layout/CommandPalette').then((m) => ({
+    default: m.CommandPalette,
+  }))
+);
 
 function ViewLoadingFallback() {
   return (
     <div className="w-full max-w-[920px] mx-auto py-12 flex items-center justify-center">
-      <div className="text-xs font-mono text-slate-500 dark:text-slate-400">Loading view...</div>
+      <div className="text-xs font-mono text-[#6b6b66] dark:text-[#8c8c85]">Loading view...</div>
     </div>
   );
 }
 
 export default function App() {
   const { uiTheme, toggleUiTheme } = useUiTheme();
-  const [config, setConfig] = useState<MixtapeConfig>(loadInitialConfig);
+  const {
+    config,
+    setConfig,
+    commitConfig,
+    undo,
+    redo,
+    canUndo,
+    canRedo,
+  } = useConfigHistory(loadInitialConfig);
+  const { favoriteIds, toggleFavorite } = useFavoriteThemes();
   const [view, setView] = useState<WorkspaceView>('preview');
   const [activeTab, setActiveTab] = useState<EditorTab>('profile');
   const [githubBackdrop, setGithubBackdrop] = useState<'dark' | 'light'>(uiTheme);
+  const [splitPreview, setSplitPreview] = useState(false);
   const [galleryOpen, setGalleryOpen] = useState(false);
+  const [commandOpen, setCommandOpen] = useState(false);
   const [mobilePane, setMobilePane] = useState<'editor' | 'canvas'>('canvas');
 
   const [syncing, setSyncing] = useState(false);
@@ -86,13 +104,50 @@ export default function App() {
       if (window.location.hash.includes('preset=')) {
         const fromHash = decodeConfigFromHash(window.location.hash);
         if (fromHash) {
-          setConfig(fromHash);
+          commitConfig(fromHash);
         }
       }
     };
     window.addEventListener('hashchange', handleHashChange);
     return () => window.removeEventListener('hashchange', handleHashChange);
-  }, []);
+  }, [commitConfig]);
+
+  useEffect(() => {
+    const handleGlobalKey = (e: KeyboardEvent) => {
+      const mod = e.metaKey || e.ctrlKey;
+      if (!mod) return;
+      const key = e.key.toLowerCase();
+
+      if (key === 'k') {
+        e.preventDefault();
+        setCommandOpen((prev) => !prev);
+        return;
+      }
+
+      const target = e.target as HTMLElement | null;
+      const isEditable =
+        target &&
+        (target.tagName === 'INPUT' ||
+          target.tagName === 'TEXTAREA' ||
+          target.tagName === 'SELECT' ||
+          target.isContentEditable);
+      if (isEditable) return;
+
+      if (key === 'z' && !e.shiftKey) {
+        if (canUndo) {
+          e.preventDefault();
+          undo();
+        }
+      } else if ((key === 'z' && e.shiftKey) || key === 'y') {
+        if (canRedo) {
+          e.preventDefault();
+          redo();
+        }
+      }
+    };
+    document.addEventListener('keydown', handleGlobalKey);
+    return () => document.removeEventListener('keydown', handleGlobalKey);
+  }, [canRedo, canUndo, redo, undo]);
 
   const effectivePreviewConfig = useMemo(
     () =>
@@ -131,6 +186,38 @@ export default function App() {
     () => generateThemeLinkButtons(effectivePreviewConfig),
     [effectivePreviewConfig]
   );
+
+  const darkPreviewConfig = useMemo(
+    () => (config.adaptiveColorScheme ? getConfigForColorScheme(config, 'dark') : config),
+    [config]
+  );
+  const lightPreviewConfig = useMemo(
+    () => (config.adaptiveColorScheme ? getConfigForColorScheme(config, 'light') : config),
+    [config]
+  );
+
+  const darkSvgs = useMemo(() => {
+    if (!splitPreview) return undefined;
+    void templateChunkTick;
+    return generateCachedTemplateSvgs(darkPreviewConfig) || lastRenderedSvgsRef.current;
+  }, [darkPreviewConfig, splitPreview, templateChunkTick]);
+
+  const lightSvgs = useMemo(() => {
+    if (!splitPreview) return undefined;
+    void templateChunkTick;
+    return generateCachedTemplateSvgs(lightPreviewConfig) || lastRenderedSvgsRef.current;
+  }, [lightPreviewConfig, splitPreview, templateChunkTick]);
+
+  const darkLinkButtons = useMemo(
+    () => (splitPreview ? generateThemeLinkButtons(darkPreviewConfig) : undefined),
+    [darkPreviewConfig, splitPreview]
+  );
+
+  const lightLinkButtons = useMemo(
+    () => (splitPreview ? generateThemeLinkButtons(lightPreviewConfig) : undefined),
+    [lightPreviewConfig, splitPreview]
+  );
+
   const markdown = useMemo(() => generateReadmeMarkdown(config), [config]);
 
   const handleSyncGitHub = async (username: string) => {
@@ -143,7 +230,7 @@ export default function App() {
       const data = await fetchGitHubProfile(username);
       const isSameUser =
         config.username.trim().toLowerCase() === data.username.trim().toLowerCase();
-      setConfig((prev) => mergeGitHubSyncIntoConfig(prev, data));
+      commitConfig((prev) => mergeGitHubSyncIntoConfig(prev, data));
       setSyncSuccess(`Synced @${data.username} (${data.tracks.length} tracks loaded).`);
       if (data.contributionsAvailable === false || data.contributions?.available === false) {
         setSyncWarning(
@@ -164,7 +251,7 @@ export default function App() {
   };
 
   const handleHideActivityCards = () => {
-    setConfig((prev) => {
+    commitConfig((prev) => {
       const cardFiles = Object.keys(TEMPLATE_REGISTRY[prev.templateId].svgMeta);
       const activityFiles = cardFiles.filter((file) => inferEditorTabForCard(file) === 'activity');
       if (activityFiles.length === 0) return prev;
@@ -206,7 +293,7 @@ export default function App() {
   };
 
   const handleResetDefault = () => {
-    setConfig((prev) => ({
+    commitConfig((prev) => ({
       ...DEFAULT_MIXTAPE_CONFIG,
       templateId: prev.templateId,
     }));
@@ -218,7 +305,7 @@ export default function App() {
 
   const handleReorderCard = (fromFilename: string, toFilename: string) => {
     if (fromFilename === toFilename) return;
-    setConfig((prev) => {
+    commitConfig((prev) => {
       const defaultKeys = Object.keys(TEMPLATE_REGISTRY[prev.templateId].svgMeta);
       const currentOrder = getOrderedCardFilenames(prev, defaultKeys);
       const fromIdx = currentOrder.indexOf(fromFilename);
@@ -238,7 +325,7 @@ export default function App() {
   };
 
   const handleMoveCard = (filename: string, delta: -1 | 1) => {
-    setConfig((prev) => {
+    commitConfig((prev) => {
       const defaultKeys = Object.keys(TEMPLATE_REGISTRY[prev.templateId].svgMeta);
       const currentOrder = getOrderedCardFilenames(prev, defaultKeys);
       const idx = currentOrder.indexOf(filename);
@@ -269,7 +356,7 @@ export default function App() {
   };
 
   const handleHideCard = (filename: string) => {
-    setConfig((prev) => ({
+    commitConfig((prev) => ({
       ...prev,
       hiddenCards: {
         ...(prev.hiddenCards || {}),
@@ -280,7 +367,7 @@ export default function App() {
   };
 
   const handleShowAllCards = () => {
-    setConfig((prev) => {
+    commitConfig((prev) => {
       const defaultKeys = Object.keys(TEMPLATE_REGISTRY[prev.templateId].svgMeta);
       const nextHidden = { ...(prev.hiddenCards || {}) };
       defaultKeys.forEach((f) => delete nextHidden[f]);
@@ -332,7 +419,7 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#f4f6fa] text-slate-900 dark:bg-[#080b10] dark:text-slate-100 transition-colors">
+    <div className="min-h-screen flex flex-col bg-[#f6f6f4] text-[#171717] dark:bg-[#111110] dark:text-[#f0f0ec] transition-colors">
       <StudioHeader
         view={view}
         onChangeView={handleChangeView}
@@ -340,6 +427,11 @@ export default function App() {
         onDownloadZip={handleDownloadZip}
         uiTheme={uiTheme}
         onToggleUiTheme={handleToggleUiTheme}
+        canUndo={canUndo}
+        canRedo={canRedo}
+        onUndo={undo}
+        onRedo={redo}
+        onOpenCommandPalette={() => setCommandOpen(true)}
       />
 
       {(storageWarning || actionError) && (
@@ -373,15 +465,15 @@ export default function App() {
       )}
 
       {/* Mobile / Tablet Pane Switcher (Customize vs Preview/Export) */}
-      <div className="lg:hidden sticky top-[93px] md:top-[57px] z-20 px-3.5 py-2 border-b border-slate-200/90 bg-white/95 dark:border-slate-800/80 dark:bg-[#0a0e15]/95 backdrop-blur-xs">
-        <div className="grid grid-cols-2 gap-1.5 rounded-lg border border-slate-200 bg-slate-100 p-1 dark:border-slate-800 dark:bg-[#0d1117]">
+      <div className="lg:hidden sticky top-[93px] md:top-[56px] z-20 px-3.5 py-2 border-b border-[#e2e2dd] bg-[#f6f6f4] dark:border-[#2a2a26] dark:bg-[#111110]">
+        <div className="grid grid-cols-2 gap-1 rounded-md border border-[#e2e2dd] bg-[#ecece8] p-0.5 dark:border-[#2a2a26] dark:bg-[#171715]">
           <button
             type="button"
             onClick={() => switchMobilePane('editor')}
-            className={`inline-flex items-center justify-center gap-1.5 rounded-md py-1.5 text-xs font-medium transition-colors cursor-pointer ${
+            className={`inline-flex items-center justify-center gap-1.5 rounded-[4px] py-1.5 text-xs font-medium transition-colors cursor-pointer ${
               mobilePane === 'editor'
-                ? 'bg-white text-slate-900 shadow-2xs dark:bg-slate-800 dark:text-slate-100'
-                : 'text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200'
+                ? 'bg-white text-[#171717] dark:bg-[#262622] dark:text-[#f0f0ec]'
+                : 'text-[#6b6b66] hover:text-[#171717] dark:text-[#8c8c85] dark:hover:text-[#f0f0ec]'
             }`}
           >
             <SlidersHorizontal className="h-3.5 w-3.5" />
@@ -390,10 +482,10 @@ export default function App() {
           <button
             type="button"
             onClick={() => switchMobilePane('canvas')}
-            className={`inline-flex items-center justify-center gap-1.5 rounded-md py-1.5 text-xs font-medium transition-colors cursor-pointer ${
+            className={`inline-flex items-center justify-center gap-1.5 rounded-[4px] py-1.5 text-xs font-medium transition-colors cursor-pointer ${
               mobilePane === 'canvas'
-                ? 'bg-white text-slate-900 shadow-2xs dark:bg-slate-800 dark:text-slate-100'
-                : 'text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200'
+                ? 'bg-white text-[#171717] dark:bg-[#262622] dark:text-[#f0f0ec]'
+                : 'text-[#6b6b66] hover:text-[#171717] dark:text-[#8c8c85] dark:hover:text-[#f0f0ec]'
             }`}
           >
             <Eye className="h-3.5 w-3.5" />
@@ -408,8 +500,11 @@ export default function App() {
             config={config}
             activeTab={activeTab}
             onChangeTab={setActiveTab}
+            favoriteIds={favoriteIds}
+            onToggleFavorite={toggleFavorite}
             onOpenGallery={() => setGalleryOpen(true)}
             onChange={setConfig}
+            onCommitChange={commitConfig}
             onSyncGitHub={handleSyncGitHub}
             syncing={syncing}
             syncError={syncError}
@@ -423,13 +518,22 @@ export default function App() {
         <main
           className={`${
             mobilePane === 'canvas' ? 'block' : 'hidden'
-          } lg:block flex-1 min-w-0 px-3 py-4 sm:px-6 sm:py-7 lg:px-8 lg:py-8`}
+          } lg:block flex-1 min-w-0 px-3 py-4 sm:px-6 sm:py-6 lg:px-7 lg:py-7`}
         >
           {view === 'preview' && (
             <ReadmePreview
               config={config}
               activeSvgs={activeSvgs}
               linkButtons={linkButtons}
+              darkSvgs={darkSvgs}
+              lightSvgs={lightSvgs}
+              darkLinkButtons={darkLinkButtons}
+              lightLinkButtons={lightLinkButtons}
+              splitPreview={splitPreview}
+              onToggleSplitPreview={() => setSplitPreview((prev) => !prev)}
+              onEnableAdaptive={() =>
+                commitConfig((prev) => ({ ...prev, adaptiveColorScheme: true }))
+              }
               githubBackdrop={githubBackdrop}
               onToggleBackdrop={setGithubBackdrop}
               onCopyMarkdown={handleCopyMarkdown}
@@ -487,8 +591,37 @@ export default function App() {
           <ThemeGalleryModal
             open={galleryOpen}
             config={config}
-            onSelectTemplate={(templateId) => setConfig((prev) => ({ ...prev, templateId }))}
+            favoriteIds={favoriteIds}
+            onToggleFavorite={toggleFavorite}
+            onSelectTemplate={(templateId) => commitConfig((prev) => ({ ...prev, templateId }))}
             onClose={() => setGalleryOpen(false)}
+          />
+        </Suspense>
+      )}
+
+      {commandOpen && (
+        <Suspense fallback={null}>
+          <CommandPalette
+            open={commandOpen}
+            selectedTemplateId={config.templateId}
+            favoriteIds={favoriteIds}
+            onToggleFavorite={toggleFavorite}
+            onSelectTemplate={(templateId) => commitConfig((prev) => ({ ...prev, templateId }))}
+            onChangeView={handleChangeView}
+            onSelectTab={handleSelectTabFromPreview}
+            onOpenGallery={() => setGalleryOpen(true)}
+            onUndo={undo}
+            onRedo={redo}
+            canUndo={canUndo}
+            canRedo={canRedo}
+            splitPreview={splitPreview}
+            onToggleSplitPreview={() => setSplitPreview((prev) => !prev)}
+            uiTheme={uiTheme}
+            onToggleUiTheme={handleToggleUiTheme}
+            onCopyMarkdown={handleCopyMarkdown}
+            onDownloadZip={handleDownloadZip}
+            onResetDefault={handleResetDefault}
+            onClose={() => setCommandOpen(false)}
           />
         </Suspense>
       )}

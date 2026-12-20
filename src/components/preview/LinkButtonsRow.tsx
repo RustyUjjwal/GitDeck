@@ -29,7 +29,7 @@ export const LinkButtonsRow: React.FC<LinkButtonsRowProps> = ({
             href={link.href}
             target={isMailto ? undefined : '_blank'}
             rel={isMailto ? undefined : 'noreferrer'}
-            className="inline-block transition-transform duration-150 hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-500 rounded-md"
+            className="inline-block transition-transform duration-150 hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#171717] dark:focus-visible:outline-[#f0f0ec] rounded-md"
           >
             <img
               src={uri}

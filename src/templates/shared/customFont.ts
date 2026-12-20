@@ -57,12 +57,17 @@ export function resolveActiveCustomFont(config: MixtapeConfig): ResolvedCustomFo
   return null;
 }
 
+export const FONT_DATA_URI_RE =
+  /^data:(?:font\/[a-z0-9.+-]+|application\/(?:x-font-[a-z0-9.+-]+|font-[a-z0-9.+-]+|octet-stream));base64,[A-Za-z0-9+/=]+$/i;
+
 export function buildCustomFontFaceCss(
   font: CustomFontConfig | null | undefined,
   familyName = CUSTOM_FONT_FAMILY
 ): string {
   const uri = font?.dataUri?.trim();
-  if (!uri) return '';
+  if (!uri || !FONT_DATA_URI_RE.test(uri)) return '';
+  const safeFamily = String(familyName || CUSTOM_FONT_FAMILY).replace(/['"\\<>{};\r\n]/g, '');
+  if (!safeFamily) return '';
   const name = (font?.name || '').toLowerCase();
   let format = 'truetype';
   if (name.endsWith('.woff2') || uri.startsWith('data:font/woff2')) {
@@ -78,7 +83,7 @@ export function buildCustomFontFaceCss(
   }
   return `
     @font-face {
-      font-family: '${familyName}';
+      font-family: '${safeFamily}';
       src: url("${uri}") format("${format}");
       font-weight: 100 900;
       font-style: normal;

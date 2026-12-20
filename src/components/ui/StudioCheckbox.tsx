@@ -38,18 +38,20 @@ export const StudioCheckbox: React.FC<StudioCheckboxProps> = ({
       <span
         aria-hidden="true"
         style={
-          checked
+          checked && fill
             ? { backgroundColor: fill, borderColor: fill }
             : undefined
         }
-        className={`inline-flex items-center justify-center border transition-all duration-150 ease-out peer-focus-visible:ring-2 peer-focus-visible:ring-sky-500/70 peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-white dark:peer-focus-visible:ring-offset-[#0c1017] ${boxSize} ${
+        className={`inline-flex items-center justify-center border transition-all duration-150 ease-out peer-focus-visible:ring-2 peer-focus-visible:ring-neutral-500/70 peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-[#fafaf8] dark:peer-focus-visible:ring-offset-[#151513] ${boxSize} ${
           disabled
             ? 'opacity-40 cursor-not-allowed'
             : 'cursor-pointer'
         } ${
           checked
-            ? 'shadow-2xs'
-            : 'border-slate-300 bg-white hover:border-slate-400 dark:border-slate-700/90 dark:bg-[#0b1018] dark:hover:border-slate-500'
+            ? fill
+              ? ''
+              : 'border-[#171717] bg-[#171717] dark:border-[#f0f0ec] dark:bg-[#f0f0ec]'
+            : 'border-[#cfcfc8] bg-white hover:border-[#9e9e96] dark:border-[#3c3c36] dark:bg-[#1c1c1a] dark:hover:border-[#5a5a52]'
         }`}
       >
         <Check

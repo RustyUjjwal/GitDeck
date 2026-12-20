@@ -37,7 +37,7 @@ export const ResetConfirmButton: React.FC<ResetConfirmButtonProps> = ({
         <button
           type="button"
           onClick={() => setArmed(false)}
-          className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-100 hover:text-slate-900 dark:border-slate-700/80 dark:bg-[#141923] dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white transition-colors cursor-pointer"
+          className="rounded-md border border-[#d6d6d0] bg-white px-3 py-2 text-xs font-medium text-[#171717] hover:bg-[#efefeb] dark:border-[#30302b] dark:bg-[#1c1c1a] dark:text-[#f0f0ec] dark:hover:bg-[#262622] transition-colors cursor-pointer"
         >
           Cancel
         </button>
@@ -49,7 +49,7 @@ export const ResetConfirmButton: React.FC<ResetConfirmButtonProps> = ({
     <button
       type="button"
       onClick={() => setArmed(true)}
-      className="w-full inline-flex items-center justify-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-100 hover:text-slate-900 dark:border-slate-700/80 dark:bg-[#141923] dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white transition-colors cursor-pointer"
+      className="w-full inline-flex items-center justify-center gap-1.5 rounded-md border border-[#d6d6d0] bg-white px-3 py-2 text-xs font-medium text-[#52524e] hover:bg-[#efefeb] hover:text-[#171717] dark:border-[#30302b] dark:bg-[#1c1c1a] dark:text-[#a8a8a0] dark:hover:bg-[#262622] dark:hover:text-[#f0f0ec] transition-colors cursor-pointer"
     >
       {showIcon && <RotateCcw className="h-3.5 w-3.5" />}
       {label}

@@ -1,5 +1,12 @@
 const AVATAR_TIMEOUT_MS = 6000;
 const MAX_AVATAR_BYTES = 2 * 1024 * 1024;
+const ALLOWED_AVATAR_MIME_TYPES = new Set([
+  'image/png',
+  'image/jpeg',
+  'image/jpg',
+  'image/gif',
+  'image/webp',
+]);
 
 function isAllowedAvatarHost(hostname: string): boolean {
   const lower = hostname.toLowerCase();
@@ -43,8 +50,11 @@ export async function fetchAvatarAsDataUri(avatarUrl: string, username?: string)
         continue;
       }
 
-      const contentType = (res.headers.get('content-type') || 'image/jpeg').split(';')[0];
-      if (!contentType.startsWith('image/')) continue;
+      const contentType = (res.headers.get('content-type') || 'image/jpeg')
+        .split(';')[0]
+        .trim()
+        .toLowerCase();
+      if (!ALLOWED_AVATAR_MIME_TYPES.has(contentType)) continue;
 
       const declaredLength = Number(res.headers.get('content-length') || 0);
       if (declaredLength > MAX_AVATAR_BYTES) continue;

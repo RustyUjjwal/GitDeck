@@ -11,6 +11,7 @@ import { downloadTextFile } from '../../export/download';
 import { MixtapeConfig } from '../../types/studio';
 import { copyTextToClipboard } from '../../utils/clipboard';
 import { ResetConfirmButton } from './ResetConfirmButton';
+import { SnapshotsSection } from './SnapshotsSection';
 
 interface PresetsTabProps {
   config: MixtapeConfig;
@@ -83,10 +84,10 @@ export const PresetsTab: React.FC<PresetsTabProps> = ({
     <div className="space-y-5">
       <div className="space-y-2.5">
         <div>
-          <h3 className="text-xs font-semibold text-slate-800 dark:text-slate-200">
+          <h3 className="text-xs font-semibold text-[#171717] dark:text-[#f0f0ec]">
             Shareable Link
           </h3>
-          <p className="mt-1 text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
+          <p className="mt-1 text-[11px] text-[#6b6b66] dark:text-[#8c8c85] leading-relaxed">
             Generate a URL containing your theme, profile details, social links, and visible cards.
             Opening the link loads your exact studio setup.
           </p>
@@ -95,11 +96,11 @@ export const PresetsTab: React.FC<PresetsTabProps> = ({
         <button
           type="button"
           onClick={handleCopyShareUrl}
-          className="w-full inline-flex items-center justify-center gap-2 rounded-lg border border-sky-200 bg-sky-50 px-3.5 py-2.5 text-xs font-medium text-sky-800 hover:bg-sky-100 hover:border-sky-300 dark:border-sky-500/40 dark:bg-sky-500/10 dark:text-sky-200 dark:hover:bg-sky-500/20 dark:hover:border-sky-400/60 transition-colors cursor-pointer"
+          className="w-full inline-flex items-center justify-center gap-2 rounded-md border border-[#171717] bg-[#171717] px-3.5 py-2 text-xs font-medium text-[#fafaf8] hover:bg-[#2c2c2a] dark:border-[#f0f0ec] dark:bg-[#f0f0ec] dark:text-[#111110] dark:hover:bg-white transition-colors cursor-pointer"
         >
           {copiedShareUrl ? (
             <>
-              <Check className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
+              <Check className="h-3.5 w-3.5 text-emerald-400 dark:text-emerald-700" />
               Copied Share Link
             </>
           ) : (
@@ -111,14 +112,21 @@ export const PresetsTab: React.FC<PresetsTabProps> = ({
         </button>
       </div>
 
-      <div className="pt-4 border-t border-slate-200/80 dark:border-slate-800/80 space-y-2.5">
+      <div className="pt-4 border-t border-[#e2e2dd] dark:border-[#2a2a26]">
+        <SnapshotsSection
+          config={config}
+          onLoadSnapshot={(loaded) => onChange(() => loaded)}
+        />
+      </div>
+
+      <div className="pt-4 border-t border-[#e2e2dd] dark:border-[#2a2a26] space-y-2.5">
         <div>
-          <h3 className="text-xs font-semibold text-slate-800 dark:text-slate-200">
+          <h3 className="text-xs font-semibold text-[#171717] dark:text-[#f0f0ec]">
             Config JSON &amp; Repo Restore
           </h3>
-          <p className="mt-1 text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
+          <p className="mt-1 text-[11px] text-[#6b6b66] dark:text-[#8c8c85] leading-relaxed">
             Export your full setup or import a saved preset /{' '}
-            <code className="text-slate-800 dark:text-slate-200">studio-config.json</code> from your
+            <code className="text-[#171717] dark:text-[#f0f0ec]">studio-config.json</code> from your
             GitHub profile repo to edit and re-export without starting over.
           </p>
         </div>
@@ -135,7 +143,7 @@ export const PresetsTab: React.FC<PresetsTabProps> = ({
           <button
             type="button"
             onClick={handleExportPresetJson}
-            className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-100 hover:text-slate-900 dark:border-slate-700/80 dark:bg-[#141923] dark:text-slate-200 dark:hover:bg-slate-800 dark:hover:text-white transition-colors cursor-pointer"
+            className="inline-flex items-center justify-center gap-1.5 rounded-md border border-[#d6d6d0] bg-white px-3 py-2 text-xs font-medium text-[#171717] hover:bg-[#efefeb] dark:border-[#30302b] dark:bg-[#1c1c1a] dark:text-[#f0f0ec] dark:hover:bg-[#262622] transition-colors cursor-pointer"
           >
             <Download className="h-3.5 w-3.5" />
             Export JSON
@@ -143,7 +151,7 @@ export const PresetsTab: React.FC<PresetsTabProps> = ({
           <button
             type="button"
             onClick={() => importInputRef.current?.click()}
-            className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-100 hover:text-slate-900 dark:border-slate-700/80 dark:bg-[#141923] dark:text-slate-200 dark:hover:bg-slate-800 dark:hover:text-white transition-colors cursor-pointer"
+            className="inline-flex items-center justify-center gap-1.5 rounded-md border border-[#d6d6d0] bg-white px-3 py-2 text-xs font-medium text-[#171717] hover:bg-[#efefeb] dark:border-[#30302b] dark:bg-[#1c1c1a] dark:text-[#f0f0ec] dark:hover:bg-[#262622] transition-colors cursor-pointer"
           >
             <Upload className="h-3.5 w-3.5" />
             Import Config
@@ -154,8 +162,8 @@ export const PresetsTab: React.FC<PresetsTabProps> = ({
           <p
             className={`text-[11px] leading-relaxed ${
               feedback.kind === 'err'
-                ? 'text-rose-600 dark:text-rose-400'
-                : 'text-emerald-600 dark:text-emerald-400'
+                ? 'text-rose-700 dark:text-rose-400'
+                : 'text-emerald-700 dark:text-emerald-400'
             }`}
           >
             {feedback.text}
@@ -163,37 +171,37 @@ export const PresetsTab: React.FC<PresetsTabProps> = ({
         )}
       </div>
 
-      <div className="pt-4 border-t border-slate-200/80 dark:border-slate-800/80 space-y-2">
-        <span className="block text-xs font-medium text-slate-600 dark:text-slate-400">
+      <div className="pt-4 border-t border-[#e2e2dd] dark:border-[#2a2a26] space-y-2">
+        <span className="block text-xs font-medium text-[#52524e] dark:text-[#a8a8a0]">
           Current Snapshot
         </span>
-        <dl className="rounded-lg border border-slate-200 bg-slate-50/80 divide-y divide-slate-200/80 dark:border-slate-800/80 dark:bg-[#10141c] dark:divide-slate-800/70 text-xs">
-          <div className="flex items-center justify-between px-3 py-2">
-            <dt className="text-slate-500 dark:text-slate-400">Active Theme</dt>
-            <dd className="font-medium text-slate-900 dark:text-slate-200">{templateDef.label}</dd>
+        <dl className="divide-y divide-[#e2e2dd] dark:divide-[#2a2a26] text-xs">
+          <div className="flex items-center justify-between py-2">
+            <dt className="text-[#6b6b66] dark:text-[#8c8c85]">Active Theme</dt>
+            <dd className="font-medium text-[#171717] dark:text-[#f0f0ec]">{templateDef.label}</dd>
           </div>
-          <div className="flex items-center justify-between px-3 py-2">
-            <dt className="text-slate-500 dark:text-slate-400">Visible Cards</dt>
-            <dd className="font-mono text-slate-900 dark:text-slate-200 tabular-nums">
+          <div className="flex items-center justify-between py-2">
+            <dt className="text-[#6b6b66] dark:text-[#8c8c85]">Visible Cards</dt>
+            <dd className="font-mono text-[#171717] dark:text-[#f0f0ec] tabular-nums">
               {visibleCards} / {totalCards}
             </dd>
           </div>
-          <div className="flex items-center justify-between px-3 py-2">
-            <dt className="text-slate-500 dark:text-slate-400">Social Links</dt>
-            <dd className="font-mono text-slate-900 dark:text-slate-200 tabular-nums">
+          <div className="flex items-center justify-between py-2">
+            <dt className="text-[#6b6b66] dark:text-[#8c8c85]">Social Links</dt>
+            <dd className="font-mono text-[#171717] dark:text-[#f0f0ec] tabular-nums">
               {socialCount}
             </dd>
           </div>
-          <div className="flex items-center justify-between px-3 py-2">
-            <dt className="text-slate-500 dark:text-slate-400">Repositories</dt>
-            <dd className="font-mono text-slate-900 dark:text-slate-200 tabular-nums">
+          <div className="flex items-center justify-between py-2">
+            <dt className="text-[#6b6b66] dark:text-[#8c8c85]">Repositories</dt>
+            <dd className="font-mono text-[#171717] dark:text-[#f0f0ec] tabular-nums">
               {config.tracks.length}
             </dd>
           </div>
         </dl>
       </div>
 
-      <div className="pt-4 border-t border-slate-200/80 dark:border-slate-800/80">
+      <div className="pt-4 border-t border-[#e2e2dd] dark:border-[#2a2a26]">
         <ResetConfirmButton onConfirm={onResetDefault} showIcon />
       </div>
     </div>

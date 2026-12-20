@@ -81,9 +81,9 @@ export const CardOrderSection: React.FC<CardOrderSectionProps> = ({
   };
 
   return (
-    <div className="pt-3 border-t border-slate-200/80 dark:border-slate-800/80 space-y-2">
+    <div className="pt-3 border-t border-[#e2e2dd] dark:border-[#2a2a26] space-y-2">
       <div className="flex items-center justify-between gap-2">
-        <span className="text-xs font-medium text-slate-600 dark:text-slate-400">
+        <span className="text-xs font-medium text-[#52524e] dark:text-[#a8a8a0]">
           Card Order &amp; Visibility
         </span>
         <div className="flex items-center gap-2.5">
@@ -91,7 +91,7 @@ export const CardOrderSection: React.FC<CardOrderSectionProps> = ({
             <button
               type="button"
               onClick={handleResetCardOrder}
-              className="text-[11px] font-medium text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200 transition-colors cursor-pointer"
+              className="text-[11px] font-medium text-[#6b6b66] hover:text-[#171717] dark:text-[#8c8c85] dark:hover:text-[#f0f0ec] transition-colors cursor-pointer"
             >
               Reset order
             </button>
@@ -100,7 +100,7 @@ export const CardOrderSection: React.FC<CardOrderSectionProps> = ({
             <button
               type="button"
               onClick={handleShowAllCards}
-              className="text-[11px] font-medium text-sky-600 hover:text-sky-700 dark:text-sky-400 dark:hover:text-sky-300 transition-colors cursor-pointer"
+              className="text-[11px] font-medium text-[#171717] underline-offset-4 hover:underline dark:text-[#f0f0ec] transition-colors cursor-pointer"
             >
               Show all
             </button>
@@ -125,7 +125,7 @@ export const CardOrderSection: React.FC<CardOrderSectionProps> = ({
                   disabled={index === 0}
                   title="Move card up"
                   aria-label={`Move ${meta.title} up`}
-                  className="p-0.5 rounded text-slate-400 hover:text-slate-900 hover:bg-slate-200/70 dark:hover:text-slate-100 dark:hover:bg-slate-800 disabled:opacity-25 disabled:pointer-events-none transition-colors cursor-pointer"
+                  className="p-0.5 rounded text-[#7c7c75] hover:text-[#171717] hover:bg-[#efefeb] dark:hover:text-[#f0f0ec] dark:hover:bg-[#232320] disabled:opacity-25 disabled:pointer-events-none transition-colors cursor-pointer"
                 >
                   <ChevronUp className="h-3.5 w-3.5" />
                 </button>
@@ -135,7 +135,7 @@ export const CardOrderSection: React.FC<CardOrderSectionProps> = ({
                   disabled={index === orderedCardKeys.length - 1}
                   title="Move card down"
                   aria-label={`Move ${meta.title} down`}
-                  className="p-0.5 rounded text-slate-400 hover:text-slate-900 hover:bg-slate-200/70 dark:hover:text-slate-100 dark:hover:bg-slate-800 disabled:opacity-25 disabled:pointer-events-none transition-colors cursor-pointer"
+                  className="p-0.5 rounded text-[#7c7c75] hover:text-[#171717] hover:bg-[#efefeb] dark:hover:text-[#f0f0ec] dark:hover:bg-[#232320] disabled:opacity-25 disabled:pointer-events-none transition-colors cursor-pointer"
                 >
                   <ChevronDown className="h-3.5 w-3.5" />
                 </button>
@@ -144,8 +144,8 @@ export const CardOrderSection: React.FC<CardOrderSectionProps> = ({
                 <span
                   className={`text-xs truncate ${
                     checked
-                      ? 'text-slate-700 dark:text-slate-300'
-                      : 'text-slate-400 dark:text-slate-500 line-through'
+                      ? 'text-[#40403d] dark:text-[#c9c9c1]'
+                      : 'text-[#8c8c84] dark:text-[#6f6f68] line-through'
                   }`}
                 >
                   {meta.title}

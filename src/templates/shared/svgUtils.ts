@@ -7,8 +7,14 @@ export const MONO_STACK =
 export const SERIF_STACK =
   "Georgia, 'Times New Roman', 'Palatino Linotype', serif";
 
+const ILLEGAL_XML_CONTROL_RE = /[\x00-\x08\x0b\x0c\x0e-\x1f]/g;
+
+export function stripXmlControlChars(str: string): string {
+  return String(str ?? '').replace(ILLEGAL_XML_CONTROL_RE, '');
+}
+
 export function escapeXml(str: string): string {
-  return String(str ?? '')
+  return stripXmlControlChars(str)
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
@@ -17,7 +23,8 @@ export function escapeXml(str: string): string {
 }
 
 export function truncate(str: string, max: number): string {
-  const s = String(str ?? '').trim();
+  if (!Number.isFinite(max) || max <= 0) return '';
+  const s = stripXmlControlChars(str).trim();
   if (s.length <= max) return s;
   return `${s.slice(0, Math.max(0, max - 1)).trimEnd()}…`;
 }
@@ -75,19 +82,17 @@ export function wrapTwoLines(str: string, maxCharsPerLine: number): [string, str
 }
 
 export function getInitials(name: string, username: string, fallback = 'GD'): string {
-  const parts = String(name || username || fallback)
-    .trim()
-    .split(/\s+/)
-    .filter(Boolean);
+  const source = String(name ?? '').trim() || String(username ?? '').trim() || fallback;
+  const parts = source.split(/\s+/).filter(Boolean);
   if (parts.length >= 2) return `${parts[0][0]}${parts[1][0]}`.toUpperCase();
   return (parts[0] || fallback).slice(0, 2).toUpperCase();
 }
 
 export function formatCompactCount(n: number): string {
-  if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(1).replace(/\.0$/, '')}M`;
-  if (n >= 10_000) return `${(n / 1_000).toFixed(1).replace(/\.0$/, '')}K`;
-  if (n >= 1_000) return `${(n / 1_000).toFixed(1).replace(/\.0$/, '')}K`;
-  return n.toLocaleString();
+  const safe = Number.isFinite(n) ? Math.max(0, n) : 0;
+  if (safe >= 1_000_000) return `${(safe / 1_000_000).toFixed(1).replace(/\.0$/, '')}M`;
+  if (safe >= 1_000) return `${(safe / 1_000).toFixed(1).replace(/\.0$/, '')}K`;
+  return Math.round(safe).toLocaleString();
 }
 
 const LANG_SHORT_BADGES: Record<string, string> = {

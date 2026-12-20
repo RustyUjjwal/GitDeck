@@ -32,8 +32,11 @@ export function decodeConfigFromHash(hash: string): MixtapeConfig | null {
       bytes[i] = binary.charCodeAt(i);
     }
     const json = new TextDecoder().decode(bytes);
-    const parsed = JSON.parse(json) as Partial<MixtapeConfig>;
-    return sanitizeConfig(parsed);
+    const parsed: unknown = JSON.parse(json);
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+      return null;
+    }
+    return sanitizeConfig(parsed as Partial<MixtapeConfig>);
   } catch {
     return null;
   }
@@ -47,8 +50,11 @@ export function loadInitialConfig(): MixtapeConfig {
     }
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return DEFAULT_MIXTAPE_CONFIG;
-    const parsed = JSON.parse(raw) as Partial<MixtapeConfig>;
-    return sanitizeConfig(parsed);
+    const parsed: unknown = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+      return DEFAULT_MIXTAPE_CONFIG;
+    }
+    return sanitizeConfig(parsed as Partial<MixtapeConfig>);
   } catch {
     return DEFAULT_MIXTAPE_CONFIG;
   }

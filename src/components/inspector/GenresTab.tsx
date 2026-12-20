@@ -42,7 +42,7 @@ export const GenresTab: React.FC<GenresTabProps> = ({ config, uiMeta, onChange }
         <button
           type="button"
           onClick={normalizeGenres}
-          className="text-xs font-medium text-sky-600 hover:text-sky-700 dark:text-sky-400 dark:hover:text-sky-300 transition-colors cursor-pointer"
+          className="text-xs font-medium text-[#171717] underline-offset-4 hover:underline dark:text-[#d6d6ce] dark:hover:text-white transition-colors cursor-pointer"
         >
           Normalize to 100%
         </button>
@@ -54,7 +54,7 @@ export const GenresTab: React.FC<GenresTabProps> = ({ config, uiMeta, onChange }
               genres: [...prev.genres, { name: 'Python', percent: 10, color: '#3572a5' }],
             }))
           }
-          className="inline-flex items-center gap-1 rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-[#141923] dark:text-slate-200 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+          className="inline-flex items-center gap-1 rounded-md border border-[#d6d6d0] bg-white px-2.5 py-1.5 text-xs font-medium text-[#171717] hover:bg-[#efefeb] dark:border-[#30302b] dark:bg-[#1c1c1a] dark:text-[#f0f0ec] dark:hover:bg-[#262622] transition-colors cursor-pointer"
         >
           <Plus className="h-3.5 w-3.5" />
           {uiMeta.addGenreLabel}
@@ -64,7 +64,7 @@ export const GenresTab: React.FC<GenresTabProps> = ({ config, uiMeta, onChange }
       {config.genres.map((genre, idx) => (
         <div
           key={idx}
-          className="flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50/80 dark:border-slate-800 dark:bg-[#11151d]/70 p-2.5"
+          className="flex items-center gap-2 rounded-md border border-[#e2e2dd] bg-white dark:border-[#2a2a26] dark:bg-[#1a1a17] p-2.5"
         >
           <StudioColorSwatch
             size="sm"
@@ -108,7 +108,7 @@ export const GenresTab: React.FC<GenresTabProps> = ({ config, uiMeta, onChange }
               }}
               className={`${INPUT_CLASS} py-1.5 pr-6 text-xs font-mono tabular-nums`}
             />
-            <span className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-xs text-slate-500">
+            <span className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-xs text-[#6f6f68] dark:text-[#8d8d86]">
               %
             </span>
           </div>
@@ -122,7 +122,7 @@ export const GenresTab: React.FC<GenresTabProps> = ({ config, uiMeta, onChange }
                 genres: prev.genres.filter((_, i) => i !== idx),
               }))
             }
-            className="p-1.5 text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 disabled:opacity-30 cursor-pointer"
+            className="p-1.5 text-[#7c7c75] hover:text-rose-600 dark:hover:text-rose-400 disabled:opacity-30 cursor-pointer"
           >
             <Trash2 className="h-3.5 w-3.5" />
           </button>

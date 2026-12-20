@@ -32,10 +32,22 @@ export interface GitHubSyncResponse {
 }
 
 export async function fetchGitHubProfile(username: string): Promise<GitHubSyncResponse> {
-  const res = await fetch(`/api/github/${encodeURIComponent(username)}`);
-  const data = (await res.json()) as GitHubSyncResponse & { error?: string };
+  const cleaned = username.trim();
+  if (!cleaned) {
+    throw new Error('Please enter a valid GitHub username.');
+  }
+  const res = await fetch(`/api/github/${encodeURIComponent(cleaned)}`);
+  let data: (GitHubSyncResponse & { error?: string }) | null = null;
+  try {
+    data = (await res.json()) as GitHubSyncResponse & { error?: string };
+  } catch {
+    data = null;
+  }
   if (!res.ok) {
-    throw new Error(data.error || 'Could not sync GitHub profile.');
+    throw new Error(data?.error || `Could not sync GitHub profile (HTTP ${res.status}).`);
+  }
+  if (!data || typeof data !== 'object' || typeof data.username !== 'string') {
+    throw new Error('Received an unexpected response from the GitHub sync service.');
   }
   return data;
 }
@@ -90,8 +102,8 @@ export function mergeGitHubSyncIntoConfig(
     recentCommits: Array.isArray(data.recentCommits) ? data.recentCommits : [],
     avatarDataUri: data.avatarDataUri || '',
     nowPlayingIndex: 0,
-    tracks: data.tracks.length > 0 ? data.tracks : prev.tracks,
-    genres: data.genres.length > 0 ? data.genres : prev.genres,
+    tracks: Array.isArray(data.tracks) && data.tracks.length > 0 ? data.tracks : prev.tracks,
+    genres: Array.isArray(data.genres) && data.genres.length > 0 ? data.genres : prev.genres,
     currentStreak: contributionsAvailable
       ? (data.contributions?.currentStreak ?? 0)
       : isSameUser

@@ -20,13 +20,13 @@ export const WorkflowRotationPicker: React.FC<WorkflowRotationPickerProps> = ({
   onToggleTheme,
 }) => {
   return (
-    <div className="space-y-3 pt-2 border-t border-slate-200/80 dark:border-slate-800/80">
+    <div className="space-y-3 pt-4 border-t border-[#e2e2dd] dark:border-[#2a2a26]">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-        <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-          <RefreshCw className="h-3.5 w-3.5 text-sky-600 dark:text-sky-400" />
+        <div className="flex items-center gap-2 text-xs font-medium text-[#52524e] dark:text-[#a8a8a0]">
+          <RefreshCw className="h-3.5 w-3.5 opacity-70" />
           <span>Theme Auto-Rotation</span>
         </div>
-        <label className="inline-flex items-center gap-2.5 text-xs text-slate-700 dark:text-slate-200 cursor-pointer select-none">
+        <label className="inline-flex items-center gap-2.5 text-xs text-[#40403d] dark:text-[#c9c9c1] cursor-pointer select-none">
           <StudioSwitch
             size="sm"
             checked={enabled}
@@ -37,12 +37,12 @@ export const WorkflowRotationPicker: React.FC<WorkflowRotationPickerProps> = ({
       </div>
 
       {enabled && (
-        <div className="rounded-lg border border-slate-200 bg-slate-50/80 dark:border-slate-800 dark:bg-[#11151d]/80 p-4 space-y-3">
+        <div className="rounded-md border border-[#e2e2dd] bg-[#fafaf8] dark:border-[#2a2a26] dark:bg-[#1a1a17] p-4 space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-            <span className="text-slate-600 dark:text-slate-300">
+            <span className="text-[#40403d] dark:text-[#c9c9c1]">
               Select 2 or more themes in the order you want GitHub Actions to cycle through them:
             </span>
-            <span className="font-mono text-[11px] text-slate-500 dark:text-slate-400">
+            <span className="font-mono text-[11px] text-[#6b6b66] dark:text-[#8c8c85] tabular-nums">
               {rotationPool.length} selected
             </span>
           </div>
@@ -58,13 +58,13 @@ export const WorkflowRotationPicker: React.FC<WorkflowRotationPickerProps> = ({
                   onClick={() => onToggleTheme(tpl.id)}
                   className={`flex items-center justify-between gap-2 rounded-md border px-2.5 py-1.5 text-xs transition-colors cursor-pointer ${
                     selected
-                      ? 'border-sky-500 bg-sky-50 text-sky-900 font-medium dark:border-sky-500/80 dark:bg-sky-500/15 dark:text-sky-100'
-                      : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:text-slate-900 dark:border-slate-800 dark:bg-[#0d1117] dark:text-slate-400 dark:hover:border-slate-700 dark:hover:text-slate-200'
+                      ? 'border-[#171717] bg-[#efefeb] text-[#171717] font-medium dark:border-[#f0f0ec] dark:bg-[#2a2a25] dark:text-[#f0f0ec]'
+                      : 'border-[#e2e2dd] bg-white text-[#6b6b66] hover:border-[#b9b9b1] hover:text-[#171717] dark:border-[#2e2e29] dark:bg-[#151513] dark:text-[#8c8c85] dark:hover:border-[#474740] dark:hover:text-[#f0f0ec]'
                   }`}
                 >
                   <span className="truncate">{tpl.label}</span>
                   {selected && (
-                    <span className="font-mono text-[10px] text-sky-600 dark:text-sky-300 shrink-0">
+                    <span className="font-mono text-[10px] text-[#52524e] dark:text-[#a8a8a0] shrink-0 tabular-nums">
                       #{orderIndex + 1}
                     </span>
                   )}
@@ -74,13 +74,13 @@ export const WorkflowRotationPicker: React.FC<WorkflowRotationPickerProps> = ({
           </div>
 
           {rotationPool.length < 2 ? (
-            <p className="text-xs text-amber-700 dark:text-amber-300">
+            <p className="text-xs text-amber-800 dark:text-amber-300">
               Pick at least 2 themes to activate rotation (otherwise your current theme stays fixed).
             </p>
           ) : (
-            <p className="text-xs text-slate-500 dark:text-slate-400">
+            <p className="text-xs text-[#6b6b66] dark:text-[#8c8c85]">
               Rotation sequence:{' '}
-              <span className="text-slate-800 dark:text-slate-200">
+              <span className="text-[#171717] dark:text-[#f0f0ec]">
                 {rotationPool
                   .map((id) => TEMPLATE_REGISTRY[id]?.label || id)
                   .join(' → ')}

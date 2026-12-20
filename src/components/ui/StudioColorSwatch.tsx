@@ -19,7 +19,7 @@ export const StudioColorSwatch: React.FC<StudioColorSwatchProps> = ({
 
   return (
     <label
-      className={`relative inline-flex shrink-0 overflow-hidden border border-slate-300 bg-white p-[3px] hover:border-slate-400 dark:border-slate-700/90 dark:bg-[#0b1018] dark:hover:border-slate-500 focus-within:ring-2 focus-within:ring-sky-500/60 transition-colors cursor-pointer ${dimensions} ${className}`}
+      className={`relative inline-flex shrink-0 overflow-hidden border border-[#d6d6d0] bg-white p-[3px] hover:border-[#b9b9b1] dark:border-[#30302b] dark:bg-[#1c1c1a] dark:hover:border-[#474740] focus-within:ring-2 focus-within:ring-neutral-500/60 transition-colors cursor-pointer ${dimensions} ${className}`}
     >
       <input
         type="color"

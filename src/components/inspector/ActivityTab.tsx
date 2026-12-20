@@ -80,44 +80,44 @@ export const ActivityTab: React.FC<ActivityTabProps> = ({ config, uiMeta, onChan
       </div>
 
       {uiMeta.showWeeklyCurve && (
-        <div className="pt-2 border-t border-slate-200/80 dark:border-slate-800/80 space-y-2.5">
+        <div className="pt-3 border-t border-[#e2e2dd] dark:border-[#2a2a26] space-y-2.5">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-slate-600 dark:text-slate-400">
+            <span className="text-xs font-medium text-[#52524e] dark:text-[#a8a8a0]">
               {uiMeta.curveLabel}
             </span>
             <div className="flex items-center gap-2 text-[11px]">
               <button
                 type="button"
                 onClick={() => applyBarPreset('ramp')}
-                className="text-sky-600 hover:text-sky-700 dark:text-sky-400 dark:hover:text-sky-300 cursor-pointer"
+                className="text-[#171717] underline-offset-4 hover:underline dark:text-[#d6d6ce] dark:hover:text-white cursor-pointer"
               >
                 Rising
               </button>
-              <span className="text-slate-300 dark:text-slate-600">·</span>
+              <span className="text-[#c8c8c0] dark:text-[#45453e]">·</span>
               <button
                 type="button"
                 onClick={() => applyBarPreset('steady')}
-                className="text-sky-600 hover:text-sky-700 dark:text-sky-400 dark:hover:text-sky-300 cursor-pointer"
+                className="text-[#171717] underline-offset-4 hover:underline dark:text-[#d6d6ce] dark:hover:text-white cursor-pointer"
               >
                 Steady
               </button>
-              <span className="text-slate-300 dark:text-slate-600">·</span>
+              <span className="text-[#c8c8c0] dark:text-[#45453e]">·</span>
               <button
                 type="button"
                 onClick={() => applyBarPreset('peaks')}
-                className="text-sky-600 hover:text-sky-700 dark:text-sky-400 dark:hover:text-sky-300 cursor-pointer"
+                className="text-[#171717] underline-offset-4 hover:underline dark:text-[#d6d6ce] dark:hover:text-white cursor-pointer"
               >
                 Spikes
               </button>
             </div>
           </div>
 
-          <p className="text-[11px] text-slate-500">
+          <p className="text-[11px] text-[#6b6b66] dark:text-[#8c8c85]">
             Click any week bar below to cycle its intensity, or sync your GitHub username above to
             pull your real 52-week calendar.
           </p>
 
-          <div className="flex items-end gap-[2px] h-24 sm:h-20 rounded-lg border border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-[#11151d] p-2">
+          <div className="flex items-end gap-[2px] h-24 sm:h-20 rounded-md border border-[#e2e2dd] bg-white dark:border-[#2a2a26] dark:bg-[#1a1a17] p-2">
             {config.weeklyBars.map((val, i) => {
               const pct = Math.max(8, Math.round((val / maxVal) * 100));
               return (
@@ -137,7 +137,7 @@ export const ActivityTab: React.FC<ActivityTabProps> = ({ config, uiMeta, onChan
                 >
                   <span
                     style={{ height: `${pct}%` }}
-                    className="w-full rounded-t-[1px] bg-sky-500/80 dark:bg-sky-400/75 group-hover:bg-amber-500 dark:group-hover:bg-amber-400 transition-colors"
+                    className="w-full rounded-t-[1px] bg-[#171717]/75 dark:bg-[#f0f0ec]/70 group-hover:bg-amber-600 dark:group-hover:bg-amber-400 transition-colors"
                   />
                 </button>
               );

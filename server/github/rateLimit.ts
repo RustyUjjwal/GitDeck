@@ -30,7 +30,7 @@ export function parseTrustProxySetting(raw?: string): TrustProxyValue {
   if (lower === 'true' || lower === 'on' || lower === 'yes') {
     return true;
   }
-  if (/^\d+$/.test(cleaned)) {
+  if (/^-?\d+$/.test(cleaned)) {
     const hops = Number.parseInt(cleaned, 10);
     return hops > 0 ? hops : false;
   }

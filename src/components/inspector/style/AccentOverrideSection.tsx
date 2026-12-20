@@ -85,10 +85,10 @@ export const AccentOverrideSection: React.FC<AccentOverrideSectionProps> = ({
   };
 
   return (
-    <div className="pt-3 border-t border-slate-200/80 dark:border-slate-800/80 space-y-2.5">
+    <div className="pt-3 border-t border-[#e2e2dd] dark:border-[#2a2a26] space-y-2.5">
       <div className="flex items-center justify-between gap-2">
-        <span className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-600 dark:text-slate-400">
-          <Palette className="h-3.5 w-3.5 text-sky-600 dark:text-sky-400" />
+        <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#52524e] dark:text-[#a8a8a0]">
+          <Palette className="h-3.5 w-3.5 opacity-70" />
           Accent Color Override
         </span>
         {activeColor && (
@@ -96,7 +96,7 @@ export const AccentOverrideSection: React.FC<AccentOverrideSectionProps> = ({
             type="button"
             onClick={handleClearAccentColor}
             title={isShared ? 'Reset shared accent for all themes' : 'Reset accent for this theme'}
-            className="inline-flex items-center gap-1 text-[11px] font-medium text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100 transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1 text-[11px] font-medium text-[#6b6b66] hover:text-[#171717] dark:text-[#8c8c85] dark:hover:text-[#f0f0ec] transition-colors cursor-pointer"
           >
             <RotateCcw className="h-3 w-3" />
             {isShared ? 'Reset all' : 'Reset'}
@@ -117,9 +117,9 @@ export const AccentOverrideSection: React.FC<AccentOverrideSectionProps> = ({
                 setAccentHexInput(swatch.hex);
                 handleSetAccentColor(swatch.hex);
               }}
-              className={`h-6 w-full rounded-md border transition-transform cursor-pointer ${
+              className={`h-6 w-full rounded-[4px] border transition-transform cursor-pointer ${
                 selected
-                  ? 'border-slate-900 dark:border-white ring-2 ring-sky-500/60 dark:ring-sky-400/60 scale-105'
+                  ? 'border-[#171717] ring-2 ring-[#171717]/30 dark:border-white dark:ring-white/30 scale-105'
                   : 'border-black/10 dark:border-white/15 hover:scale-105'
               }`}
               style={{ backgroundColor: swatch.hex }}
@@ -156,14 +156,14 @@ export const AccentOverrideSection: React.FC<AccentOverrideSectionProps> = ({
               handleSetAccentColor(withHash);
             }
           }}
-          className="flex-1 min-w-0 rounded-md border border-slate-300 bg-white px-2.5 py-1.5 font-mono text-xs text-slate-900 placeholder:text-slate-400 hover:border-slate-400 focus:border-sky-500 focus:bg-white focus:outline-none focus:ring-1 focus:ring-sky-500/40 dark:border-slate-700/80 dark:bg-[#11151d] dark:text-slate-100 dark:placeholder:text-slate-500 dark:hover:border-slate-600 dark:focus:border-sky-500/80 dark:focus:bg-[#11151d] transition-colors"
+          className="flex-1 min-w-0 rounded-md border border-[#d6d6d0] bg-white px-2.5 py-1.5 font-mono text-xs text-[#171717] placeholder:text-[#96968e] hover:border-[#b9b9b1] focus:border-[#171717] focus:bg-white focus:outline-none dark:border-[#30302b] dark:bg-[#1c1c1a] dark:text-[#f0f0ec] dark:placeholder:text-[#6f6f68] dark:hover:border-[#474740] dark:focus:border-[#b4b4aa] dark:focus:bg-[#1f1f1c] transition-colors"
         />
       </div>
 
       {activeColor && (
         <div className="space-y-1 pt-0.5">
           <label className="flex items-center justify-between gap-2 cursor-pointer">
-            <span className="text-[11px] text-slate-700 dark:text-slate-300">
+            <span className="text-[11px] text-[#40403d] dark:text-[#c9c9c1]">
               Apply accent to all themes
             </span>
             <StudioSwitch
@@ -174,8 +174,8 @@ export const AccentOverrideSection: React.FC<AccentOverrideSectionProps> = ({
             />
           </label>
           {isShared && (
-            <p className="text-[10px] text-sky-600 dark:text-sky-400/90">
-              Shared across all themes — uncheck to customize this theme alone.
+            <p className="text-[10px] text-[#6b6b66] dark:text-[#8c8c85]">
+              Shared across all themes — turn off to customize this theme alone.
             </p>
           )}
         </div>

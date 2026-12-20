@@ -1,8 +1,7 @@
 export const INPUT_CLASS =
-  'w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 hover:border-slate-400 focus:border-sky-500 focus:bg-white focus:outline-none focus:ring-1 focus:ring-sky-500/40 dark:border-slate-800 dark:bg-[#111620] dark:text-slate-100 dark:placeholder:text-slate-500 dark:hover:border-slate-700 dark:focus:border-sky-500/80 dark:focus:bg-[#111620] transition-colors';
+  'w-full rounded-md border border-[#d6d6d0] bg-white px-3 py-2 text-sm text-[#171717] placeholder:text-[#96968e] hover:border-[#b9b9b1] focus:border-[#171717] focus:bg-white focus:outline-none dark:border-[#30302b] dark:bg-[#1c1c1a] dark:text-[#f0f0ec] dark:placeholder:text-[#6f6f68] dark:hover:border-[#474740] dark:focus:border-[#b4b4aa] dark:focus:bg-[#1f1f1c] transition-colors';
 
 export const SEARCH_INPUT_CLASS =
-  'w-full border border-slate-300 bg-slate-50 pl-8 pr-7 py-1.5 text-xs text-slate-900 placeholder:text-slate-400 hover:border-slate-400 focus:border-sky-500 focus:bg-white focus:outline-none focus:ring-1 focus:ring-sky-500/35 dark:border-slate-800 dark:bg-[#0b0f17] dark:text-slate-100 dark:placeholder:text-slate-500 dark:hover:border-slate-700 dark:focus:border-sky-500/70 dark:focus:bg-[#101622] transition-colors';
+  'w-full border border-[#d6d6d0] bg-[#f6f6f4] pl-8 pr-7 py-1.5 text-xs text-[#171717] placeholder:text-[#8c8c85] hover:border-[#b9b9b1] focus:border-[#171717] focus:bg-white focus:outline-none dark:border-[#30302b] dark:bg-[#141412] dark:text-[#f0f0ec] dark:placeholder:text-[#6f6f68] dark:hover:border-[#474740] dark:focus:border-[#b4b4aa] dark:focus:bg-[#1c1c1a] transition-colors';
 
-export const LABEL_CLASS = 'block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1.5';
-
+export const LABEL_CLASS = 'block text-xs font-medium text-[#52524e] dark:text-[#a8a8a0] mb-1.5';

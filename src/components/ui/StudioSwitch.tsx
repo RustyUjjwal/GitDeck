@@ -46,20 +46,24 @@ export const StudioSwitch: React.FC<StudioSwitchProps> = ({
       <span
         aria-hidden="true"
         style={
-          checked
+          checked && fill
             ? { backgroundColor: fill, borderColor: fill }
             : undefined
         }
-        className={`relative inline-flex items-center rounded-full border transition-colors duration-150 ease-out peer-focus-visible:ring-2 peer-focus-visible:ring-sky-500/70 peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-white dark:peer-focus-visible:ring-offset-[#0c1017] ${trackSize} ${
+        className={`relative inline-flex items-center rounded-full border transition-colors duration-150 ease-out peer-focus-visible:ring-2 peer-focus-visible:ring-neutral-500/70 peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-[#fafaf8] dark:peer-focus-visible:ring-offset-[#151513] ${trackSize} ${
           disabled ? 'opacity-40 cursor-not-allowed' : 'cursor-pointer'
         } ${
           checked
-            ? 'shadow-2xs'
-            : 'border-slate-300 bg-slate-200/90 hover:border-slate-400 dark:border-slate-700/90 dark:bg-[#131924] dark:hover:border-slate-600'
+            ? fill
+              ? ''
+              : 'border-[#171717] bg-[#171717] dark:border-[#f0f0ec] dark:bg-[#f0f0ec]'
+            : 'border-[#d6d6d0] bg-[#e6e6e1] hover:border-[#b9b9b1] dark:border-[#34342f] dark:bg-[#232320] dark:hover:border-[#4c4c45]'
         }`}
       >
         <span
-          className={`inline-block rounded-full bg-white shadow-sm ring-1 ring-black/5 dark:ring-0 transition-transform duration-150 ease-out ${thumbSize} ${thumbShift}`}
+          className={`inline-block rounded-full transition-transform duration-150 ease-out ${
+            checked && !fill ? 'bg-white dark:bg-[#111110]' : 'bg-white shadow-xs'
+          } ${thumbSize} ${thumbShift}`}
         />
       </span>
     </span>

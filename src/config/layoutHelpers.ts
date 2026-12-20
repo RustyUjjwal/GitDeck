@@ -54,9 +54,10 @@ export function formatLastUpdatedLabel(config: MixtapeConfig): string {
 
 const UNSAFE_SCHEME_RE = /^(?:javascript|vbscript|data|file):/i;
 const HAS_SCHEME_RE = /^[a-z][a-z0-9+.-]*:/i;
+const CONTROL_AND_SPACE_RE = /[\x00-\x20\x7f]+/g;
 
 function sanitizeHttpUrl(raw: string): string | null {
-  const compact = raw.trim().replace(/\s+/g, '');
+  const compact = String(raw ?? '').replace(CONTROL_AND_SPACE_RE, '');
   if (!compact || UNSAFE_SCHEME_RE.test(compact)) {
     return null;
   }
@@ -76,7 +77,7 @@ function sanitizeHttpUrl(raw: string): string | null {
 }
 
 function sanitizeHandleOrUrl(raw: string, buildFromHandle: (handle: string) => string): string | null {
-  const compact = raw.trim().replace(/\s+/g, '');
+  const compact = String(raw ?? '').replace(CONTROL_AND_SPACE_RE, '');
   if (!compact || UNSAFE_SCHEME_RE.test(compact)) {
     return null;
   }
@@ -88,7 +89,7 @@ function sanitizeHandleOrUrl(raw: string, buildFromHandle: (handle: string) => s
 }
 
 function sanitizeEmailHref(raw: string): string | null {
-  const compact = raw.trim().replace(/\s+/g, '');
+  const compact = String(raw ?? '').replace(CONTROL_AND_SPACE_RE, '');
   if (!compact || UNSAFE_SCHEME_RE.test(compact)) {
     return null;
   }
@@ -100,7 +101,10 @@ function sanitizeEmailHref(raw: string): string | null {
 }
 
 export function formatSocialLinks(config: MixtapeConfig): FormattedSocialLink[] {
-  const username = config.username.trim().replace(/[^a-zA-Z0-9-]/g, '') || 'username';
+  const username =
+    (typeof config.username === 'string' ? config.username : '')
+      .trim()
+      .replace(/[^a-zA-Z0-9-]/g, '') || 'username';
   const links: FormattedSocialLink[] = [
     {
       kind: 'github',

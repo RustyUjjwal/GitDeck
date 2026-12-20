@@ -1,6 +1,6 @@
 import React from 'react';
 import { TEMPLATE_REGISTRY } from '../../config/templates';
-import { EditorTab, MixtapeConfig } from '../../types/studio';
+import { EditorTab, MixtapeConfig, ReadmeTemplateId } from '../../types/studio';
 import { ActivityTab } from './ActivityTab';
 import { GenresTab } from './GenresTab';
 import { GitHubSyncForm } from './GitHubSyncForm';
@@ -14,8 +14,11 @@ interface InspectorPanelProps {
   config: MixtapeConfig;
   activeTab: EditorTab;
   onChangeTab: (tab: EditorTab) => void;
+  favoriteIds: ReadmeTemplateId[];
+  onToggleFavorite: (id: ReadmeTemplateId) => void;
   onOpenGallery: () => void;
   onChange: (updater: (prev: MixtapeConfig) => MixtapeConfig) => void;
+  onCommitChange: (updater: (prev: MixtapeConfig) => MixtapeConfig) => void;
   onSyncGitHub: (username: string) => Promise<void>;
   syncing: boolean;
   syncError: string | null;
@@ -29,8 +32,11 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
   config,
   activeTab,
   onChangeTab,
+  favoriteIds,
+  onToggleFavorite,
   onOpenGallery,
   onChange,
+  onCommitChange,
   onSyncGitHub,
   syncing,
   syncError,
@@ -49,7 +55,7 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
     : tabs[0].id;
 
   return (
-    <aside className="flex flex-col border-b lg:border-b-0 lg:border-r border-slate-200/90 bg-white dark:border-slate-800/80 dark:bg-[#0c1017] lg:w-[396px] xl:w-[416px] shrink-0 lg:sticky lg:top-[57px] lg:h-[calc(100vh-57px)] transition-colors">
+    <aside className="flex flex-col border-b lg:border-b-0 lg:border-r border-[#e2e2dd] bg-[#fafaf8] dark:border-[#2a2a26] dark:bg-[#151513] lg:w-[392px] xl:w-[412px] shrink-0 lg:sticky lg:top-[56px] lg:h-[calc(100vh-56px)] transition-colors">
       <GitHubSyncForm
         initialUsername={config.username}
         syncing={syncing}
@@ -62,16 +68,18 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
 
       <TemplateSelector
         selectedId={config.templateId}
-        onSelect={(templateId) => onChange((prev) => ({ ...prev, templateId }))}
+        favoriteIds={favoriteIds}
+        onToggleFavorite={onToggleFavorite}
+        onSelect={(templateId) => onCommitChange((prev) => ({ ...prev, templateId }))}
         onOpenGallery={onOpenGallery}
       />
 
       {/* Editor Section Tabs */}
-      <div className="px-4 sm:px-5 py-3 border-b border-slate-200/80 dark:border-slate-800/80 shrink-0">
+      <div className="px-4 sm:px-5 py-2 border-b border-[#e2e2dd] dark:border-[#2a2a26] shrink-0">
         <div
           role="tablist"
           aria-label="Template editor sections"
-          className="grid grid-cols-3 gap-1.5 rounded-lg border border-slate-200 bg-slate-100/90 p-1 dark:border-slate-800/90 dark:bg-[#090d14]"
+          className="grid grid-cols-3 gap-1 rounded-md border border-[#e2e2dd] bg-[#efefeb] p-0.5 dark:border-[#2a2a26] dark:bg-[#1d1d1a]"
         >
           {tabs.map((tab) => {
             const active = effectiveTab === tab.id;
@@ -82,10 +90,10 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
                 aria-selected={active}
                 type="button"
                 onClick={() => onChangeTab(tab.id)}
-                className={`relative flex items-center justify-center rounded-md px-2 py-2 text-xs font-medium transition-colors text-center truncate cursor-pointer ${
+                className={`relative flex items-center justify-center rounded-[4px] px-2 py-1.5 text-xs font-medium transition-colors text-center truncate cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-500 ${
                   active
-                    ? 'bg-white text-slate-900 shadow-2xs ring-1 ring-sky-500/35 dark:bg-slate-800 dark:text-slate-50 dark:ring-sky-400/40'
-                    : 'text-slate-600 hover:text-slate-900 hover:bg-white/60 dark:text-slate-400 dark:hover:text-slate-200 dark:hover:bg-slate-800/45'
+                    ? 'bg-white text-[#171717] dark:bg-[#2c2c27] dark:text-[#f0f0ec]'
+                    : 'text-[#6b6b66] hover:text-[#171717] dark:text-[#8c8c85] dark:hover:text-[#f0f0ec]'
                 }`}
               >
                 <span className="truncate">{tab.label}</span>
@@ -96,7 +104,7 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
       </div>
 
       {/* Active Tab Fields */}
-      <div className="flex-1 overflow-y-auto px-5 py-5 space-y-6">
+      <div className="flex-1 overflow-y-auto px-4 sm:px-5 py-4 space-y-5">
         {effectiveTab === 'profile' && (
           <ProfileTab
             config={config}
@@ -125,7 +133,7 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
         {effectiveTab === 'presets' && (
           <PresetsTab
             config={config}
-            onChange={onChange}
+            onChange={onCommitChange}
             onResetDefault={onResetDefault}
           />
         )}

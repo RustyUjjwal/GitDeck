@@ -1,5 +1,5 @@
 import React from 'react';
-import { Download, Loader2, Moon, Sun } from 'lucide-react';
+import { Download, Loader2, Moon, Redo2, Search, Sun, Undo2 } from 'lucide-react';
 import { UiTheme } from '../../hooks/useUiTheme';
 import { WorkspaceView } from '../../types/studio';
 import { GitDeckLogo } from './GitDeckLogo';
@@ -11,6 +11,11 @@ interface StudioHeaderProps {
   onDownloadZip: () => void;
   uiTheme: UiTheme;
   onToggleUiTheme: () => void;
+  canUndo: boolean;
+  canRedo: boolean;
+  onUndo: () => void;
+  onRedo: () => void;
+  onOpenCommandPalette: () => void;
 }
 
 const NAV_ITEMS: ReadonlyArray<{ id: WorkspaceView; label: string }> = [
@@ -27,32 +32,34 @@ export const StudioHeader: React.FC<StudioHeaderProps> = ({
   onDownloadZip,
   uiTheme,
   onToggleUiTheme,
+  canUndo,
+  canRedo,
+  onUndo,
+  onRedo,
+  onOpenCommandPalette,
 }) => {
   const isDark = uiTheme === 'dark';
 
   return (
-    <header className="sticky top-0 z-30 border-b border-slate-200/90 bg-white/95 dark:border-slate-800/90 dark:bg-[#0d1117]/95 backdrop-blur-xs transition-colors">
-      <div className="flex items-center justify-between gap-3 sm:gap-6 px-3.5 sm:px-6 h-[54px] sm:h-[57px]">
+    <header className="sticky top-0 z-30 border-b border-[#e2e2dd] bg-[#f6f6f4] dark:border-[#2a2a26] dark:bg-[#111110] transition-colors">
+      <div className="flex items-center justify-between gap-2.5 sm:gap-5 px-3.5 sm:px-6 h-[54px] sm:h-[56px]">
         <a
           href="#top"
           onClick={(e) => {
             e.preventDefault();
             onChangeView('preview');
           }}
-          className="inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 group"
+          className="inline-flex items-center gap-2 whitespace-nowrap shrink-0 text-[#171717] dark:text-[#f0f0ec] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-500 rounded-sm"
         >
-          <GitDeckLogo
-            tight
-            className="h-[24px] sm:h-[26px] w-auto shrink-0 transition-transform duration-200 group-hover:scale-[1.03]"
-          />
-          <span className="font-display text-[16px] sm:text-[17px] font-bold leading-none tracking-[-0.02em] text-slate-900 group-hover:text-slate-950 dark:text-slate-50 dark:group-hover:text-white transition-colors">
+          <GitDeckLogo tight className="h-[22px] sm:h-[23px] w-auto shrink-0" />
+          <span className="font-display text-[15px] sm:text-[16px] font-bold leading-none tracking-[-0.025em]">
             GitDeck
           </span>
         </a>
 
         <nav
           aria-label="Primary workspace views"
-          className="hidden md:flex items-center gap-6 text-sm font-medium"
+          className="hidden md:flex items-center gap-5 lg:gap-6 text-[13px] font-medium"
         >
           {NAV_ITEMS.map((item) => {
             const active = view === item.id;
@@ -61,30 +68,67 @@ export const StudioHeader: React.FC<StudioHeaderProps> = ({
                 key={item.id}
                 type="button"
                 onClick={() => onChangeView(item.id)}
-                className={`relative py-4 text-sm transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                className={`relative py-[18px] text-[13px] transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:text-[#171717] dark:focus-visible:text-[#f0f0ec] ${
                   active
-                    ? 'text-slate-900 dark:text-slate-100'
-                    : 'text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200'
+                    ? 'text-[#171717] dark:text-[#f0f0ec]'
+                    : 'text-[#6b6b66] hover:text-[#171717] dark:text-[#8c8c85] dark:hover:text-[#f0f0ec]'
                 }`}
               >
                 {item.label}
                 {active && (
-                  <span className="absolute inset-x-0 bottom-0 h-[2px] bg-sky-600 dark:bg-sky-400 rounded-full" />
+                  <span className="absolute inset-x-0 bottom-[-1px] h-[1.5px] bg-[#171717] dark:bg-[#f0f0ec]" />
                 )}
               </button>
             );
           })}
         </nav>
 
-        <div className="flex items-center gap-2 shrink-0">
+        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <button
+            type="button"
+            onClick={onOpenCommandPalette}
+            aria-label="Open command palette"
+            title="Jump to theme or command (Ctrl/⌘ + K)"
+            className="inline-flex h-8 sm:h-[34px] items-center gap-2 rounded-md border border-[#d9d9d3] bg-white px-2 sm:px-2.5 text-xs text-[#6b6b66] hover:border-[#b9b9b1] hover:text-[#171717] dark:border-[#2e2e29] dark:bg-[#171715] dark:text-[#8c8c85] dark:hover:border-[#45453e] dark:hover:text-[#f0f0ec] transition-colors shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-500"
+          >
+            <Search className="h-3.5 w-3.5" />
+            <span className="hidden xl:inline">Jump...</span>
+            <kbd className="hidden sm:inline font-mono text-[10px] text-[#8c8c85] dark:text-[#6f6f68]">
+              ⌘K
+            </kbd>
+          </button>
+
+          <div className="hidden sm:flex items-center rounded-md border border-[#d9d9d3] bg-white p-0.5 dark:border-[#2e2e29] dark:bg-[#171715] shrink-0">
+            <button
+              type="button"
+              onClick={onUndo}
+              disabled={!canUndo}
+              aria-label="Undo"
+              title="Undo (Ctrl/⌘ + Z)"
+              className="inline-flex h-7 w-7 items-center justify-center rounded-[4px] text-[#52524e] hover:bg-[#efefeb] hover:text-[#171717] dark:text-[#a8a8a0] dark:hover:bg-[#262622] dark:hover:text-[#f0f0ec] disabled:opacity-30 disabled:pointer-events-none transition-colors cursor-pointer"
+            >
+              <Undo2 className="h-3.5 w-3.5" />
+            </button>
+            <button
+              type="button"
+              onClick={onRedo}
+              disabled={!canRedo}
+              aria-label="Redo"
+              title="Redo (Ctrl/⌘ + Shift + Z)"
+              className="inline-flex h-7 w-7 items-center justify-center rounded-[4px] text-[#52524e] hover:bg-[#efefeb] hover:text-[#171717] dark:text-[#a8a8a0] dark:hover:bg-[#262622] dark:hover:text-[#f0f0ec] disabled:opacity-30 disabled:pointer-events-none transition-colors cursor-pointer"
+            >
+              <Redo2 className="h-3.5 w-3.5" />
+            </button>
+          </div>
+
           <button
             type="button"
             onClick={onToggleUiTheme}
             aria-label={isDark ? 'Switch to light theme' : 'Switch to dark theme'}
             title={isDark ? 'Switch to light theme' : 'Switch to dark theme'}
-            className="inline-flex h-8 w-8 sm:h-[34px] sm:w-[34px] items-center justify-center rounded-lg border border-slate-200 bg-slate-50 text-slate-600 hover:border-slate-300 hover:bg-slate-100 hover:text-slate-900 dark:border-slate-800 dark:bg-[#131924] dark:text-slate-300 dark:hover:border-slate-700 dark:hover:bg-slate-800 dark:hover:text-white transition-colors shrink-0 cursor-pointer"
+            className="inline-flex h-8 w-8 sm:h-[34px] sm:w-[34px] items-center justify-center rounded-md border border-[#d9d9d3] bg-white text-[#52524e] hover:border-[#b9b9b1] hover:text-[#171717] dark:border-[#2e2e29] dark:bg-[#171715] dark:text-[#a8a8a0] dark:hover:border-[#45453e] dark:hover:text-[#f0f0ec] transition-colors shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-500"
           >
-            {isDark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+            {isDark ? <Sun className="h-[15px] w-[15px]" /> : <Moon className="h-[15px] w-[15px]" />}
           </button>
 
           <button
@@ -92,7 +136,7 @@ export const StudioHeader: React.FC<StudioHeaderProps> = ({
             onClick={onDownloadZip}
             disabled={downloadingZip}
             aria-label="Download Bundle"
-            className="inline-flex items-center gap-1.5 sm:gap-2 rounded-lg bg-slate-900 px-3 sm:px-4 py-1.5 sm:py-2 text-xs font-semibold text-white hover:bg-slate-800 dark:bg-slate-100 dark:text-slate-950 dark:hover:bg-white disabled:opacity-60 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            className="inline-flex items-center gap-1.5 sm:gap-2 rounded-md bg-[#171717] px-3 sm:px-3.5 py-1.5 sm:py-2 text-xs font-medium text-[#fafaf8] hover:bg-[#2c2c2a] dark:bg-[#f0f0ec] dark:text-[#111110] dark:hover:bg-white disabled:opacity-50 transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-500 focus-visible:ring-offset-2 focus-visible:ring-offset-[#f6f6f4] dark:focus-visible:ring-offset-[#111110]"
           >
             {downloadingZip ? (
               <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -108,7 +152,7 @@ export const StudioHeader: React.FC<StudioHeaderProps> = ({
       {/* Mobile workspace navigation bar */}
       <nav
         aria-label="Mobile workspace views"
-        className="md:hidden flex items-center gap-1 px-2 border-t border-slate-200/80 dark:border-slate-800/80 overflow-x-auto no-scrollbar"
+        className="md:hidden flex items-center gap-1 px-2 border-t border-[#e2e2dd] dark:border-[#2a2a26] overflow-x-auto no-scrollbar"
       >
         {NAV_ITEMS.map((item) => {
           const active = view === item.id;
@@ -119,13 +163,13 @@ export const StudioHeader: React.FC<StudioHeaderProps> = ({
               onClick={() => onChangeView(item.id)}
               className={`relative flex-1 min-w-fit px-3 py-2.5 text-xs font-medium text-center transition-colors whitespace-nowrap cursor-pointer ${
                 active
-                  ? 'text-slate-900 dark:text-slate-100'
-                  : 'text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200'
+                  ? 'text-[#171717] dark:text-[#f0f0ec]'
+                  : 'text-[#6b6b66] hover:text-[#171717] dark:text-[#8c8c85] dark:hover:text-[#f0f0ec]'
               }`}
             >
               {item.label}
               {active && (
-                <span className="absolute inset-x-2 bottom-0 h-[2px] bg-sky-600 dark:bg-sky-400 rounded-full" />
+                <span className="absolute inset-x-2 bottom-[-1px] h-[1.5px] bg-[#171717] dark:bg-[#f0f0ec]" />
               )}
             </button>
           );

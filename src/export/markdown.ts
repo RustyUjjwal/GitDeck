@@ -8,12 +8,21 @@ import { TEMPLATE_REGISTRY } from '../config/templates';
 import { getLinkButtonDimensions } from '../templates/shared/linkButtons';
 import { MixtapeConfig } from '../types/studio';
 
-function escapeHtmlAttr(value: string): string {
-  return String(value || '')
+function escapeHtml(value: string): string {
+  return String(value ?? '')
     .replace(/&/g, '&amp;')
     .replace(/"/g, '&quot;')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;');
+}
+
+function escapeHtmlAttr(value: string): string {
+  return escapeHtml(value);
+}
+
+function safeLocaleInt(value: unknown): string {
+  const n = typeof value === 'number' && Number.isFinite(value) ? Math.max(0, Math.round(value)) : 0;
+  return n.toLocaleString();
 }
 
 function renderCardImgTag(
@@ -94,8 +103,8 @@ export function generateReadmeMarkdown(config: MixtapeConfig): string {
 
   if (config.templateId === 'galaxy') {
     const sections: string[] = [
-      `<h1 align="center">${config.displayName}</h1>`,
-      `<p align="center">${config.bio}</p>`,
+      `<h1 align="center">${escapeHtml(config.displayName)}</h1>`,
+      `<p align="center">${escapeHtml(config.bio)}</p>`,
     ];
 
     let renderedStats = false;
@@ -103,7 +112,7 @@ export function generateReadmeMarkdown(config: MixtapeConfig): string {
       if (renderedStats) return;
       renderedStats = true;
       sections.push(
-        `<p align="center">\n  <strong>${config.repoCount.toLocaleString()}</strong> public repositories, <strong>${config.totalStars.toLocaleString()}</strong> stars, <strong>${config.totalContributions.toLocaleString()}</strong> contributions in the last year, a longest streak of <strong>${config.longestStreak}</strong> days and <strong>${config.followers.toLocaleString()}</strong> followers.\n</p>`
+        `<p align="center">\n  <strong>${safeLocaleInt(config.repoCount)}</strong> public repositories, <strong>${safeLocaleInt(config.totalStars)}</strong> stars, <strong>${safeLocaleInt(config.totalContributions)}</strong> contributions in the last year, a longest streak of <strong>${safeLocaleInt(config.longestStreak)}</strong> days and <strong>${safeLocaleInt(config.followers)}</strong> followers.\n</p>`
       );
     };
 
@@ -162,7 +171,7 @@ export function generateReadmeMarkdown(config: MixtapeConfig): string {
     pushStatsLine();
 
     sections.push(`<p align="center">\n${footerLinks}\n</p>`);
-    sections.push(`<p align="center">\n  <sub>${config.displayName} · Repo galaxy</sub>\n</p>`);
+    sections.push(`<p align="center">\n  <sub>${escapeHtml(config.displayName)} · Repo galaxy</sub>\n</p>`);
     appendLastUpdatedFooter(sections, config);
 
     return `${sections.join('\n\n')}\n`;
@@ -196,7 +205,7 @@ export function generateReadmeMarkdown(config: MixtapeConfig): string {
             strategy
           )}\n</p>`
         );
-        sections.push(`<p align="left">\n  <sub>${heroCaption}</sub>\n</p>`);
+        sections.push(`<p align="left">\n  <sub>${escapeHtml(heroCaption)}</sub>\n</p>`);
       } else {
         buffer.push({
           file,
@@ -222,7 +231,7 @@ export function generateReadmeMarkdown(config: MixtapeConfig): string {
 
   sections.push(`<p align="center">\n${footerLinks}\n</p>`);
   if (footerCaption) {
-    sections.push(`<p align="center">\n  <sub>${footerCaption}</sub>\n</p>`);
+    sections.push(`<p align="center">\n  <sub>${escapeHtml(footerCaption)}</sub>\n</p>`);
   }
   appendLastUpdatedFooter(sections, config);
 

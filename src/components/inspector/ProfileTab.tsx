@@ -149,8 +149,8 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
         )
       )}
 
-      <div className="pt-2 border-t border-slate-200/80 dark:border-slate-800/80 space-y-3">
-        <span className="block text-xs font-medium text-slate-600 dark:text-slate-400">
+      <div className="pt-3 border-t border-[#e2e2dd] dark:border-[#2a2a26] space-y-3">
+        <span className="block text-xs font-medium text-[#52524e] dark:text-[#a8a8a0]">
           Social Links
         </span>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -209,8 +209,8 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
         </div>
       </div>
 
-      <div className="pt-2 border-t border-slate-200/80 dark:border-slate-800/80">
-        <span className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-2">
+      <div className="pt-3 border-t border-[#e2e2dd] dark:border-[#2a2a26]">
+        <span className="block text-xs font-medium text-[#52524e] dark:text-[#a8a8a0] mb-2">
           Profile Stats
         </span>
         <div
@@ -319,7 +319,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
       </div>
 
       {config.templateId === 'pixel' && (
-        <div className="pt-2 border-t border-slate-200/80 dark:border-slate-800/80">
+        <div className="pt-3 border-t border-[#e2e2dd] dark:border-[#2a2a26]">
           <label className={LABEL_CLASS} htmlFor="field-recent-commits">
             Monitor Commit Feed (one per line)
           </label>
@@ -334,7 +334,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
             placeholder="repo: feat: add new feature"
             className={`${INPUT_CLASS} font-mono text-xs leading-relaxed resize-y`}
           />
-          <p className="mt-1.5 text-[11px] text-slate-500">
+          <p className="mt-1.5 text-[11px] text-[#6f6f68] dark:text-[#8d8d86]">
             Continuously scrolls on the pixel TV monitor. Syncing your GitHub profile above loads
             your latest real public commits.
           </p>
@@ -342,8 +342,8 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
       )}
 
       {uiMeta.showAvatar && (
-        <div className="pt-2 border-t border-slate-200/80 dark:border-slate-800/80">
-          <span className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-2">
+        <div className="pt-3 border-t border-[#e2e2dd] dark:border-[#2a2a26]">
+          <span className="block text-xs font-medium text-[#52524e] dark:text-[#a8a8a0] mb-2">
             {uiMeta.avatarLabel}
           </span>
           <div className="flex items-center gap-3">
@@ -357,7 +357,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
-              className="inline-flex items-center gap-1.5 rounded-md border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-[#141923] dark:text-slate-200 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-md border border-[#d6d6d0] bg-white px-3 py-2 text-xs font-medium text-[#171717] hover:bg-[#efefeb] dark:border-[#30302b] dark:bg-[#1c1c1a] dark:text-[#f0f0ec] dark:hover:bg-[#262622] transition-colors cursor-pointer"
             >
               <Upload className="h-3.5 w-3.5" />
               Upload Image
@@ -366,21 +366,21 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
               <button
                 type="button"
                 onClick={() => onChange((prev) => ({ ...prev, avatarDataUri: '' }))}
-                className="inline-flex items-center gap-1 rounded-md px-2.5 py-2 text-xs text-slate-500 hover:text-rose-600 dark:text-slate-400 dark:hover:text-rose-300 transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1 rounded-md px-2.5 py-2 text-xs text-[#6b6b66] hover:text-rose-700 dark:text-[#8c8c85] dark:hover:text-rose-300 transition-colors cursor-pointer"
               >
                 <X className="h-3.5 w-3.5" />
                 Remove
               </button>
             )}
           </div>
-          <p className="mt-1.5 text-[11px] text-slate-500">{uiMeta.avatarHelp}</p>
+          <p className="mt-1.5 text-[11px] text-[#6b6b66] dark:text-[#8c8c85]">{uiMeta.avatarHelp}</p>
         </div>
       )}
 
       {!uiMeta.tabs.some((tab) => tab.id === 'style') && (
-        <div className="pt-3 border-t border-slate-200/80 dark:border-slate-800/80 space-y-3">
+        <div className="pt-3 border-t border-[#e2e2dd] dark:border-[#2a2a26] space-y-3">
           <label className="flex items-center justify-between gap-3 py-1 cursor-pointer">
-            <span className="text-xs text-slate-700 dark:text-slate-300">{uiMeta.motionLabel}</span>
+            <span className="text-xs text-[#40403d] dark:text-[#c9c9c1]">{uiMeta.motionLabel}</span>
             <StudioSwitch
               checked={config.animateReels}
               onChange={(checked) =>

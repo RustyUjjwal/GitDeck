@@ -90,107 +90,101 @@ export const InteractivePreviewCard: React.FC<InteractivePreviewCardProps> = ({
       onDragEnd={actions.onDragEnd}
       className={`group relative rounded-lg transition-opacity ${
         isDragged ? 'opacity-50' : ''
-      } ${isDragOver ? 'ring-2 ring-sky-400 ring-offset-2 ring-offset-transparent' : ''}`}
+      } ${isDragOver ? 'ring-2 ring-neutral-500 ring-offset-2 ring-offset-transparent' : ''}`}
     >
       <div
-        className={`relative rounded-lg will-change-transform ${
+        className={`relative rounded-lg ${
           isDragged ? '' : 'preview-card-lift'
         }`}
       >
-        <div
-          className={`relative rounded-lg will-change-transform ${
-            isDragged ? '' : 'preview-card-bob'
-          }`}
-        >
-          <img
-            src={src}
-            alt={alt}
-            referrerPolicy="no-referrer"
-            onClick={() => actions.onEditCard(filename)}
-            title={`Click to edit ${title} · Drag to reorder`}
-            className="w-full h-auto block cursor-pointer"
-          />
+        <img
+          src={src}
+          alt={alt}
+          referrerPolicy="no-referrer"
+          onClick={() => actions.onEditCard(filename)}
+          title={`Click to edit ${title} · Drag to reorder`}
+          className="w-full h-auto block cursor-pointer"
+        />
 
-          {/* Hover & focus-within floating card action toolbar (compactly accessible on mobile) */}
-          <div className="pointer-events-auto lg:pointer-events-none opacity-95 lg:opacity-0 lg:group-hover:opacity-100 lg:group-focus-within:opacity-100 transition-opacity duration-200 absolute top-1.5 right-1.5 sm:top-2 sm:right-2 z-10 flex items-center gap-0.5 sm:gap-1 rounded-lg border border-slate-200/95 bg-white/95 dark:border-slate-700/90 dark:bg-[#0d1117]/95 px-1 sm:px-1.5 py-0.5 sm:py-1 shadow-lg backdrop-blur-xs">
-            <span
-              className="hidden sm:inline-flex pointer-events-auto items-center px-1 text-slate-400 cursor-grab active:cursor-grabbing"
-              title="Drag card to reorder"
-              aria-hidden="true"
-            >
-              <GripVertical className="h-3.5 w-3.5" />
-            </span>
+        {/* Hover & focus-within floating card action toolbar */}
+        <div className="pointer-events-auto lg:pointer-events-none opacity-95 lg:opacity-0 lg:group-hover:opacity-100 lg:group-focus-within:opacity-100 transition-opacity duration-150 absolute top-1.5 right-1.5 sm:top-2 sm:right-2 z-10 flex items-center gap-0.5 sm:gap-1 rounded-md border border-[#d6d6d0] bg-white dark:border-[#383832] dark:bg-[#171715] px-1 py-0.5 sm:py-1 shadow-sm">
+          <span
+            className="hidden sm:inline-flex pointer-events-auto items-center px-1 text-[#8c8c85] cursor-grab active:cursor-grabbing"
+            title="Drag card to reorder"
+            aria-hidden="true"
+          >
+            <GripVertical className="h-3.5 w-3.5" />
+          </span>
 
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation();
-                actions.onMoveCard(filename, -1);
-              }}
-              disabled={!canMoveUp}
-              title="Move card up"
-              aria-label={`Move ${title} up`}
-              className="pointer-events-auto rounded p-1 text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white disabled:opacity-30 disabled:pointer-events-none transition-colors cursor-pointer"
-            >
-              <ChevronUp className="h-3.5 w-3.5" />
-            </button>
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              actions.onMoveCard(filename, -1);
+            }}
+            disabled={!canMoveUp}
+            title="Move card up"
+            aria-label={`Move ${title} up`}
+            className="pointer-events-auto rounded-[4px] p-1 text-[#52524e] hover:bg-[#efefeb] hover:text-[#171717] dark:text-[#a8a8a0] dark:hover:bg-[#2a2a25] dark:hover:text-[#f0f0ec] disabled:opacity-30 disabled:pointer-events-none transition-colors cursor-pointer"
+          >
+            <ChevronUp className="h-3.5 w-3.5" />
+          </button>
 
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation();
-                actions.onMoveCard(filename, 1);
-              }}
-              disabled={!canMoveDown}
-              title="Move card down"
-              aria-label={`Move ${title} down`}
-              className="pointer-events-auto rounded p-1 text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white disabled:opacity-30 disabled:pointer-events-none transition-colors cursor-pointer"
-            >
-              <ChevronDown className="h-3.5 w-3.5" />
-            </button>
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              actions.onMoveCard(filename, 1);
+            }}
+            disabled={!canMoveDown}
+            title="Move card down"
+            aria-label={`Move ${title} down`}
+            className="pointer-events-auto rounded-[4px] p-1 text-[#52524e] hover:bg-[#efefeb] hover:text-[#171717] dark:text-[#a8a8a0] dark:hover:bg-[#2a2a25] dark:hover:text-[#f0f0ec] disabled:opacity-30 disabled:pointer-events-none transition-colors cursor-pointer"
+          >
+            <ChevronDown className="h-3.5 w-3.5" />
+          </button>
 
-            <span className="h-3.5 w-px bg-slate-200 dark:bg-slate-700/80 mx-0.5" aria-hidden="true" />
+          <span className="h-3.5 w-px bg-[#e2e2dd] dark:bg-[#2e2e29] mx-0.5" aria-hidden="true" />
 
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation();
-                actions.onEditCard(filename);
-              }}
-              title={`Edit ${title}`}
-              aria-label={`Edit ${title}`}
-              className="pointer-events-auto inline-flex items-center gap-1 rounded px-1.5 py-1 text-[11px] font-medium text-sky-600 hover:bg-sky-50 hover:text-sky-700 dark:text-sky-300 dark:hover:bg-slate-800 dark:hover:text-sky-200 transition-colors cursor-pointer whitespace-nowrap"
-            >
-              <Pencil className="h-3 w-3" />
-              Edit
-            </button>
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              actions.onEditCard(filename);
+            }}
+            title={`Edit ${title}`}
+            aria-label={`Edit ${title}`}
+            className="pointer-events-auto inline-flex items-center gap-1 rounded-[4px] px-1.5 py-1 text-[11px] font-medium text-[#171717] hover:bg-[#efefeb] dark:text-[#f0f0ec] dark:hover:bg-[#2a2a25] transition-colors cursor-pointer whitespace-nowrap"
+          >
+            <Pencil className="h-3 w-3" />
+            Edit
+          </button>
 
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation();
-                actions.onDownloadCard(filename);
-              }}
-              title={`Download ${filename}`}
-              aria-label={`Download ${filename}`}
-              className="pointer-events-auto rounded p-1 text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white transition-colors cursor-pointer"
-            >
-              <Download className="h-3.5 w-3.5" />
-            </button>
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              actions.onDownloadCard(filename);
+            }}
+            title={`Download ${filename}`}
+            aria-label={`Download ${filename}`}
+            className="pointer-events-auto rounded-[4px] p-1 text-[#52524e] hover:bg-[#efefeb] hover:text-[#171717] dark:text-[#a8a8a0] dark:hover:bg-[#2a2a25] dark:hover:text-[#f0f0ec] transition-colors cursor-pointer"
+          >
+            <Download className="h-3.5 w-3.5" />
+          </button>
 
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation();
-                actions.onHideCard(filename);
-              }}
-              title={`Hide ${title}`}
-              aria-label={`Hide ${title}`}
-              className="pointer-events-auto rounded p-1 text-slate-600 hover:bg-rose-50 hover:text-rose-600 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-rose-300 transition-colors cursor-pointer"
-            >
-              <EyeOff className="h-3.5 w-3.5" />
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              actions.onHideCard(filename);
+            }}
+            title={`Hide ${title}`}
+            aria-label={`Hide ${title}`}
+            className="pointer-events-auto rounded-[4px] p-1 text-[#52524e] hover:bg-rose-50 hover:text-rose-700 dark:text-[#a8a8a0] dark:hover:bg-rose-950/40 dark:hover:text-rose-300 transition-colors cursor-pointer"
+          >
+            <EyeOff className="h-3.5 w-3.5" />
+          </button>
         </div>
       </div>
     </div>

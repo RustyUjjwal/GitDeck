@@ -32,7 +32,7 @@ export const StyleTab: React.FC<StyleTabProps> = ({
     return (
       <div className="space-y-4">
         <div>
-          <span className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-2">
+          <span className="block text-xs font-medium text-[#52524e] dark:text-[#a8a8a0] mb-2">
             {dualSpec.heading}
           </span>
           <div className="space-y-2">
@@ -44,14 +44,14 @@ export const StyleTab: React.FC<StyleTabProps> = ({
                   key={id}
                   type="button"
                   onClick={() => dualSpec.onSelect(id)}
-                  className={`w-full text-left rounded-lg border p-3 transition-colors cursor-pointer ${
+                  className={`w-full text-left rounded-md border p-3 transition-colors cursor-pointer ${
                     selected
                       ? dualSpec.selectedClasses[idx % dualSpec.selectedClasses.length]
-                      : 'border-slate-200 bg-slate-50/80 hover:border-slate-300 dark:border-slate-800 dark:bg-[#11151d]/70 dark:hover:border-slate-700'
+                      : 'border-[#e2e2dd] bg-white hover:border-[#b9b9b1] dark:border-[#2a2a26] dark:bg-[#1a1a17] dark:hover:border-[#474740]'
                   }`}
                 >
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-semibold text-slate-900 dark:text-slate-100">
+                    <span className="text-xs font-semibold text-[#171717] dark:text-[#f0f0ec]">
                       {preset.label}
                     </span>
                     <div className="flex items-center gap-1">
@@ -64,7 +64,7 @@ export const StyleTab: React.FC<StyleTabProps> = ({
                       ))}
                     </div>
                   </div>
-                  <p className="mt-1 text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
+                  <p className="mt-1 text-[11px] text-[#6f6f68] dark:text-[#8d8d86] leading-relaxed">
                     {preset.description}
                   </p>
                 </button>
@@ -90,13 +90,13 @@ export const StyleTab: React.FC<StyleTabProps> = ({
           onChange={onChange}
         />
 
-        <div className="pt-3 border-t border-slate-200/80 dark:border-slate-800/80 space-y-2.5">
-          <span className="block text-xs font-medium text-slate-600 dark:text-slate-400">
+        <div className="pt-3 border-t border-[#e2e2dd] dark:border-[#2a2a26] space-y-2.5">
+          <span className="block text-xs font-medium text-[#52524e] dark:text-[#a8a8a0]">
             {dualSpec.motionHeading}
           </span>
 
           <label className="flex items-center justify-between gap-3 py-1 cursor-pointer">
-            <span className="text-xs text-slate-700 dark:text-slate-300">{uiMeta.motionLabel}</span>
+            <span className="text-xs text-[#40403d] dark:text-[#c9c9c1]">{uiMeta.motionLabel}</span>
             <StudioSwitch
               checked={config.animateReels}
               accentClass={dualSpec.accentCheckboxClass}
@@ -113,7 +113,7 @@ export const StyleTab: React.FC<StyleTabProps> = ({
           onChange={onChange}
         />
 
-        <div className="pt-3 border-t border-slate-200/80 dark:border-slate-800/80">
+        <div className="pt-3 border-t border-[#e2e2dd] dark:border-[#2a2a26]">
           <ResetConfirmButton onConfirm={onResetDefault} />
         </div>
       </div>
@@ -123,7 +123,7 @@ export const StyleTab: React.FC<StyleTabProps> = ({
   return (
     <div className="space-y-4">
       <div>
-        <span className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-2">
+        <span className="block text-xs font-medium text-[#52524e] dark:text-[#a8a8a0] mb-2">
           Cassette Stock &amp; Palette
         </span>
         <div className="space-y-2">
@@ -135,14 +135,14 @@ export const StyleTab: React.FC<StyleTabProps> = ({
                 key={id}
                 type="button"
                 onClick={() => onChange((prev) => ({ ...prev, themeId: id }))}
-                className={`w-full text-left rounded-lg border p-3 transition-colors cursor-pointer ${
+                className={`w-full text-left rounded-md border p-3 transition-colors cursor-pointer ${
                   selected
-                    ? 'border-sky-500 bg-sky-50/80 dark:bg-sky-500/10'
-                    : 'border-slate-200 bg-slate-50/80 hover:border-slate-300 dark:border-slate-800 dark:bg-[#11151d]/70 dark:hover:border-slate-700'
+                    ? 'border-[#171717] bg-[#efefeb] dark:border-[#f0f0ec] dark:bg-[#232320]'
+                    : 'border-[#e2e2dd] bg-white hover:border-[#b9b9b1] dark:border-[#2a2a26] dark:bg-[#1a1a17] dark:hover:border-[#474740]'
                 }`}
               >
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-semibold text-slate-900 dark:text-slate-100">
+                  <span className="text-xs font-semibold text-[#171717] dark:text-[#f0f0ec]">
                     {preset.label}
                   </span>
                   <div className="flex items-center gap-1">
@@ -157,7 +157,7 @@ export const StyleTab: React.FC<StyleTabProps> = ({
                     )}
                   </div>
                 </div>
-                <p className="mt-1 text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
+                <p className="mt-1 text-[11px] text-[#6f6f68] dark:text-[#8d8d86] leading-relaxed">
                   {preset.description}
                 </p>
               </button>
@@ -182,13 +182,13 @@ export const StyleTab: React.FC<StyleTabProps> = ({
         onChange={onChange}
       />
 
-      <div className="pt-3 border-t border-slate-200/80 dark:border-slate-800/80 space-y-2.5">
-        <span className="block text-xs font-medium text-slate-600 dark:text-slate-400">
+      <div className="pt-3 border-t border-[#e2e2dd] dark:border-[#2a2a26] space-y-2.5">
+        <span className="block text-xs font-medium text-[#52524e] dark:text-[#a8a8a0]">
           SVG Motion
         </span>
 
         <label className="flex items-center justify-between gap-3 py-1 cursor-pointer">
-          <span className="text-xs text-slate-700 dark:text-slate-300">
+          <span className="text-xs text-[#40403d] dark:text-[#c9c9c1]">
             Animate spinning cassette reels
           </span>
           <StudioSwitch
@@ -204,8 +204,8 @@ export const StyleTab: React.FC<StyleTabProps> = ({
           <span
             className={`text-xs ${
               isCardVisible(config, 'spine.svg')
-                ? 'text-slate-700 dark:text-slate-300'
-                : 'text-slate-400 dark:text-slate-500'
+                ? 'text-[#40403d] dark:text-[#c9c9c1]'
+                : 'text-[#8c8c85] dark:text-[#6f6f68]'
             }`}
           >
             Animate scrolling spine ticker
@@ -227,7 +227,7 @@ export const StyleTab: React.FC<StyleTabProps> = ({
         onChange={onChange}
       />
 
-      <div className="pt-3 border-t border-slate-200/80 dark:border-slate-800/80">
+      <div className="pt-3 border-t border-[#e2e2dd] dark:border-[#2a2a26]">
         <ResetConfirmButton
           onConfirm={onResetDefault}
           label="Reset to Original Reference Template"
