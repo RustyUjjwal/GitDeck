@@ -3,9 +3,11 @@ import {
   escapeXml,
   getInitials,
   MONO_STACK,
+  renderBioLines,
   SANS_STACK,
   SERIF_STACK,
   truncate,
+  wrapAllLines,
   wrapLines,
 } from '../shared/svgUtils';
 
@@ -101,16 +103,16 @@ function getPalette(config: MixtapeConfig): VinylPalette {
 export function generateVinylHeroSvg(config: MixtapeConfig): string {
   const p = getPalette(config);
   const W = 860;
-  const H = 376;
   const displayName = config.displayName.trim() || config.username.trim() || 'Artist';
   const username = config.username.trim() || 'artist';
   const role = config.role.trim() || 'Producer';
   const location = config.location.trim() || 'Studio A';
-  const bioLines = wrapLines(
+  const bioLines = wrapAllLines(
     config.bio.trim() || 'Pressing clean releases in stereo — built for the long play.',
-    44,
-    2
+    44
   );
+  const extraH = Math.max(0, bioLines.length - 2) * 19;
+  const H = 376 + extraH;
   const topTrack = config.tracks[0]?.name || 'Side A — Demo';
   const initials = getInitials(config.displayName, config.username);
 
@@ -143,7 +145,7 @@ export function generateVinylHeroSvg(config: MixtapeConfig): string {
   <g clip-path="url(#vinyl-hero-outer)">
     <rect x="0" y="0" width="${W}" height="${H}" fill="${p.bg}" />
     <!-- Recessed Turntable Plinth -->
-    <rect x="16" y="16" width="388" height="344" rx="10" fill="${p.plinth}" stroke="${p.border}" stroke-width="1.2" />
+    <rect x="16" y="16" width="388" height="${344 + extraH}" rx="10" fill="${p.plinth}" stroke="${p.border}" stroke-width="1.2" />
 
     <!-- Platter Metallic Rim (generous clearance above bottom pitch controls) -->
     <circle cx="192" cy="178" r="134" fill="${p.surface}" stroke="${p.border}" stroke-width="2" />
@@ -180,11 +182,11 @@ export function generateVinylHeroSvg(config: MixtapeConfig): string {
     <rect x="290" y="232" width="22" height="10" rx="2" transform="rotate(-40 301 237)" fill="${p.accent}" stroke="${p.bg}" stroke-width="1" />
 
     <!-- Bottom Plinth Pitch & RPM Controls -->
-    <rect x="32" y="330" width="44" height="16" rx="3" fill="${p.surface}" stroke="${p.border}" stroke-width="1" />
-    <text x="54" y="341" text-anchor="middle" font-family="${MONO_STACK}" font-size="8.5" font-weight="800" fill="${p.accent}">33⅓</text>
-    <rect x="82" y="330" width="38" height="16" rx="3" fill="${p.surface}" stroke="${p.border}" stroke-width="1" />
-    <text x="101" y="341" text-anchor="middle" font-family="${MONO_STACK}" font-size="8.5" font-weight="700" fill="${p.inkSubtle}">45</text>
-    <circle cx="376" cy="338" r="5" fill="${p.accent}" />
+    <rect x="32" y="${330 + extraH}" width="44" height="16" rx="3" fill="${p.surface}" stroke="${p.border}" stroke-width="1" />
+    <text x="54" y="${341 + extraH}" text-anchor="middle" font-family="${MONO_STACK}" font-size="8.5" font-weight="800" fill="${p.accent}">33⅓</text>
+    <rect x="82" y="${330 + extraH}" width="38" height="16" rx="3" fill="${p.surface}" stroke="${p.border}" stroke-width="1" />
+    <text x="101" y="${341 + extraH}" text-anchor="middle" font-family="${MONO_STACK}" font-size="8.5" font-weight="700" fill="${p.inkSubtle}">45</text>
+    <circle cx="376" cy="${338 + extraH}" r="5" fill="${p.accent}" />
 
     <!-- Right Column: Gatefold Record Sleeve Notes -->
     <text x="428" y="46" font-family="${MONO_STACK}" font-size="9.5" font-weight="800" letter-spacing="2" fill="${p.accent}">HI-FI STEREO PRESSING  //  SIDE A</text>
@@ -194,29 +196,36 @@ export function generateVinylHeroSvg(config: MixtapeConfig): string {
     <text x="428" y="126" font-family="${MONO_STACK}" font-size="10" font-weight="700" letter-spacing="0.6" fill="${p.inkMuted}">@${escapeXml(truncate(username, 14))} · ${escapeXml(truncate(role, 14))} · ${escapeXml(truncate(location, 12))}</text>
 
     <!-- Bio Card -->
-    <rect x="428" y="144" width="404" height="62" rx="8" fill="${p.plinth}" stroke="${p.border}" stroke-width="1" />
-    <rect x="428" y="152" width="3.5" height="46" rx="1.5" fill="${p.accent}" />
-    <text x="444" y="170" font-family="${SANS_STACK}" font-size="12.5" fill="${p.ink}">${escapeXml(bioLines[0] || '')}</text>
-    ${bioLines[1] ? `<text x="444" y="189" font-family="${SANS_STACK}" font-size="12.5" fill="${p.inkMuted}">${escapeXml(bioLines[1])}</text>` : ''}
+    <rect x="428" y="144" width="404" height="${62 + extraH}" rx="8" fill="${p.plinth}" stroke="${p.border}" stroke-width="1" />
+    <rect x="428" y="152" width="3.5" height="${46 + extraH}" rx="1.5" fill="${p.accent}" />
+    ${renderBioLines(bioLines, {
+      x: 444,
+      startY: 170,
+      lineHeight: 19,
+      fontFamily: SANS_STACK,
+      fontSize: 12.5,
+      fill: p.ink,
+      restFill: p.inkMuted,
+    })}
 
     <!-- Now Spinning Track Strip -->
-    <rect x="428" y="220" width="404" height="54" rx="8" fill="${p.surface}" stroke="${p.border}" stroke-width="1" />
-    <text x="444" y="239" font-family="${MONO_STACK}" font-size="8.5" font-weight="800" letter-spacing="1.6" fill="${p.accent}">NOW SPINNING // TRACK 01</text>
-    <text x="444" y="261" font-family="${SERIF_STACK}" font-size="16.5" font-weight="700" fill="${p.ink}">${escapeXml(truncate(topTrack, 26))}</text>
-    <text x="816" y="260" text-anchor="end" font-family="${MONO_STACK}" font-size="10" font-weight="700" fill="${p.inkSubtle}">LP-${String(config.yearsActive || 1).padStart(2, '0')}</text>
+    <rect x="428" y="${220 + extraH}" width="404" height="54" rx="8" fill="${p.surface}" stroke="${p.border}" stroke-width="1" />
+    <text x="444" y="${239 + extraH}" font-family="${MONO_STACK}" font-size="8.5" font-weight="800" letter-spacing="1.6" fill="${p.accent}">NOW SPINNING // TRACK 01</text>
+    <text x="444" y="${261 + extraH}" font-family="${SERIF_STACK}" font-size="16.5" font-weight="700" fill="${p.ink}">${escapeXml(truncate(topTrack, 26))}</text>
+    <text x="816" y="${260 + extraH}" text-anchor="end" font-family="${MONO_STACK}" font-size="10" font-weight="700" fill="${p.inkSubtle}">LP-${String(config.yearsActive || 1).padStart(2, '0')}</text>
 
     <!-- 3 Bottom Sleeve Metrics -->
-    <rect x="428" y="288" width="126" height="64" rx="8" fill="${p.plinth}" stroke="${p.border}" stroke-width="1" />
-    <text x="442" y="309" font-family="${MONO_STACK}" font-size="8.5" font-weight="700" letter-spacing="1.2" fill="${p.inkSubtle}">PRESSINGS</text>
-    <text x="442" y="337" font-family="${MONO_STACK}" font-size="19" font-weight="800" fill="${p.ink}">${config.repoCount.toLocaleString()}</text>
+    <rect x="428" y="${288 + extraH}" width="126" height="64" rx="8" fill="${p.plinth}" stroke="${p.border}" stroke-width="1" />
+    <text x="442" y="${309 + extraH}" font-family="${MONO_STACK}" font-size="8.5" font-weight="700" letter-spacing="1.2" fill="${p.inkSubtle}">PRESSINGS</text>
+    <text x="442" y="${337 + extraH}" font-family="${MONO_STACK}" font-size="19" font-weight="800" fill="${p.ink}">${config.repoCount.toLocaleString()}</text>
 
-    <rect x="567" y="288" width="126" height="64" rx="8" fill="${p.plinth}" stroke="${p.border}" stroke-width="1" />
-    <text x="581" y="309" font-family="${MONO_STACK}" font-size="8.5" font-weight="700" letter-spacing="1.2" fill="${p.inkSubtle}">SPINS / YR</text>
-    <text x="581" y="337" font-family="${MONO_STACK}" font-size="19" font-weight="800" fill="${p.accent}">${config.totalContributions.toLocaleString()}</text>
+    <rect x="567" y="${288 + extraH}" width="126" height="64" rx="8" fill="${p.plinth}" stroke="${p.border}" stroke-width="1" />
+    <text x="581" y="${309 + extraH}" font-family="${MONO_STACK}" font-size="8.5" font-weight="700" letter-spacing="1.2" fill="${p.inkSubtle}">SPINS / YR</text>
+    <text x="581" y="${337 + extraH}" font-family="${MONO_STACK}" font-size="19" font-weight="800" fill="${p.accent}">${config.totalContributions.toLocaleString()}</text>
 
-    <rect x="706" y="288" width="126" height="64" rx="8" fill="${p.plinth}" stroke="${p.border}" stroke-width="1" />
-    <text x="720" y="309" font-family="${MONO_STACK}" font-size="8.5" font-weight="700" letter-spacing="1.2" fill="${p.inkSubtle}">GOLD STARS</text>
-    <text x="720" y="337" font-family="${MONO_STACK}" font-size="19" font-weight="800" fill="${p.accentSoft}">★ ${config.totalStars.toLocaleString()}</text>
+    <rect x="706" y="${288 + extraH}" width="126" height="64" rx="8" fill="${p.plinth}" stroke="${p.border}" stroke-width="1" />
+    <text x="720" y="${309 + extraH}" font-family="${MONO_STACK}" font-size="8.5" font-weight="700" letter-spacing="1.2" fill="${p.inkSubtle}">GOLD STARS</text>
+    <text x="720" y="${337 + extraH}" font-family="${MONO_STACK}" font-size="19" font-weight="800" fill="${p.accentSoft}">★ ${config.totalStars.toLocaleString()}</text>
   </g>
   <rect x="2" y="2" width="${W - 4}" height="${H - 4}" rx="14" fill="none" stroke="${p.border}" stroke-width="1.4" />
 </svg>`;
@@ -225,10 +234,11 @@ export function generateVinylHeroSvg(config: MixtapeConfig): string {
 export function generateVinylSleeveSvg(config: MixtapeConfig): string {
   const p = getPalette(config);
   const W = 860;
-  const H = 206;
   const displayName = config.displayName.trim() || config.username.trim() || 'Artist';
   const username = config.username.trim() || 'artist';
-  const bio = truncate(config.bio.trim() || 'Analog craftsmanship for modern codebases.', 84);
+  const bioLines = wrapAllLines(config.bio.trim() || 'Analog craftsmanship for modern codebases.', 84);
+  const extraH = Math.max(0, bioLines.length - 1) * 18;
+  const H = 206 + extraH;
   const initials = getInitials(config.displayName, config.username);
 
   const stats = [
@@ -242,9 +252,9 @@ export function generateVinylSleeveSvg(config: MixtapeConfig): string {
     .map((s, i) => {
       const sx = 168 + i * 169;
       return `<g>
-        <rect x="${sx}" y="130" width="157" height="52" rx="7" fill="${p.plinth}" stroke="${p.border}" stroke-width="1" />
-        <text x="${sx + 14}" y="150" font-family="${MONO_STACK}" font-size="8.5" font-weight="700" letter-spacing="1.3" fill="${p.inkSubtle}">${s.label}</text>
-        <text x="${sx + 14}" y="172" font-family="${MONO_STACK}" font-size="16" font-weight="800" fill="${s.color}">${s.value}</text>
+        <rect x="${sx}" y="${130 + extraH}" width="157" height="52" rx="7" fill="${p.plinth}" stroke="${p.border}" stroke-width="1" />
+        <text x="${sx + 14}" y="${150 + extraH}" font-family="${MONO_STACK}" font-size="8.5" font-weight="700" letter-spacing="1.3" fill="${p.inkSubtle}">${s.label}</text>
+        <text x="${sx + 14}" y="${172 + extraH}" font-family="${MONO_STACK}" font-size="16" font-weight="800" fill="${s.color}">${s.value}</text>
       </g>`;
     })
     .join('\n');
@@ -275,7 +285,14 @@ export function generateVinylSleeveSvg(config: MixtapeConfig): string {
 
     <text x="168" y="88" font-family="${SERIF_STACK}" font-size="28" font-weight="700" fill="${p.ink}">${escapeXml(truncate(displayName, 26))}</text>
     <text x="832" y="84" text-anchor="end" font-family="${MONO_STACK}" font-size="10" font-weight="700" fill="${p.accent}">${escapeXml(truncate(config.role || 'Developer', 22)).toUpperCase()}</text>
-    <text x="168" y="112" font-family="${SANS_STACK}" font-size="12.5" fill="${p.inkMuted}">${escapeXml(bio)}</text>
+    ${renderBioLines(bioLines, {
+      x: 168,
+      startY: 112,
+      lineHeight: 18,
+      fontFamily: SANS_STACK,
+      fontSize: 12.5,
+      fill: p.inkMuted,
+    })}
     ${tiles}
   </g>
   <rect x="2" y="2" width="${W - 4}" height="${H - 4}" rx="14" fill="none" stroke="${p.border}" stroke-width="1.4" />

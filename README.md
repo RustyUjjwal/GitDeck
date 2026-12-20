@@ -76,7 +76,7 @@ All generated cards are pure, standalone SVGs with embedded CSS animations, base
   - **Markdown:** Ready-to-copy `README.md` source kept 1:1 in sync with the preview.
   - **SVG Files:** Inspect and download each individual SVG card and theme-matched social link button.
   - **Auto-Update:** Configure scheduled GitHub Actions updates, GraphQL private contribution support, pinned repo syncing, and multi-theme auto-rotation.
-- **Presets, Shareable Links & Safe Reset:** Auto-saves to `localStorage` (with quota warnings), generates URL-hash share links (`#preset=...`), exports/imports `studio-config.json`, and protects template resets with a two-step confirmation.
+- **Presets, Snapshots, JSON Backup & Safe Reset:** Auto-saves to `localStorage` (with quota warnings), saves named local snapshots, exports/imports full JSON backups (active config, snapshots, and favorites) or `studio-config.json` files, and protects template resets with a two-step confirmation.
 - **One-Click ZIP Bundle Export:** Packages `README.md`, visible SVG cards (or `dark/` + `light/` folders in adaptive mode), themed link buttons, `SETUP.txt`, and an optional GitHub Actions auto-update kit (`.github/workflows/update-readme.yml`, `studio-config.json`, and a self-contained Node 20 `scripts/update-readme.mjs`).
 
 ---

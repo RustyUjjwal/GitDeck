@@ -1,9 +1,10 @@
 import React, { useState } from 'react';
-import { Check, Copy, Download, Moon, Sun } from 'lucide-react';
+import { Check, Copy, Moon, Sun } from 'lucide-react';
 import { getAdaptiveThemePair } from '../../config/adaptiveTheme';
 import { formatSocialLinks, isCardVisible } from '../../config/defaults';
 import { TEMPLATE_REGISTRY } from '../../config/templates';
 import { downloadSingleSvg } from '../../export/download';
+import { downloadSvgAsPng } from '../../export/png';
 import { toSvgDataUri } from '../../templates/shared/svgUtils';
 import {
   GeneratedLinkButtonsBundle,
@@ -11,6 +12,7 @@ import {
   MixtapeConfig,
 } from '../../types/studio';
 import { copyTextToClipboard } from '../../utils/clipboard';
+import { CardExportMenu } from './CardExportMenu';
 
 interface SvgFilesViewProps {
   config: MixtapeConfig;
@@ -92,7 +94,7 @@ export const SvgFilesView: React.FC<SvgFilesViewProps> = ({
               }`}
             >
               <Moon className="h-3 w-3" />
-              dark/
+              dark
             </button>
             <button
               type="button"
@@ -104,7 +106,7 @@ export const SvgFilesView: React.FC<SvgFilesViewProps> = ({
               }`}
             >
               <Sun className="h-3 w-3" />
-              light/
+              light
             </button>
           </div>
         </div>
@@ -117,9 +119,9 @@ export const SvgFilesView: React.FC<SvgFilesViewProps> = ({
         return (
           <div
             key={filename}
-            className="rounded-xl border border-[#e2e2dd] bg-white dark:border-[#2a2a26] dark:bg-[#171715] overflow-hidden"
+            className="rounded-xl border border-[#e2e2dd] bg-white dark:border-[#2a2a26] dark:bg-[#171715]"
           >
-            <div className="flex flex-wrap items-center justify-between gap-2.5 sm:gap-3 px-3.5 sm:px-4 py-3 border-b border-[#e2e2dd] bg-[#fafaf8] dark:border-[#2a2a26] dark:bg-[#1d1d1a]">
+            <div className="flex flex-wrap items-center justify-between gap-2.5 sm:gap-3 px-3.5 sm:px-4 py-3 rounded-t-xl border-b border-[#e2e2dd] bg-[#fafaf8] dark:border-[#2a2a26] dark:bg-[#1d1d1a]">
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
                   <span className="font-mono text-xs font-semibold text-[#171717] dark:text-[#f0f0ec] break-all">
@@ -153,19 +155,16 @@ export const SvgFilesView: React.FC<SvgFilesViewProps> = ({
                     </>
                   )}
                 </button>
-                <button
-                  type="button"
-                  onClick={() => downloadSingleSvg(filename, content)}
-                  className="inline-flex items-center gap-1.5 rounded-md border border-[#d6d6d0] bg-white px-3 py-1.5 text-xs font-medium text-[#171717] hover:bg-[#efefeb] dark:border-[#383832] dark:bg-[#242420] dark:text-[#f0f0ec] dark:hover:bg-[#2e2e29] transition-colors cursor-pointer"
-                >
-                  <Download className="h-3.5 w-3.5" />
-                  Download
-                </button>
+                <CardExportMenu
+                  filename={filename}
+                  onDownloadSvg={() => downloadSingleSvg(filename, content)}
+                  onDownloadPng={(bg) => downloadSvgAsPng(filename, content, bg, 2)}
+                />
               </div>
             </div>
 
             <div
-              className={`p-4 ${
+              className={`p-4 rounded-b-xl ${
                 githubBackdrop === 'light' ? 'bg-[#f6f8fa]' : 'bg-[#0d1117]'
               }`}
             >

@@ -3,8 +3,10 @@ import {
   escapeXml,
   getInitials,
   MONO_STACK,
+  renderBioLines,
   SANS_STACK,
   truncate,
+  wrapAllLines,
   wrapLines,
 } from '../shared/svgUtils';
 
@@ -228,16 +230,16 @@ function renderPortraitFallback(
 export function generateGtaViHeroSvg(config: MixtapeConfig): string {
   const p = getPalette(config);
   const W = 860;
-  const H = 376;
   const displayName = (config.displayName.trim() || config.username.trim() || 'LEONIDA').toUpperCase();
   const username = (config.username.trim() || 'vice').toUpperCase();
   const role = (config.role.trim() || 'DEVELOPER').toUpperCase();
   const location = (config.location.trim() || 'VICE CITY').toUpperCase();
-  const bioLines = wrapLines(
+  const bioLines = wrapAllLines(
     config.bio.trim() || 'Cruising Ocean Drive shipping clean TypeScript builds.',
-    52,
-    2
+    52
   );
+  const extraH = Math.max(0, bioLines.length - 2) * 19;
+  const H = 376 + extraH;
   const wanted = computeWantedStars(config);
   const topRepo = config.tracks[0]?.name || 'vice-city-os';
   const topLang = config.genres[0]?.name || 'TypeScript';
@@ -273,9 +275,9 @@ export function generateGtaViHeroSvg(config: MixtapeConfig): string {
     .cruiser { animation: cruiserStreak 4.8s linear infinite; }
     .star-0 { animation: starPulse 2.2s ease-in-out 0s infinite; }
     .star-1 { animation: starPulse 2.2s ease-in-out 0.6s infinite; }
-    .eq-1 { transform-origin: 492px 326px; animation: eqBounce 1.1s ease-in-out 0s infinite; }
-    .eq-2 { transform-origin: 499px 326px; animation: eqBounce 0.9s ease-in-out 0.25s infinite; }
-    .eq-3 { transform-origin: 506px 326px; animation: eqBounce 1.25s ease-in-out 0.5s infinite; }
+    .eq-1 { transform-origin: 492px ${326 + extraH}px; animation: eqBounce 1.1s ease-in-out 0s infinite; }
+    .eq-2 { transform-origin: 499px ${326 + extraH}px; animation: eqBounce 0.9s ease-in-out 0.25s infinite; }
+    .eq-3 { transform-origin: 506px ${326 + extraH}px; animation: eqBounce 1.25s ease-in-out 0.5s infinite; }
   </style>`
     : '';
 
@@ -402,8 +404,8 @@ export function generateGtaViHeroSvg(config: MixtapeConfig): string {
     </g>
 
     <!-- Swaying Coconut Palm Silhouettes -->
-    ${renderPalmTree(28, 376, 1.32, false, p.silhouette, config.animateReels ? 'palm-l' : '')}
-    ${renderPalmTree(836, 376, 1.22, true, p.silhouette, config.animateReels ? 'palm-r' : '')}
+    ${renderPalmTree(28, H, 1.32, false, p.silhouette, config.animateReels ? 'palm-l' : '')}
+    ${renderPalmTree(836, H, 1.22, true, p.silhouette, config.animateReels ? 'palm-r' : '')}
 
     <!-- Top Vice City HUD Strip -->
     <rect x="0" y="0" width="${W}" height="42" fill="${p.isLight ? p.surface : p.silhouette}" fill-opacity="${p.isLight ? '0.92' : '0.78'}" />
@@ -426,25 +428,33 @@ export function generateGtaViHeroSvg(config: MixtapeConfig): string {
     <text x="34" y="136" font-family="${MONO_STACK}" font-size="10" font-weight="800" letter-spacing="1.1" fill="${p.cyan}">@${escapeXml(truncate(username, 15))} · ${escapeXml(truncate(role, 15))} · ${escapeXml(truncate(location, 13))}</text>
 
     <!-- Bio Card Panel -->
-    <rect x="34" y="152" width="490" height="58" rx="8" fill="${p.isLight ? p.surface : p.silhouette}" fill-opacity="${p.isLight ? '0.94' : '0.84'}" stroke="${p.border}" stroke-width="1" />
-    <rect x="34" y="160" width="3.5" height="42" rx="1.5" fill="${p.pink}" opacity="0.85" />
-    <text x="50" y="176" font-family="${SANS_STACK}" font-size="12.5" font-weight="500" fill="${p.ink}">${escapeXml(bioLines[0] || '')}</text>
-    ${bioLines[1] ? `<text x="50" y="195" font-family="${SANS_STACK}" font-size="12.5" font-weight="500" fill="${p.inkMuted}">${escapeXml(bioLines[1])}</text>` : ''}
+    <rect x="34" y="152" width="490" height="${58 + extraH}" rx="8" fill="${p.isLight ? p.surface : p.silhouette}" fill-opacity="${p.isLight ? '0.94' : '0.84'}" stroke="${p.border}" stroke-width="1" />
+    <rect x="34" y="160" width="3.5" height="${42 + extraH}" rx="1.5" fill="${p.pink}" opacity="0.85" />
+    ${renderBioLines(bioLines, {
+      x: 50,
+      startY: 176,
+      lineHeight: 19,
+      fontFamily: SANS_STACK,
+      fontSize: 12.5,
+      fontWeight: 500,
+      fill: p.ink,
+      restFill: p.inkMuted,
+    })}
 
     <!-- Vice Radio / Active Heist Bottom HUD -->
-    <rect x="34" y="284" width="490" height="64" rx="9" fill="${p.surface}" fill-opacity="0.94" stroke="${p.border}" stroke-width="1.1" />
-    <rect x="34" y="284" width="490" height="2" rx="1" fill="url(#gta-border-grad)" opacity="0.65" />
-    <text x="50" y="305" font-family="${MONO_STACK}" font-size="9" font-weight="800" letter-spacing="1.4" fill="${p.pink}">VICE FM 98.4 // FEATURED HEIST <tspan fill="${p.cyan}">[${escapeXml(truncate(topLang.toUpperCase(), 11))}]</tspan></text>
-    <text x="50" y="328" font-family="${DISPLAY_STACK}" font-size="20" font-weight="800" letter-spacing="1" fill="${p.ink}">${escapeXml(truncate(topRepo.toUpperCase(), 24))}</text>
+    <rect x="34" y="${284 + extraH}" width="490" height="64" rx="9" fill="${p.surface}" fill-opacity="0.94" stroke="${p.border}" stroke-width="1.1" />
+    <rect x="34" y="${284 + extraH}" width="490" height="2" rx="1" fill="url(#gta-border-grad)" opacity="0.65" />
+    <text x="50" y="${305 + extraH}" font-family="${MONO_STACK}" font-size="9" font-weight="800" letter-spacing="1.4" fill="${p.pink}">VICE FM 98.4 // FEATURED HEIST <tspan fill="${p.cyan}">[${escapeXml(truncate(topLang.toUpperCase(), 11))}]</tspan></text>
+    <text x="50" y="${328 + extraH}" font-family="${DISPLAY_STACK}" font-size="20" font-weight="800" letter-spacing="1" fill="${p.ink}">${escapeXml(truncate(topRepo.toUpperCase(), 24))}</text>
 
     <!-- Classic GTA Cash Balance -->
-    <text x="478" y="305" text-anchor="end" font-family="${MONO_STACK}" font-size="8.5" font-weight="700" letter-spacing="1.2" fill="${p.inkSubtle}">BANK</text>
-    <text x="478" y="328" text-anchor="end" font-family="${MONO_STACK}" font-size="15" font-weight="800" fill="${p.cash}">$${viceCash.toLocaleString()}</text>
+    <text x="478" y="${305 + extraH}" text-anchor="end" font-family="${MONO_STACK}" font-size="8.5" font-weight="700" letter-spacing="1.2" fill="${p.inkSubtle}">BANK</text>
+    <text x="478" y="${328 + extraH}" text-anchor="end" font-family="${MONO_STACK}" font-size="15" font-weight="800" fill="${p.cash}">$${viceCash.toLocaleString()}</text>
 
     <!-- Animated Vice Radio EQ Bars -->
-    <rect class="${config.animateReels ? 'eq-1' : ''}" x="490" y="304" width="4" height="22" rx="1.5" fill="${p.pink}" opacity="0.85" />
-    <rect class="${config.animateReels ? 'eq-2' : ''}" x="497" y="298" width="4" height="28" rx="1.5" fill="${p.coral}" opacity="0.85" />
-    <rect class="${config.animateReels ? 'eq-3' : ''}" x="504" y="308" width="4" height="18" rx="1.5" fill="${p.cyan}" opacity="0.85" />
+    <rect class="${config.animateReels ? 'eq-1' : ''}" x="490" y="${304 + extraH}" width="4" height="22" rx="1.5" fill="${p.pink}" opacity="0.85" />
+    <rect class="${config.animateReels ? 'eq-2' : ''}" x="497" y="${298 + extraH}" width="4" height="28" rx="1.5" fill="${p.coral}" opacity="0.85" />
+    <rect class="${config.animateReels ? 'eq-3' : ''}" x="504" y="${308 + extraH}" width="4" height="18" rx="1.5" fill="${p.cyan}" opacity="0.85" />
 
     <!-- Right Foreground: Character Postcard / Mugshot Frame -->
     <rect x="556" y="68" width="272" height="280" rx="10" fill="${p.surface}" fill-opacity="0.95" stroke="${p.border}" stroke-width="1.4" />
@@ -484,15 +494,16 @@ export function generateGtaViHeroSvg(config: MixtapeConfig): string {
 export function generateGtaViDossierSvg(config: MixtapeConfig): string {
   const p = getPalette(config);
   const W = 860;
-  const H = 206;
   const displayName = (config.displayName.trim() || config.username.trim() || 'LEONIDA').toUpperCase();
   const username = (config.username.trim() || 'vice').toUpperCase();
   const role = (config.role.trim() || 'DEVELOPER').toUpperCase();
   const location = (config.location.trim() || 'VICE CITY').toUpperCase();
-  const bio = truncate(
+  const bioLines = wrapAllLines(
     config.bio.trim() || 'Building high-octane apps from Leonida to the world.',
     84
   );
+  const extraH = Math.max(0, bioLines.length - 1) * 18;
+  const H = 206 + extraH;
   const wanted = computeWantedStars(config);
   const initials = getInitials(config.displayName, config.username);
 
@@ -506,7 +517,7 @@ export function generateGtaViDossierSvg(config: MixtapeConfig): string {
   const tiles = stats
     .map((s, i) => {
       const sx = 168 + i * 169;
-      const sy = 130;
+      const sy = 130 + extraH;
       const sw = 157;
       const sh = 52;
       return `<g>
@@ -562,7 +573,15 @@ export function generateGtaViDossierSvg(config: MixtapeConfig): string {
     <!-- Identity & Bio -->
     <text x="168" y="88" font-family="${DISPLAY_STACK}" font-size="28" font-weight="900" letter-spacing="1.8" fill="${p.ink}">${escapeXml(truncate(displayName, 26))}</text>
     <text x="832" y="85" text-anchor="end" font-family="${MONO_STACK}" font-size="10" font-weight="700" letter-spacing="1.2" fill="${p.cyan}">@${escapeXml(truncate(username, 14))} · ${escapeXml(truncate(role, 12))} · ${escapeXml(truncate(location, 12))}</text>
-    <text x="168" y="112" font-family="${SANS_STACK}" font-size="12.5" font-weight="500" fill="${p.inkMuted}">${escapeXml(bio)}</text>
+    ${renderBioLines(bioLines, {
+      x: 168,
+      startY: 112,
+      lineHeight: 18,
+      fontFamily: SANS_STACK,
+      fontSize: 12.5,
+      fontWeight: 500,
+      fill: p.inkMuted,
+    })}
 
     ${tiles}
   </g>

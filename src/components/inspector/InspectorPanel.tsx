@@ -17,6 +17,7 @@ interface InspectorPanelProps {
   onChangeTab: (tab: EditorTab) => void;
   favoriteIds: ReadmeTemplateId[];
   onToggleFavorite: (id: ReadmeTemplateId) => void;
+  onReplaceFavorites: (ids: ReadmeTemplateId[]) => void;
   onOpenGallery: () => void;
   onChange: (updater: (prev: MixtapeConfig) => MixtapeConfig) => void;
   onCommitChange: (updater: (prev: MixtapeConfig) => MixtapeConfig) => void;
@@ -43,6 +44,7 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
   onChangeTab,
   favoriteIds,
   onToggleFavorite,
+  onReplaceFavorites,
   onOpenGallery,
   onChange,
   onCommitChange,
@@ -210,6 +212,8 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
           {renderedTab === 'presets' && (
             <PresetsTab
               config={config}
+              favoriteIds={favoriteIds}
+              onReplaceFavorites={onReplaceFavorites}
               onChange={onCommitChange}
               onResetDefault={onResetDefault}
             />

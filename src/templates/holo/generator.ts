@@ -3,8 +3,10 @@ import {
   escapeXml,
   hashSeed,
   MONO_STACK,
+  renderBioLines,
   SANS_STACK,
   truncate,
+  wrapAllLines,
   wrapTwoLines,
 } from '../shared/svgUtils';
 
@@ -385,7 +387,10 @@ export function generateHoloHeroSvg(config: MixtapeConfig): string {
 export function generateHoloProfileSvg(config: MixtapeConfig): string {
   const pal = getHoloPalette(config);
   const width = 860;
-  const height = 160;
+  const bioLines = wrapAllLines(config.bio, 78);
+  const extraH = Math.max(0, bioLines.length - 1) * 18;
+  const height = 160 + extraH;
+  const avOffsetY = Math.round(extraH / 2);
 
   const metaParts: string[] = [];
   if (config.location.trim()) metaParts.push(config.location.trim());
@@ -406,10 +411,10 @@ export function generateHoloProfileSvg(config: MixtapeConfig): string {
   const avatarContent = config.avatarDataUri
     ? `<image href="${escapeXml(
         config.avatarDataUri
-      )}" x="742" y="38" width="84" height="84" preserveAspectRatio="xMidYMid slice" clip-path="url(#holoProfAvatar)" />`
+      )}" x="742" y="${38 + avOffsetY}" width="84" height="84" preserveAspectRatio="xMidYMid slice" clip-path="url(#holoProfAvatar)" />`
     : `<g clip-path="url(#holoProfAvatar)">
-        <rect x="742" y="38" width="84" height="84" fill="#d9e4f1" />
-        ${renderPortraitFallback(784, 86, 0.92, initials)}
+        <rect x="742" y="${38 + avOffsetY}" width="84" height="84" fill="#d9e4f1" />
+        ${renderPortraitFallback(784, 86 + avOffsetY, 0.92, initials)}
       </g>`;
 
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img" aria-label="${escapeXml(
@@ -422,7 +427,7 @@ export function generateHoloProfileSvg(config: MixtapeConfig): string {
       <stop offset="100%" stop-color="${pal.border2Stops[2]}" />
     </linearGradient>
     <clipPath id="holoProfAvatar">
-      <rect x="742" y="38" width="84" height="84" rx="12" />
+      <rect x="742" y="${38 + avOffsetY}" width="84" height="84" rx="12" />
     </clipPath>
   </defs>
 
@@ -433,19 +438,25 @@ export function generateHoloProfileSvg(config: MixtapeConfig): string {
   <text x="28" y="68" font-family="${SANS_STACK}" font-size="25" font-weight="800" fill="${pal.inkPrimary}" letter-spacing="-0.4">${escapeXml(
     truncate(config.displayName, 34)
   )}</text>
-  <text x="28" y="94" font-family="${SANS_STACK}" font-size="13.5" font-weight="400" fill="${pal.inkMuted}">${escapeXml(
-    truncate(config.bio, 78)
-  )}</text>
+  ${renderBioLines(bioLines, {
+    x: 28,
+    startY: 94,
+    lineHeight: 18,
+    fontFamily: SANS_STACK,
+    fontSize: 13.5,
+    fontWeight: 400,
+    fill: pal.inkMuted,
+  })}
 
   <!-- Subtle metadata bar -->
-  <rect x="28" y="112" width="680" height="28" rx="6" fill="${pal.cardSurfaceAlt}" stroke="${pal.cardBorderSubtle}" stroke-width="1" />
-  <text x="40" y="130" font-family="${MONO_STACK}" font-size="11" font-weight="500" fill="${pal.inkMuted}">${escapeXml(
+  <rect x="28" y="${112 + extraH}" width="680" height="28" rx="6" fill="${pal.cardSurfaceAlt}" stroke="${pal.cardBorderSubtle}" stroke-width="1" />
+  <text x="40" y="${130 + extraH}" font-family="${MONO_STACK}" font-size="11" font-weight="500" fill="${pal.inkMuted}">${escapeXml(
     truncate(metaLine, 84)
   )}</text>
 
   <!-- Rounded Square Holographic Framed Avatar -->
   ${avatarContent}
-  <rect x="742" y="38" width="84" height="84" rx="12" fill="none" stroke="url(#holoBorder2)" stroke-width="2" />
+  <rect x="742" y="${38 + avOffsetY}" width="84" height="84" rx="12" fill="none" stroke="url(#holoBorder2)" stroke-width="2" />
 </svg>`;
 }
 

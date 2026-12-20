@@ -1,5 +1,5 @@
 import { MixtapeConfig, TrackItem } from '../../types/studio';
-import { escapeXml, getInitials, truncate, wrapLines } from '../shared/svgUtils';
+import { escapeXml, getInitials, renderBioLines, truncate, wrapAllLines, wrapLines } from '../shared/svgUtils';
 
 const SANS_STACK =
   "'Chicago', 'Geneva', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif";
@@ -123,16 +123,16 @@ function renderAvatarFallback(x: number, y: number, w: number, h: number, initia
 export function generateClassicOsHeroSvg(config: MixtapeConfig): string {
   const p = getPalette(config);
   const W = 860;
-  const H = 376;
   const displayName = config.displayName.trim() || config.username.trim() || 'Developer';
   const username = config.username.trim() || 'developer';
   const role = config.role.trim() || 'Engineer';
   const location = config.location.trim() || 'System 7';
-  const bioLines = wrapLines(
+  const bioLines = wrapAllLines(
     config.bio.trim() || 'Building crisp interfaces and thoughtful developer tools.',
-    50,
-    2
+    50
   );
+  const extraH = Math.max(0, bioLines.length - 2) * 18;
+  const H = 376 + extraH;
   const initials = getInitials(config.displayName, config.username);
 
   const animCss = config.animateReels
@@ -171,8 +171,8 @@ export function generateClassicOsHeroSvg(config: MixtapeConfig): string {
     <text x="842" y="18.5" text-anchor="end" font-family="${MONO_STACK}" font-size="11" font-weight="700" fill="${p.ink}">@${escapeXml(truncate(username, 16))}  ·  SYSTEM 7.5</text>
 
     <!-- Main Finder Window (Hard 1-bit shadow) -->
-    <rect x="30" y="54" width="684" height="296" fill="${p.shadow}" />
-    <rect x="26" y="50" width="684" height="296" fill="${p.winBg}" stroke="${p.border}" stroke-width="1.6" />
+    <rect x="30" y="54" width="684" height="${296 + extraH}" fill="${p.shadow}" />
+    <rect x="26" y="50" width="684" height="${296 + extraH}" fill="${p.winBg}" stroke="${p.border}" stroke-width="1.6" />
     ${renderTitleBar(26, 50, 684, `${truncate(displayName, 24)} — Startup Disk`, p)}
 
     <!-- Window Sub-header Bar -->
@@ -195,28 +195,35 @@ export function generateClassicOsHeroSvg(config: MixtapeConfig): string {
     <!-- Main Window Copy -->
     <text x="172" y="142" font-family="${SANS_STACK}" font-size="28" font-weight="800" fill="${p.ink}">${escapeXml(truncate(displayName, 24))}</text>
     <text x="172" y="164" font-family="${MONO_STACK}" font-size="11" font-weight="700" fill="${p.accentAlt}">${escapeXml(truncate(role, 22))} · ${escapeXml(truncate(location, 18))}</text>
-    <text x="172" y="190" font-family="${SANS_STACK}" font-size="12.5" fill="${p.ink}">${escapeXml(bioLines[0] || '')}</text>
-    ${bioLines[1] ? `<text x="172" y="208" font-family="${SANS_STACK}" font-size="12.5" fill="${p.inkMuted}">${escapeXml(bioLines[1])}</text>` : ''}
+    ${renderBioLines(bioLines, {
+      x: 172,
+      startY: 190,
+      lineHeight: 18,
+      fontFamily: SANS_STACK,
+      fontSize: 12.5,
+      fill: p.ink,
+      restFill: p.inkMuted,
+    })}
 
     <!-- Classic Dialog Stats Row -->
-    <line x1="44" y1="240" x2="692" y2="240" stroke="${p.border}" stroke-width="1" stroke-dasharray="2 2" />
+    <line x1="44" y1="${240 + extraH}" x2="692" y2="${240 + extraH}" stroke="${p.border}" stroke-width="1" stroke-dasharray="2 2" />
 
-    <rect x="44" y="256" width="150" height="68" fill="${p.winAlt}" stroke="${p.border}" stroke-width="1.3" />
-    <text x="56" y="276" font-family="${MONO_STACK}" font-size="9" font-weight="700" fill="${p.inkMuted}">FOLDERS</text>
-    <text x="56" y="308" font-family="${MONO_STACK}" font-size="22" font-weight="800" fill="${p.ink}">${config.repoCount.toLocaleString()}</text>
+    <rect x="44" y="${256 + extraH}" width="150" height="68" fill="${p.winAlt}" stroke="${p.border}" stroke-width="1.3" />
+    <text x="56" y="${276 + extraH}" font-family="${MONO_STACK}" font-size="9" font-weight="700" fill="${p.inkMuted}">FOLDERS</text>
+    <text x="56" y="${308 + extraH}" font-family="${MONO_STACK}" font-size="22" font-weight="800" fill="${p.ink}">${config.repoCount.toLocaleString()}</text>
 
-    <rect x="208" y="256" width="150" height="68" fill="${p.winAlt}" stroke="${p.border}" stroke-width="1.3" />
-    <text x="220" y="276" font-family="${MONO_STACK}" font-size="9" font-weight="700" fill="${p.inkMuted}">STARS</text>
-    <text x="220" y="308" font-family="${MONO_STACK}" font-size="22" font-weight="800" fill="${p.ink}">${config.totalStars.toLocaleString()}</text>
+    <rect x="208" y="${256 + extraH}" width="150" height="68" fill="${p.winAlt}" stroke="${p.border}" stroke-width="1.3" />
+    <text x="220" y="${276 + extraH}" font-family="${MONO_STACK}" font-size="9" font-weight="700" fill="${p.inkMuted}">STARS</text>
+    <text x="220" y="${308 + extraH}" font-family="${MONO_STACK}" font-size="22" font-weight="800" fill="${p.ink}">${config.totalStars.toLocaleString()}</text>
 
-    <rect x="372" y="256" width="150" height="68" fill="${p.winAlt}" stroke="${p.border}" stroke-width="1.3" />
-    <text x="384" y="276" font-family="${MONO_STACK}" font-size="9" font-weight="700" fill="${p.inkMuted}">COMMITS / YR</text>
-    <text x="384" y="308" font-family="${MONO_STACK}" font-size="22" font-weight="800" fill="${p.accent}">${config.totalContributions.toLocaleString()}</text>
+    <rect x="372" y="${256 + extraH}" width="150" height="68" fill="${p.winAlt}" stroke="${p.border}" stroke-width="1.3" />
+    <text x="384" y="${276 + extraH}" font-family="${MONO_STACK}" font-size="9" font-weight="700" fill="${p.inkMuted}">COMMITS / YR</text>
+    <text x="384" y="${308 + extraH}" font-family="${MONO_STACK}" font-size="22" font-weight="800" fill="${p.accent}">${config.totalContributions.toLocaleString()}</text>
 
-    <rect x="536" y="256" width="156" height="68" fill="${p.winAlt}" stroke="${p.border}" stroke-width="1.3" />
-    <text x="548" y="276" font-family="${MONO_STACK}" font-size="9" font-weight="700" fill="${p.inkMuted}">UPTIME</text>
-    <text x="548" y="308" font-family="${MONO_STACK}" font-size="22" font-weight="800" fill="${p.accentAlt}">${config.currentStreak}d</text>
-    <rect class="os-cursor" x="674" y="294" width="7" height="14" fill="${p.border}" />
+    <rect x="536" y="${256 + extraH}" width="156" height="68" fill="${p.winAlt}" stroke="${p.border}" stroke-width="1.3" />
+    <text x="548" y="${276 + extraH}" font-family="${MONO_STACK}" font-size="9" font-weight="700" fill="${p.inkMuted}">UPTIME</text>
+    <text x="548" y="${308 + extraH}" font-family="${MONO_STACK}" font-size="22" font-weight="800" fill="${p.accentAlt}">${config.currentStreak}d</text>
+    <rect class="os-cursor" x="674" y="${294 + extraH}" width="7" height="14" fill="${p.border}" />
 
     <!-- Right Desktop Icons -->
     ${renderFloppyIcon(766, 68, p)}
@@ -246,10 +253,11 @@ export function generateClassicOsHeroSvg(config: MixtapeConfig): string {
 export function generateClassicOsAboutSvg(config: MixtapeConfig): string {
   const p = getPalette(config);
   const W = 860;
-  const H = 206;
   const displayName = config.displayName.trim() || config.username.trim() || 'Developer';
   const username = config.username.trim() || 'developer';
-  const bio = truncate(config.bio.trim() || 'Shipping clean software since day one.', 84);
+  const bioLines = wrapAllLines(config.bio.trim() || 'Shipping clean software since day one.', 84);
+  const extraH = Math.max(0, bioLines.length - 1) * 18;
+  const H = 206 + extraH;
   const initials = getInitials(config.displayName, config.username);
 
   const stats = [
@@ -263,9 +271,9 @@ export function generateClassicOsAboutSvg(config: MixtapeConfig): string {
     .map((s, i) => {
       const sx = 168 + i * 168;
       return `<g>
-        <rect x="${sx}" y="132" width="156" height="50" fill="${p.winAlt}" stroke="${p.border}" stroke-width="1.2" />
-        <text x="${sx + 12}" y="150" font-family="${MONO_STACK}" font-size="8.5" font-weight="700" fill="${p.inkMuted}">${s.label}</text>
-        <text x="${sx + 12}" y="172" font-family="${MONO_STACK}" font-size="16" font-weight="800" fill="${p.ink}">${s.value}</text>
+        <rect x="${sx}" y="${132 + extraH}" width="156" height="50" fill="${p.winAlt}" stroke="${p.border}" stroke-width="1.2" />
+        <text x="${sx + 12}" y="${150 + extraH}" font-family="${MONO_STACK}" font-size="8.5" font-weight="700" fill="${p.inkMuted}">${s.label}</text>
+        <text x="${sx + 12}" y="${172 + extraH}" font-family="${MONO_STACK}" font-size="16" font-weight="800" fill="${p.ink}">${s.value}</text>
       </g>`;
     })
     .join('\n');
@@ -290,7 +298,14 @@ export function generateClassicOsAboutSvg(config: MixtapeConfig): string {
 
     <text x="168" y="88" font-family="${SANS_STACK}" font-size="24" font-weight="800" fill="${p.ink}">${escapeXml(truncate(displayName, 26))}</text>
     <text x="832" y="84" text-anchor="end" font-family="${MONO_STACK}" font-size="10.5" font-weight="700" fill="${p.inkMuted}">@${escapeXml(username)} · ${escapeXml(config.location || 'Localhost')}</text>
-    <text x="168" y="112" font-family="${SANS_STACK}" font-size="12.5" fill="${p.inkMuted}">${escapeXml(bio)}</text>
+    ${renderBioLines(bioLines, {
+      x: 168,
+      startY: 112,
+      lineHeight: 18,
+      fontFamily: SANS_STACK,
+      fontSize: 12.5,
+      fill: p.inkMuted,
+    })}
     ${tiles}
   </g>
   <rect x="2" y="2" width="${W - 4}" height="${H - 4}" rx="10" fill="none" stroke="${p.border}" stroke-width="1.6" />

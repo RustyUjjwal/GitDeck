@@ -9,7 +9,7 @@ export const SERIF_STACK =
 
 const ILLEGAL_XML_CONTROL_RE = /[\x00-\x08\x0b\x0c\x0e-\x1f]/g;
 
-export function stripXmlControlChars(str: string): string {
+function stripXmlControlChars(str: string): string {
   return String(str ?? '').replace(ILLEGAL_XML_CONTROL_RE, '');
 }
 
@@ -67,6 +67,59 @@ export function wrapLines(text: string, maxChars: number, maxLines = 2): string[
     }
   }
   return lines.slice(0, maxLines);
+}
+
+export function wrapAllLines(text: string, maxChars: number): string[] {
+  const words = stripXmlControlChars(text).trim().split(/\s+/).filter(Boolean);
+  if (words.length === 0) return [''];
+  if (!Number.isFinite(maxChars) || maxChars <= 0) return [words.join(' ')];
+
+  const lines: string[] = [];
+  let current = '';
+
+  for (const word of words) {
+    if (word.length > maxChars) {
+      if (current) {
+        lines.push(current);
+        current = '';
+      }
+      for (let i = 0; i < word.length; i += maxChars) {
+        lines.push(word.slice(i, i + maxChars));
+      }
+      continue;
+    }
+    const candidate = current ? `${current} ${word}` : word;
+    if (candidate.length <= maxChars) {
+      current = candidate;
+    } else {
+      if (current) lines.push(current);
+      current = word;
+    }
+  }
+  if (current) lines.push(current);
+  return lines;
+}
+
+export interface BioLineRenderOptions {
+  x: number;
+  startY: number;
+  lineHeight: number;
+  fontFamily: string;
+  fontSize: number;
+  fill: string;
+  restFill?: string;
+  fontWeight?: string | number;
+}
+
+export function renderBioLines(lines: string[], opts: BioLineRenderOptions): string {
+  const weightAttr = opts.fontWeight !== undefined ? ` font-weight="${opts.fontWeight}"` : '';
+  return lines
+    .map((line, idx) => {
+      const y = opts.startY + idx * opts.lineHeight;
+      const fill = idx === 0 ? opts.fill : (opts.restFill ?? opts.fill);
+      return `<text x="${opts.x}" y="${y}" font-family="${opts.fontFamily}" font-size="${opts.fontSize}"${weightAttr} fill="${fill}">${escapeXml(line)}</text>`;
+    })
+    .join('\n    ');
 }
 
 export function wrapTwoLines(str: string, maxCharsPerLine: number): [string, string] {

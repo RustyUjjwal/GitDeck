@@ -3,8 +3,10 @@ import {
   escapeXml,
   hashSeed,
   MONO_STACK,
+  renderBioLines,
   SANS_STACK,
   truncate,
+  wrapAllLines,
   wrapTwoLines,
 } from '../shared/svgUtils';
 
@@ -347,7 +349,10 @@ export function generateMetroHeroSvg(config: MixtapeConfig): string {
 export function generateMetroInterchangeSvg(config: MixtapeConfig): string {
   const pal = getMetroPalette(config);
   const width = 860;
-  const height = 162;
+  const bioLines = wrapAllLines(config.bio, 80);
+  const extraH = Math.max(0, bioLines.length - 1) * 18;
+  const height = 162 + extraH;
+  const avOffsetY = Math.round(extraH / 2);
 
   const metaParts: string[] = [];
   if (config.location.trim()) metaParts.push(config.location.trim());
@@ -368,9 +373,9 @@ export function generateMetroInterchangeSvg(config: MixtapeConfig): string {
   const avatarContent = config.avatarDataUri
     ? `<image href="${escapeXml(
         config.avatarDataUri
-      )}" x="744" y="46" width="80" height="80" preserveAspectRatio="xMidYMid slice" clip-path="url(#metroIntAvatar)" />`
+      )}" x="744" y="${46 + avOffsetY}" width="80" height="80" preserveAspectRatio="xMidYMid slice" clip-path="url(#metroIntAvatar)" />`
     : `<g clip-path="url(#metroIntAvatar)">
-        ${renderMetroPortraitFallback(784, 86, 40, initials)}
+        ${renderMetroPortraitFallback(784, 86 + avOffsetY, 40, initials)}
       </g>`;
 
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img" aria-label="${escapeXml(
@@ -381,7 +386,7 @@ export function generateMetroInterchangeSvg(config: MixtapeConfig): string {
       <rect x="1.5" y="1.5" width="${width - 3}" height="${height - 3}" rx="8" />
     </clipPath>
     <clipPath id="metroIntAvatar">
-      <circle cx="784" cy="86" r="40" />
+      <circle cx="784" cy="${86 + avOffsetY}" r="40" />
     </clipPath>
   </defs>
 
@@ -398,19 +403,25 @@ export function generateMetroInterchangeSvg(config: MixtapeConfig): string {
     <text x="26" y="74" font-family="${SANS_STACK}" font-size="27" font-weight="800" fill="${pal.inkPrimary}" letter-spacing="-0.4">${escapeXml(
       truncate(config.displayName, 34)
     )}</text>
-    <text x="26" y="100" font-family="${SANS_STACK}" font-size="13.5" font-weight="400" fill="${pal.inkBody}">${escapeXml(
-      truncate(config.bio, 80)
-    )}</text>
+    ${renderBioLines(bioLines, {
+      x: 26,
+      startY: 100,
+      lineHeight: 18,
+      fontFamily: SANS_STACK,
+      fontSize: 13.5,
+      fontWeight: 400,
+      fill: pal.inkBody,
+    })}
 
-    <line x1="26" y1="119" x2="712" y2="119" stroke="${pal.divider}" stroke-width="1" />
-    <text x="26" y="140" font-family="${MONO_STACK}" font-size="11" font-weight="500" fill="${pal.inkMuted}">${escapeXml(
+    <line x1="26" y1="${119 + extraH}" x2="712" y2="${119 + extraH}" stroke="${pal.divider}" stroke-width="1" />
+    <text x="26" y="${140 + extraH}" font-family="${MONO_STACK}" font-size="11" font-weight="500" fill="${pal.inkMuted}">${escapeXml(
       truncate(metaLine, 88)
     )}</text>
 
     <!-- Circular Framed Avatar with Transit Ring -->
     ${avatarContent}
-    <circle cx="784" cy="86" r="40" fill="none" stroke="#2563eb" stroke-width="3" />
-    <circle cx="784" cy="86" r="44" fill="none" stroke="${pal.divider}" stroke-width="1" />
+    <circle cx="784" cy="${86 + avOffsetY}" r="40" fill="none" stroke="#2563eb" stroke-width="3" />
+    <circle cx="784" cy="${86 + avOffsetY}" r="44" fill="none" stroke="${pal.divider}" stroke-width="1" />
   </g>
 
   <rect x="1.5" y="1.5" width="${width - 3}" height="${height - 3}" rx="8" fill="none" stroke="${pal.cardBorder}" stroke-width="1.5" />

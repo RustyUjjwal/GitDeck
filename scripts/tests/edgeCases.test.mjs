@@ -37,7 +37,7 @@ before(async () => {
   await esbuild.build({
     stdin: {
       contents: `
-        export { DEFAULT_MIXTAPE_CONFIG, sanitizeConfig, decodeConfigFromHash, formatSocialLinks } from './src/config/defaults.ts';
+        export { DEFAULT_MIXTAPE_CONFIG, sanitizeConfig, formatSocialLinks } from './src/config/defaults.ts';
         export { sanitizeGitBranch } from './src/config/sanitize.ts';
         export { TEMPLATE_LIST } from './src/config/templates.ts';
         export { generateActiveTemplateSvgs, generateHeroPreviewSvg, generateThemeLinkButtons } from './src/templates/index.ts';
@@ -282,14 +282,7 @@ describe('extreme edge cases across all 23 themes', () => {
     );
   });
 
-  it('handles malformed share URLs, sanitizeConfig non-objects, invalid git branches, and control-char URLs', () => {
-    for (const payload of ['null', '[]', '"str"', '123']) {
-      const hash = `#preset=${Buffer.from(payload).toString('base64url')}`;
-      assert.equal(mod.decodeConfigFromHash(hash), null);
-    }
-    assert.equal(mod.decodeConfigFromHash('#preset=!!!bad!!!'), null);
-    assert.equal(mod.decodeConfigFromHash(''), null);
-
+  it('handles sanitizeConfig non-objects, invalid git branches, and control-char URLs', () => {
     const messy = mod.sanitizeConfig({
       username: 123,
       displayName: null,

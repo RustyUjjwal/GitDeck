@@ -4,8 +4,10 @@ import {
   escapeXml as esc,
   formatCompactCount as formatCompact,
   MONO_STACK,
+  renderBioLines,
   SANS_STACK,
   truncate,
+  wrapAllLines,
   wrapLines,
 } from '../shared/svgUtils';
 
@@ -506,10 +508,11 @@ function generateCircuitHeroSvg(config: MixtapeConfig): string {
 function generateCircuitCoreSvg(config: MixtapeConfig): string {
   const t = getCircuitTheme(config.circuitStyleId);
   const W = 860;
-  const H = 196;
   const username = config.username.trim() || 'developer';
   const displayName = truncate(config.displayName.trim() || username, 34);
-  const bioLines = wrapLines(config.bio || 'Building resilient software systems and open-source tools.', 64, 2);
+  const bioLines = wrapAllLines(config.bio || 'Building resilient software systems and open-source tools.', 64);
+  const extraH = Math.max(0, bioLines.length - 2) * 19;
+  const H = 196 + extraH;
   const initials =
     displayName
       .split(/\s+/)
@@ -552,7 +555,7 @@ function generateCircuitCoreSvg(config: MixtapeConfig): string {
       const sx = 34 + idx * 164;
       const cellOutline = `<polygon points="6,0 152,0 152,36 146,42 0,42 0,6" fill="${t.surface}" stroke="${t.surfaceBorder}" stroke-width="${t.isCyberpunk ? '1.1' : '1.05'}" />`;
       return `
-      <g transform="translate(${sx}, 136)">
+      <g transform="translate(${sx}, ${136 + extraH})">
         ${cellOutline}
         <circle cx="11" cy="14" r="2.3" fill="${st.dot}" />
         <text x="20" y="17" font-family="${MONO_STACK}" font-size="8.5" font-weight="700" letter-spacing="1.1" fill="${t.muted}">${st.label}</text>
@@ -586,8 +589,8 @@ function generateCircuitCoreSvg(config: MixtapeConfig): string {
   <!-- Trace connector lines between header and silicon die -->
   <path d="M 210 34 L 680 34 L 696 50 L 716 50" fill="none" stroke="${t.traceDim}" stroke-width="1.2" />
   <circle cx="696" cy="50" r="2.4" fill="${t.secondary}" opacity="0.85" />
-  <path d="M 692 157 L 768 157 L 768 132" fill="none" stroke="${t.traceDim}" stroke-width="1.2" />
-  <circle cx="768" cy="157" r="2.4" fill="${t.primary}" opacity="0.85" />
+  <path d="M 692 ${157 + extraH} L 768 ${157 + extraH} L 768 ${132 + extraH}" fill="none" stroke="${t.traceDim}" stroke-width="1.2" />
+  <circle cx="768" cy="${157 + extraH}" r="2.4" fill="${t.primary}" opacity="0.85" />
 
   <!-- Section Tag -->
   <text x="34" y="38" font-family="${MONO_STACK}" font-size="10.5" font-weight="800" letter-spacing="1.6" fill="${t.isCyberpunk ? t.secondary : t.primary}">// PROCESSOR CORE</text>
@@ -600,11 +603,19 @@ function generateCircuitCoreSvg(config: MixtapeConfig): string {
       : ''
   }
   <text x="34" y="72" font-family="${SANS_STACK}" font-size="25" font-weight="800" letter-spacing="-0.4" fill="${t.heading}">${esc(displayName)}</text>
-  <text x="34" y="96" font-family="${SANS_STACK}" font-size="13" fill="${t.body}">${esc(bioLines[0] || '')}</text>
   ${
-    bioLines[1]
-      ? `<text x="34" y="115" font-family="${SANS_STACK}" font-size="13" fill="${t.muted}">${esc(bioLines[1])}</text>`
-      : `<text x="34" y="115" font-family="${MONO_STACK}" font-size="10.5" fill="${t.muted}">${esc(
+    bioLines.length > 1
+      ? renderBioLines(bioLines, {
+          x: 34,
+          startY: 96,
+          lineHeight: 19,
+          fontFamily: SANS_STACK,
+          fontSize: 13,
+          fill: t.body,
+          restFill: t.muted,
+        })
+      : `<text x="34" y="96" font-family="${SANS_STACK}" font-size="13" fill="${t.body}">${esc(bioLines[0] || '')}</text>
+  <text x="34" y="115" font-family="${MONO_STACK}" font-size="10.5" fill="${t.muted}">${esc(
           [config.role.trim(), config.location.trim(), `@${username}`].filter(Boolean).join(' · ')
         )}</text>`
   }

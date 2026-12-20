@@ -3,8 +3,10 @@ import {
   escapeXml,
   getInitials,
   MONO_STACK,
+  renderBioLines,
   SANS_STACK,
   truncate,
+  wrapAllLines,
   wrapLines,
 } from '../shared/svgUtils';
 
@@ -118,17 +120,17 @@ function renderRuneCrest(index: number, x: number, y: number, color: string): st
 export function generateGrimoireHeroSvg(config: MixtapeConfig): string {
   const p = getPalette(config);
   const W = 860;
-  const H = 376;
   const displayName = (config.displayName.trim() || config.username.trim() || 'WANDERER').toUpperCase();
   const username = config.username.trim() || 'wanderer';
   const role = (config.role.trim() || 'ARCANE SMITH').toUpperCase();
   const location = (config.location.trim() || 'THE REALM').toUpperCase();
   const level = Math.max(1, Math.min(99, Math.floor(config.totalContributions / 15) + config.yearsActive));
-  const bioLines = wrapLines(
+  const bioLines = wrapAllLines(
     config.bio.trim() || 'Forging resilient artifacts across ancient libraries and modern realms.',
-    48,
-    2
+    48
   );
+  const extraH = Math.max(0, bioLines.length - 2) * 19;
+  const H = 376 + extraH;
   const initials = getInitials(config.displayName, config.username);
 
   const hpPct = Math.min(96, 48 + config.repoCount * 4);
@@ -168,28 +170,35 @@ export function generateGrimoireHeroSvg(config: MixtapeConfig): string {
     <text x="42" y="102" font-family="${SERIF_STACK}" font-size="${nameFontSize}" font-weight="700" letter-spacing="1.4" fill="${p.ink}">${escapeXml(truncate(displayName, 18))}</text>
     <text x="42" y="126" font-family="${MONO_STACK}" font-size="10" font-weight="700" letter-spacing="1.1" fill="${p.gold}">${escapeXml(truncate(role, 16))}  ◆  ${escapeXml(truncate(location, 14))}</text>
 
-    <rect x="42" y="144" width="466" height="58" rx="6" fill="${p.surface}" stroke="${p.border}" stroke-width="1" />
-    <text x="58" y="169" font-family="${SANS_STACK}" font-size="12.5" fill="${p.ink}">${escapeXml(bioLines[0] || '')}</text>
-    ${bioLines[1] ? `<text x="58" y="188" font-family="${SANS_STACK}" font-size="12.5" fill="${p.inkMuted}">${escapeXml(bioLines[1])}</text>` : ''}
+    <rect x="42" y="144" width="466" height="${58 + extraH}" rx="6" fill="${p.surface}" stroke="${p.border}" stroke-width="1" />
+    ${renderBioLines(bioLines, {
+      x: 58,
+      startY: 169,
+      lineHeight: 19,
+      fontFamily: SANS_STACK,
+      fontSize: 12.5,
+      fill: p.ink,
+      restFill: p.inkMuted,
+    })}
 
     <!-- Classic RPG HP / MP / XP Status Bars -->
-    <text x="42" y="226" font-family="${MONO_STACK}" font-size="9.5" font-weight="800" letter-spacing="1.4" fill="${p.ember}">VITALITY (HP)</text>
-    <text x="508" y="226" text-anchor="end" font-family="${MONO_STACK}" font-size="9.5" font-weight="700" fill="${p.inkMuted}">${config.repoCount} QUESTS</text>
-    <rect x="42" y="233" width="466" height="9" rx="2" fill="${p.barTrack}" stroke="${p.border}" stroke-width="0.9" />
-    <rect x="43" y="234" width="${Math.round((hpPct / 100) * 464)}" height="7" rx="1.5" fill="${p.ember}" />
+    <text x="42" y="${226 + extraH}" font-family="${MONO_STACK}" font-size="9.5" font-weight="800" letter-spacing="1.4" fill="${p.ember}">VITALITY (HP)</text>
+    <text x="508" y="${226 + extraH}" text-anchor="end" font-family="${MONO_STACK}" font-size="9.5" font-weight="700" fill="${p.inkMuted}">${config.repoCount} QUESTS</text>
+    <rect x="42" y="${233 + extraH}" width="466" height="9" rx="2" fill="${p.barTrack}" stroke="${p.border}" stroke-width="0.9" />
+    <rect x="43" y="${234 + extraH}" width="${Math.round((hpPct / 100) * 464)}" height="7" rx="1.5" fill="${p.ember}" />
 
-    <text x="42" y="262" font-family="${MONO_STACK}" font-size="9.5" font-weight="800" letter-spacing="1.4" fill="${p.mana}">ARCANA (MP)</text>
-    <text x="508" y="262" text-anchor="end" font-family="${MONO_STACK}" font-size="9.5" font-weight="700" fill="${p.inkMuted}">${escapeXml(config.genres[0]?.name || 'Magic').toUpperCase()}</text>
-    <rect x="42" y="269" width="466" height="9" rx="2" fill="${p.barTrack}" stroke="${p.border}" stroke-width="0.9" />
-    <rect x="43" y="270" width="${Math.round((mpPct / 100) * 464)}" height="7" rx="1.5" fill="${p.mana}" />
+    <text x="42" y="${262 + extraH}" font-family="${MONO_STACK}" font-size="9.5" font-weight="800" letter-spacing="1.4" fill="${p.mana}">ARCANA (MP)</text>
+    <text x="508" y="${262 + extraH}" text-anchor="end" font-family="${MONO_STACK}" font-size="9.5" font-weight="700" fill="${p.inkMuted}">${escapeXml(config.genres[0]?.name || 'Magic').toUpperCase()}</text>
+    <rect x="42" y="${269 + extraH}" width="466" height="9" rx="2" fill="${p.barTrack}" stroke="${p.border}" stroke-width="0.9" />
+    <rect x="43" y="${270 + extraH}" width="${Math.round((mpPct / 100) * 464)}" height="7" rx="1.5" fill="${p.mana}" />
 
-    <text x="42" y="298" font-family="${MONO_STACK}" font-size="9.5" font-weight="800" letter-spacing="1.4" fill="${p.gold}">EXPERIENCE (XP)</text>
-    <text x="508" y="298" text-anchor="end" font-family="${MONO_STACK}" font-size="9.5" font-weight="700" fill="${p.inkMuted}">${config.totalContributions.toLocaleString()} XP</text>
-    <rect x="42" y="305" width="466" height="9" rx="2" fill="${p.barTrack}" stroke="${p.border}" stroke-width="0.9" />
-    <rect x="43" y="306" width="${Math.round((xpPct / 100) * 464)}" height="7" rx="1.5" fill="${p.gold}" />
+    <text x="42" y="${298 + extraH}" font-family="${MONO_STACK}" font-size="9.5" font-weight="800" letter-spacing="1.4" fill="${p.gold}">EXPERIENCE (XP)</text>
+    <text x="508" y="${298 + extraH}" text-anchor="end" font-family="${MONO_STACK}" font-size="9.5" font-weight="700" fill="${p.inkMuted}">${config.totalContributions.toLocaleString()} XP</text>
+    <rect x="42" y="${305 + extraH}" width="466" height="9" rx="2" fill="${p.barTrack}" stroke="${p.border}" stroke-width="0.9" />
+    <rect x="43" y="${306 + extraH}" width="${Math.round((xpPct / 100) * 464)}" height="7" rx="1.5" fill="${p.gold}" />
 
     <!-- Footer Seal Row -->
-    <text x="42" y="344" font-family="${MONO_STACK}" font-size="9.5" font-weight="700" letter-spacing="1" fill="${p.inkSubtle}">BONFIRE: <tspan fill="${p.ember}">${config.currentStreak}D</tspan>  ◆  RENOWN: <tspan fill="${p.gold}">★ ${config.totalStars.toLocaleString()}</tspan>  ◆  PARTY: <tspan fill="${p.ink}">${config.followers.toLocaleString()}</tspan></text>
+    <text x="42" y="${344 + extraH}" font-family="${MONO_STACK}" font-size="9.5" font-weight="700" letter-spacing="1" fill="${p.inkSubtle}">BONFIRE: <tspan fill="${p.ember}">${config.currentStreak}D</tspan>  ◆  RENOWN: <tspan fill="${p.gold}">★ ${config.totalStars.toLocaleString()}</tspan>  ◆  PARTY: <tspan fill="${p.ink}">${config.followers.toLocaleString()}</tspan></text>
 
     <!-- Right Column: Rotating Arcane Rune Circle + Portrait Medallion -->
     <g class="${config.animateReels ? 'rune-ring' : ''}">
@@ -213,8 +222,8 @@ export function generateGrimoireHeroSvg(config: MixtapeConfig): string {
       }
     </g>
     <!-- Bottom Crest Ribbon under Medallion -->
-    <rect x="620" y="314" width="132" height="24" rx="4" fill="${p.surface}" stroke="${p.gold}" stroke-width="1.2" />
-    <text x="686" y="330" text-anchor="middle" font-family="${MONO_STACK}" font-size="9.5" font-weight="800" letter-spacing="1.6" fill="${p.gold}">RANK · ARCHMAGE</text>
+    <rect x="620" y="${314 + extraH}" width="132" height="24" rx="4" fill="${p.surface}" stroke="${p.gold}" stroke-width="1.2" />
+    <text x="686" y="${330 + extraH}" text-anchor="middle" font-family="${MONO_STACK}" font-size="9.5" font-weight="800" letter-spacing="1.6" fill="${p.gold}">RANK · ARCHMAGE</text>
   </g>
   <rect x="2" y="2" width="${W - 4}" height="${H - 4}" rx="12" fill="none" stroke="${p.border}" stroke-width="1.5" />
 </svg>`;
@@ -223,9 +232,10 @@ export function generateGrimoireHeroSvg(config: MixtapeConfig): string {
 export function generateGrimoireSheetSvg(config: MixtapeConfig): string {
   const p = getPalette(config);
   const W = 860;
-  const H = 206;
   const displayName = (config.displayName.trim() || config.username.trim() || 'WANDERER').toUpperCase();
-  const bio = truncate(config.bio.trim() || 'Keeper of open-source codices.', 84);
+  const bioLines = wrapAllLines(config.bio.trim() || 'Keeper of open-source codices.', 84);
+  const extraH = Math.max(0, bioLines.length - 1) * 18;
+  const H = 206 + extraH;
   const initials = getInitials(config.displayName, config.username);
 
   const stats = [
@@ -239,9 +249,9 @@ export function generateGrimoireSheetSvg(config: MixtapeConfig): string {
     .map((s, i) => {
       const sx = 168 + i * 169;
       return `<g>
-        <rect x="${sx}" y="130" width="157" height="52" rx="6" fill="${p.surface}" stroke="${p.border}" stroke-width="1" />
-        <text x="${sx + 14}" y="150" font-family="${MONO_STACK}" font-size="8.5" font-weight="700" letter-spacing="1.3" fill="${p.inkSubtle}">${s.label}</text>
-        <text x="${sx + 14}" y="172" font-family="${MONO_STACK}" font-size="16" font-weight="800" fill="${s.color}">${s.value}</text>
+        <rect x="${sx}" y="${130 + extraH}" width="157" height="52" rx="6" fill="${p.surface}" stroke="${p.border}" stroke-width="1" />
+        <text x="${sx + 14}" y="${150 + extraH}" font-family="${MONO_STACK}" font-size="8.5" font-weight="700" letter-spacing="1.3" fill="${p.inkSubtle}">${s.label}</text>
+        <text x="${sx + 14}" y="${172 + extraH}" font-family="${MONO_STACK}" font-size="16" font-weight="800" fill="${s.color}">${s.value}</text>
       </g>`;
     })
     .join('\n');
@@ -271,7 +281,14 @@ export function generateGrimoireSheetSvg(config: MixtapeConfig): string {
 
     <text x="168" y="88" font-family="${SERIF_STACK}" font-size="26" font-weight="700" letter-spacing="1.4" fill="${p.ink}">${escapeXml(truncate(displayName, 24))}</text>
     <text x="832" y="84" text-anchor="end" font-family="${MONO_STACK}" font-size="10" font-weight="700" fill="${p.ember}">${escapeXml((config.role || 'Adventurer').toUpperCase())}</text>
-    <text x="168" y="112" font-family="${SANS_STACK}" font-size="12.5" fill="${p.inkMuted}">${escapeXml(bio)}</text>
+    ${renderBioLines(bioLines, {
+      x: 168,
+      startY: 112,
+      lineHeight: 18,
+      fontFamily: SANS_STACK,
+      fontSize: 12.5,
+      fill: p.inkMuted,
+    })}
     ${tiles}
   </g>
   <rect x="2" y="2" width="${W - 4}" height="${H - 4}" rx="12" fill="none" stroke="${p.border}" stroke-width="1.5" />

@@ -1,12 +1,12 @@
 import React, { useMemo, useState } from 'react';
-import { BookOpen, Check, Columns2, Copy, Moon, Sun } from 'lucide-react';
-import { getAdaptiveThemePair } from '../../config/adaptiveTheme';
+import { BookOpen, Check, Columns2, Copy, Monitor, Moon, Smartphone, Sun } from 'lucide-react';
 import {
   formatLastUpdatedLabel,
   getOrderedCardFilenames,
   isCardVisible,
 } from '../../config/defaults';
 import { TEMPLATE_REGISTRY } from '../../config/templates';
+import { PngBackground } from '../../export/png';
 import { toSvgDataUri } from '../../templates/shared/svgUtils';
 import {
   EditorTab,
@@ -45,6 +45,7 @@ interface ReadmePreviewProps {
   onHideCard: (filename: string) => void;
   onShowAllCards: () => void;
   onDownloadCard: (filename: string) => void;
+  onDownloadCardPng: (filename: string, background: PngBackground) => Promise<void> | void;
 }
 
 export const ReadmePreview: React.FC<ReadmePreviewProps> = ({
@@ -69,9 +70,11 @@ export const ReadmePreview: React.FC<ReadmePreviewProps> = ({
   onHideCard,
   onShowAllCards,
   onDownloadCard,
+  onDownloadCardPng,
 }) => {
   const [draggedFile, setDraggedFile] = useState<string | null>(null);
   const [dragOverFile, setDragOverFile] = useState<string | null>(null);
+  const [mobilePreview, setMobilePreview] = useState(false);
 
   const template = TEMPLATE_REGISTRY[config.templateId];
   const defaultFilenames = useMemo(() => Object.keys(template.svgMeta), [template.svgMeta]);
@@ -117,7 +120,6 @@ export const ReadmePreview: React.FC<ReadmePreviewProps> = ({
   const heroCaption = template.heroCaption?.(config);
   const footerCaption = template.footerCaption?.(config);
   const firstHeroFile = defaultFilenames[0];
-  const adaptivePair = getAdaptiveThemePair(config.templateId);
 
   const cardActions: PreviewCardActions = {
     draggedFile,
@@ -141,12 +143,13 @@ export const ReadmePreview: React.FC<ReadmePreviewProps> = ({
     onMoveCard,
     onHideCard,
     onDownloadCard,
+    onDownloadCardPng,
   };
 
   return (
     <div
       className={`w-full mx-auto transition-[max-width] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
-        splitPreview ? 'max-w-[1320px] space-y-3' : 'max-w-[920px]'
+        splitPreview ? 'max-w-[1320px] space-y-3' : mobilePreview ? 'max-w-[390px]' : 'max-w-[920px]'
       }`}
     >
       {splitPreview ? (
@@ -205,7 +208,7 @@ export const ReadmePreview: React.FC<ReadmePreviewProps> = ({
       /* Authentic GitHub Repository README Frame */
       <div
         key="single-view"
-        className={`anim-view-enter rounded-xl border overflow-hidden transition-colors ${
+        className={`anim-view-enter rounded-xl border transition-colors ${
           isDark
             ? 'bg-[#0d1117] border-[#30363d] text-[#e6edf3]'
             : 'bg-white border-[#d0d7de] text-[#1f2328] shadow-xs dark:shadow-none'
@@ -213,7 +216,7 @@ export const ReadmePreview: React.FC<ReadmePreviewProps> = ({
       >
         {/* GitHub File Bar */}
         <div
-          className={`flex flex-wrap items-center justify-between gap-2.5 sm:gap-3 px-3 sm:px-4 py-2.5 border-b text-xs ${
+          className={`flex flex-wrap items-center justify-between gap-2.5 sm:gap-3 px-3 sm:px-4 py-2.5 rounded-t-xl border-b text-xs ${
             isDark
               ? 'bg-[#161b22] border-[#30363d] text-[#8b949e]'
               : 'bg-[#f6f8fa] border-[#d0d7de] text-[#656d76]'
@@ -226,11 +229,6 @@ export const ReadmePreview: React.FC<ReadmePreviewProps> = ({
             </span>
             <span>/</span>
             <span className={isDark ? 'text-[#e6edf3]' : 'text-[#1f2328]'}>README.md</span>
-            {config.adaptiveColorScheme && (
-              <span className="hidden sm:inline font-sans text-[11px] opacity-80">
-                · Adaptive ({isDark ? adaptivePair.darkLabel : adaptivePair.lightLabel})
-              </span>
-            )}
           </div>
 
           <div className="flex items-center gap-2">
@@ -257,6 +255,49 @@ export const ReadmePreview: React.FC<ReadmePreviewProps> = ({
               </button>
             </div>
 
+            <div
+              className={`hidden sm:flex items-center rounded-md p-0.5 border text-[11px] font-medium ${
+                isDark ? 'bg-[#0d1117] border-[#30363d]' : 'bg-[#eaeef2] border-[#d0d7de]'
+              }`}
+            >
+              <button
+                type="button"
+                onClick={() => setMobilePreview(false)}
+                title="Desktop README width"
+                aria-label="Desktop preview width"
+                aria-pressed={!mobilePreview}
+                className={`p-1 rounded-xs transition-colors cursor-pointer ${
+                  !mobilePreview
+                    ? isDark
+                      ? 'bg-[#21262d] text-[#e6edf3]'
+                      : 'bg-white text-[#1f2328] shadow-2xs'
+                    : isDark
+                      ? 'text-[#8b949e] hover:text-[#e6edf3]'
+                      : 'text-[#656d76] hover:text-[#1f2328]'
+                }`}
+              >
+                <Monitor className="h-3 w-3" />
+              </button>
+              <button
+                type="button"
+                onClick={() => setMobilePreview(true)}
+                title="Mobile README width (390px)"
+                aria-label="Mobile preview width"
+                aria-pressed={mobilePreview}
+                className={`p-1 rounded-xs transition-colors cursor-pointer ${
+                  mobilePreview
+                    ? isDark
+                      ? 'bg-[#21262d] text-[#e6edf3]'
+                      : 'bg-white text-[#1f2328] shadow-2xs'
+                    : isDark
+                      ? 'text-[#8b949e] hover:text-[#e6edf3]'
+                      : 'text-[#656d76] hover:text-[#1f2328]'
+                }`}
+              >
+                <Smartphone className="h-3 w-3" />
+              </button>
+            </div>
+
             <button
               type="button"
               onClick={onToggleSplitPreview}
@@ -268,7 +309,7 @@ export const ReadmePreview: React.FC<ReadmePreviewProps> = ({
               }`}
             >
               <Columns2 className="h-3 w-3" />
-              <span className="hidden sm:inline">Compare</span>
+              {!mobilePreview && <span className="hidden sm:inline">Compare</span>}
             </button>
 
             <button
@@ -311,9 +352,9 @@ export const ReadmePreview: React.FC<ReadmePreviewProps> = ({
 
         {/* Rendered README Canvas */}
         <div
-          className={`p-3 sm:p-7 space-y-3 sm:space-y-4 transition-colors duration-200 ${
-            isDark ? 'bg-[#0d1117] text-[#e6edf3]' : 'bg-white text-[#1f2328]'
-          }`}
+          className={`rounded-b-xl transition-colors duration-200 ${
+            mobilePreview ? 'p-3 space-y-2.5' : 'p-3 sm:p-7 space-y-3 sm:space-y-4'
+          } ${isDark ? 'bg-[#0d1117] text-[#e6edf3]' : 'bg-white text-[#1f2328]'}`}
         >
           {Object.keys(activeSvgs).length === 0 ? (
             <div className="space-y-3 py-2" aria-busy="true" aria-label="Loading theme preview">

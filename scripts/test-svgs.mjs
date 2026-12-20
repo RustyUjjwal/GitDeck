@@ -454,6 +454,60 @@ async function runTests() {
       }
     }
 
+    // Full-bio completeness check across all 22 SVG themes (no truncation, dynamic height expansion)
+    const longBio =
+      'sentinelStart building resilient developer tooling across distributed edge clusters, crafting clean modular architectures, mentoring engineering teams worldwide, and shipping open source packages every single week sentinelEnd';
+    const bioTokens = longBio.toLowerCase().split(/\s+/);
+    let totalBioCardsChecked = 0;
+    for (const template of TEMPLATE_LIST) {
+      if (template.id === 'galaxy') continue; // Galaxy renders bio in HTML with zero truncation
+      const shortSvgs = generateActiveTemplateSvgs({
+        ...DEFAULT_MIXTAPE_CONFIG,
+        templateId: template.id,
+        bio: 'Short bio.',
+      });
+      const longSvgs = generateActiveTemplateSvgs({
+        ...DEFAULT_MIXTAPE_CONFIG,
+        templateId: template.id,
+        bio: longBio,
+      });
+
+      const bioCards = Object.entries(longSvgs).filter(([, svg]) =>
+        svg.toLowerCase().includes('sentinelstart')
+      );
+      assert.ok(
+        bioCards.length > 0,
+        `${template.id}: expected at least one SVG card rendering the bio`
+      );
+
+      for (const [filename, svg] of bioCards) {
+        assertValidSvg(svg, `long-bio/${template.id}/${filename}`);
+        const textOnly = svg
+          .replace(/<style[\s\S]*?<\/style>/gi, ' ')
+          .replace(/<[^>]+>/g, ' ')
+          .replace(/\s+/g, ' ')
+          .toLowerCase();
+        for (const token of bioTokens) {
+          assert.ok(
+            textOnly.includes(token),
+            `${template.id}/${filename}: bio token "${token}" missing or truncated`
+          );
+        }
+        assert.ok(
+          !textOnly.includes('sentinelend…') && !textOnly.includes('sentinelend...'),
+          `${template.id}/${filename}: bio should not end with ellipsis`
+        );
+
+        const shortHeight = Number(shortSvgs[filename].match(/height="(\d+)"/)?.[1] || 0);
+        const longHeight = Number(svg.match(/height="(\d+)"/)?.[1] || 0);
+        assert.ok(
+          longHeight > shortHeight,
+          `${template.id}/${filename}: card height (${longHeight}) must expand beyond short bio height (${shortHeight})`
+        );
+        totalBioCardsChecked++;
+      }
+    }
+
     // Native Node ESM server smoke check
     const serverSyncMod = await import(
       pathToFileURL(path.join(ROOT_DIR, 'server/github/syncRoute.ts')).href
@@ -465,7 +519,7 @@ async function runTests() {
     );
 
     console.log(
-      `PASS: Verified ${TEMPLATE_LIST.length} themes, ${totalVariantsChecked} style variants, ${VALORANT_RANK_LIST.length} Valorant ranks, custom font (all 23 themes), accent override (all ${totalVariantsChecked} variants), hostile-input escaping (${totalHostileSvgsChecked} SVGs), adaptive export (${totalSvgsChecked} SVGs validated), and Express ESM.`
+      `PASS: Verified ${TEMPLATE_LIST.length} themes, ${totalVariantsChecked} style variants, ${VALORANT_RANK_LIST.length} Valorant ranks, custom font (all 23 themes), accent override (all ${totalVariantsChecked} variants), hostile-input escaping (${totalHostileSvgsChecked} SVGs), full-bio rendering (${totalBioCardsChecked} SVG cards), adaptive export (${totalSvgsChecked} SVGs validated), and Express ESM.`
     );
   } finally {
     fs.rmSync(tempDir, { recursive: true, force: true });

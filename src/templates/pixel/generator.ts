@@ -5,8 +5,10 @@ import {
   getLangShortBadge,
   hashSeed,
   MONO_STACK,
+  renderBioLines,
   SANS_STACK,
   truncate,
+  wrapAllLines,
   wrapTwoLines,
 } from '../shared/svgUtils';
 
@@ -167,6 +169,7 @@ interface PixelPalette {
   lampBase: string;
   plaqueBorder: string;
   heatPalette: [string, string, string, string, string];
+  clockTime: { hour: number; minute: number; label: string };
 }
 
 function getPixelPalette(config: MixtapeConfig): PixelPalette {
@@ -210,6 +213,7 @@ function getPixelPalette(config: MixtapeConfig): PixelPalette {
       lampBase: '#4c5463',
       plaqueBorder: '#574a3a',
       heatPalette: ['#e8e1d3', '#bbf7d0', '#4ade80', '#16a34a', '#166534'],
+      clockTime: { hour: 9, minute: 10, label: '9:10 AM' },
     };
   }
   const isAmber = config.pixelStyleId === 'amber-crt';
@@ -253,6 +257,7 @@ function getPixelPalette(config: MixtapeConfig): PixelPalette {
       lampBase: '#2c3342',
       plaqueBorder: '#0d1117',
       heatPalette: ['#241e19', '#5c3b14', '#8c5818', '#c47d20', '#f0b354'],
+      clockTime: { hour: 22, minute: 20, label: '10:20 PM' },
     };
   }
   return {
@@ -294,7 +299,27 @@ function getPixelPalette(config: MixtapeConfig): PixelPalette {
     lampBase: '#2c3342',
     plaqueBorder: '#0d1117',
     heatPalette: ['#1c2330', '#14532d', '#15803d', '#22c55e', '#4ade80'],
+    clockTime: { hour: 23, minute: 40, label: '11:40 PM' },
   };
+}
+
+function renderClockHands(
+  cx: number,
+  cy: number,
+  time: { hour: number; minute: number; label: string }
+): string {
+  const hourAngle = (((time.hour % 12) + time.minute / 60) * 30 - 90) * (Math.PI / 180);
+  const minuteAngle = (time.minute * 6 - 90) * (Math.PI / 180);
+  const hx = (cx + Math.cos(hourAngle) * 10.5).toFixed(1);
+  const hy = (cy + Math.sin(hourAngle) * 10.5).toFixed(1);
+  const mx = (cx + Math.cos(minuteAngle) * 16).toFixed(1);
+  const my = (cy + Math.sin(minuteAngle) * 16).toFixed(1);
+
+  return `<g aria-label="Wall clock showing ${escapeXml(time.label)}">
+      <title>${escapeXml(time.label)}</title>
+      <line x1="${cx}" y1="${cy}" x2="${hx}" y2="${hy}" stroke="#1e2430" stroke-width="3.2" stroke-linecap="square" />
+      <line x1="${cx}" y1="${cy}" x2="${mx}" y2="${my}" stroke="#1e2430" stroke-width="2.4" stroke-linecap="square" />
+    </g>`;
 }
 
 /**
@@ -481,8 +506,7 @@ export function generatePixelHeroSvg(config: MixtapeConfig): string {
     <rect x="752" y="73" width="3" height="5" fill="#1e2430" opacity="0.35" />
     <rect x="736" y="59" width="5" height="3" fill="#1e2430" opacity="0.35" />
     <rect x="767" y="59" width="5" height="3" fill="#1e2430" opacity="0.35" />
-    <line x1="754" y1="60" x2="770" y2="55" stroke="#1e2430" stroke-width="3" stroke-linecap="square" />
-    <line x1="754" y1="60" x2="746" y2="69" stroke="#1e2430" stroke-width="3" stroke-linecap="square" />
+    ${renderClockHands(754, 60, pal.clockTime)}
     <circle cx="754" cy="60" r="2.5" fill="#0d1117" />
 
     <!-- Desk Lamp Light Cone -->
@@ -571,9 +595,10 @@ export function generatePixelHeroSvg(config: MixtapeConfig): string {
 export function generatePixelAboutSvg(config: MixtapeConfig): string {
   const pal = getPixelPalette(config);
   const width = 860;
-  const height = 166;
+  const bioLines = wrapAllLines(config.bio || 'Building open-source software.', 56);
+  const extraH = Math.max(0, bioLines.length - 2) * 19;
+  const height = 166 + extraH;
   const pad = 2;
-  const [bio1, bio2] = wrapTwoLines(config.bio || 'Building open-source software.', 56);
 
   const metaParts: string[] = [];
   if (config.location.trim()) metaParts.push(config.location.trim());
@@ -583,7 +608,7 @@ export function generatePixelAboutSvg(config: MixtapeConfig): string {
   const metaLine = metaParts.join(' · ');
 
   const avX = 724;
-  const avY = 36;
+  const avY = 36 + Math.round(extraH / 2);
   const avSize = 94;
 
   const avatarContent = config.avatarDataUri
@@ -601,15 +626,15 @@ export function generatePixelAboutSvg(config: MixtapeConfig): string {
   <text x="30" y="74" font-family="${SANS_STACK}" font-size="25" font-weight="800" fill="${pal.inkPrimary}">${escapeXml(
     truncate(config.displayName, 34)
   )}</text>
-  <text x="30" y="102" font-family="${SANS_STACK}" font-size="14" fill="${pal.inkBody}">${escapeXml(bio1)}</text>
-  ${
-    bio2
-      ? `<text x="30" y="121" font-family="${SANS_STACK}" font-size="14" fill="${pal.inkBody}">${escapeXml(
-          bio2
-        )}</text>`
-      : ''
-  }
-  <text x="30" y="146" font-family="${MONO_STACK}" font-size="11" fill="${pal.inkMuted}">${escapeXml(
+  ${renderBioLines(bioLines, {
+    x: 30,
+    startY: 102,
+    lineHeight: 19,
+    fontFamily: SANS_STACK,
+    fontSize: 14,
+    fill: pal.inkBody,
+  })}
+  <text x="30" y="${146 + extraH}" font-family="${MONO_STACK}" font-size="11" fill="${pal.inkMuted}">${escapeXml(
     truncate(metaLine, 84)
   )}</text>
 

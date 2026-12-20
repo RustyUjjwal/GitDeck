@@ -8,7 +8,6 @@ import { ReadmePreview } from './components/preview/ReadmePreview';
 import { getConfigForColorScheme } from './config/adaptiveTheme';
 import {
   clearSavedConfig,
-  decodeConfigFromHash,
   DEFAULT_MIXTAPE_CONFIG,
   getOrderedCardFilenames,
   isCardVisible,
@@ -18,6 +17,7 @@ import {
 import { TEMPLATE_REGISTRY } from './config/templates';
 import { downloadSingleSvg } from './export/download';
 import { generateReadmeMarkdown } from './export/markdown';
+import { downloadSvgAsPng, PngBackground } from './export/png';
 import { useAnimatedPresence, useViewTransition } from './hooks/useAnimatedPresence';
 import { useConfigHistory } from './hooks/useConfigHistory';
 import { useFavoriteThemes } from './hooks/useFavoriteThemes';
@@ -28,7 +28,7 @@ import {
   loadTemplateGenerator,
 } from './templates/asyncLoader';
 import { generateThemeLinkButtons } from './templates/shared/linkButtons';
-import { EditorTab, GeneratedSvgMap, MixtapeConfig, WorkspaceView } from './types/studio';
+import { EditorTab, GeneratedSvgMap, WorkspaceView } from './types/studio';
 import { copyTextToClipboard } from './utils/clipboard';
 
 const MarkdownExportView = lazy(() =>
@@ -83,7 +83,7 @@ export default function App() {
     canUndo,
     canRedo,
   } = useConfigHistory(loadInitialConfig);
-  const { favoriteIds, toggleFavorite } = useFavoriteThemes();
+  const { favoriteIds, toggleFavorite, replaceFavorites } = useFavoriteThemes();
   const [view, setView] = useState<WorkspaceView>('preview');
   const [activeTab, setActiveTab] = useState<EditorTab>('profile');
   const [githubBackdrop, setGithubBackdrop] = useState<'dark' | 'light'>(uiTheme);
@@ -114,19 +114,6 @@ export default function App() {
     const saved = saveConfig(config);
     setStorageWarning(!saved);
   }, [config]);
-
-  useEffect(() => {
-    const handleHashChange = () => {
-      if (window.location.hash.includes('preset=')) {
-        const fromHash = decodeConfigFromHash(window.location.hash);
-        if (fromHash) {
-          commitConfig(fromHash);
-        }
-      }
-    };
-    window.addEventListener('hashchange', handleHashChange);
-    return () => window.removeEventListener('hashchange', handleHashChange);
-  }, [commitConfig]);
 
   useEffect(() => {
     const handleGlobalKey = (e: KeyboardEvent) => {
@@ -402,6 +389,17 @@ export default function App() {
     }
   };
 
+  const handleExportCardPng = async (filename: string, background: PngBackground) => {
+    const svg = activeSvgs[filename];
+    if (!svg) return;
+    setActionError(null);
+    try {
+      await downloadSvgAsPng(filename, svg, background, 2);
+    } catch {
+      setActionError('Could not render that card to PNG. Try exporting the vector SVG instead.');
+    }
+  };
+
   const switchMobilePane = (pane: 'editor' | 'canvas') => {
     setMobilePane(pane);
     if (typeof window !== 'undefined' && window.innerWidth < 1024) {
@@ -527,6 +525,7 @@ export default function App() {
             onChangeTab={setActiveTab}
             favoriteIds={favoriteIds}
             onToggleFavorite={toggleFavorite}
+            onReplaceFavorites={replaceFavorites}
             onOpenGallery={() => setGalleryOpen(true)}
             onChange={setConfig}
             onCommitChange={commitConfig}
@@ -574,6 +573,7 @@ export default function App() {
                 onHideCard={handleHideCard}
                 onShowAllCards={handleShowAllCards}
                 onDownloadCard={handleDownloadCard}
+                onDownloadCardPng={handleExportCardPng}
               />
             )}
 

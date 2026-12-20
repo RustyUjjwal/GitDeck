@@ -3,9 +3,11 @@ import {
   escapeXml,
   getInitials,
   MONO_STACK,
+  renderBioLines,
   SANS_STACK,
   SERIF_STACK,
   truncate,
+  wrapAllLines,
   wrapLines,
 } from '../shared/svgUtils';
 
@@ -105,16 +107,16 @@ function renderSpecimenGlyph(index: number, x: number, y: number, p: BotanicalPa
 export function generateBotanicalHeroSvg(config: MixtapeConfig): string {
   const p = getPalette(config);
   const W = 860;
-  const H = 376;
   const displayName = config.displayName.trim() || config.username.trim() || 'Naturalist';
   const username = config.username.trim() || 'botanist';
   const role = config.role.trim() || 'Systems Naturalist';
   const location = (config.location.trim() || 'HERBARIUM').toUpperCase();
-  const bioLines = wrapLines(
+  const bioLines = wrapAllLines(
     config.bio.trim() || 'Cultivating resilient software ecosystems and field-tested open source.',
-    44,
-    2
+    44
   );
+  const extraH = Math.max(0, bioLines.length - 2) * 20;
+  const H = 376 + extraH;
   const initials = getInitials(config.displayName, config.username);
 
   const animCss = config.animateReels
@@ -157,21 +159,20 @@ export function generateBotanicalHeroSvg(config: MixtapeConfig): string {
     <text x="128" y="148" font-family="${SERIF_STACK}" font-size="${displayName.length > 15 ? 28 : 34}" font-weight="700" fill="${p.ink}">${escapeXml(truncate(displayName, 21))}</text>
     <text x="128" y="168" font-family="${MONO_STACK}" font-size="11" fill="${p.inkMuted}">@${escapeXml(username)}</text>
 
-    <text x="42" y="210" font-family="${SANS_STACK}" font-size="13" fill="${p.inkMuted}">${escapeXml(bioLines[0] || '')}</text>
-    ${bioLines[1] ? `<text x="42" y="230" font-family="${SANS_STACK}" font-size="13" fill="${p.inkMuted}">${escapeXml(bioLines[1])}</text>` : ''}
+    ${renderBioLines(bioLines, { x: 42, startY: 210, lineHeight: 20, fontFamily: SANS_STACK, fontSize: 13, fill: p.inkMuted })}
 
     <!-- Archival Specimen Ledger Strip -->
-    <rect x="42" y="264" width="450" height="70" rx="7" fill="${p.surface}" stroke="${p.border}" stroke-width="1" />
-    <text x="60" y="288" font-family="${MONO_STACK}" font-size="8.5" font-weight="700" letter-spacing="1.2" fill="${p.inkSubtle}">SPECIMENS</text>
-    <text x="60" y="318" font-family="${SERIF_STACK}" font-size="22" font-weight="700" fill="${p.ink}">${config.repoCount.toLocaleString()}</text>
+    <rect x="42" y="${264 + extraH}" width="450" height="70" rx="7" fill="${p.surface}" stroke="${p.border}" stroke-width="1" />
+    <text x="60" y="${288 + extraH}" font-family="${MONO_STACK}" font-size="8.5" font-weight="700" letter-spacing="1.2" fill="${p.inkSubtle}">SPECIMENS</text>
+    <text x="60" y="${318 + extraH}" font-family="${SERIF_STACK}" font-size="22" font-weight="700" fill="${p.ink}">${config.repoCount.toLocaleString()}</text>
 
-    <line x1="190" y1="276" x2="190" y2="322" stroke="${p.border}" stroke-width="1" />
-    <text x="208" y="288" font-family="${MONO_STACK}" font-size="8.5" font-weight="700" letter-spacing="1.2" fill="${p.inkSubtle}">STARS ★</text>
-    <text x="208" y="318" font-family="${SERIF_STACK}" font-size="22" font-weight="700" fill="${p.ochre}">${config.totalStars.toLocaleString()}</text>
+    <line x1="190" y1="${276 + extraH}" x2="190" y2="${322 + extraH}" stroke="${p.border}" stroke-width="1" />
+    <text x="208" y="${288 + extraH}" font-family="${MONO_STACK}" font-size="8.5" font-weight="700" letter-spacing="1.2" fill="${p.inkSubtle}">STARS ★</text>
+    <text x="208" y="${318 + extraH}" font-family="${SERIF_STACK}" font-size="22" font-weight="700" fill="${p.ochre}">${config.totalStars.toLocaleString()}</text>
 
-    <line x1="332" y1="276" x2="332" y2="322" stroke="${p.border}" stroke-width="1" />
-    <text x="350" y="288" font-family="${MONO_STACK}" font-size="8.5" font-weight="700" letter-spacing="1.2" fill="${p.inkSubtle}">ANNUAL GROWTH</text>
-    <text x="350" y="318" font-family="${SERIF_STACK}" font-size="22" font-weight="700" fill="${p.leaf}">${config.totalContributions.toLocaleString()}</text>
+    <line x1="332" y1="${276 + extraH}" x2="332" y2="${322 + extraH}" stroke="${p.border}" stroke-width="1" />
+    <text x="350" y="${288 + extraH}" font-family="${MONO_STACK}" font-size="8.5" font-weight="700" letter-spacing="1.2" fill="${p.inkSubtle}">ANNUAL GROWTH</text>
+    <text x="350" y="${318 + extraH}" font-family="${SERIF_STACK}" font-size="22" font-weight="700" fill="${p.leaf}">${config.totalContributions.toLocaleString()}</text>
 
     <!-- Right Pressed Herbarium Specimen Plate -->
     <g clip-path="url(#bt-plate)">
@@ -209,12 +210,13 @@ export function generateBotanicalHeroSvg(config: MixtapeConfig): string {
 export function generateBotanicalNotesSvg(config: MixtapeConfig): string {
   const p = getPalette(config);
   const W = 860;
-  const H = 200;
   const displayName = config.displayName.trim() || config.username.trim() || 'Naturalist';
-  const bio = truncate(
+  const bioLines = wrapAllLines(
     config.bio.trim() || 'Field observations in software craft and maintainable tooling.',
     88
   );
+  const extraH = Math.max(0, bioLines.length - 1) * 18;
+  const H = 200 + extraH;
   const initials = getInitials(config.displayName, config.username);
 
   const stats = [
@@ -228,9 +230,9 @@ export function generateBotanicalNotesSvg(config: MixtapeConfig): string {
     .map((s, i) => {
       const sx = 166 + i * 169;
       return `<g>
-        <rect x="${sx}" y="124" width="157" height="52" rx="6" fill="${p.surface}" stroke="${p.border}" stroke-width="1" />
-        <text x="${sx + 14}" y="144" font-family="${MONO_STACK}" font-size="8.5" font-weight="700" letter-spacing="1.2" fill="${p.inkSubtle}">${s.label}</text>
-        <text x="${sx + 14}" y="166" font-family="${SERIF_STACK}" font-size="18" font-weight="700" fill="${s.color}">${s.value}</text>
+        <rect x="${sx}" y="${124 + extraH}" width="157" height="52" rx="6" fill="${p.surface}" stroke="${p.border}" stroke-width="1" />
+        <text x="${sx + 14}" y="${144 + extraH}" font-family="${MONO_STACK}" font-size="8.5" font-weight="700" letter-spacing="1.2" fill="${p.inkSubtle}">${s.label}</text>
+        <text x="${sx + 14}" y="${166 + extraH}" font-family="${SERIF_STACK}" font-size="18" font-weight="700" fill="${s.color}">${s.value}</text>
       </g>`;
     })
     .join('\n');
@@ -259,7 +261,7 @@ export function generateBotanicalNotesSvg(config: MixtapeConfig): string {
 
     <text x="166" y="84" font-family="${SERIF_STACK}" font-size="26" font-weight="700" fill="${p.ink}">${escapeXml(truncate(displayName, 26))}</text>
     <text x="832" y="80" text-anchor="end" font-family="${SERIF_STACK}" font-style="italic" font-size="12" fill="${p.ochre}">${escapeXml(config.role || 'Naturalist')}</text>
-    <text x="166" y="106" font-family="${SANS_STACK}" font-size="12.5" fill="${p.inkMuted}">${escapeXml(bio)}</text>
+    ${renderBioLines(bioLines, { x: 166, startY: 106, lineHeight: 18, fontFamily: SANS_STACK, fontSize: 12.5, fill: p.inkMuted })}
     ${tiles}
   </g>
   <rect x="2" y="2" width="${W - 4}" height="${H - 4}" rx="10" fill="none" stroke="${p.border}" stroke-width="1.4" />

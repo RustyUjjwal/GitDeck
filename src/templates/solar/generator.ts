@@ -3,8 +3,10 @@ import {
   escapeXml,
   hashSeed,
   MONO_STACK,
+  renderBioLines,
   SANS_STACK,
   truncate,
+  wrapAllLines,
   wrapTwoLines,
 } from '../shared/svgUtils';
 
@@ -356,7 +358,10 @@ export function generateSolarHeroSvg(config: MixtapeConfig): string {
 export function generateSolarSunSvg(config: MixtapeConfig): string {
   const pal = getSolarPalette(config);
   const width = 860;
-  const height = 162;
+  const bioLines = wrapAllLines(config.bio, 80);
+  const extraH = Math.max(0, bioLines.length - 1) * 18;
+  const height = 162 + extraH;
+  const avOffsetY = Math.round(extraH / 2);
 
   const metaParts: string[] = [];
   if (config.location.trim()) metaParts.push(config.location.trim());
@@ -377,9 +382,9 @@ export function generateSolarSunSvg(config: MixtapeConfig): string {
   const avatarContent = config.avatarDataUri
     ? `<image href="${escapeXml(
         config.avatarDataUri
-      )}" x="742" y="41" width="80" height="80" preserveAspectRatio="xMidYMid slice" clip-path="url(#solarProfAvatar)" />`
+      )}" x="742" y="${41 + avOffsetY}" width="80" height="80" preserveAspectRatio="xMidYMid slice" clip-path="url(#solarProfAvatar)" />`
     : `<g clip-path="url(#solarProfAvatar)">
-        ${renderSolarPortraitFallback(782, 81, 40, initials)}
+        ${renderSolarPortraitFallback(782, 81 + avOffsetY, 40, initials)}
       </g>`;
 
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img" aria-label="${escapeXml(
@@ -394,32 +399,38 @@ export function generateSolarSunSvg(config: MixtapeConfig): string {
       <rect x="1.5" y="1.5" width="${width - 3}" height="${height - 3}" rx="10" />
     </clipPath>
     <clipPath id="solarProfAvatar">
-      <circle cx="782" cy="81" r="40" />
+      <circle cx="782" cy="${81 + avOffsetY}" r="40" />
     </clipPath>
   </defs>
 
   <g clip-path="url(#solarSunCardClip)">
     <rect x="0" y="0" width="${width}" height="${height}" fill="${pal.cardBg}" />
-    <circle cx="782" cy="81" r="76" fill="url(#sunCardGlow)" />
+    <circle cx="782" cy="${81 + avOffsetY}" r="76" fill="url(#sunCardGlow)" />
 
     <text x="28" y="34" font-family="${MONO_STACK}" font-size="9.5" font-weight="700" fill="${pal.accent}" letter-spacing="1.6">THE SUN</text>
 
     <text x="28" y="70" font-family="${SANS_STACK}" font-size="27" font-weight="800" fill="${pal.inkPrimary}" letter-spacing="-0.4">${escapeXml(
       truncate(config.displayName, 34)
     )}</text>
-    <text x="28" y="96" font-family="${SANS_STACK}" font-size="13.5" font-weight="400" fill="${pal.inkBody}">${escapeXml(
-      truncate(config.bio, 80)
-    )}</text>
+    ${renderBioLines(bioLines, {
+      x: 28,
+      startY: 96,
+      lineHeight: 18,
+      fontFamily: SANS_STACK,
+      fontSize: 13.5,
+      fontWeight: 400,
+      fill: pal.inkBody,
+    })}
 
-    <line x1="28" y1="117" x2="708" y2="117" stroke="${pal.divider}" stroke-width="1" />
-    <text x="28" y="139" font-family="${MONO_STACK}" font-size="11" font-weight="500" fill="${pal.inkMuted}">${escapeXml(
+    <line x1="28" y1="${117 + extraH}" x2="708" y2="${117 + extraH}" stroke="${pal.divider}" stroke-width="1" />
+    <text x="28" y="${139 + extraH}" font-family="${MONO_STACK}" font-size="11" font-weight="500" fill="${pal.inkMuted}">${escapeXml(
       truncate(metaLine, 88)
     )}</text>
 
     <!-- Glowing Golden Sun-Ringed Avatar -->
     ${avatarContent}
-    <circle cx="782" cy="81" r="40" fill="none" stroke="${pal.sunRing}" stroke-width="2.5" />
-    <circle cx="782" cy="81" r="45" fill="none" stroke="${pal.sunRingOuter}" stroke-opacity="0.35" stroke-width="1.2" stroke-dasharray="3 3" />
+    <circle cx="782" cy="${81 + avOffsetY}" r="40" fill="none" stroke="${pal.sunRing}" stroke-width="2.5" />
+    <circle cx="782" cy="${81 + avOffsetY}" r="45" fill="none" stroke="${pal.sunRingOuter}" stroke-opacity="0.35" stroke-width="1.2" stroke-dasharray="3 3" />
   </g>
 
   <rect x="1.5" y="1.5" width="${width - 3}" height="${height - 3}" rx="10" fill="none" stroke="${pal.cardBorder}" stroke-width="1.5" />

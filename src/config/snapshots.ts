@@ -1,7 +1,7 @@
 import { MixtapeConfig, ReadmeTemplateId } from '../types/studio';
 import { sanitizeConfig } from './sanitize';
 
-export const SNAPSHOTS_STORAGE_KEY = 'gitdeck_saved_snapshots';
+const SNAPSHOTS_STORAGE_KEY = 'gitdeck_saved_snapshots';
 export const MAX_SNAPSHOTS = 20;
 
 export interface SavedSnapshot {
@@ -12,30 +12,48 @@ export interface SavedSnapshot {
   config: MixtapeConfig;
 }
 
+export function sanitizeSnapshots(raw: unknown): SavedSnapshot[] {
+  if (!Array.isArray(raw)) return [];
+  const seen = new Set<string>();
+  const valid: SavedSnapshot[] = [];
+  for (const entry of raw) {
+    if (!entry || typeof entry !== 'object' || Array.isArray(entry)) continue;
+    const item = entry as Partial<SavedSnapshot>;
+    if (
+      typeof item.id !== 'string' ||
+      !item.id.trim() ||
+      typeof item.name !== 'string' ||
+      !item.config ||
+      typeof item.config !== 'object' ||
+      Array.isArray(item.config)
+    ) {
+      continue;
+    }
+    const id = item.id.trim().slice(0, 120);
+    if (seen.has(id)) continue;
+    seen.add(id);
+    const config = sanitizeConfig(item.config);
+    valid.push({
+      id,
+      name: item.name.trim().slice(0, 60) || 'Untitled snapshot',
+      templateId: config.templateId,
+      savedAt:
+        typeof item.savedAt === 'string' && !Number.isNaN(new Date(item.savedAt).getTime())
+          ? item.savedAt
+          : new Date().toISOString(),
+      config,
+    });
+    if (valid.length >= MAX_SNAPSHOTS) break;
+  }
+  return valid;
+}
+
 export function loadSnapshots(): SavedSnapshot[] {
   if (typeof window === 'undefined') return [];
   try {
     const raw = window.localStorage.getItem(SNAPSHOTS_STORAGE_KEY);
     if (!raw) return [];
-    const parsed: unknown = JSON.parse(raw);
-    if (!Array.isArray(parsed)) return [];
-    const valid: SavedSnapshot[] = [];
-    for (const entry of parsed) {
-      if (!entry || typeof entry !== 'object') continue;
-      const item = entry as Partial<SavedSnapshot>;
-      if (typeof item.id !== 'string' || typeof item.name !== 'string' || !item.config) {
-        continue;
-      }
-      const config = sanitizeConfig(item.config);
-      valid.push({
-        id: item.id,
-        name: item.name.trim().slice(0, 60) || 'Untitled snapshot',
-        templateId: config.templateId,
-        savedAt: typeof item.savedAt === 'string' ? item.savedAt : new Date().toISOString(),
-        config,
-      });
-    }
-    return valid.slice(0, MAX_SNAPSHOTS);
+    return sanitizeSnapshots(JSON.parse(raw));
   } catch {
     return [];
   }

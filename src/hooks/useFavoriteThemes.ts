@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { TEMPLATE_REGISTRY } from '../config/templates';
+import { sanitizeFavoriteIds } from '../config/backup';
 import { ReadmeTemplateId } from '../types/studio';
 
 const FAVORITES_STORAGE_KEY = 'gitdeck_favorite_themes';
@@ -9,20 +9,7 @@ function readInitialFavorites(): ReadmeTemplateId[] {
   try {
     const raw = window.localStorage.getItem(FAVORITES_STORAGE_KEY);
     if (!raw) return [];
-    const parsed: unknown = JSON.parse(raw);
-    if (!Array.isArray(parsed)) return [];
-    const seen = new Set<ReadmeTemplateId>();
-    const valid: ReadmeTemplateId[] = [];
-    for (const item of parsed) {
-      if (typeof item === 'string' && item in TEMPLATE_REGISTRY) {
-        const id = item as ReadmeTemplateId;
-        if (!seen.has(id)) {
-          seen.add(id);
-          valid.push(id);
-        }
-      }
-    }
-    return valid;
+    return sanitizeFavoriteIds(JSON.parse(raw));
   } catch {
     return [];
   }
@@ -45,14 +32,13 @@ export function useFavoriteThemes() {
     );
   }, []);
 
-  const isFavorite = useCallback(
-    (id: ReadmeTemplateId) => favoriteIds.includes(id),
-    [favoriteIds]
-  );
+  const replaceFavorites = useCallback((next: ReadmeTemplateId[]) => {
+    setFavoriteIds(sanitizeFavoriteIds(next));
+  }, []);
 
   return {
     favoriteIds,
     toggleFavorite,
-    isFavorite,
+    replaceFavorites,
   };
 }

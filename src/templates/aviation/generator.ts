@@ -3,8 +3,10 @@ import {
   escapeXml,
   getInitials,
   MONO_STACK,
+  renderBioLines,
   SANS_STACK,
   truncate,
+  wrapAllLines,
   wrapLines,
 } from '../shared/svgUtils';
 
@@ -74,16 +76,16 @@ function renderBarcode(x: number, y: number, w: number, h: number, color: string
 export function generateAviationHeroSvg(config: MixtapeConfig): string {
   const p = getPalette(config);
   const W = 860;
-  const H = 376;
   const displayName = (config.displayName.trim() || config.username.trim() || 'CAPTAIN').toUpperCase();
   const username = (config.username.trim() || 'pilot').toUpperCase();
   const role = (config.role.trim() || 'CAPTAIN · ENGINEER').toUpperCase();
   const originCode = (config.location.trim().replace(/[^A-Za-z]/g, '').slice(0, 3) || 'DEV').toUpperCase();
-  const bioLines = wrapLines(
+  const bioLines = wrapAllLines(
     config.bio.trim() || 'Shipping production flights on schedule across distributed cloud hubs.',
-    44,
-    2
+    44
   );
+  const extraH = Math.max(0, bioLines.length - 2) * 19;
+  const H = 376 + extraH;
   const initials = getInitials(config.displayName, config.username);
 
   const animCss = config.animateReels
@@ -131,25 +133,24 @@ export function generateAviationHeroSvg(config: MixtapeConfig): string {
     <text x="128" y="140" font-family="${DISPLAY_STACK}" font-size="${displayName.length > 15 ? 28 : 34}" font-weight="900" letter-spacing="1.4" fill="${p.ink}">${escapeXml(truncate(displayName, 21))}</text>
     <text x="128" y="160" font-family="${MONO_STACK}" font-size="11" fill="${p.inkMuted}">@${escapeXml(username)}</text>
 
-    <text x="34" y="200" font-family="${SANS_STACK}" font-size="12.5" fill="${p.inkMuted}">${escapeXml(bioLines[0] || '')}</text>
-    ${bioLines[1] ? `<text x="34" y="219" font-family="${SANS_STACK}" font-size="12.5" fill="${p.inkMuted}">${escapeXml(bioLines[1])}</text>` : ''}
+    ${renderBioLines(bioLines, { x: 34, startY: 200, lineHeight: 19, fontFamily: SANS_STACK, fontSize: 12.5, fill: p.inkMuted })}
 
     <!-- Route Banner (ORIGIN -> PROD) -->
-    <rect x="34" y="246" width="532" height="98" rx="9" fill="${p.surface}" stroke="${p.border}" stroke-width="1" />
-    <text x="58" y="270" font-family="${MONO_STACK}" font-size="8.5" font-weight="700" letter-spacing="1.4" fill="${p.inkSubtle}">ORIGIN</text>
-    <text x="58" y="308" font-family="${DISPLAY_STACK}" font-size="34" font-weight="900" letter-spacing="2" fill="${p.ink}">${escapeXml(originCode)}</text>
-    <text x="58" y="328" font-family="${MONO_STACK}" font-size="9" fill="${p.inkMuted}">${escapeXml(truncate(config.location || 'HOME BASE', 18))}</text>
+    <rect x="34" y="${246 + extraH}" width="532" height="98" rx="9" fill="${p.surface}" stroke="${p.border}" stroke-width="1" />
+    <text x="58" y="${270 + extraH}" font-family="${MONO_STACK}" font-size="8.5" font-weight="700" letter-spacing="1.4" fill="${p.inkSubtle}">ORIGIN</text>
+    <text x="58" y="${308 + extraH}" font-family="${DISPLAY_STACK}" font-size="34" font-weight="900" letter-spacing="2" fill="${p.ink}">${escapeXml(originCode)}</text>
+    <text x="58" y="${328 + extraH}" font-family="${MONO_STACK}" font-size="9" fill="${p.inkMuted}">${escapeXml(truncate(config.location || 'HOME BASE', 18))}</text>
 
     <!-- Flight Arc & Animated Plane -->
-    <path d="M 164,296 Q 298,256 424,296" fill="none" stroke="${p.accent}" stroke-width="1.4" stroke-dasharray="4 4" />
+    <path d="M 164,${296 + extraH} Q 298,${256 + extraH} 424,${296 + extraH}" fill="none" stroke="${p.accent}" stroke-width="1.4" stroke-dasharray="4 4" />
     <g class="av-plane">
-      <polygon points="282,274 302,279 282,284 287,279" fill="${p.secondary}" />
+      <polygon points="282,${274 + extraH} 302,${279 + extraH} 282,${284 + extraH} 287,${279 + extraH}" fill="${p.secondary}" />
     </g>
-    <text x="296" y="316" text-anchor="middle" font-family="${MONO_STACK}" font-size="9" font-weight="700" fill="${p.accent}">FLIGHT GH-${Math.max(101, 100 + config.repoCount)}</text>
+    <text x="296" y="${316 + extraH}" text-anchor="middle" font-family="${MONO_STACK}" font-size="9" font-weight="700" fill="${p.accent}">FLIGHT GH-${Math.max(101, 100 + config.repoCount)}</text>
 
-    <text x="542" y="270" text-anchor="end" font-family="${MONO_STACK}" font-size="8.5" font-weight="700" letter-spacing="1.4" fill="${p.inkSubtle}">DESTINATION</text>
-    <text x="542" y="308" text-anchor="end" font-family="${DISPLAY_STACK}" font-size="34" font-weight="900" letter-spacing="2" fill="${p.accent}">SHIP</text>
-    <text x="542" y="328" text-anchor="end" font-family="${MONO_STACK}" font-size="9" fill="${p.inkMuted}">PRODUCTION</text>
+    <text x="542" y="${270 + extraH}" text-anchor="end" font-family="${MONO_STACK}" font-size="8.5" font-weight="700" letter-spacing="1.4" fill="${p.inkSubtle}">DESTINATION</text>
+    <text x="542" y="${308 + extraH}" text-anchor="end" font-family="${DISPLAY_STACK}" font-size="34" font-weight="900" letter-spacing="2" fill="${p.accent}">SHIP</text>
+    <text x="542" y="${328 + extraH}" text-anchor="end" font-family="${MONO_STACK}" font-size="9" fill="${p.inkMuted}">PRODUCTION</text>
 
     <!-- Right Tear-Off Stub -->
     <text x="622" y="84" font-family="${MONO_STACK}" font-size="8.5" font-weight="700" letter-spacing="1.4" fill="${p.inkSubtle}">FLIGHTS / REPOS</text>
@@ -175,9 +176,9 @@ export function generateAviationHeroSvg(config: MixtapeConfig): string {
     <text x="774" y="246" font-family="${MONO_STACK}" font-size="14" font-weight="800" fill="${p.secondary}">${config.currentStreak}D</text>
 
     <!-- Barcode Strip -->
-    <rect x="622" y="272" width="210" height="72" rx="6" fill="${p.surface}" stroke="${p.border}" stroke-width="1" />
-    ${renderBarcode(636, 286, 182, 34, p.ink)}
-    <text x="727" y="335" text-anchor="middle" font-family="${MONO_STACK}" font-size="8" letter-spacing="2.2" fill="${p.inkSubtle}">${escapeXml(originCode)}-SHIP-${config.yearsActive}026</text>
+    <rect x="622" y="${272 + extraH}" width="210" height="72" rx="6" fill="${p.surface}" stroke="${p.border}" stroke-width="1" />
+    ${renderBarcode(636, 286 + extraH, 182, 34, p.ink)}
+    <text x="727" y="${335 + extraH}" text-anchor="middle" font-family="${MONO_STACK}" font-size="8" letter-spacing="2.2" fill="${p.inkSubtle}">${escapeXml(originCode)}-SHIP-${config.yearsActive}026</text>
   </g>
   <rect x="2" y="2" width="${W - 4}" height="${H - 4}" rx="12" fill="none" stroke="${p.border}" stroke-width="1.4" />
 </svg>`;
@@ -186,12 +187,13 @@ export function generateAviationHeroSvg(config: MixtapeConfig): string {
 export function generateAviationManifestSvg(config: MixtapeConfig): string {
   const p = getPalette(config);
   const W = 860;
-  const H = 200;
   const displayName = (config.displayName.trim() || config.username.trim() || 'CAPTAIN').toUpperCase();
-  const bio = truncate(
+  const bioLines = wrapAllLines(
     config.bio.trim() || 'Cleared for takeoff across production engineering routes.',
     86
   );
+  const extraH = Math.max(0, bioLines.length - 1) * 18;
+  const H = 200 + extraH;
   const initials = getInitials(config.displayName, config.username);
 
   const stats = [
@@ -205,9 +207,9 @@ export function generateAviationManifestSvg(config: MixtapeConfig): string {
     .map((s, i) => {
       const sx = 166 + i * 169;
       return `<g>
-        <rect x="${sx}" y="124" width="157" height="52" rx="6" fill="${p.surface}" stroke="${p.border}" stroke-width="1" />
-        <text x="${sx + 14}" y="144" font-family="${MONO_STACK}" font-size="8.5" font-weight="700" letter-spacing="1.2" fill="${p.inkSubtle}">${s.label}</text>
-        <text x="${sx + 14}" y="166" font-family="${MONO_STACK}" font-size="16" font-weight="800" fill="${s.color}">${s.value}</text>
+        <rect x="${sx}" y="${124 + extraH}" width="157" height="52" rx="6" fill="${p.surface}" stroke="${p.border}" stroke-width="1" />
+        <text x="${sx + 14}" y="${144 + extraH}" font-family="${MONO_STACK}" font-size="8.5" font-weight="700" letter-spacing="1.2" fill="${p.inkSubtle}">${s.label}</text>
+        <text x="${sx + 14}" y="${166 + extraH}" font-family="${MONO_STACK}" font-size="16" font-weight="800" fill="${s.color}">${s.value}</text>
       </g>`;
     })
     .join('\n');
@@ -237,7 +239,7 @@ export function generateAviationManifestSvg(config: MixtapeConfig): string {
 
     <text x="166" y="84" font-family="${DISPLAY_STACK}" font-size="26" font-weight="900" letter-spacing="1.4" fill="${p.ink}">${escapeXml(truncate(displayName, 26))}</text>
     <text x="832" y="80" text-anchor="end" font-family="${MONO_STACK}" font-size="10" font-weight="700" fill="${p.secondary}">${escapeXml((config.role || 'CAPTAIN').toUpperCase())}</text>
-    <text x="166" y="106" font-family="${SANS_STACK}" font-size="12.5" fill="${p.inkMuted}">${escapeXml(bio)}</text>
+    ${renderBioLines(bioLines, { x: 166, startY: 106, lineHeight: 18, fontFamily: SANS_STACK, fontSize: 12.5, fill: p.inkMuted })}
     ${tiles}
   </g>
   <rect x="2" y="2" width="${W - 4}" height="${H - 4}" rx="12" fill="none" stroke="${p.border}" stroke-width="1.4" />

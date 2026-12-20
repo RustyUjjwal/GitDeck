@@ -3,8 +3,10 @@ import {
   escapeXml,
   getInitials,
   MONO_STACK,
+  renderBioLines,
   SANS_STACK,
   truncate,
+  wrapAllLines,
   wrapLines,
 } from '../shared/svgUtils';
 
@@ -118,16 +120,16 @@ function renderCadSymbol(index: number, x: number, y: number, p: CadPalette): st
 export function generateCadHeroSvg(config: MixtapeConfig): string {
   const p = getPalette(config);
   const W = 860;
-  const H = 376;
   const displayName = (config.displayName.trim() || config.username.trim() || 'ARCHITECT').toUpperCase();
   const username = (config.username.trim() || 'architect').toUpperCase();
   const role = (config.role.trim() || 'SYSTEMS ARCHITECT').toUpperCase();
   const location = (config.location.trim() || 'STUDIO 01').toUpperCase();
-  const bioLines = wrapLines(
+  const bioLines = wrapAllLines(
     config.bio.trim() || 'Drafting modular systems with structural clarity and engineering rigor.',
-    46,
-    2
+    46
   );
+  const extraH = Math.max(0, bioLines.length - 2) * 20;
+  const H = 376 + extraH;
   const initials = getInitials(config.displayName, config.username);
 
   const animCss = config.animateReels
@@ -173,23 +175,22 @@ export function generateCadHeroSvg(config: MixtapeConfig): string {
     <text x="128" y="136" font-family="${DISPLAY_STACK}" font-size="${displayName.length > 15 ? 28 : 34}" font-weight="900" letter-spacing="1.4" fill="${p.ink}">${escapeXml(truncate(displayName, 22))}</text>
     <text x="128" y="156" font-family="${MONO_STACK}" font-size="11" fill="${p.inkMuted}">@${escapeXml(username)}</text>
 
-    <text x="34" y="198" font-family="${SANS_STACK}" font-size="12.5" fill="${p.inkMuted}">${escapeXml(bioLines[0] || '')}</text>
-    ${bioLines[1] ? `<text x="34" y="218" font-family="${SANS_STACK}" font-size="12.5" fill="${p.inkMuted}">${escapeXml(bioLines[1])}</text>` : ''}
+    ${renderBioLines(bioLines, { x: 34, startY: 198, lineHeight: 20, fontFamily: SANS_STACK, fontSize: 12.5, fill: p.inkMuted })}
 
     <!-- Engineering Title Block Schedule (bottom-left) -->
-    <rect x="34" y="250" width="464" height="94" fill="${p.surface}" stroke="${p.border}" stroke-width="1.2" />
-    <line x1="188" y1="250" x2="188" y2="344" stroke="${p.border}" stroke-width="1" />
-    <line x1="342" y1="250" x2="342" y2="344" stroke="${p.border}" stroke-width="1" />
-    <line x1="34" y1="278" x2="498" y2="278" stroke="${p.border}" stroke-width="0.9" />
+    <rect x="34" y="${250 + extraH}" width="464" height="94" fill="${p.surface}" stroke="${p.border}" stroke-width="1.2" />
+    <line x1="188" y1="${250 + extraH}" x2="188" y2="${344 + extraH}" stroke="${p.border}" stroke-width="1" />
+    <line x1="342" y1="${250 + extraH}" x2="342" y2="${344 + extraH}" stroke="${p.border}" stroke-width="1" />
+    <line x1="34" y1="${278 + extraH}" x2="498" y2="${278 + extraH}" stroke="${p.border}" stroke-width="0.9" />
 
-    <text x="48" y="268" font-family="${MONO_STACK}" font-size="8.5" font-weight="700" letter-spacing="1.2" fill="${p.inkSubtle}">MODULES</text>
-    <text x="48" y="318" font-family="${MONO_STACK}" font-size="22" font-weight="800" fill="${p.ink}">${config.repoCount.toLocaleString()}</text>
+    <text x="48" y="${268 + extraH}" font-family="${MONO_STACK}" font-size="8.5" font-weight="700" letter-spacing="1.2" fill="${p.inkSubtle}">MODULES</text>
+    <text x="48" y="${318 + extraH}" font-family="${MONO_STACK}" font-size="22" font-weight="800" fill="${p.ink}">${config.repoCount.toLocaleString()}</text>
 
-    <text x="202" y="268" font-family="${MONO_STACK}" font-size="8.5" font-weight="700" letter-spacing="1.2" fill="${p.inkSubtle}">STARS ★</text>
-    <text x="202" y="318" font-family="${MONO_STACK}" font-size="22" font-weight="800" fill="${p.secondary}">${config.totalStars.toLocaleString()}</text>
+    <text x="202" y="${268 + extraH}" font-family="${MONO_STACK}" font-size="8.5" font-weight="700" letter-spacing="1.2" fill="${p.inkSubtle}">STARS ★</text>
+    <text x="202" y="${318 + extraH}" font-family="${MONO_STACK}" font-size="22" font-weight="800" fill="${p.secondary}">${config.totalStars.toLocaleString()}</text>
 
-    <text x="356" y="268" font-family="${MONO_STACK}" font-size="8.5" font-weight="700" letter-spacing="1.2" fill="${p.inkSubtle}">REVISIONS / YR</text>
-    <text x="356" y="318" font-family="${MONO_STACK}" font-size="22" font-weight="800" fill="${p.accent}">${config.totalContributions.toLocaleString()}</text>
+    <text x="356" y="${268 + extraH}" font-family="${MONO_STACK}" font-size="8.5" font-weight="700" letter-spacing="1.2" fill="${p.inkSubtle}">REVISIONS / YR</text>
+    <text x="356" y="${318 + extraH}" font-family="${MONO_STACK}" font-size="22" font-weight="800" fill="${p.accent}">${config.totalContributions.toLocaleString()}</text>
 
     <!-- Isometric Architectural Wireframe Drawing (right) -->
     <rect x="524" y="72" width="302" height="272" fill="${p.surface}" stroke="${p.border}" stroke-width="1.2" />
@@ -225,12 +226,13 @@ export function generateCadHeroSvg(config: MixtapeConfig): string {
 export function generateCadSpecSvg(config: MixtapeConfig): string {
   const p = getPalette(config);
   const W = 860;
-  const H = 200;
   const displayName = (config.displayName.trim() || config.username.trim() || 'ARCHITECT').toUpperCase();
-  const bio = truncate(
+  const bioLines = wrapAllLines(
     config.bio.trim() || 'Engineering clean architecture with measurable specifications.',
     86
   );
+  const extraH = Math.max(0, bioLines.length - 1) * 18;
+  const H = 200 + extraH;
   const initials = getInitials(config.displayName, config.username);
 
   const stats = [
@@ -244,9 +246,9 @@ export function generateCadSpecSvg(config: MixtapeConfig): string {
     .map((s, i) => {
       const sx = 166 + i * 169;
       return `<g>
-        <rect x="${sx}" y="124" width="157" height="52" rx="4" fill="${p.surface}" stroke="${p.border}" stroke-width="1" />
-        <text x="${sx + 14}" y="144" font-family="${MONO_STACK}" font-size="8.5" font-weight="700" letter-spacing="1.2" fill="${p.inkSubtle}">${s.label}</text>
-        <text x="${sx + 14}" y="166" font-family="${MONO_STACK}" font-size="16" font-weight="800" fill="${s.color}">${s.value}</text>
+        <rect x="${sx}" y="${124 + extraH}" width="157" height="52" rx="4" fill="${p.surface}" stroke="${p.border}" stroke-width="1" />
+        <text x="${sx + 14}" y="${144 + extraH}" font-family="${MONO_STACK}" font-size="8.5" font-weight="700" letter-spacing="1.2" fill="${p.inkSubtle}">${s.label}</text>
+        <text x="${sx + 14}" y="${166 + extraH}" font-family="${MONO_STACK}" font-size="16" font-weight="800" fill="${s.color}">${s.value}</text>
       </g>`;
     })
     .join('\n');
@@ -276,7 +278,7 @@ export function generateCadSpecSvg(config: MixtapeConfig): string {
 
     <text x="166" y="84" font-family="${DISPLAY_STACK}" font-size="26" font-weight="900" letter-spacing="1.2" fill="${p.ink}">${escapeXml(truncate(displayName, 26))}</text>
     <text x="832" y="80" text-anchor="end" font-family="${MONO_STACK}" font-size="10" font-weight="700" fill="${p.secondary}">${escapeXml((config.role || 'ARCHITECT').toUpperCase())}</text>
-    <text x="166" y="106" font-family="${SANS_STACK}" font-size="12.5" fill="${p.inkMuted}">${escapeXml(bio)}</text>
+    ${renderBioLines(bioLines, { x: 166, startY: 106, lineHeight: 18, fontFamily: SANS_STACK, fontSize: 12.5, fill: p.inkMuted })}
     ${tiles}
   </g>
   <rect x="2" y="2" width="${W - 4}" height="${H - 4}" rx="8" fill="none" stroke="${p.border}" stroke-width="1.5" />

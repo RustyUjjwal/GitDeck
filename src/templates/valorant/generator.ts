@@ -9,8 +9,10 @@ import {
   escapeXml,
   getInitials,
   MONO_STACK,
+  renderBioLines,
   SANS_STACK,
   truncate,
+  wrapAllLines,
   wrapLines,
 } from '../shared/svgUtils';
 
@@ -329,16 +331,16 @@ export function generateValorantHeroSvg(config: MixtapeConfig): string {
   const p = getPalette(config, rank);
   const typo = getValorantTypography(config);
   const W = 860;
-  const H = 376;
   const displayName = (config.displayName.trim() || config.username.trim() || 'AGENT').toUpperCase();
   const username = (config.username.trim() || 'agent').toUpperCase();
   const role = (config.role.trim() || 'DUELIST').toUpperCase();
   const location = (config.location.trim() || 'EARTH-01').toUpperCase();
-  const bioLines = wrapLines(
+  const bioLines = wrapAllLines(
     config.bio.trim() || 'Tactical software engineer deploying high-precision builds.',
-    54,
-    2
+    54
   );
+  const extraH = Math.max(0, bioLines.length - 2) * 18;
+  const H = 376 + extraH;
   const initials = getInitials(config.displayName, config.username);
 
   const abilities = (
@@ -357,7 +359,7 @@ export function generateValorantHeroSvg(config: MixtapeConfig): string {
   const abilityCards = abilities
     .map((g, i) => {
       const ax = 28 + i * 124;
-      const ay = 224;
+      const ay = 224 + extraH;
       const aw = 114;
       const ah = 66;
       const filledPips = Math.max(1, Math.min(4, Math.ceil((g.percent / 100) * 4 + 0.35)));
@@ -384,7 +386,7 @@ export function generateValorantHeroSvg(config: MixtapeConfig): string {
 
   const ultBlocks = Array.from({ length: 16 }, (_, i) => {
     const bx = 240 + i * 29;
-    const by = 327;
+    const by = 327 + extraH;
     const isLit = i < 13;
     const fill = i >= 10 ? p.crimson : p.radianite;
     return `<polygon class="${config.animateReels && isLit ? `ult-seg seg-${i % 4}` : ''}" points="${bx + 4},${by} ${bx + 25},${by} ${bx + 21},${by + 16} ${bx},${by + 16}" fill="${isLit ? fill : p.barTrack}" opacity="${isLit ? '0.92' : '0.55'}" />`;
@@ -443,7 +445,7 @@ export function generateValorantHeroSvg(config: MixtapeConfig): string {
     <!-- Diagonal Valorant accent slash -->
     <polygon points="780,0 860,0 860,120 740,0" fill="${p.crimson}" opacity="${p.isLight ? '0.92' : '0.88'}" />
     <polygon points="752,0 766,0 860,94 860,108" fill="${p.radianite}" opacity="0.85" />
-    <polygon points="0,330 22,376 0,376" fill="${p.crimson}" />
+    <polygon points="0,${330 + extraH} 22,${H} 0,${H}" fill="${p.crimson}" />
 
     <!-- Top Tactical Header Bar -->
     <rect x="0" y="0" width="${W}" height="46" fill="${p.surface}" fill-opacity="0.92" />
@@ -461,7 +463,7 @@ export function generateValorantHeroSvg(config: MixtapeConfig): string {
     ${renderCrosshair(18, 62, p.crimson, 4)}
     ${renderCrosshair(528, 62, p.inkSubtle, 4)}
     ${renderCrosshair(842, 62, p.radianite, 4)}
-    ${renderCrosshair(18, 304, p.inkSubtle, 4)}
+    ${renderCrosshair(18, 304 + extraH, p.inkSubtle, 4)}
 
     <!-- Left Column: Agent Callsign & Briefing -->
     <rect x="28" y="74" width="5" height="56" fill="${p.crimson}" />
@@ -469,13 +471,20 @@ export function generateValorantHeroSvg(config: MixtapeConfig): string {
     <text x="44" y="128" font-family="${typo.display}" font-size="${displayName.length > 15 ? 32 : 38}" font-weight="900" letter-spacing="1.8" fill="${p.ink}">${escapeXml(truncate(displayName, 19))}</text>
 
     <!-- Briefing lines -->
-    <text x="28" y="156" font-family="${SANS_STACK}" font-size="12.5" font-weight="500" fill="${p.inkMuted}">${escapeXml(bioLines[0] || '')}</text>
-    ${bioLines[1] ? `<text x="28" y="174" font-family="${SANS_STACK}" font-size="12.5" font-weight="500" fill="${p.inkMuted}">${escapeXml(bioLines[1])}</text>` : ''}
+    ${renderBioLines(bioLines, {
+      x: 28,
+      startY: 156,
+      lineHeight: 18,
+      fontFamily: SANS_STACK,
+      fontSize: 12.5,
+      fontWeight: 500,
+      fill: p.inkMuted,
+    })}
 
     <!-- Divider rule with ruler ticks -->
-    <line x1="28" y1="194" x2="516" y2="194" stroke="${p.border}" stroke-width="1" />
-    <rect x="28" y="192.5" width="38" height="3" fill="${p.crimson}" />
-    <text x="28" y="213" font-family="${MONO_STACK}" font-size="9.5" font-weight="700" letter-spacing="1.8" fill="${p.inkSubtle}">TACTICAL KIT // EQUIPPED LANGUAGES</text>
+    <line x1="28" y1="${194 + extraH}" x2="516" y2="${194 + extraH}" stroke="${p.border}" stroke-width="1" />
+    <rect x="28" y="${192.5 + extraH}" width="38" height="3" fill="${p.crimson}" />
+    <text x="28" y="${213 + extraH}" font-family="${MONO_STACK}" font-size="9.5" font-weight="700" letter-spacing="1.8" fill="${p.inkSubtle}">TACTICAL KIT // EQUIPPED LANGUAGES</text>
 
     <!-- 4 Ability Keycap Slots -->
     ${abilityCards}
@@ -519,27 +528,27 @@ export function generateValorantHeroSvg(config: MixtapeConfig): string {
     <text x="694" y="148" font-family="${MONO_STACK}" font-size="8.5" font-weight="700" letter-spacing="1.3" fill="${p.crimson}">SPIKE RADAR</text>
 
     <!-- Match Combat Strip (3 mini KPI chips under viewport) -->
-    <polygon points="${chamferPoly(544, 246, 90, 44, 6)}" fill="${p.surface}" stroke="${p.border}" stroke-width="1" />
-    <text x="554" y="261" font-family="${MONO_STACK}" font-size="8" font-weight="700" letter-spacing="1" fill="${p.inkSubtle}">STREAK</text>
-    <text x="554" y="281" font-family="${MONO_STACK}" font-size="14" font-weight="800" fill="${p.crimson}">${config.currentStreak}D</text>
+    <polygon points="${chamferPoly(544, 246 + extraH, 90, 44, 6)}" fill="${p.surface}" stroke="${p.border}" stroke-width="1" />
+    <text x="554" y="${261 + extraH}" font-family="${MONO_STACK}" font-size="8" font-weight="700" letter-spacing="1" fill="${p.inkSubtle}">STREAK</text>
+    <text x="554" y="${281 + extraH}" font-family="${MONO_STACK}" font-size="14" font-weight="800" fill="${p.crimson}">${config.currentStreak}D</text>
 
-    <polygon points="${chamferPoly(643, 246, 90, 44, 6)}" fill="${p.surface}" stroke="${p.border}" stroke-width="1" />
-    <text x="653" y="261" font-family="${MONO_STACK}" font-size="8" font-weight="700" letter-spacing="1" fill="${p.inkSubtle}">MVPS ★</text>
-    <text x="653" y="281" font-family="${MONO_STACK}" font-size="14" font-weight="800" fill="${p.gold}">${config.totalStars.toLocaleString()}</text>
+    <polygon points="${chamferPoly(643, 246 + extraH, 90, 44, 6)}" fill="${p.surface}" stroke="${p.border}" stroke-width="1" />
+    <text x="653" y="${261 + extraH}" font-family="${MONO_STACK}" font-size="8" font-weight="700" letter-spacing="1" fill="${p.inkSubtle}">MVPS ★</text>
+    <text x="653" y="${281 + extraH}" font-family="${MONO_STACK}" font-size="14" font-weight="800" fill="${p.gold}">${config.totalStars.toLocaleString()}</text>
 
-    <polygon points="${chamferPoly(742, 246, 90, 44, 6)}" fill="${p.surface}" stroke="${p.border}" stroke-width="1" />
-    <text x="752" y="261" font-family="${MONO_STACK}" font-size="8" font-weight="700" letter-spacing="1" fill="${p.inkSubtle}">ALLIES</text>
-    <text x="752" y="281" font-family="${MONO_STACK}" font-size="14" font-weight="800" fill="${p.ink}">${config.followers.toLocaleString()}</text>
+    <polygon points="${chamferPoly(742, 246 + extraH, 90, 44, 6)}" fill="${p.surface}" stroke="${p.border}" stroke-width="1" />
+    <text x="752" y="${261 + extraH}" font-family="${MONO_STACK}" font-size="8" font-weight="700" letter-spacing="1" fill="${p.inkSubtle}">ALLIES</text>
+    <text x="752" y="${281 + extraH}" font-family="${MONO_STACK}" font-size="14" font-weight="800" fill="${p.ink}">${config.followers.toLocaleString()}</text>
 
     <!-- Bottom Ultimate Charge Bar -->
-    <polygon points="${chamferPoly(28, 316, 804, 38, 8)}" fill="${p.surface}" stroke="${p.border}" stroke-width="1" />
-    <rect x="38" y="325" width="22" height="20" fill="${p.crimson}" />
-    <text x="49" y="339" text-anchor="middle" font-family="${MONO_STACK}" font-size="11" font-weight="800" fill="${p.crimsonInk}">X</text>
-    <text x="70" y="339" font-family="${MONO_STACK}" font-size="10.5" font-weight="800" letter-spacing="1.6" fill="${p.ink}">ULTIMATE // READY</text>
+    <polygon points="${chamferPoly(28, 316 + extraH, 804, 38, 8)}" fill="${p.surface}" stroke="${p.border}" stroke-width="1" />
+    <rect x="38" y="${325 + extraH}" width="22" height="20" fill="${p.crimson}" />
+    <text x="49" y="${339 + extraH}" text-anchor="middle" font-family="${MONO_STACK}" font-size="11" font-weight="800" fill="${p.crimsonInk}">X</text>
+    <text x="70" y="${339 + extraH}" font-family="${MONO_STACK}" font-size="10.5" font-weight="800" letter-spacing="1.6" fill="${p.ink}">ULTIMATE // READY</text>
 
     ${ultBlocks}
 
-    <text x="818" y="339" text-anchor="end" font-family="${MONO_STACK}" font-size="10.5" font-weight="800" letter-spacing="1" fill="${p.radianite}">${config.totalContributions.toLocaleString()} PTS</text>
+    <text x="818" y="${339 + extraH}" text-anchor="end" font-family="${MONO_STACK}" font-size="10.5" font-weight="800" letter-spacing="1" fill="${p.radianite}">${config.totalContributions.toLocaleString()} PTS</text>
   </g>
 
   <!-- Crisp Outer Border -->
@@ -552,15 +561,16 @@ export function generateValorantAgentSvg(config: MixtapeConfig): string {
   const p = getPalette(config, rank);
   const typo = getValorantTypography(config);
   const W = 860;
-  const H = 206;
   const displayName = (config.displayName.trim() || config.username.trim() || 'AGENT').toUpperCase();
   const username = config.username.trim() || 'agent';
   const role = (config.role.trim() || 'DUELIST').toUpperCase();
   const location = (config.location.trim() || 'EARTH-01').toUpperCase();
-  const bio = truncate(
+  const bioLines = wrapAllLines(
     config.bio.trim() || 'Tactical developer crafting resilient TypeScript systems.',
     84
   );
+  const extraH = Math.max(0, bioLines.length - 1) * 18;
+  const H = 206 + extraH;
   const initials = getInitials(config.displayName, config.username);
 
   const stats = [
@@ -573,7 +583,7 @@ export function generateValorantAgentSvg(config: MixtapeConfig): string {
   const statTiles = stats
     .map((s, i) => {
       const sx = 168 + i * 169;
-      const sy = 130;
+      const sy = 130 + extraH;
       const sw = 157;
       const sh = 52;
       return `<g>
@@ -626,7 +636,15 @@ export function generateValorantAgentSvg(config: MixtapeConfig): string {
     <polygon points="${chamferPoly(666, 65, 166, 26, 6)}" fill="${p.crimson}" />
     <text x="749" y="82" text-anchor="middle" font-family="${MONO_STACK}" font-size="10" font-weight="800" letter-spacing="1.5" fill="${p.crimsonInk}">${escapeXml(truncate(role, 16))}</text>
 
-    <text x="168" y="113" font-family="${SANS_STACK}" font-size="12.5" font-weight="500" fill="${p.inkMuted}">${escapeXml(bio)}</text>
+    ${renderBioLines(bioLines, {
+      x: 168,
+      startY: 113,
+      lineHeight: 18,
+      fontFamily: SANS_STACK,
+      fontSize: 12.5,
+      fontWeight: 500,
+      fill: p.inkMuted,
+    })}
 
     <!-- 4 Combat KPI Tiles -->
     ${statTiles}

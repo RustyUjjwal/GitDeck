@@ -4,8 +4,10 @@ import {
   escapeXml,
   hashSeed,
   MONO_STACK,
+  renderBioLines,
   SANS_STACK,
   truncate,
+  wrapAllLines,
 } from '../shared/svgUtils';
 
 function getPalette(config: MixtapeConfig): ThemePalette {
@@ -451,7 +453,10 @@ export function generateCassetteHeroSvg(config: MixtapeConfig): string {
 export function generateLinerNotesSvg(config: MixtapeConfig): string {
   const p = getPalette(config);
   const width = 860;
-  const height = 166;
+  const bioLines = wrapAllLines(config.bio, 82);
+  const extraH = Math.max(0, bioLines.length - 1) * 19;
+  const height = 166 + extraH;
+  const avOffsetY = Math.round(extraH / 2);
 
   const metaParts: string[] = [];
   if (config.location.trim()) metaParts.push(config.location.trim());
@@ -472,15 +477,15 @@ export function generateLinerNotesSvg(config: MixtapeConfig): string {
   const avatarInner = config.avatarDataUri
     ? `<image href="${escapeXml(
         config.avatarDataUri
-      )}" x="734" y="48" width="90" height="90" preserveAspectRatio="xMidYMid slice" clip-path="url(#avatarClip)" />`
+      )}" x="734" y="${48 + avOffsetY}" width="90" height="90" preserveAspectRatio="xMidYMid slice" clip-path="url(#avatarClip)" />`
     : `<g clip-path="url(#avatarClip)">
-        <rect x="734" y="48" width="90" height="90" fill="#e5dfd1" />
-        <circle cx="779" cy="82" r="18" fill="#2c3440" />
-        <path d="M747 139 C747 114 761 104 779 104 C797 104 811 114 811 139 Z" fill="#2c3440" />
-        <rect x="766" y="77" width="11" height="7" rx="2" fill="none" stroke="#f3efe6" stroke-width="1.6" />
-        <rect x="781" y="77" width="11" height="7" rx="2" fill="none" stroke="#f3efe6" stroke-width="1.6" />
-        <line x1="777" y1="80.5" x2="781" y2="80.5" stroke="#f3efe6" stroke-width="1.5" />
-        <text x="779" y="129" text-anchor="middle" font-family="${MONO_STACK}" font-size="9.5" font-weight="700" fill="#f3efe6" opacity="0.85">${escapeXml(
+        <rect x="734" y="${48 + avOffsetY}" width="90" height="90" fill="#e5dfd1" />
+        <circle cx="779" cy="${82 + avOffsetY}" r="18" fill="#2c3440" />
+        <path d="M747 ${139 + avOffsetY} C747 ${114 + avOffsetY} 761 ${104 + avOffsetY} 779 ${104 + avOffsetY} C797 ${104 + avOffsetY} 811 ${114 + avOffsetY} 811 ${139 + avOffsetY} Z" fill="#2c3440" />
+        <rect x="766" y="${77 + avOffsetY}" width="11" height="7" rx="2" fill="none" stroke="#f3efe6" stroke-width="1.6" />
+        <rect x="781" y="${77 + avOffsetY}" width="11" height="7" rx="2" fill="none" stroke="#f3efe6" stroke-width="1.6" />
+        <line x1="777" y1="${80.5 + avOffsetY}" x2="781" y2="${80.5 + avOffsetY}" stroke="#f3efe6" stroke-width="1.5" />
+        <text x="779" y="${129 + avOffsetY}" text-anchor="middle" font-family="${MONO_STACK}" font-size="9.5" font-weight="700" fill="#f3efe6" opacity="0.85">${escapeXml(
           initials
         )}</text>
       </g>`;
@@ -493,7 +498,7 @@ export function generateLinerNotesSvg(config: MixtapeConfig): string {
       <rect x="0.75" y="0.75" width="${width - 1.5}" height="${height - 1.5}" rx="5" />
     </clipPath>
     <clipPath id="avatarClip">
-      <circle cx="779" cy="93" r="44" />
+      <circle cx="779" cy="${93 + avOffsetY}" r="44" />
     </clipPath>
   </defs>
 
@@ -509,18 +514,24 @@ export function generateLinerNotesSvg(config: MixtapeConfig): string {
     <text x="28" y="74" font-family="${SANS_STACK}" font-size="27" font-weight="800" fill="${
       p.cardInk
     }" letter-spacing="-0.5">${escapeXml(truncate(config.displayName, 36))}</text>
-    <text x="28" y="101" font-family="${SANS_STACK}" font-size="14" font-weight="400" fill="${
-      p.cardMuted
-    }">${escapeXml(truncate(config.bio, 82))}</text>
+    ${renderBioLines(bioLines, {
+      x: 28,
+      startY: 101,
+      lineHeight: 19,
+      fontFamily: SANS_STACK,
+      fontSize: 14,
+      fontWeight: 400,
+      fill: p.cardMuted,
+    })}
 
     <!-- Inline unboxed metadata -->
-    <text x="28" y="142" font-family="${MONO_STACK}" font-size="11.5" font-weight="500" fill="${
+    <text x="28" y="${142 + extraH}" font-family="${MONO_STACK}" font-size="11.5" font-weight="500" fill="${
       p.cardMuted
     }">${escapeXml(truncate(metaLine, 92))}</text>
 
     <!-- Circular Framed Avatar -->
     ${avatarInner}
-    <circle cx="779" cy="93" r="44" fill="none" stroke="${p.cardInk}" stroke-width="1.8" />
+    <circle cx="779" cy="${93 + avOffsetY}" r="44" fill="none" stroke="${p.cardInk}" stroke-width="1.8" />
   </g>
 
   <rect x="0.75" y="0.75" width="${width - 1.5}" height="${height - 1.5}" rx="5" fill="none" stroke="${config.themeId === 'daylight-deck' ? p.deckBorder : '#242a32'}" stroke-width="1.2" />

@@ -448,7 +448,7 @@ export const VALORANT_STYLE_PRESETS: Record<ValorantStyleId, ValorantStylePreset
   },
 };
 
-export const VALORANT_RANKS: Record<ConcreteValorantRankId, ValorantRankMeta> = {
+const VALORANT_RANKS: Record<ConcreteValorantRankId, ValorantRankMeta> = {
   iron: {
     id: 'iron',
     label: 'Iron',

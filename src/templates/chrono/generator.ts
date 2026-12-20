@@ -3,9 +3,11 @@ import {
   escapeXml,
   getInitials,
   MONO_STACK,
+  renderBioLines,
   SANS_STACK,
   SERIF_STACK as DISPLAY_STACK,
   truncate,
+  wrapAllLines,
   wrapLines,
 } from '../shared/svgUtils';
 
@@ -105,16 +107,16 @@ function renderHorologyEmblem(index: number, x: number, y: number, p: ChronoPale
 export function generateChronoHeroSvg(config: MixtapeConfig): string {
   const p = getPalette(config);
   const W = 860;
-  const H = 376;
   const displayName = config.displayName.trim() || config.username.trim() || 'Horologist';
   const username = config.username.trim() || 'watchmaker';
   const role = (config.role.trim() || 'Systems Architect').toUpperCase();
   const location = (config.location.trim() || 'GENEVA').toUpperCase();
-  const bioLines = wrapLines(
+  const bioLines = wrapAllLines(
     config.bio.trim() || 'Engineering software with Swiss mechanical precision and enduring craft.',
-    46,
-    2
+    46
   );
+  const extraH = Math.max(0, bioLines.length - 2) * 20;
+  const H = 376 + extraH;
   const initials = getInitials(config.displayName, config.username);
   const caliberCode = `CAL. ${Math.max(19, 20 + (config.yearsActive || 1))}04`;
 
@@ -182,22 +184,28 @@ export function generateChronoHeroSvg(config: MixtapeConfig): string {
     <text x="128" y="185" font-family="${MONO_STACK}" font-size="11" fill="${p.inkMuted}">@${escapeXml(username)}</text>
 
     <!-- Bio copy -->
-    <text x="36" y="226" font-family="${SANS_STACK}" font-size="13" fill="${p.inkMuted}">${escapeXml(bioLines[0] || '')}</text>
-    ${bioLines[1] ? `<text x="36" y="246" font-family="${SANS_STACK}" font-size="13" fill="${p.inkMuted}">${escapeXml(bioLines[1])}</text>` : ''}
+    ${renderBioLines(bioLines, {
+      x: 36,
+      startY: 226,
+      lineHeight: 20,
+      fontFamily: SANS_STACK,
+      fontSize: 13,
+      fill: p.inkMuted,
+    })}
 
     <!-- Three machined metric plates -->
     <g>
-      <rect x="36" y="274" width="144" height="68" rx="8" fill="${p.surface}" stroke="${p.border}" stroke-width="1" />
-      <text x="50" y="296" font-family="${MONO_STACK}" font-size="8.5" font-weight="700" letter-spacing="1.4" fill="${p.inkSubtle}">REPOSITORIES</text>
-      <text x="50" y="324" font-family="${MONO_STACK}" font-size="20" font-weight="800" fill="${p.ink}">${config.repoCount.toLocaleString()}</text>
+      <rect x="36" y="${274 + extraH}" width="144" height="68" rx="8" fill="${p.surface}" stroke="${p.border}" stroke-width="1" />
+      <text x="50" y="${296 + extraH}" font-family="${MONO_STACK}" font-size="8.5" font-weight="700" letter-spacing="1.4" fill="${p.inkSubtle}">REPOSITORIES</text>
+      <text x="50" y="${324 + extraH}" font-family="${MONO_STACK}" font-size="20" font-weight="800" fill="${p.ink}">${config.repoCount.toLocaleString()}</text>
 
-      <rect x="194" y="274" width="144" height="68" rx="8" fill="${p.surface}" stroke="${p.border}" stroke-width="1" />
-      <text x="208" y="296" font-family="${MONO_STACK}" font-size="8.5" font-weight="700" letter-spacing="1.4" fill="${p.inkSubtle}">STARS EARNED</text>
-      <text x="208" y="324" font-family="${MONO_STACK}" font-size="20" font-weight="800" fill="${p.accent}">${config.totalStars.toLocaleString()}</text>
+      <rect x="194" y="${274 + extraH}" width="144" height="68" rx="8" fill="${p.surface}" stroke="${p.border}" stroke-width="1" />
+      <text x="208" y="${296 + extraH}" font-family="${MONO_STACK}" font-size="8.5" font-weight="700" letter-spacing="1.4" fill="${p.inkSubtle}">STARS EARNED</text>
+      <text x="208" y="${324 + extraH}" font-family="${MONO_STACK}" font-size="20" font-weight="800" fill="${p.accent}">${config.totalStars.toLocaleString()}</text>
 
-      <rect x="352" y="274" width="144" height="68" rx="8" fill="${p.surface}" stroke="${p.border}" stroke-width="1" />
-      <text x="366" y="296" font-family="${MONO_STACK}" font-size="8.5" font-weight="700" letter-spacing="1.4" fill="${p.inkSubtle}">ANNUAL BEATS</text>
-      <text x="366" y="324" font-family="${MONO_STACK}" font-size="20" font-weight="800" fill="${p.secondary}">${config.totalContributions.toLocaleString()}</text>
+      <rect x="352" y="${274 + extraH}" width="144" height="68" rx="8" fill="${p.surface}" stroke="${p.border}" stroke-width="1" />
+      <text x="366" y="${296 + extraH}" font-family="${MONO_STACK}" font-size="8.5" font-weight="700" letter-spacing="1.4" fill="${p.inkSubtle}">ANNUAL BEATS</text>
+      <text x="366" y="${324 + extraH}" font-family="${MONO_STACK}" font-size="20" font-weight="800" fill="${p.secondary}">${config.totalContributions.toLocaleString()}</text>
     </g>
 
     <!-- Machined Swiss Watch Dial -->
@@ -247,12 +255,13 @@ export function generateChronoHeroSvg(config: MixtapeConfig): string {
 export function generateChronoCaliberSvg(config: MixtapeConfig): string {
   const p = getPalette(config);
   const W = 860;
-  const H = 204;
   const displayName = config.displayName.trim() || config.username.trim() || 'Horologist';
-  const bio = truncate(
+  const bioLines = wrapAllLines(
     config.bio.trim() || 'Building calibrated software systems with mechanical reliability.',
     88
   );
+  const extraH = Math.max(0, bioLines.length - 1) * 18;
+  const H = 204 + extraH;
   const initials = getInitials(config.displayName, config.username);
 
   const stats = [
@@ -266,9 +275,9 @@ export function generateChronoCaliberSvg(config: MixtapeConfig): string {
     .map((s, i) => {
       const sx = 166 + i * 169;
       return `<g>
-        <rect x="${sx}" y="128" width="157" height="54" rx="7" fill="${p.surface}" stroke="${p.border}" stroke-width="1" />
-        <text x="${sx + 14}" y="148" font-family="${MONO_STACK}" font-size="8.5" font-weight="700" letter-spacing="1.2" fill="${p.inkSubtle}">${s.label}</text>
-        <text x="${sx + 14}" y="170" font-family="${MONO_STACK}" font-size="16" font-weight="800" fill="${s.color}">${s.value}</text>
+        <rect x="${sx}" y="${128 + extraH}" width="157" height="54" rx="7" fill="${p.surface}" stroke="${p.border}" stroke-width="1" />
+        <text x="${sx + 14}" y="${148 + extraH}" font-family="${MONO_STACK}" font-size="8.5" font-weight="700" letter-spacing="1.2" fill="${p.inkSubtle}">${s.label}</text>
+        <text x="${sx + 14}" y="${170 + extraH}" font-family="${MONO_STACK}" font-size="16" font-weight="800" fill="${s.color}">${s.value}</text>
       </g>`;
     })
     .join('\n');
@@ -297,7 +306,14 @@ export function generateChronoCaliberSvg(config: MixtapeConfig): string {
 
     <text x="166" y="86" font-family="${DISPLAY_STACK}" font-size="26" font-weight="700" fill="${p.ink}">${escapeXml(truncate(displayName, 26))}</text>
     <text x="834" y="82" text-anchor="end" font-family="${MONO_STACK}" font-size="10" font-weight="700" fill="${p.secondary}">${escapeXml((config.role || 'Watchmaker').toUpperCase())}</text>
-    <text x="166" y="110" font-family="${SANS_STACK}" font-size="12.5" fill="${p.inkMuted}">${escapeXml(bio)}</text>
+    ${renderBioLines(bioLines, {
+      x: 166,
+      startY: 110,
+      lineHeight: 18,
+      fontFamily: SANS_STACK,
+      fontSize: 12.5,
+      fill: p.inkMuted,
+    })}
     ${tiles}
   </g>
   <rect x="2" y="2" width="${W - 4}" height="${H - 4}" rx="12" fill="none" stroke="${p.border}" stroke-width="1.4" />

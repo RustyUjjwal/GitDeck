@@ -3,8 +3,10 @@ import {
   escapeXml as esc,
   formatCompactCount as formatCompact,
   MONO_STACK,
+  renderBioLines,
   SANS_STACK,
   truncate,
+  wrapAllLines,
   wrapLines,
 } from '../shared/svgUtils';
 
@@ -444,14 +446,14 @@ function generateAnimeHeroSvg(config: MixtapeConfig): string {
 function generateAnimeCharacterSvg(config: MixtapeConfig): string {
   const t = getAnimeTheme(config.animeStyleId);
   const W = 860;
-  const H = 204;
   const username = config.username.trim() || 'developer';
   const displayName = truncate(config.displayName.trim() || username, 32);
-  const bioLines = wrapLines(
+  const bioLines = wrapAllLines(
     config.bio || 'Shipping resilient software arcs and open-source tools.',
-    64,
-    2
+    64
   );
+  const extraH = Math.max(0, bioLines.length - 2) * 19;
+  const H = 204 + extraH;
   const initials =
     displayName
       .split(/\s+/)
@@ -479,7 +481,7 @@ function generateAnimeCharacterSvg(config: MixtapeConfig): string {
     .map((st, idx) => {
       const sx = 166 + idx * 168;
       return `
-      <g transform="translate(${sx}, 134)">
+      <g transform="translate(${sx}, ${134 + extraH})">
         <polygon points="7,0 156,0 156,41 149,48 0,48 0,7" fill="${t.panelBg}" stroke="${t.border}" stroke-width="${t.isInk ? '1.6' : '1.1'}" />
         <text x="12" y="18" font-family="${MONO_STACK}" font-size="8.5" font-weight="700" letter-spacing="1.1" fill="${t.muted}">${st.label}</text>
         <text x="12" y="38" font-family="${MONO_STACK}" font-size="15.5" font-weight="800" fill="${st.accent}">${esc(st.value)}</text>
@@ -514,11 +516,19 @@ function generateAnimeCharacterSvg(config: MixtapeConfig): string {
 
   <!-- Name, Role & Catchphrase -->
   <text x="166" y="68" font-family="${SANS_STACK}" font-size="25" font-weight="900" letter-spacing="-0.4" fill="${t.heading}">${esc(displayName)}</text>
-  <text x="166" y="92" font-family="${SANS_STACK}" font-size="13" fill="${t.body}">${esc(bioLines[0] || '')}</text>
   ${
-    bioLines[1]
-      ? `<text x="166" y="111" font-family="${SANS_STACK}" font-size="13" fill="${t.muted}">${esc(bioLines[1])}</text>`
-      : `<text x="166" y="111" font-family="${MONO_STACK}" font-size="10.5" fill="${t.muted}">${esc(
+    bioLines.length > 1
+      ? renderBioLines(bioLines, {
+          x: 166,
+          startY: 92,
+          lineHeight: 19,
+          fontFamily: SANS_STACK,
+          fontSize: 13,
+          fill: t.body,
+          restFill: t.muted,
+        })
+      : `<text x="166" y="92" font-family="${SANS_STACK}" font-size="13" fill="${t.body}">${esc(bioLines[0] || '')}</text>
+  <text x="166" y="111" font-family="${MONO_STACK}" font-size="10.5" fill="${t.muted}">${esc(
           [config.role.trim(), config.location.trim(), `${config.yearsActive} yrs active`]
             .filter(Boolean)
             .join(' · ')

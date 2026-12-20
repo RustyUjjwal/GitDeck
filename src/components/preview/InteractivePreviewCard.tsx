@@ -1,13 +1,14 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   ChevronDown,
   ChevronUp,
-  Download,
   EyeOff,
   GripVertical,
   Pencil,
 } from 'lucide-react';
+import { PngBackground } from '../../export/png';
 import { EditorTab } from '../../types/studio';
+import { CardExportMenu } from '../export/CardExportMenu';
 
 export function inferEditorTabForCard(filename: string): EditorTab {
   const lower = filename.toLowerCase();
@@ -46,6 +47,7 @@ export interface PreviewCardActions {
   onMoveCard: (filename: string, delta: -1 | 1) => void;
   onHideCard: (filename: string) => void;
   onDownloadCard: (filename: string) => void;
+  onDownloadCardPng: (filename: string, background: PngBackground) => Promise<void> | void;
 }
 
 interface InteractivePreviewCardProps {
@@ -67,13 +69,15 @@ export const InteractivePreviewCard: React.FC<InteractivePreviewCardProps> = ({
   canMoveDown,
   actions,
 }) => {
+  const [menuOpen, setMenuOpen] = useState(false);
   const isDragged = actions.draggedFile === filename;
   const isDragOver = actions.dragOverFile === filename && actions.draggedFile !== filename;
 
   return (
     <div
-      draggable
+      draggable={!menuOpen}
       onDragStart={(e) => {
+        if (menuOpen) return;
         e.dataTransfer.effectAllowed = 'move';
         e.dataTransfer.setData('text/plain', filename);
         actions.onDragStartFile(filename);
@@ -88,13 +92,13 @@ export const InteractivePreviewCard: React.FC<InteractivePreviewCardProps> = ({
         actions.onDropOnFile(filename);
       }}
       onDragEnd={actions.onDragEnd}
-      className={`group relative rounded-lg transition-opacity ${
+      className={`group relative rounded-lg transition-opacity ${menuOpen ? 'z-30' : ''} ${
         isDragged ? 'opacity-50' : ''
       } ${isDragOver ? 'ring-2 ring-neutral-500 ring-offset-2 ring-offset-transparent' : ''}`}
     >
       <div
         className={`relative rounded-lg ${
-          isDragged ? '' : 'preview-card-lift'
+          isDragged || menuOpen ? '' : 'preview-card-lift'
         }`}
       >
         <img
@@ -107,7 +111,13 @@ export const InteractivePreviewCard: React.FC<InteractivePreviewCardProps> = ({
         />
 
         {/* Hover & focus-within floating card action toolbar */}
-        <div className="pointer-events-auto lg:pointer-events-none opacity-95 lg:opacity-0 lg:group-hover:opacity-100 lg:group-focus-within:opacity-100 transition-opacity duration-150 absolute top-1.5 right-1.5 sm:top-2 sm:right-2 z-10 flex items-center gap-0.5 sm:gap-1 rounded-md border border-[#d6d6d0] bg-white dark:border-[#383832] dark:bg-[#171715] px-1 py-0.5 sm:py-1 shadow-sm">
+        <div
+          className={`transition-opacity duration-150 absolute top-1.5 right-1.5 sm:top-2 sm:right-2 flex items-center gap-0.5 sm:gap-1 rounded-md border border-[#d6d6d0] bg-white dark:border-[#383832] dark:bg-[#171715] px-1 py-0.5 sm:py-1 shadow-sm ${
+            menuOpen
+              ? 'pointer-events-auto opacity-100 z-30'
+              : 'pointer-events-auto lg:pointer-events-none opacity-95 lg:opacity-0 lg:group-hover:opacity-100 lg:group-focus-within:opacity-100 z-10'
+          }`}
+        >
           <span
             className="hidden sm:inline-flex pointer-events-auto items-center px-1 text-[#8c8c85] cursor-grab active:cursor-grabbing"
             title="Drag card to reorder"
@@ -160,18 +170,13 @@ export const InteractivePreviewCard: React.FC<InteractivePreviewCardProps> = ({
             Edit
           </button>
 
-          <button
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              actions.onDownloadCard(filename);
-            }}
-            title={`Download ${filename}`}
-            aria-label={`Download ${filename}`}
-            className="pointer-events-auto rounded-[4px] p-1 text-[#52524e] hover:bg-[#efefeb] hover:text-[#171717] dark:text-[#a8a8a0] dark:hover:bg-[#2a2a25] dark:hover:text-[#f0f0ec] transition-colors cursor-pointer"
-          >
-            <Download className="h-3.5 w-3.5" />
-          </button>
+          <CardExportMenu
+            compact
+            filename={filename}
+            onDownloadSvg={() => actions.onDownloadCard(filename)}
+            onDownloadPng={(bg) => actions.onDownloadCardPng(filename, bg)}
+            onOpenChange={setMenuOpen}
+          />
 
           <button
             type="button"

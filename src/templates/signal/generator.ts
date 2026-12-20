@@ -5,8 +5,10 @@ import {
   getLangShortBadge,
   hashSeed,
   MONO_STACK,
+  renderBioLines,
   SANS_STACK,
   truncate,
+  wrapAllLines,
   wrapLines,
 } from '../shared/svgUtils';
 
@@ -200,7 +202,12 @@ function renderDotMatrixFallback(
 export function generateSignalHeroSvg(config: MixtapeConfig): string {
   const pal = getSignalPalette(config);
   const width = 860;
-  const height = 436;
+  const bioLines = wrapAllLines(
+    config.bio || 'Building thoughtful software, open tools, and durable systems.',
+    58
+  );
+  const extraH = Math.max(0, bioLines.length - 2) * 19;
+  const height = 436 + extraH;
   const pad = 2;
 
   // Faint blueprint grid lines
@@ -256,19 +263,14 @@ export function generateSignalHeroSvg(config: MixtapeConfig): string {
   </style>`
     : '';
 
-  const bioLines = wrapLines(
-    config.bio || 'Building thoughtful software, open tools, and durable systems.',
-    58,
-    2
-  );
-  const bioSvg = bioLines
-    .map(
-      (line, idx) =>
-        `<text x="32" y="${216 + idx * 19}" font-family="${SANS_STACK}" font-size="12" fill="${pal.inkBody}">${escapeXml(
-          line
-        )}</text>`
-    )
-    .join('\n    ');
+  const bioSvg = renderBioLines(bioLines, {
+    x: 32,
+    startY: 216,
+    lineHeight: 19,
+    fontFamily: SANS_STACK,
+    fontSize: 12,
+    fill: pal.inkBody,
+  });
 
   const focusChips = config.genres.slice(0, 3);
   let chipCursorX = 86;
@@ -279,7 +281,7 @@ export function generateSignalHeroSvg(config: MixtapeConfig): string {
       if (chipCursorX + chipW > 492) return '';
       const x = chipCursorX;
       chipCursorX += chipW + 8;
-      return `<g transform="translate(${x.toFixed(1)}, 264)">
+      return `<g transform="translate(${x.toFixed(1)}, ${264 + extraH})">
         <rect x="0" y="0" width="${chipW.toFixed(1)}" height="22" rx="6" fill="${pal.badgeFill}" stroke="${pal.badgeStroke}" stroke-width="1" />
         <text x="${(chipW / 2).toFixed(1)}" y="14.5" text-anchor="middle" font-family="${MONO_STACK}" font-size="9.5" font-weight="600" fill="${pal.accentBright}">${escapeXml(
         label
@@ -303,9 +305,9 @@ export function generateSignalHeroSvg(config: MixtapeConfig): string {
       const dotX = x + colW - 22;
       const delay = config.animateReels ? ` style="animation-delay:-${(idx * 0.7).toFixed(1)}s"` : '';
       return `<g>
-      <text x="${x.toFixed(1)}" y="370" font-family="${MONO_STACK}" font-size="9.5" font-weight="600" letter-spacing="1.6" fill="${pal.inkMuted}">${s.label}</text>
-      <circle class="sig-kpi-dot"${delay} cx="${dotX.toFixed(1)}" cy="366.5" r="2.8" fill="${pal.accent}" />
-      <text x="${x.toFixed(1)}" y="402" font-family="${SANS_STACK}" font-size="22" font-weight="800" fill="${pal.inkPrimary}">${escapeXml(
+      <text x="${x.toFixed(1)}" y="${370 + extraH}" font-family="${MONO_STACK}" font-size="9.5" font-weight="600" letter-spacing="1.6" fill="${pal.inkMuted}">${s.label}</text>
+      <circle class="sig-kpi-dot"${delay} cx="${dotX.toFixed(1)}" cy="${366.5 + extraH}" r="2.8" fill="${pal.accent}" />
+      <text x="${x.toFixed(1)}" y="${402 + extraH}" font-family="${SANS_STACK}" font-size="22" font-weight="800" fill="${pal.inkPrimary}">${escapeXml(
         s.value
       )}</text>
     </g>`;
@@ -368,7 +370,7 @@ export function generateSignalHeroSvg(config: MixtapeConfig): string {
     ${bioSvg}
     ${
       focusChipsSvg
-        ? `<text x="32" y="279" font-family="${MONO_STACK}" font-size="9.5" font-weight="600" letter-spacing="1.4" fill="${pal.inkMuted}">FOCUS</text>
+        ? `<text x="32" y="${279 + extraH}" font-family="${MONO_STACK}" font-size="9.5" font-weight="600" letter-spacing="1.4" fill="${pal.inkMuted}">FOCUS</text>
     ${focusChipsSvg}`
         : ''
     }
@@ -386,7 +388,7 @@ export function generateSignalHeroSvg(config: MixtapeConfig): string {
     </g>
 
     <!-- Bottom divider + 4 KPI columns -->
-    <line x1="32" y1="340" x2="${width - 32}" y2="340" stroke="${pal.dividerFaint}" stroke-width="1" />
+    <line x1="32" y1="${340 + extraH}" x2="${width - 32}" y2="${340 + extraH}" stroke="${pal.dividerFaint}" stroke-width="1" />
     ${kpiSvg}
   </g>
 </svg>`;

@@ -3,8 +3,10 @@ import {
   escapeXml,
   getInitials,
   MONO_STACK,
+  renderBioLines,
   SANS_STACK,
   truncate,
+  wrapAllLines,
   wrapLines,
 } from '../shared/svgUtils';
 
@@ -123,16 +125,16 @@ function renderReelBadge(index: number, x: number, y: number, p: CinemaPalette):
 export function generateCinemaHeroSvg(config: MixtapeConfig): string {
   const p = getPalette(config);
   const W = 860;
-  const H = 376;
   const displayName = (config.displayName.trim() || config.username.trim() || 'DIRECTOR').toUpperCase();
   const username = (config.username.trim() || 'director').toUpperCase();
   const role = (config.role.trim() || 'DIRECTOR OF ENGINEERING').toUpperCase();
   const location = (config.location.trim() || 'STUDIO').toUpperCase();
-  const bioLines = wrapLines(
+  const bioLines = wrapAllLines(
     config.bio.trim() || 'Directing resilient software features from storyboard to release.',
-    44,
-    2
+    44
   );
+  const extraH = Math.max(0, bioLines.length - 2) * 20;
+  const H = 376 + extraH;
   const initials = getInitials(config.displayName, config.username);
 
   const rx = 682;
@@ -188,21 +190,20 @@ export function generateCinemaHeroSvg(config: MixtapeConfig): string {
     <text x="132" y="152" font-family="${DISPLAY_STACK}" font-size="${displayName.length > 15 ? 28 : 34}" font-weight="900" letter-spacing="1.6" fill="${p.ink}">${escapeXml(truncate(displayName, 21))}</text>
     <text x="132" y="172" font-family="${MONO_STACK}" font-size="11" fill="${p.inkMuted}">@${escapeXml(username)}</text>
 
-    <text x="38" y="214" font-family="${SANS_STACK}" font-size="13" fill="${p.inkMuted}">${escapeXml(bioLines[0] || '')}</text>
-    ${bioLines[1] ? `<text x="38" y="234" font-family="${SANS_STACK}" font-size="13" fill="${p.inkMuted}">${escapeXml(bioLines[1])}</text>` : ''}
+    ${renderBioLines(bioLines, { x: 38, startY: 214, lineHeight: 20, fontFamily: SANS_STACK, fontSize: 13, fill: p.inkMuted })}
 
     <!-- Cinema Slate Stats -->
-    <rect x="38" y="262" width="464" height="62" rx="7" fill="${p.surface}" stroke="${p.border}" stroke-width="1" />
-    <text x="56" y="283" font-family="${MONO_STACK}" font-size="8.5" font-weight="700" letter-spacing="1.3" fill="${p.inkSubtle}">REELS</text>
-    <text x="56" y="310" font-family="${MONO_STACK}" font-size="20" font-weight="800" fill="${p.ink}">${config.repoCount.toLocaleString()}</text>
+    <rect x="38" y="${262 + extraH}" width="464" height="62" rx="7" fill="${p.surface}" stroke="${p.border}" stroke-width="1" />
+    <text x="56" y="${283 + extraH}" font-family="${MONO_STACK}" font-size="8.5" font-weight="700" letter-spacing="1.3" fill="${p.inkSubtle}">REELS</text>
+    <text x="56" y="${310 + extraH}" font-family="${MONO_STACK}" font-size="20" font-weight="800" fill="${p.ink}">${config.repoCount.toLocaleString()}</text>
 
-    <line x1="186" y1="274" x2="186" y2="312" stroke="${p.border}" stroke-width="1" />
-    <text x="204" y="283" font-family="${MONO_STACK}" font-size="8.5" font-weight="700" letter-spacing="1.3" fill="${p.inkSubtle}">RATING ★</text>
-    <text x="204" y="310" font-family="${MONO_STACK}" font-size="20" font-weight="800" fill="${p.gold}">${config.totalStars.toLocaleString()}</text>
+    <line x1="186" y1="${274 + extraH}" x2="186" y2="${312 + extraH}" stroke="${p.border}" stroke-width="1" />
+    <text x="204" y="${283 + extraH}" font-family="${MONO_STACK}" font-size="8.5" font-weight="700" letter-spacing="1.3" fill="${p.inkSubtle}">RATING ★</text>
+    <text x="204" y="${310 + extraH}" font-family="${MONO_STACK}" font-size="20" font-weight="800" fill="${p.gold}">${config.totalStars.toLocaleString()}</text>
 
-    <line x1="334" y1="274" x2="334" y2="312" stroke="${p.border}" stroke-width="1" />
-    <text x="352" y="283" font-family="${MONO_STACK}" font-size="8.5" font-weight="700" letter-spacing="1.3" fill="${p.inkSubtle}">FRAMES / YR</text>
-    <text x="352" y="310" font-family="${MONO_STACK}" font-size="20" font-weight="800" fill="${p.crimson}">${config.totalContributions.toLocaleString()}</text>
+    <line x1="334" y1="${274 + extraH}" x2="334" y2="${312 + extraH}" stroke="${p.border}" stroke-width="1" />
+    <text x="352" y="${283 + extraH}" font-family="${MONO_STACK}" font-size="8.5" font-weight="700" letter-spacing="1.3" fill="${p.inkSubtle}">FRAMES / YR</text>
+    <text x="352" y="${310 + extraH}" font-family="${MONO_STACK}" font-size="20" font-weight="800" fill="${p.crimson}">${config.totalContributions.toLocaleString()}</text>
 
     <!-- Animated 35mm Projector Film Reel -->
     <g>
@@ -227,12 +228,13 @@ export function generateCinemaHeroSvg(config: MixtapeConfig): string {
 export function generateCinemaSlateSvg(config: MixtapeConfig): string {
   const p = getPalette(config);
   const W = 860;
-  const H = 204;
   const displayName = (config.displayName.trim() || config.username.trim() || 'DIRECTOR').toUpperCase();
-  const bio = truncate(
+  const bioLines = wrapAllLines(
     config.bio.trim() || 'Crafting sharp developer tools with cinematic pacing.',
     86
   );
+  const extraH = Math.max(0, bioLines.length - 1) * 18;
+  const H = 204 + extraH;
   const initials = getInitials(config.displayName, config.username);
 
   const stats = [
@@ -246,9 +248,9 @@ export function generateCinemaSlateSvg(config: MixtapeConfig): string {
     .map((s, i) => {
       const sx = 166 + i * 169;
       return `<g>
-        <rect x="${sx}" y="128" width="157" height="52" rx="6" fill="${p.surface}" stroke="${p.border}" stroke-width="1" />
-        <text x="${sx + 14}" y="148" font-family="${MONO_STACK}" font-size="8.5" font-weight="700" letter-spacing="1.2" fill="${p.inkSubtle}">${s.label}</text>
-        <text x="${sx + 14}" y="170" font-family="${MONO_STACK}" font-size="16" font-weight="800" fill="${s.color}">${s.value}</text>
+        <rect x="${sx}" y="${128 + extraH}" width="157" height="52" rx="6" fill="${p.surface}" stroke="${p.border}" stroke-width="1" />
+        <text x="${sx + 14}" y="${148 + extraH}" font-family="${MONO_STACK}" font-size="8.5" font-weight="700" letter-spacing="1.2" fill="${p.inkSubtle}">${s.label}</text>
+        <text x="${sx + 14}" y="${170 + extraH}" font-family="${MONO_STACK}" font-size="16" font-weight="800" fill="${s.color}">${s.value}</text>
       </g>`;
     })
     .join('\n');
@@ -280,7 +282,7 @@ export function generateCinemaSlateSvg(config: MixtapeConfig): string {
 
     <text x="166" y="88" font-family="${DISPLAY_STACK}" font-size="26" font-weight="900" letter-spacing="1.4" fill="${p.ink}">${escapeXml(truncate(displayName, 26))}</text>
     <text x="832" y="84" text-anchor="end" font-family="${MONO_STACK}" font-size="10" font-weight="700" fill="${p.crimson}">${escapeXml((config.role || 'DIRECTOR').toUpperCase())}</text>
-    <text x="166" y="110" font-family="${SANS_STACK}" font-size="12.5" fill="${p.inkMuted}">${escapeXml(bio)}</text>
+    ${renderBioLines(bioLines, { x: 166, startY: 110, lineHeight: 18, fontFamily: SANS_STACK, fontSize: 12.5, fill: p.inkMuted })}
     ${tiles}
   </g>
   <rect x="2" y="2" width="${W - 4}" height="${H - 4}" rx="10" fill="none" stroke="${p.border}" stroke-width="1.4" />

@@ -3,9 +3,11 @@ import {
   escapeXml,
   getInitials,
   MONO_STACK,
+  renderBioLines,
   SANS_STACK,
   SERIF_STACK,
   truncate,
+  wrapAllLines,
   wrapLines,
 } from '../shared/svgUtils';
 
@@ -103,16 +105,16 @@ function renderWoodblockCrest(index: number, x: number, y: number, p: UkiyoePale
 export function generateUkiyoeHeroSvg(config: MixtapeConfig): string {
   const p = getPalette(config);
   const W = 860;
-  const H = 376;
   const displayName = config.displayName.trim() || config.username.trim() || 'Artisan';
   const username = config.username.trim() || 'artisan';
   const role = config.role.trim() || 'Software Craftsperson';
   const location = (config.location.trim() || 'KYOTO').toUpperCase();
-  const bioLines = wrapLines(
+  const bioLines = wrapAllLines(
     config.bio.trim() || 'Shaping quiet, enduring software with woodblock clarity and care.',
-    44,
-    2
+    44
   );
+  const extraH = Math.max(0, bioLines.length - 2) * 20;
+  const H = 376 + extraH;
   const initials = getInitials(config.displayName, config.username);
 
   const animCss = config.animateReels
@@ -181,21 +183,20 @@ export function generateUkiyoeHeroSvg(config: MixtapeConfig): string {
     <text x="128" y="148" font-family="${SERIF_STACK}" font-size="${displayName.length > 15 ? 28 : 34}" font-weight="700" fill="${p.ink}">${escapeXml(truncate(displayName, 20))}</text>
     <text x="128" y="168" font-family="${MONO_STACK}" font-size="11" fill="${p.inkMuted}">@${escapeXml(username)}</text>
 
-    <text x="42" y="210" font-family="${SANS_STACK}" font-size="13" fill="${p.inkMuted}">${escapeXml(bioLines[0] || '')}</text>
-    ${bioLines[1] ? `<text x="42" y="230" font-family="${SANS_STACK}" font-size="13" fill="${p.inkMuted}">${escapeXml(bioLines[1])}</text>` : ''}
+    ${renderBioLines(bioLines, { x: 42, startY: 210, lineHeight: 20, fontFamily: SANS_STACK, fontSize: 13, fill: p.inkMuted })}
 
     <!-- Quiet editorial counters separated by vertical ink hairlines -->
-    <line x1="42" y1="262" x2="474" y2="262" stroke="${p.border}" stroke-width="1" />
-    <text x="42" y="286" font-family="${MONO_STACK}" font-size="8.5" font-weight="700" letter-spacing="1.4" fill="${p.inkSubtle}">PLATES</text>
-    <text x="42" y="316" font-family="${SERIF_STACK}" font-size="24" font-weight="700" fill="${p.ink}">${config.repoCount.toLocaleString()}</text>
+    <line x1="42" y1="${262 + extraH}" x2="474" y2="${262 + extraH}" stroke="${p.border}" stroke-width="1" />
+    <text x="42" y="${286 + extraH}" font-family="${MONO_STACK}" font-size="8.5" font-weight="700" letter-spacing="1.4" fill="${p.inkSubtle}">PLATES</text>
+    <text x="42" y="${316 + extraH}" font-family="${SERIF_STACK}" font-size="24" font-weight="700" fill="${p.ink}">${config.repoCount.toLocaleString()}</text>
 
-    <line x1="154" y1="274" x2="154" y2="324" stroke="${p.border}" stroke-width="1" />
-    <text x="172" y="286" font-family="${MONO_STACK}" font-size="8.5" font-weight="700" letter-spacing="1.4" fill="${p.inkSubtle}">STARS</text>
-    <text x="172" y="316" font-family="${SERIF_STACK}" font-size="24" font-weight="700" fill="${p.vermilion}">${config.totalStars.toLocaleString()}</text>
+    <line x1="154" y1="${274 + extraH}" x2="154" y2="${324 + extraH}" stroke="${p.border}" stroke-width="1" />
+    <text x="172" y="${286 + extraH}" font-family="${MONO_STACK}" font-size="8.5" font-weight="700" letter-spacing="1.4" fill="${p.inkSubtle}">STARS</text>
+    <text x="172" y="${316 + extraH}" font-family="${SERIF_STACK}" font-size="24" font-weight="700" fill="${p.vermilion}">${config.totalStars.toLocaleString()}</text>
 
-    <line x1="286" y1="274" x2="286" y2="324" stroke="${p.border}" stroke-width="1" />
-    <text x="304" y="286" font-family="${MONO_STACK}" font-size="8.5" font-weight="700" letter-spacing="1.4" fill="${p.inkSubtle}">STROKES / YR</text>
-    <text x="304" y="316" font-family="${SERIF_STACK}" font-size="24" font-weight="700" fill="${p.indigo}">${config.totalContributions.toLocaleString()}</text>
+    <line x1="286" y1="${274 + extraH}" x2="286" y2="${324 + extraH}" stroke="${p.border}" stroke-width="1" />
+    <text x="304" y="${286 + extraH}" font-family="${MONO_STACK}" font-size="8.5" font-weight="700" letter-spacing="1.4" fill="${p.inkSubtle}">STROKES / YR</text>
+    <text x="304" y="${316 + extraH}" font-family="${SERIF_STACK}" font-size="24" font-weight="700" fill="${p.indigo}">${config.totalContributions.toLocaleString()}</text>
   </g>
   <rect x="2" y="2" width="${W - 4}" height="${H - 4}" rx="10" fill="none" stroke="${p.border}" stroke-width="1.4" />
 </svg>`;
@@ -204,12 +205,13 @@ export function generateUkiyoeHeroSvg(config: MixtapeConfig): string {
 export function generateUkiyoeScrollSvg(config: MixtapeConfig): string {
   const p = getPalette(config);
   const W = 860;
-  const H = 200;
   const displayName = config.displayName.trim() || config.username.trim() || 'Artisan';
-  const bio = truncate(
+  const bioLines = wrapAllLines(
     config.bio.trim() || 'Crafted software monographs balanced between form and utility.',
     88
   );
+  const extraH = Math.max(0, bioLines.length - 1) * 18;
+  const H = 200 + extraH;
   const initials = getInitials(config.displayName, config.username);
 
   const stats = [
@@ -223,9 +225,9 @@ export function generateUkiyoeScrollSvg(config: MixtapeConfig): string {
     .map((s, i) => {
       const sx = 166 + i * 169;
       return `<g>
-        <rect x="${sx}" y="124" width="157" height="52" rx="6" fill="${p.surface}" stroke="${p.border}" stroke-width="1" />
-        <text x="${sx + 14}" y="144" font-family="${MONO_STACK}" font-size="8.5" font-weight="700" letter-spacing="1.2" fill="${p.inkSubtle}">${s.label}</text>
-        <text x="${sx + 14}" y="166" font-family="${SERIF_STACK}" font-size="18" font-weight="700" fill="${s.color}">${s.value}</text>
+        <rect x="${sx}" y="${124 + extraH}" width="157" height="52" rx="6" fill="${p.surface}" stroke="${p.border}" stroke-width="1" />
+        <text x="${sx + 14}" y="${144 + extraH}" font-family="${MONO_STACK}" font-size="8.5" font-weight="700" letter-spacing="1.2" fill="${p.inkSubtle}">${s.label}</text>
+        <text x="${sx + 14}" y="${166 + extraH}" font-family="${SERIF_STACK}" font-size="18" font-weight="700" fill="${s.color}">${s.value}</text>
       </g>`;
     })
     .join('\n');
@@ -254,7 +256,7 @@ export function generateUkiyoeScrollSvg(config: MixtapeConfig): string {
 
     <text x="166" y="84" font-family="${SERIF_STACK}" font-size="26" font-weight="700" fill="${p.ink}">${escapeXml(truncate(displayName, 26))}</text>
     <text x="832" y="80" text-anchor="end" font-family="${MONO_STACK}" font-size="10" font-weight="700" fill="${p.indigo}">${escapeXml((config.role || 'Craftsperson').toUpperCase())}</text>
-    <text x="166" y="106" font-family="${SANS_STACK}" font-size="12.5" fill="${p.inkMuted}">${escapeXml(bio)}</text>
+    ${renderBioLines(bioLines, { x: 166, startY: 106, lineHeight: 18, fontFamily: SANS_STACK, fontSize: 12.5, fill: p.inkMuted })}
     ${tiles}
   </g>
   <rect x="2" y="2" width="${W - 4}" height="${H - 4}" rx="10" fill="none" stroke="${p.border}" stroke-width="1.4" />

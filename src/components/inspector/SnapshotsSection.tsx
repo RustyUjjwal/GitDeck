@@ -3,7 +3,6 @@ import { BookmarkPlus, Check, RefreshCw, Trash2 } from 'lucide-react';
 import {
   createSnapshot,
   formatSnapshotTimestamp,
-  loadSnapshots,
   MAX_SNAPSHOTS,
   SavedSnapshot,
   saveSnapshots,
@@ -16,14 +15,17 @@ import { INPUT_CLASS } from './styles';
 
 interface SnapshotsSectionProps {
   config: MixtapeConfig;
+  snapshots: SavedSnapshot[];
+  onChangeSnapshots: (next: SavedSnapshot[]) => void;
   onLoadSnapshot: (config: MixtapeConfig) => void;
 }
 
 export const SnapshotsSection: React.FC<SnapshotsSectionProps> = ({
   config,
+  snapshots,
+  onChangeSnapshots,
   onLoadSnapshot,
 }) => {
-  const [snapshots, setSnapshots] = useState<SavedSnapshot[]>(loadSnapshots);
   const [nameInput, setNameInput] = useState('');
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const [notice, setNotice] = useState<{ kind: 'ok' | 'err'; text: string } | null>(null);
@@ -31,7 +33,7 @@ export const SnapshotsSection: React.FC<SnapshotsSectionProps> = ({
   const persist = (next: SavedSnapshot[], okText: string) => {
     const saved = saveSnapshots(next);
     if (saved) {
-      setSnapshots(next);
+      onChangeSnapshots(next);
       setNotice({ kind: 'ok', text: okText });
     } else {
       setNotice({
@@ -50,7 +52,7 @@ export const SnapshotsSection: React.FC<SnapshotsSectionProps> = ({
     const next = [snap, ...snapshots].slice(0, MAX_SNAPSHOTS);
     const saved = saveSnapshots(next);
     if (saved) {
-      setSnapshots(next);
+      onChangeSnapshots(next);
       setNameInput('');
       setNotice({ kind: 'ok', text: `Saved “${snap.name}”.` });
     } else {

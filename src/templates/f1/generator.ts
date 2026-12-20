@@ -3,8 +3,10 @@ import {
   escapeXml,
   getInitials,
   MONO_STACK,
+  renderBioLines,
   SANS_STACK,
   truncate,
+  wrapAllLines,
   wrapLines,
 } from '../shared/svgUtils';
 
@@ -134,17 +136,17 @@ function renderPortraitFallback(
 export function generateF1HeroSvg(config: MixtapeConfig): string {
   const p = getPalette(config);
   const W = 860;
-  const H = 376;
   const displayName = (config.displayName.trim() || config.username.trim() || 'DRIVER').toUpperCase();
   const username = (config.username.trim() || 'driver').toUpperCase();
   const role = (config.role.trim() || 'RACE ENGINEER').toUpperCase();
   const location = (config.location.trim() || 'SILVERSTONE').toUpperCase();
   const driverNum = String(Math.max(1, Math.min(99, config.yearsActive || 1))).padStart(2, '0');
-  const bioLines = wrapLines(
+  const bioLines = wrapAllLines(
     config.bio.trim() || 'Pushing clean commits on every stint from qualifying to checkered flag.',
-    50,
-    2
+    50
   );
+  const extraH = Math.max(0, bioLines.length - 2) * 16;
+  const H = 376 + extraH;
   const initials = getInitials(config.displayName, config.username);
 
   // Clean closed Grand Prix circuit path inside right box (544..832, 98..232) — clear of header & footer
@@ -156,7 +158,7 @@ export function generateF1HeroSvg(config: MixtapeConfig): string {
     const lx = 312 + i * 27;
     const color = i < 5 ? p.green : i < 10 ? p.red : p.purple;
     const lit = i < 12;
-    return `<rect x="${lx}" y="328" width="20" height="12" rx="2" fill="${lit ? color : p.barTrack}" opacity="${lit ? '0.9' : '0.55'}" />`;
+    return `<rect x="${lx}" y="${328 + extraH}" width="20" height="12" rx="2" fill="${lit ? color : p.barTrack}" opacity="${lit ? '0.9' : '0.55'}" />`;
   }).join('');
 
   const nameFontSize = displayName.length > 15 ? 31 : 37;
@@ -220,29 +222,36 @@ export function generateF1HeroSvg(config: MixtapeConfig): string {
     <text x="128" y="148" font-family="${MONO_STACK}" font-size="10.5" font-weight="700" fill="${p.inkMuted}">@${escapeXml(truncate(username, 20))}</text>
 
     <!-- Team Radio Bio Box -->
-    <rect x="28" y="168" width="490" height="58" rx="7" fill="${p.surface}" stroke="${p.border}" stroke-width="1" />
-    <rect x="28" y="168" width="4" height="58" rx="1" fill="${p.red}" />
+    <rect x="28" y="168" width="490" height="${58 + extraH}" rx="7" fill="${p.surface}" stroke="${p.border}" stroke-width="1" />
+    <rect x="28" y="168" width="4" height="${58 + extraH}" rx="1" fill="${p.red}" />
     <text x="44" y="184" font-family="${MONO_STACK}" font-size="8.5" font-weight="800" letter-spacing="1.4" fill="${p.amber}">TEAM RADIO //</text>
-    <text x="44" y="201" font-family="${SANS_STACK}" font-size="12" fill="${p.ink}">${escapeXml(bioLines[0] || '')}</text>
-    ${bioLines[1] ? `<text x="44" y="217" font-family="${SANS_STACK}" font-size="12" fill="${p.inkMuted}">${escapeXml(bioLines[1])}</text>` : ''}
+    ${renderBioLines(bioLines, {
+      x: 44,
+      startY: 201,
+      lineHeight: 16,
+      fontFamily: SANS_STACK,
+      fontSize: 12,
+      fill: p.ink,
+      restFill: p.inkMuted,
+    })}
 
     <!-- Sector Timing Splits Row -->
-    <rect x="28" y="240" width="156" height="58" rx="7" fill="${p.surface}" stroke="${p.border}" stroke-width="1" />
-    <rect x="28" y="240" width="156" height="3" rx="1" fill="${p.green}" />
-    <text x="42" y="260" font-family="${MONO_STACK}" font-size="9" font-weight="700" letter-spacing="1.1" fill="${p.inkSubtle}">SECTOR 1 · STARTS</text>
-    <text x="42" y="285" font-family="${MONO_STACK}" font-size="18" font-weight="800" fill="${p.ink}">${config.repoCount.toLocaleString()}</text>
-    <text x="170" y="284" text-anchor="end" font-family="${MONO_STACK}" font-size="9.5" font-weight="800" fill="${p.green}">PB</text>
+    <rect x="28" y="${240 + extraH}" width="156" height="58" rx="7" fill="${p.surface}" stroke="${p.border}" stroke-width="1" />
+    <rect x="28" y="${240 + extraH}" width="156" height="3" rx="1" fill="${p.green}" />
+    <text x="42" y="${260 + extraH}" font-family="${MONO_STACK}" font-size="9" font-weight="700" letter-spacing="1.1" fill="${p.inkSubtle}">SECTOR 1 · STARTS</text>
+    <text x="42" y="${285 + extraH}" font-family="${MONO_STACK}" font-size="18" font-weight="800" fill="${p.ink}">${config.repoCount.toLocaleString()}</text>
+    <text x="170" y="${284 + extraH}" text-anchor="end" font-family="${MONO_STACK}" font-size="9.5" font-weight="800" fill="${p.green}">PB</text>
 
-    <rect x="195" y="240" width="156" height="58" rx="7" fill="${p.surface}" stroke="${p.border}" stroke-width="1" />
-    <rect x="195" y="240" width="156" height="3" rx="1" fill="${p.purple}" />
-    <text x="209" y="260" font-family="${MONO_STACK}" font-size="9" font-weight="700" letter-spacing="1.1" fill="${p.inkSubtle}">SECTOR 2 · LAPS</text>
-    <text x="209" y="285" font-family="${MONO_STACK}" font-size="18" font-weight="800" fill="${p.purple}">${config.totalContributions.toLocaleString()}</text>
-    <text x="337" y="284" text-anchor="end" font-family="${MONO_STACK}" font-size="9.5" font-weight="800" fill="${p.purple}">FL</text>
+    <rect x="195" y="${240 + extraH}" width="156" height="58" rx="7" fill="${p.surface}" stroke="${p.border}" stroke-width="1" />
+    <rect x="195" y="${240 + extraH}" width="156" height="3" rx="1" fill="${p.purple}" />
+    <text x="209" y="${260 + extraH}" font-family="${MONO_STACK}" font-size="9" font-weight="700" letter-spacing="1.1" fill="${p.inkSubtle}">SECTOR 2 · LAPS</text>
+    <text x="209" y="${285 + extraH}" font-family="${MONO_STACK}" font-size="18" font-weight="800" fill="${p.purple}">${config.totalContributions.toLocaleString()}</text>
+    <text x="337" y="${284 + extraH}" text-anchor="end" font-family="${MONO_STACK}" font-size="9.5" font-weight="800" fill="${p.purple}">FL</text>
 
-    <rect x="362" y="240" width="156" height="58" rx="7" fill="${p.surface}" stroke="${p.border}" stroke-width="1" />
-    <rect x="362" y="240" width="156" height="3" rx="1" fill="${p.amber}" />
-    <text x="376" y="260" font-family="${MONO_STACK}" font-size="9" font-weight="700" letter-spacing="1.1" fill="${p.inkSubtle}">SECTOR 3 · PODIUMS</text>
-    <text x="376" y="285" font-family="${MONO_STACK}" font-size="18" font-weight="800" fill="${p.amber}">★ ${config.totalStars.toLocaleString()}</text>
+    <rect x="362" y="${240 + extraH}" width="156" height="58" rx="7" fill="${p.surface}" stroke="${p.border}" stroke-width="1" />
+    <rect x="362" y="${240 + extraH}" width="156" height="3" rx="1" fill="${p.amber}" />
+    <text x="376" y="${260 + extraH}" font-family="${MONO_STACK}" font-size="9" font-weight="700" letter-spacing="1.1" fill="${p.inkSubtle}">SECTOR 3 · PODIUMS</text>
+    <text x="376" y="${285 + extraH}" font-family="${MONO_STACK}" font-size="18" font-weight="800" fill="${p.amber}">★ ${config.totalStars.toLocaleString()}</text>
 
     <!-- Right Circuit Track Map Viewport -->
     <rect x="542" y="64" width="290" height="234" rx="8" fill="${p.surface}" stroke="${p.border}" stroke-width="1.2" />
@@ -272,12 +281,12 @@ export function generateF1HeroSvg(config: MixtapeConfig): string {
     <text x="816" y="279" text-anchor="end" font-family="${MONO_STACK}" font-size="9.5" font-weight="700" fill="${p.inkMuted}">FANS: <tspan fill="${p.ink}">${config.followers.toLocaleString()}</tspan></text>
 
     <!-- Bottom RPM Telemetry Bar -->
-    <rect x="28" y="314" width="804" height="40" rx="7" fill="${p.surface}" stroke="${p.border}" stroke-width="1" />
-    <rect x="40" y="324" width="44" height="20" rx="3" fill="${p.green}" />
-    <text x="62" y="338" text-anchor="middle" font-family="${MONO_STACK}" font-size="10" font-weight="800" fill="${p.isLight ? '#ffffff' : '#0b120e'}">DRS</text>
-    <text x="98" y="338" font-family="${MONO_STACK}" font-size="10" font-weight="800" letter-spacing="1.2" fill="${p.ink}">REV // 12,400 RPM</text>
+    <rect x="28" y="${314 + extraH}" width="804" height="40" rx="7" fill="${p.surface}" stroke="${p.border}" stroke-width="1" />
+    <rect x="40" y="${324 + extraH}" width="44" height="20" rx="3" fill="${p.green}" />
+    <text x="62" y="${338 + extraH}" text-anchor="middle" font-family="${MONO_STACK}" font-size="10" font-weight="800" fill="${p.isLight ? '#ffffff' : '#0b120e'}">DRS</text>
+    <text x="98" y="${338 + extraH}" font-family="${MONO_STACK}" font-size="10" font-weight="800" letter-spacing="1.2" fill="${p.ink}">REV // 12,400 RPM</text>
     ${revLeds}
-    <text x="818" y="338" text-anchor="end" font-family="${MONO_STACK}" font-size="10.5" font-weight="800" fill="${p.amber}">GEAR 8</text>
+    <text x="818" y="${338 + extraH}" text-anchor="end" font-family="${MONO_STACK}" font-size="10.5" font-weight="800" fill="${p.amber}">GEAR 8</text>
   </g>
 
   <rect x="2" y="2" width="${W - 4}" height="${H - 4}" rx="12" fill="none" stroke="${p.border}" stroke-width="1.4" />
@@ -287,13 +296,14 @@ export function generateF1HeroSvg(config: MixtapeConfig): string {
 export function generateF1DriverSvg(config: MixtapeConfig): string {
   const p = getPalette(config);
   const W = 860;
-  const H = 206;
   const displayName = (config.displayName.trim() || config.username.trim() || 'DRIVER').toUpperCase();
   const username = (config.username.trim() || 'driver').toUpperCase();
   const role = (config.role.trim() || 'DRIVER').toUpperCase();
   const location = (config.location.trim() || 'PADDOCK').toUpperCase();
   const driverNum = String(Math.max(1, Math.min(99, config.yearsActive || 1))).padStart(2, '0');
-  const bio = truncate(config.bio.trim() || 'Building high-velocity software systems.', 84);
+  const bioLines = wrapAllLines(config.bio.trim() || 'Building high-velocity software systems.', 84);
+  const extraH = Math.max(0, bioLines.length - 1) * 18;
+  const H = 206 + extraH;
   const initials = getInitials(config.displayName, config.username);
 
   const stats = [
@@ -306,7 +316,7 @@ export function generateF1DriverSvg(config: MixtapeConfig): string {
   const tiles = stats
     .map((s, i) => {
       const sx = 168 + i * 169;
-      const sy = 130;
+      const sy = 130 + extraH;
       return `<g>
         <rect x="${sx}" y="${sy}" width="157" height="52" rx="6" fill="${p.surface}" stroke="${p.border}" stroke-width="1" />
         <rect x="${sx}" y="${sy + 8}" width="3.5" height="36" rx="1" fill="${s.accent}" />
@@ -344,7 +354,14 @@ export function generateF1DriverSvg(config: MixtapeConfig): string {
 
     <text x="168" y="88" font-family="${DISPLAY_STACK}" font-size="28" font-weight="900" letter-spacing="1.6" fill="${p.ink}">${escapeXml(truncate(displayName, 26))}</text>
     <text x="832" y="85" text-anchor="end" font-family="${MONO_STACK}" font-size="10" font-weight="800" letter-spacing="1.3" fill="${p.green}">${escapeXml(truncate(role, 20))}</text>
-    <text x="168" y="112" font-family="${SANS_STACK}" font-size="12.5" fill="${p.inkMuted}">${escapeXml(bio)}</text>
+    ${renderBioLines(bioLines, {
+      x: 168,
+      startY: 112,
+      lineHeight: 18,
+      fontFamily: SANS_STACK,
+      fontSize: 12.5,
+      fill: p.inkMuted,
+    })}
     ${tiles}
   </g>
   <rect x="2" y="2" width="${W - 4}" height="${H - 4}" rx="12" fill="none" stroke="${p.border}" stroke-width="1.4" />

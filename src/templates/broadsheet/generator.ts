@@ -3,9 +3,11 @@ import {
   escapeXml,
   getInitials,
   MONO_STACK,
+  renderBioLines,
   SANS_STACK,
   SERIF_STACK,
   truncate,
+  wrapAllLines,
   wrapLines,
 } from '../shared/svgUtils';
 
@@ -66,16 +68,16 @@ function getPalette(config: MixtapeConfig): SheetPalette {
 export function generateBroadsheetHeroSvg(config: MixtapeConfig): string {
   const p = getPalette(config);
   const W = 860;
-  const H = 376;
   const displayName = config.displayName.trim() || config.username.trim() || 'Correspondent';
   const username = (config.username.trim() || 'editor').toUpperCase();
   const role = (config.role.trim() || 'ENGINEERING').toUpperCase();
   const location = (config.location.trim() || 'ZÜRICH').toUpperCase();
-  const bioLines = wrapLines(
+  const bioLines = wrapAllLines(
     config.bio.trim() || 'Special report on modern software architecture, open-source craft, and clean design.',
-    50,
-    3
+    50
   );
+  const extraH = Math.max(0, bioLines.length - 3) * 19;
+  const H = 376 + extraH;
   const topRepo = config.tracks[0]?.name || 'featured-edition';
   const initials = getInitials(config.displayName, config.username);
 
@@ -125,15 +127,21 @@ export function generateBroadsheetHeroSvg(config: MixtapeConfig): string {
     <text x="28" y="158" font-family="${SERIF_STACK}" font-size="${headlineSize}" font-weight="700" fill="${p.ink}">${escapeXml(truncate(displayName, 20))}</text>
     <line x1="28" y1="176" x2="586" y2="176" stroke="${p.rule}" stroke-width="1.2" />
 
-    <text x="28" y="200" font-family="${SANS_STACK}" font-size="13.5" font-weight="500" fill="${p.inkMuted}">${escapeXml(bioLines[0] || '')}</text>
-    ${bioLines[1] ? `<text x="28" y="219" font-family="${SANS_STACK}" font-size="13.5" font-weight="500" fill="${p.inkMuted}">${escapeXml(bioLines[1])}</text>` : ''}
-    ${bioLines[2] ? `<text x="28" y="238" font-family="${SANS_STACK}" font-size="13.5" font-weight="500" fill="${p.inkMuted}">${escapeXml(bioLines[2])}</text>` : ''}
+    ${renderBioLines(bioLines, {
+      x: 28,
+      startY: 200,
+      lineHeight: 19,
+      fontFamily: SANS_STACK,
+      fontSize: 13.5,
+      fontWeight: 500,
+      fill: p.inkMuted,
+    })}
 
-    <text x="28" y="268" font-family="${MONO_STACK}" font-size="9.5" font-weight="700" letter-spacing="1" fill="${p.vermilion}">LEAD DISPATCH:</text>
-    <text x="142" y="268" font-family="${SERIF_STACK}" font-size="13" font-weight="700" fill="${p.ink}">${escapeXml(truncate(topRepo, 30))}</text>
+    <text x="28" y="${268 + extraH}" font-family="${MONO_STACK}" font-size="9.5" font-weight="700" letter-spacing="1" fill="${p.vermilion}">LEAD DISPATCH:</text>
+    <text x="142" y="${268 + extraH}" font-family="${SERIF_STACK}" font-size="13" font-weight="700" fill="${p.ink}">${escapeXml(truncate(topRepo, 30))}</text>
 
     <!-- Vertical Column Rule -->
-    <line x1="600" y1="98" x2="600" y2="288" stroke="${p.ruleSoft}" stroke-width="1" />
+    <line x1="600" y1="98" x2="600" y2="${288 + extraH}" stroke="${p.ruleSoft}" stroke-width="1" />
 
     <!-- Right Photographic Portrait Box -->
     <g clip-path="url(#bs-hero-photo)">
@@ -148,22 +156,22 @@ export function generateBroadsheetHeroSvg(config: MixtapeConfig): string {
     <text x="614" y="284" font-family="${MONO_STACK}" font-size="8.5" font-weight="700" letter-spacing="1" fill="${p.inkSubtle}">FIG. 01 — ${escapeXml(truncate(displayName.toUpperCase(), 22))}</text>
 
     <!-- Bottom 4-Column Tabulated Newspaper Strip -->
-    <line x1="28" y1="298" x2="832" y2="298" stroke="${p.rule}" stroke-width="1.5" />
+    <line x1="28" y1="${298 + extraH}" x2="832" y2="${298 + extraH}" stroke="${p.rule}" stroke-width="1.5" />
 
-    <text x="28" y="318" font-family="${MONO_STACK}" font-size="8.5" font-weight="700" letter-spacing="1.3" fill="${p.inkSubtle}">DISPATCHES</text>
-    <text x="28" y="346" font-family="${SERIF_STACK}" font-size="24" font-weight="700" fill="${p.ink}">${config.repoCount.toLocaleString()}</text>
-    <line x1="224" y1="306" x2="224" y2="354" stroke="${p.ruleSoft}" stroke-width="1" />
+    <text x="28" y="${318 + extraH}" font-family="${MONO_STACK}" font-size="8.5" font-weight="700" letter-spacing="1.3" fill="${p.inkSubtle}">DISPATCHES</text>
+    <text x="28" y="${346 + extraH}" font-family="${SERIF_STACK}" font-size="24" font-weight="700" fill="${p.ink}">${config.repoCount.toLocaleString()}</text>
+    <line x1="224" y1="${306 + extraH}" x2="224" y2="${354 + extraH}" stroke="${p.ruleSoft}" stroke-width="1" />
 
-    <text x="240" y="318" font-family="${MONO_STACK}" font-size="8.5" font-weight="700" letter-spacing="1.3" fill="${p.inkSubtle}">CITATIONS ★</text>
-    <text x="240" y="346" font-family="${SERIF_STACK}" font-size="24" font-weight="700" fill="${p.vermilion}">${config.totalStars.toLocaleString()}</text>
-    <line x1="430" y1="306" x2="430" y2="354" stroke="${p.ruleSoft}" stroke-width="1" />
+    <text x="240" y="${318 + extraH}" font-family="${MONO_STACK}" font-size="8.5" font-weight="700" letter-spacing="1.3" fill="${p.inkSubtle}">CITATIONS ★</text>
+    <text x="240" y="${346 + extraH}" font-family="${SERIF_STACK}" font-size="24" font-weight="700" fill="${p.vermilion}">${config.totalStars.toLocaleString()}</text>
+    <line x1="430" y1="${306 + extraH}" x2="430" y2="${354 + extraH}" stroke="${p.ruleSoft}" stroke-width="1" />
 
-    <text x="446" y="318" font-family="${MONO_STACK}" font-size="8.5" font-weight="700" letter-spacing="1.3" fill="${p.inkSubtle}">EDITIONS / YR</text>
-    <text x="446" y="346" font-family="${SERIF_STACK}" font-size="24" font-weight="700" fill="${p.ink}">${config.totalContributions.toLocaleString()}</text>
-    <line x1="636" y1="306" x2="636" y2="354" stroke="${p.ruleSoft}" stroke-width="1" />
+    <text x="446" y="${318 + extraH}" font-family="${MONO_STACK}" font-size="8.5" font-weight="700" letter-spacing="1.3" fill="${p.inkSubtle}">EDITIONS / YR</text>
+    <text x="446" y="${346 + extraH}" font-family="${SERIF_STACK}" font-size="24" font-weight="700" fill="${p.ink}">${config.totalContributions.toLocaleString()}</text>
+    <line x1="636" y1="${306 + extraH}" x2="636" y2="${354 + extraH}" stroke="${p.ruleSoft}" stroke-width="1" />
 
-    <text x="652" y="318" font-family="${MONO_STACK}" font-size="8.5" font-weight="700" letter-spacing="1.3" fill="${p.inkSubtle}">SUBSCRIBERS</text>
-    <text x="652" y="346" font-family="${SERIF_STACK}" font-size="24" font-weight="700" fill="${p.ink}">${config.followers.toLocaleString()}</text>
+    <text x="652" y="${318 + extraH}" font-family="${MONO_STACK}" font-size="8.5" font-weight="700" letter-spacing="1.3" fill="${p.inkSubtle}">SUBSCRIBERS</text>
+    <text x="652" y="${346 + extraH}" font-family="${SERIF_STACK}" font-size="24" font-weight="700" fill="${p.ink}">${config.followers.toLocaleString()}</text>
   </g>
   <rect x="2" y="2" width="${W - 4}" height="${H - 4}" rx="6" fill="none" stroke="${p.rule}" stroke-width="1.5" />
 </svg>`;
@@ -172,9 +180,10 @@ export function generateBroadsheetHeroSvg(config: MixtapeConfig): string {
 export function generateBroadsheetBylineSvg(config: MixtapeConfig): string {
   const p = getPalette(config);
   const W = 860;
-  const H = 206;
   const displayName = config.displayName.trim() || config.username.trim() || 'Correspondent';
-  const bio = truncate(config.bio.trim() || 'Editorial software engineering & open-source builds.', 84);
+  const bioLines = wrapAllLines(config.bio.trim() || 'Editorial software engineering & open-source builds.', 84);
+  const extraH = Math.max(0, bioLines.length - 1) * 18;
+  const H = 206 + extraH;
   const initials = getInitials(config.displayName, config.username);
 
   const stats = [
@@ -188,9 +197,9 @@ export function generateBroadsheetBylineSvg(config: MixtapeConfig): string {
     .map((s, i) => {
       const sx = 168 + i * 169;
       return `<g>
-        <line x1="${sx}" y1="132" x2="${sx + 152}" y2="132" stroke="${p.rule}" stroke-width="1" />
-        <text x="${sx}" y="150" font-family="${MONO_STACK}" font-size="8.5" font-weight="700" letter-spacing="1.2" fill="${p.inkSubtle}">${s.label}</text>
-        <text x="${sx}" y="176" font-family="${SERIF_STACK}" font-size="20" font-weight="700" fill="${i === 1 ? p.vermilion : p.ink}">${s.value}</text>
+        <line x1="${sx}" y1="${132 + extraH}" x2="${sx + 152}" y2="${132 + extraH}" stroke="${p.rule}" stroke-width="1" />
+        <text x="${sx}" y="${150 + extraH}" font-family="${MONO_STACK}" font-size="8.5" font-weight="700" letter-spacing="1.2" fill="${p.inkSubtle}">${s.label}</text>
+        <text x="${sx}" y="${176 + extraH}" font-family="${SERIF_STACK}" font-size="20" font-weight="700" fill="${i === 1 ? p.vermilion : p.ink}">${s.value}</text>
       </g>`;
     })
     .join('\n');
@@ -218,7 +227,14 @@ export function generateBroadsheetBylineSvg(config: MixtapeConfig): string {
 
     <text x="168" y="88" font-family="${SERIF_STACK}" font-size="28" font-weight="700" fill="${p.ink}">${escapeXml(truncate(displayName, 26))}</text>
     <text x="832" y="84" text-anchor="end" font-family="${MONO_STACK}" font-size="10" font-weight="700" fill="${p.inkMuted}">${escapeXml((config.role || 'Editor').toUpperCase())}</text>
-    <text x="168" y="114" font-family="${SANS_STACK}" font-size="12.5" fill="${p.inkMuted}">${escapeXml(bio)}</text>
+    ${renderBioLines(bioLines, {
+      x: 168,
+      startY: 114,
+      lineHeight: 18,
+      fontFamily: SANS_STACK,
+      fontSize: 12.5,
+      fill: p.inkMuted,
+    })}
     ${cols}
   </g>
   <rect x="2" y="2" width="${W - 4}" height="${H - 4}" rx="6" fill="none" stroke="${p.rule}" stroke-width="1.5" />
@@ -238,7 +254,6 @@ export function generateBroadsheetDispatchesSvg(config: MixtapeConfig): string {
       const cx = 28 + col * 412;
       const cy = 62 + row * 136;
       const cw = 392;
-      const ch = 122;
       const desc = wrapLines(track.description || 'Front-page engineering dispatch and release notes.', 48, 2);
 
       return `<g>

@@ -176,10 +176,6 @@ async function importThemeGenerator(id: ReadmeTemplateId): Promise<ThemeGenerato
   }
 }
 
-export function getLoadedTemplateGenerator(id: ReadmeTemplateId): ThemeGeneratorEntry | undefined {
-  return generatorCache.get(id);
-}
-
 export function loadTemplateGenerator(id: ReadmeTemplateId): Promise<ThemeGeneratorEntry> {
   const cached = generatorCache.get(id);
   if (cached) {

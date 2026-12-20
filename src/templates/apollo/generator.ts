@@ -3,8 +3,10 @@ import {
   escapeXml,
   getInitials,
   MONO_STACK,
+  renderBioLines,
   SANS_STACK,
   truncate,
+  wrapAllLines,
   wrapLines,
 } from '../shared/svgUtils';
 
@@ -132,17 +134,17 @@ function renderMissionPatch(index: number, x: number, y: number, p: ApolloPalett
 export function generateApolloHeroSvg(config: MixtapeConfig): string {
   const p = getPalette(config);
   const W = 860;
-  const H = 376;
   const displayName = (config.displayName.trim() || config.username.trim() || 'COMMANDER').toUpperCase();
   const username = (config.username.trim() || 'flight').toUpperCase();
   const role = (config.role.trim() || 'FLIGHT DIRECTOR').toUpperCase();
   const location = (config.location.trim() || 'HOUSTON').toUpperCase();
   const missionNum = String(Math.max(11, 10 + (config.yearsActive || 1)));
-  const bioLines = wrapLines(
+  const bioLines = wrapAllLines(
     config.bio.trim() || 'Executing nominal trajectories and mission-critical software builds.',
-    48,
-    2
+    48
   );
+  const extraH = Math.max(0, bioLines.length - 2) * 16;
+  const H = 376 + extraH;
   const initials = getInitials(config.displayName, config.username);
 
   // Clean free-return translunar orbit looping AROUND Earth (604,206) and Moon (764,152) — clear of all labels
@@ -198,24 +200,31 @@ export function generateApolloHeroSvg(config: MixtapeConfig): string {
     <text x="128" y="146" font-family="${MONO_STACK}" font-size="10" font-weight="700" fill="${p.inkMuted}">CALLSIGN: @${escapeXml(truncate(username, 18))}</text>
 
     <!-- Flight Directive Box -->
-    <rect x="28" y="166" width="486" height="58" rx="6" fill="${p.surface}" stroke="${p.border}" stroke-width="1" />
-    <rect x="28" y="166" width="3.5" height="58" rx="1" fill="${p.teal}" />
+    <rect x="28" y="166" width="486" height="${58 + extraH}" rx="6" fill="${p.surface}" stroke="${p.border}" stroke-width="1" />
+    <rect x="28" y="166" width="3.5" height="${58 + extraH}" rx="1" fill="${p.teal}" />
     <text x="44" y="183" font-family="${MONO_STACK}" font-size="8.5" font-weight="800" letter-spacing="1.4" fill="${p.amber}">FLIGHT DIRECTIVE //</text>
-    <text x="44" y="200" font-family="${SANS_STACK}" font-size="12" fill="${p.ink}">${escapeXml(bioLines[0] || '')}</text>
-    ${bioLines[1] ? `<text x="44" y="216" font-family="${SANS_STACK}" font-size="12" fill="${p.inkMuted}">${escapeXml(bioLines[1])}</text>` : ''}
+    ${renderBioLines(bioLines, {
+      x: 44,
+      startY: 200,
+      lineHeight: 16,
+      fontFamily: SANS_STACK,
+      fontSize: 12,
+      fill: p.ink,
+      restFill: p.inkMuted,
+    })}
 
     <!-- 3 Telemetry Instrument Cards -->
-    <rect x="28" y="238" width="154" height="60" rx="6" fill="${p.surface}" stroke="${p.border}" stroke-width="1" />
-    <text x="42" y="257" font-family="${MONO_STACK}" font-size="8.5" font-weight="700" letter-spacing="1.2" fill="${p.inkSubtle}">MISSIONS</text>
-    <text x="42" y="284" font-family="${MONO_STACK}" font-size="19" font-weight="800" fill="${p.ink}">${config.repoCount.toLocaleString()}</text>
+    <rect x="28" y="${238 + extraH}" width="154" height="60" rx="6" fill="${p.surface}" stroke="${p.border}" stroke-width="1" />
+    <text x="42" y="${257 + extraH}" font-family="${MONO_STACK}" font-size="8.5" font-weight="700" letter-spacing="1.2" fill="${p.inkSubtle}">MISSIONS</text>
+    <text x="42" y="${284 + extraH}" font-family="${MONO_STACK}" font-size="19" font-weight="800" fill="${p.ink}">${config.repoCount.toLocaleString()}</text>
 
-    <rect x="194" y="238" width="154" height="60" rx="6" fill="${p.surface}" stroke="${p.border}" stroke-width="1" />
-    <text x="208" y="257" font-family="${MONO_STACK}" font-size="8.5" font-weight="700" letter-spacing="1.2" fill="${p.inkSubtle}">TELEMETRY</text>
-    <text x="208" y="284" font-family="${MONO_STACK}" font-size="19" font-weight="800" fill="${p.teal}">${config.totalContributions.toLocaleString()}</text>
+    <rect x="194" y="${238 + extraH}" width="154" height="60" rx="6" fill="${p.surface}" stroke="${p.border}" stroke-width="1" />
+    <text x="208" y="${257 + extraH}" font-family="${MONO_STACK}" font-size="8.5" font-weight="700" letter-spacing="1.2" fill="${p.inkSubtle}">TELEMETRY</text>
+    <text x="208" y="${284 + extraH}" font-family="${MONO_STACK}" font-size="19" font-weight="800" fill="${p.teal}">${config.totalContributions.toLocaleString()}</text>
 
-    <rect x="360" y="238" width="154" height="60" rx="6" fill="${p.surface}" stroke="${p.border}" stroke-width="1" />
-    <text x="374" y="257" font-family="${MONO_STACK}" font-size="8.5" font-weight="700" letter-spacing="1.2" fill="${p.inkSubtle}">STARS ★</text>
-    <text x="374" y="284" font-family="${MONO_STACK}" font-size="19" font-weight="800" fill="${p.amber}">${config.totalStars.toLocaleString()}</text>
+    <rect x="360" y="${238 + extraH}" width="154" height="60" rx="6" fill="${p.surface}" stroke="${p.border}" stroke-width="1" />
+    <text x="374" y="${257 + extraH}" font-family="${MONO_STACK}" font-size="8.5" font-weight="700" letter-spacing="1.2" fill="${p.inkSubtle}">STARS ★</text>
+    <text x="374" y="${284 + extraH}" font-family="${MONO_STACK}" font-size="19" font-weight="800" fill="${p.amber}">${config.totalStars.toLocaleString()}</text>
 
     <!-- Right Orbital Trajectory Console -->
     <rect x="536" y="64" width="296" height="234" rx="7" fill="${p.surface}" stroke="${p.border}" stroke-width="1.2" />
@@ -252,12 +261,12 @@ export function generateApolloHeroSvg(config: MixtapeConfig): string {
     <text x="816" y="282" text-anchor="end" font-family="${MONO_STACK}" font-size="9" font-weight="700" fill="${p.inkMuted}">CREW: <tspan fill="${p.ink}">${config.followers.toLocaleString()}</tspan></text>
 
     <!-- Bottom Telemetry Status Console Strip -->
-    <rect x="28" y="314" width="804" height="40" rx="6" fill="${p.surface}" stroke="${p.border}" stroke-width="1" />
-    <text x="44" y="338" font-family="${MONO_STACK}" font-size="9.5" font-weight="800" letter-spacing="1.4" fill="${p.go}">GUIDO: GO</text>
-    <text x="148" y="338" font-family="${MONO_STACK}" font-size="9.5" font-weight="800" letter-spacing="1.4" fill="${p.go}">FIDO: GO</text>
-    <text x="244" y="338" font-family="${MONO_STACK}" font-size="9.5" font-weight="800" letter-spacing="1.4" fill="${p.go}">EECOM: GO</text>
-    <text x="352" y="338" font-family="${MONO_STACK}" font-size="9.5" font-weight="800" letter-spacing="1.4" fill="${p.go}">CAPCOM: GO</text>
-    <text x="816" y="338" text-anchor="end" font-family="${MONO_STACK}" font-size="10" font-weight="700" fill="${p.amber}">PRIMARY BUS: ${escapeXml((config.genres[0]?.name || 'GUIDANCE').toUpperCase())}</text>
+    <rect x="28" y="${314 + extraH}" width="804" height="40" rx="6" fill="${p.surface}" stroke="${p.border}" stroke-width="1" />
+    <text x="44" y="${338 + extraH}" font-family="${MONO_STACK}" font-size="9.5" font-weight="800" letter-spacing="1.4" fill="${p.go}">GUIDO: GO</text>
+    <text x="148" y="${338 + extraH}" font-family="${MONO_STACK}" font-size="9.5" font-weight="800" letter-spacing="1.4" fill="${p.go}">FIDO: GO</text>
+    <text x="244" y="${338 + extraH}" font-family="${MONO_STACK}" font-size="9.5" font-weight="800" letter-spacing="1.4" fill="${p.go}">EECOM: GO</text>
+    <text x="352" y="${338 + extraH}" font-family="${MONO_STACK}" font-size="9.5" font-weight="800" letter-spacing="1.4" fill="${p.go}">CAPCOM: GO</text>
+    <text x="816" y="${338 + extraH}" text-anchor="end" font-family="${MONO_STACK}" font-size="10" font-weight="700" fill="${p.amber}">PRIMARY BUS: ${escapeXml((config.genres[0]?.name || 'GUIDANCE').toUpperCase())}</text>
   </g>
   <rect x="2" y="2" width="${W - 4}" height="${H - 4}" rx="10" fill="none" stroke="${p.border}" stroke-width="1.5" />
 </svg>`;
@@ -266,9 +275,10 @@ export function generateApolloHeroSvg(config: MixtapeConfig): string {
 export function generateApolloCrewSvg(config: MixtapeConfig): string {
   const p = getPalette(config);
   const W = 860;
-  const H = 206;
   const displayName = (config.displayName.trim() || config.username.trim() || 'COMMANDER').toUpperCase();
-  const bio = truncate(config.bio.trim() || 'Aerospace-grade software engineering & open source.', 84);
+  const bioLines = wrapAllLines(config.bio.trim() || 'Aerospace-grade software engineering & open source.', 84);
+  const extraH = Math.max(0, bioLines.length - 1) * 18;
+  const H = 206 + extraH;
   const initials = getInitials(config.displayName, config.username);
 
   const stats = [
@@ -282,9 +292,9 @@ export function generateApolloCrewSvg(config: MixtapeConfig): string {
     .map((s, i) => {
       const sx = 168 + i * 169;
       return `<g>
-        <rect x="${sx}" y="130" width="157" height="52" rx="6" fill="${p.surface}" stroke="${p.border}" stroke-width="1" />
-        <text x="${sx + 14}" y="150" font-family="${MONO_STACK}" font-size="8.5" font-weight="700" letter-spacing="1.2" fill="${p.inkSubtle}">${s.label}</text>
-        <text x="${sx + 14}" y="172" font-family="${MONO_STACK}" font-size="16" font-weight="800" fill="${s.color}">${s.value}</text>
+        <rect x="${sx}" y="${130 + extraH}" width="157" height="52" rx="6" fill="${p.surface}" stroke="${p.border}" stroke-width="1" />
+        <text x="${sx + 14}" y="${150 + extraH}" font-family="${MONO_STACK}" font-size="8.5" font-weight="700" letter-spacing="1.2" fill="${p.inkSubtle}">${s.label}</text>
+        <text x="${sx + 14}" y="${172 + extraH}" font-family="${MONO_STACK}" font-size="16" font-weight="800" fill="${s.color}">${s.value}</text>
       </g>`;
     })
     .join('\n');
@@ -314,7 +324,14 @@ export function generateApolloCrewSvg(config: MixtapeConfig): string {
 
     <text x="168" y="88" font-family="${DISPLAY_STACK}" font-size="28" font-weight="900" letter-spacing="1.6" fill="${p.ink}">${escapeXml(truncate(displayName, 26))}</text>
     <text x="832" y="84" text-anchor="end" font-family="${MONO_STACK}" font-size="10" font-weight="800" fill="${p.go}">${escapeXml((config.role || 'Commander').toUpperCase())}</text>
-    <text x="168" y="112" font-family="${SANS_STACK}" font-size="12.5" fill="${p.inkMuted}">${escapeXml(bio)}</text>
+    ${renderBioLines(bioLines, {
+      x: 168,
+      startY: 112,
+      lineHeight: 18,
+      fontFamily: SANS_STACK,
+      fontSize: 12.5,
+      fill: p.inkMuted,
+    })}
     ${tiles}
   </g>
   <rect x="2" y="2" width="${W - 4}" height="${H - 4}" rx="10" fill="none" stroke="${p.border}" stroke-width="1.5" />
