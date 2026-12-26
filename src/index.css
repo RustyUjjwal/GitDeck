@@ -7,9 +7,40 @@
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
+:root {
+  --focus-ring: #3f3f3a;
+  --status-success-bg: #eef3ef;
+  --status-success-border: #bfd0c3;
+  --status-success-ink: #274e3b;
+  --status-warning-bg: #f6f1e6;
+  --status-warning-border: #dac69d;
+  --status-warning-ink: #6b4714;
+  --status-error-bg: #f7edeb;
+  --status-error-border: #ddb9b3;
+  --status-error-ink: #7d2a24;
+  --shadow-popover-val: 0 12px 28px -8px rgba(32, 31, 27, 0.14), 0 4px 10px -4px rgba(32, 31, 27, 0.08);
+  --shadow-surface-val: 0 24px 56px -16px rgba(32, 31, 27, 0.22), 0 8px 20px -8px rgba(32, 31, 27, 0.1);
+}
+
+html.dark {
+  --focus-ring: #d4d4cc;
+  --status-success-bg: rgba(58, 99, 76, 0.22);
+  --status-success-border: rgba(132, 184, 152, 0.34);
+  --status-success-ink: #b2dcc2;
+  --status-warning-bg: rgba(138, 102, 42, 0.2);
+  --status-warning-border: rgba(214, 175, 104, 0.34);
+  --status-warning-ink: #e5c68a;
+  --status-error-bg: rgba(140, 56, 48, 0.22);
+  --status-error-border: rgba(224, 146, 136, 0.34);
+  --status-error-ink: #f0bcb5;
+  --shadow-popover-val: 0 18px 40px -10px rgba(8, 8, 6, 0.62), 0 6px 14px -4px rgba(8, 8, 6, 0.42);
+  --shadow-surface-val: 0 32px 72px -18px rgba(6, 6, 5, 0.78), 0 10px 24px -8px rgba(6, 6, 5, 0.5);
+}
+
 @layer base {
   html {
     color-scheme: light;
+    overflow-x: clip;
   }
 
   html.dark {
@@ -18,6 +49,8 @@
 
   body {
     font-family: var(--font-sans);
+    overflow-x: clip;
+    overflow-wrap: break-word;
   }
 
   h1, h2, h3, h4 {
@@ -25,8 +58,34 @@
     text-wrap: balance;
   }
 
-  code, pre, .font-mono {
+  code, pre, kbd, samp, .font-mono {
     font-family: var(--font-mono);
+    font-variant-numeric: slashed-zero tabular-nums;
+  }
+
+  blockquote, .quote-hang {
+    hanging-punctuation: first;
+  }
+
+  small {
+    font-weight: 400;
+  }
+
+  a:focus-visible,
+  button:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible,
+  summary:focus-visible,
+  [tabindex]:not([tabindex="-1"]):focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+  }
+
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    outline-offset: 1px;
   }
 
   input[type='number'] {
@@ -67,6 +126,88 @@
   }
 }
 
+/* Warm-stone-tinted semantic status helpers */
+.status-success {
+  background-color: var(--status-success-bg);
+  border-color: var(--status-success-border);
+  color: var(--status-success-ink);
+}
+
+.status-warning {
+  background-color: var(--status-warning-bg);
+  border-color: var(--status-warning-border);
+  color: var(--status-warning-ink);
+}
+
+.status-error {
+  background-color: var(--status-error-bg);
+  border-color: var(--status-error-border);
+  color: var(--status-error-ink);
+}
+
+.status-success-text {
+  color: var(--status-success-ink);
+}
+
+.status-warning-text {
+  color: var(--status-warning-ink);
+}
+
+.status-error-text {
+  color: var(--status-error-ink);
+}
+
+/* Warm-stone-tinted shadows (avoid pure black) */
+.shadow-popover {
+  box-shadow: var(--shadow-popover-val);
+}
+
+.shadow-surface {
+  box-shadow: var(--shadow-surface-val);
+}
+
+/* Multi-stop eased gradients for smooth edge fades */
+.eased-fade-bottom {
+  background: linear-gradient(
+    to bottom,
+    rgba(250, 250, 248, 0) 0%,
+    rgba(250, 250, 248, 0.08) 18%,
+    rgba(250, 250, 248, 0.28) 38%,
+    rgba(250, 250, 248, 0.56) 58%,
+    rgba(250, 250, 248, 0.84) 80%,
+    rgba(250, 250, 248, 1) 100%
+  );
+}
+
+html.dark .eased-fade-bottom {
+  background: linear-gradient(
+    to bottom,
+    rgba(21, 21, 19, 0) 0%,
+    rgba(21, 21, 19, 0.08) 18%,
+    rgba(21, 21, 19, 0.28) 38%,
+    rgba(21, 21, 19, 0.56) 58%,
+    rgba(21, 21, 19, 0.84) 80%,
+    rgba(21, 21, 19, 1) 100%
+  );
+}
+
+/* Bleed active/hover pill slightly past text edge while keeping content aligned */
+.pill-bleed {
+  margin-inline: -0.5rem;
+  padding-inline: 0.5rem;
+}
+
+/* Group opacity wrapper so overlapping layers fade as one */
+.group-fade {
+  isolation: isolate;
+}
+
+/* Wrap long URLs and hashes cleanly on narrow screens */
+.wrap-url {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
 /* Subtle neutral scrollbars for inspector and code panes */
 ::-webkit-scrollbar {
   width: 6px;
@@ -78,12 +219,12 @@
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(23, 23, 23, 0.16);
+  background: rgba(32, 31, 27, 0.16);
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(23, 23, 23, 0.3);
+  background: rgba(32, 31, 27, 0.3);
 }
 
 html.dark ::-webkit-scrollbar-thumb {
@@ -105,6 +246,7 @@ html.dark ::-webkit-scrollbar-thumb:hover {
 
 .preview-card-lift {
   transform: translate3d(0, 0, 0);
+  backface-visibility: hidden;
   transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
@@ -246,6 +388,54 @@ html.dark ::-webkit-scrollbar-thumb:hover {
   will-change: transform, width;
 }
 
+/* Dark-mode ink wipe via View Transitions API */
+html.theme-wiping,
+html.theme-wiping *,
+html.theme-wiping *::before,
+html.theme-wiping *::after {
+  transition: none !important;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-old(root) {
+  z-index: 1;
+}
+
+::view-transition-new(root) {
+  z-index: 2;
+}
+
+html.theme-wiping::view-transition-new(root) {
+  -webkit-mask-image: var(--theme-ink-mask);
+  mask-image: var(--theme-ink-mask);
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-size: 24px 24px;
+  mask-size: 24px 24px;
+  -webkit-mask-position: var(--theme-ink-start-pos, 0px 0px);
+  mask-position: var(--theme-ink-start-pos, 0px 0px);
+}
+
+@keyframes themeIconPop {
+  0% {
+    opacity: 0;
+    transform: rotate(-38deg) scale(0.72);
+  }
+  100% {
+    opacity: 1;
+    transform: rotate(0deg) scale(1);
+  }
+}
+
+.anim-theme-icon {
+  animation: themeIconPop 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .gitdeck-logo-mark,
   .anim-view-enter,
@@ -259,7 +449,8 @@ html.dark ::-webkit-scrollbar-thumb:hover {
   .anim-surface-enter,
   .anim-surface-exit,
   .anim-popover-enter,
-  .anim-popover-exit {
+  .anim-popover-exit,
+  .anim-theme-icon {
     animation: none;
     opacity: 1;
     transform: none;

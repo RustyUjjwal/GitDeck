@@ -111,12 +111,14 @@ export const SnapshotsSection: React.FC<SnapshotsSectionProps> = ({
 
       {notice && (
         <p
-          className={`text-[11px] leading-relaxed ${
-            notice.kind === 'err'
-              ? 'text-rose-700 dark:text-rose-400'
-              : 'text-emerald-700 dark:text-emerald-400'
+          role={notice.kind === 'err' ? 'alert' : 'status'}
+          className={`text-[11px] leading-relaxed wrap-url ${
+            notice.kind === 'err' ? 'status-error-text' : 'status-success-text'
           }`}
         >
+          <strong className="font-semibold">
+            {notice.kind === 'err' ? 'Snapshot error:' : 'Saved:'}
+          </strong>{' '}
           {notice.text}
         </p>
       )}

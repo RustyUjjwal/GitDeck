@@ -74,8 +74,9 @@ export const WorkflowRotationPicker: React.FC<WorkflowRotationPickerProps> = ({
           </div>
 
           {rotationPool.length < 2 ? (
-            <p className="text-xs text-amber-800 dark:text-amber-300">
-              Pick at least 2 themes to activate rotation (otherwise your current theme stays fixed).
+            <p className="status-warning rounded-md border px-2.5 py-1.5 text-xs leading-snug">
+              <strong className="font-semibold">Action needed:</strong> Pick at least 2 themes to
+              activate rotation (otherwise your current theme stays fixed).
             </p>
           ) : (
             <p className="text-xs text-[#6b6b66] dark:text-[#8c8c85]">

@@ -335,10 +335,11 @@ export const CustomFontSection: React.FC<CustomFontSectionProps> = ({
           </div>
 
           {isLargeFont && (
-            <p className="rounded-[4px] border border-amber-300/70 bg-amber-50 px-2.5 py-1.5 text-[11px] text-amber-900 dark:border-amber-500/30 dark:bg-amber-950/30 dark:text-amber-200 leading-relaxed">
+            <p className="status-warning rounded-[4px] border px-2.5 py-1.5 text-[11px] leading-relaxed">
+              <strong className="font-semibold">Large font:</strong>{' '}
               {skipLinkButtons
-                ? `Large font (${fontSizeKb} KB) — link buttons stay lightweight without extra font copies.`
-                : `Large font (${fontSizeKb} KB) embeds in every card and link button. Enable "Skip embedding in link buttons" to keep your repo faster on GitHub.`}
+                ? `${fontSizeKb} KB — link buttons stay lightweight without extra font copies.`
+                : `${fontSizeKb} KB embeds in every card and link button. Enable "Skip embedding in link buttons" to keep your repo faster on GitHub.`}
             </p>
           )}
         </div>
@@ -358,7 +359,11 @@ export const CustomFontSection: React.FC<CustomFontSectionProps> = ({
         renders on GitHub with no external hosting.
       </p>
 
-      {fontError && <p className="text-[11px] text-rose-700 dark:text-rose-400">{fontError}</p>}
+      {fontError && (
+        <p role="alert" className="status-error-text text-[11px]">
+          <strong className="font-semibold">Font error:</strong> {fontError}
+        </p>
+      )}
     </div>
   );
 };

@@ -394,17 +394,17 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
       aria-modal="true"
       aria-label="Quick command palette"
       onClick={onClose}
-      className={`fixed inset-0 z-50 flex items-start justify-center bg-black/45 dark:bg-black/70 px-3 pt-[10vh] sm:pt-[12vh] ${
+      className={`fixed inset-0 z-50 flex items-start justify-center bg-[#111110]/45 dark:bg-[#090908]/70 px-3 pt-[10svh] sm:pt-[12svh] ${
         isExiting ? 'anim-backdrop-exit' : 'anim-backdrop-enter'
       }`}
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className={`w-full max-w-xl rounded-xl border border-[#d6d6d0] bg-[#fafaf8] shadow-2xl dark:border-[#34342e] dark:bg-[#171715] overflow-hidden ${
+        className={`w-full max-w-xl rounded-xl border border-[#d6d6d0] bg-[#fafaf8] shadow-surface dark:border-[#34342e] dark:bg-[#171715] overflow-hidden ${
           isExiting ? 'anim-surface-exit' : 'anim-surface-enter'
         }`}
       >
-        <div className="flex items-center gap-2.5 border-b border-[#e2e2dd] px-3.5 py-3 dark:border-[#2a2a26]">
+        <div className="flex items-center gap-2.5 border-b border-[#e2e2dd] px-3.5 py-3 transition-colors focus-within:border-[#3f3f3a] dark:border-[#2a2a26] dark:focus-within:border-[#d4d4cc]">
           <Search className="h-4 w-4 text-[#8c8c85] dark:text-[#6f6f68] shrink-0" />
           <input
             ref={inputRef}
@@ -412,7 +412,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Jump to a theme, view, editor tab, or action..."
-            className="flex-1 bg-transparent text-sm text-[#171717] placeholder:text-[#96968e] focus:outline-none dark:text-[#f0f0ec] dark:placeholder:text-[#6f6f68]"
+            className="flex-1 bg-transparent text-sm text-[#171717] placeholder:text-[#96968e] focus-visible:outline-none dark:text-[#f0f0ec] dark:placeholder:text-[#6f6f68]"
           />
           {query && (
             <button
@@ -433,7 +433,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
           </button>
         </div>
 
-        <div ref={listRef} className="max-h-[60vh] overflow-y-auto p-2 space-y-2.5">
+        <div ref={listRef} className="max-h-[60svh] overflow-y-auto px-3.5 py-2 space-y-2.5">
           {filtered.length === 0 ? (
             <p className="py-10 text-center text-xs text-[#6b6b66] dark:text-[#8c8c85]">
               No commands or themes match “{query}”.
@@ -447,7 +447,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
 
               return (
                 <div key={group}>
-                  <div className="px-2.5 pb-1 text-[11px] font-medium text-[#6b6b66] dark:text-[#8c8c85]">
+                  <div className="pb-1 text-[11px] font-medium text-[#6b6b66] dark:text-[#8c8c85]">
                     {group}
                   </div>
                   <div className="space-y-0.5">
@@ -459,7 +459,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
                           key={item.id}
                           data-cmd-idx={flatIdx}
                           onMouseEnter={() => setActiveIndex(flatIdx)}
-                          className={`flex items-center gap-2 rounded-md px-2.5 py-2 transition-colors ${
+                          className={`pill-bleed flex items-center gap-2 rounded-md py-2 transition-colors ${
                             item.disabled
                               ? 'opacity-40 cursor-not-allowed'
                               : focused

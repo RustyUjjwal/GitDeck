@@ -57,7 +57,7 @@ export const StudioSelect: React.FC<StudioSelectProps> = ({
         aria-haspopup="listbox"
         aria-expanded={open}
         onClick={() => setOpen((prev) => !prev)}
-        className={`w-full flex items-center justify-between gap-2 rounded-md border px-2.5 py-1.5 text-xs text-left transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-500 ${
+        className={`w-full flex items-center justify-between gap-2 rounded-md border px-2.5 py-1.5 text-xs text-left transition-colors cursor-pointer ${
           open
             ? 'border-[#171717] bg-white text-[#171717] dark:border-[#b4b4aa] dark:bg-[#1f1f1c] dark:text-[#f0f0ec]'
             : 'border-[#d6d6d0] bg-white text-[#171717] hover:border-[#b9b9b1] dark:border-[#30302b] dark:bg-[#1c1c1a] dark:text-[#f0f0ec] dark:hover:border-[#474740]'
@@ -84,7 +84,7 @@ export const StudioSelect: React.FC<StudioSelectProps> = ({
         <div
           role="listbox"
           aria-label={ariaLabel}
-          className="absolute left-0 right-0 top-[calc(100%+4px)] z-30 max-h-52 overflow-y-auto rounded-md border border-[#d6d6d0] bg-white p-1 shadow-lg shadow-black/8 dark:border-[#383832] dark:bg-[#171715] dark:shadow-2xl dark:shadow-black/50"
+          className="absolute left-0 right-0 top-[calc(100%+4px)] z-30 max-h-52 overflow-y-auto rounded-md border border-[#d6d6d0] bg-white px-2.5 py-1 shadow-popover dark:border-[#383832] dark:bg-[#171715]"
         >
           {options.map((opt) => {
             const active = opt.value === value;
@@ -98,7 +98,7 @@ export const StudioSelect: React.FC<StudioSelectProps> = ({
                   onChange(opt.value);
                   setOpen(false);
                 }}
-                className={`w-full flex items-center justify-between gap-2 rounded-[4px] px-2 py-1.5 text-xs text-left transition-colors cursor-pointer ${
+                className={`pill-bleed w-full flex items-center justify-between gap-2 rounded-[4px] py-1.5 text-xs text-left transition-colors cursor-pointer ${
                   active
                     ? 'bg-[#efefeb] text-[#171717] font-medium dark:bg-[#2a2a25] dark:text-[#f0f0ec]'
                     : 'text-[#40403d] hover:bg-[#f6f6f4] hover:text-[#171717] dark:text-[#b4b4ae] dark:hover:bg-[#22221f] dark:hover:text-[#f0f0ec]'

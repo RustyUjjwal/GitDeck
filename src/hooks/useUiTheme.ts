@@ -17,22 +17,32 @@ function readInitialUiTheme(): UiTheme {
   return document.documentElement.classList.contains('dark') ? 'dark' : 'light';
 }
 
+function applyThemeToDocument(theme: UiTheme) {
+  if (typeof document === 'undefined') return;
+  const root = document.documentElement;
+  root.classList.toggle('dark', theme === 'dark');
+  root.style.colorScheme = theme;
+  try {
+    window.localStorage.setItem(STORAGE_KEY, theme);
+  } catch {
+    // Ignore storage write errors
+  }
+}
+
 export function useUiTheme() {
-  const [uiTheme, setUiTheme] = useState<UiTheme>(readInitialUiTheme);
+  const [uiTheme, setUiThemeState] = useState<UiTheme>(readInitialUiTheme);
 
   useEffect(() => {
-    const root = document.documentElement;
-    root.classList.toggle('dark', uiTheme === 'dark');
-    root.style.colorScheme = uiTheme;
-    try {
-      window.localStorage.setItem(STORAGE_KEY, uiTheme);
-    } catch {
-      // Ignore storage write errors
-    }
+    applyThemeToDocument(uiTheme);
   }, [uiTheme]);
 
+  const setUiTheme = useCallback((next: UiTheme) => {
+    applyThemeToDocument(next);
+    setUiThemeState(next);
+  }, []);
+
   const toggleUiTheme = useCallback(() => {
-    setUiTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
+    setUiThemeState((prev) => (prev === 'dark' ? 'light' : 'dark'));
   }, []);
 
   return { uiTheme, setUiTheme, toggleUiTheme };

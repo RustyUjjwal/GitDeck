@@ -2,6 +2,7 @@ import React, { useCallback, useLayoutEffect, useRef, useState } from 'react';
 import { Download, Loader2, Moon, Redo2, Search, Sun, Undo2 } from 'lucide-react';
 import { UiTheme } from '../../hooks/useUiTheme';
 import { WorkspaceView } from '../../types/studio';
+import { WipeOrigin, getElementCenterOrigin } from '../../utils/themeTransition';
 import { GitDeckLogo } from './GitDeckLogo';
 
 interface StudioHeaderProps {
@@ -10,7 +11,7 @@ interface StudioHeaderProps {
   downloadingZip: boolean;
   onDownloadZip: () => void;
   uiTheme: UiTheme;
-  onToggleUiTheme: () => void;
+  onToggleUiTheme: (origin?: WipeOrigin) => void;
   canUndo: boolean;
   canRedo: boolean;
   onUndo: () => void;
@@ -173,12 +174,19 @@ export const StudioHeader: React.FC<StudioHeaderProps> = ({
 
           <button
             type="button"
-            onClick={onToggleUiTheme}
+            data-theme-toggle="true"
+            onClick={(e) => onToggleUiTheme(getElementCenterOrigin(e.currentTarget))}
             aria-label={isDark ? 'Switch to light theme' : 'Switch to dark theme'}
             title={isDark ? 'Switch to light theme' : 'Switch to dark theme'}
             className="inline-flex h-8 w-8 sm:h-[34px] sm:w-[34px] items-center justify-center rounded-md border border-[#d9d9d3] bg-white text-[#52524e] hover:border-[#b9b9b1] hover:text-[#171717] dark:border-[#2e2e29] dark:bg-[#171715] dark:text-[#a8a8a0] dark:hover:border-[#45453e] dark:hover:text-[#f0f0ec] transition-colors shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-500"
           >
-            {isDark ? <Sun className="h-[15px] w-[15px]" /> : <Moon className="h-[15px] w-[15px]" />}
+            <span key={uiTheme} className="anim-theme-icon inline-flex">
+              {isDark ? (
+                <Sun className="h-[15px] w-[15px]" />
+              ) : (
+                <Moon className="h-[15px] w-[15px]" />
+              )}
+            </span>
           </button>
 
           <button

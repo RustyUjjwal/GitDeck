@@ -88,7 +88,7 @@ export const CardExportMenu: React.FC<CardExportMenuProps> = ({
           role="menu"
           aria-label={`Export options for ${filename}`}
           onClick={(e) => e.stopPropagation()}
-          className={`absolute right-0 top-[calc(100%+4px)] z-30 w-48 rounded-lg border border-[#d6d6d0] bg-white p-1 shadow-lg shadow-black/10 dark:border-[#383832] dark:bg-[#171715] dark:shadow-2xl dark:shadow-black/50 ${
+          className={`absolute right-0 top-[calc(100%+4px)] z-30 w-48 rounded-lg border border-[#d6d6d0] bg-white p-1.5 shadow-popover dark:border-[#383832] dark:bg-[#171715] ${
             menuPresence.phase === 'exit' ? 'anim-popover-exit' : 'anim-popover-enter'
           }`}
         >
@@ -99,7 +99,7 @@ export const CardExportMenu: React.FC<CardExportMenuProps> = ({
               onDownloadSvg();
               setOpen(false);
             }}
-            className="flex w-full items-center justify-between gap-2 rounded-md px-2.5 py-1.5 text-left text-xs text-[#171717] hover:bg-[#efefeb] dark:text-[#f0f0ec] dark:hover:bg-[#262622] transition-colors cursor-pointer"
+            className="flex w-full items-center justify-between gap-2 rounded-md px-2 py-1.5 text-left text-xs text-[#171717] hover:bg-[#efefeb] dark:text-[#f0f0ec] dark:hover:bg-[#262622] transition-colors cursor-pointer"
           >
             <span className="inline-flex items-center gap-2">
               <Download className="h-3.5 w-3.5 opacity-70" />
@@ -123,7 +123,7 @@ export const CardExportMenu: React.FC<CardExportMenuProps> = ({
               role="menuitem"
               disabled={exporting !== null}
               onClick={() => void handlePng(opt.id)}
-              className="flex w-full items-center justify-between gap-2 rounded-md px-2.5 py-1.5 text-left text-xs text-[#40403d] hover:bg-[#efefeb] hover:text-[#171717] dark:text-[#c9c9c1] dark:hover:bg-[#262622] dark:hover:text-[#f0f0ec] disabled:opacity-50 transition-colors cursor-pointer"
+              className="flex w-full items-center justify-between gap-2 rounded-md px-2 py-1.5 text-left text-xs text-[#40403d] hover:bg-[#efefeb] hover:text-[#171717] dark:text-[#c9c9c1] dark:hover:bg-[#262622] dark:hover:text-[#f0f0ec] disabled:opacity-50 transition-colors cursor-pointer"
             >
               <span className="inline-flex items-center gap-2 min-w-0">
                 {opt.swatch ? (

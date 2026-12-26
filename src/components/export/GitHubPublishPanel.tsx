@@ -156,11 +156,11 @@ export const GitHubPublishPanel: React.FC<GitHubPublishPanelProps> = ({
           <button
             type="button"
             onClick={handleCopyCommand}
-            className="inline-flex items-center gap-1.5 rounded border border-[#d6d6d0] bg-white px-2.5 py-1 text-[11px] font-medium text-[#171717] hover:bg-[#efefeb] dark:border-[#34342e] dark:bg-[#1c1c1a] dark:text-[#f0f0ec] dark:hover:bg-[#262622] transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 rounded border border-[#d6d6d0] bg-white px-2.5 py-1 text-[11px] font-medium text-[#171717] whitespace-nowrap hover:bg-[#efefeb] dark:border-[#34342e] dark:bg-[#1c1c1a] dark:text-[#f0f0ec] dark:hover:bg-[#262622] transition-colors cursor-pointer"
           >
             {copiedCmd ? (
               <>
-                <Check className="h-3 w-3 text-emerald-600 dark:text-emerald-400" />
+                <Check className="h-3 w-3 status-success-text" />
                 Copied
               </>
             ) : (

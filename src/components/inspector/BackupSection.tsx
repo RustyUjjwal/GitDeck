@@ -222,13 +222,14 @@ export const BackupSection: React.FC<BackupSectionProps> = ({
 
       {feedback && (
         <p
-          role="status"
-          className={`text-[11px] leading-relaxed ${
-            feedback.kind === 'err'
-              ? 'text-rose-700 dark:text-rose-400'
-              : 'text-emerald-700 dark:text-emerald-400'
+          role={feedback.kind === 'err' ? 'alert' : 'status'}
+          className={`text-[11px] leading-relaxed wrap-url ${
+            feedback.kind === 'err' ? 'status-error-text' : 'status-success-text'
           }`}
         >
+          <strong className="font-semibold">
+            {feedback.kind === 'err' ? 'Backup error:' : 'Done:'}
+          </strong>{' '}
           {feedback.text}
         </p>
       )}

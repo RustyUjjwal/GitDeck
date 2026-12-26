@@ -193,11 +193,11 @@ export const ReadmePreview: React.FC<ReadmePreviewProps> = ({
               <button
                 type="button"
                 onClick={onCopyMarkdown}
-                className="inline-flex items-center gap-1.5 rounded-md border border-[#d6d6d0] bg-white px-2.5 py-1 text-[11px] font-medium text-[#171717] hover:bg-[#efefeb] dark:border-[#34342e] dark:bg-[#1c1c1a] dark:text-[#f0f0ec] dark:hover:bg-[#262622] transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1.5 rounded-md border border-[#d6d6d0] bg-white px-2.5 py-1 text-[11px] font-medium text-[#171717] whitespace-nowrap hover:bg-[#efefeb] dark:border-[#34342e] dark:bg-[#1c1c1a] dark:text-[#f0f0ec] dark:hover:bg-[#262622] transition-colors cursor-pointer"
               >
                 {copiedMarkdown ? (
                   <>
-                    <Check className="h-3 w-3 text-emerald-600 dark:text-emerald-400" />
+                    <Check className="h-3 w-3 status-success-text" />
                     Copied
                   </>
                 ) : (
@@ -345,7 +345,7 @@ export const ReadmePreview: React.FC<ReadmePreviewProps> = ({
             <button
               type="button"
               onClick={onCopyMarkdown}
-              className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-[11px] font-medium transition-colors cursor-pointer ${
+              className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-[11px] font-medium whitespace-nowrap transition-colors cursor-pointer ${
                 isDark
                   ? 'border-[#30363d] bg-[#21262d] text-[#c9d1d9] hover:bg-[#30363d]'
                   : 'border-[#d0d7de] bg-white text-[#24292f] hover:bg-[#f3f4f6]'
@@ -353,7 +353,9 @@ export const ReadmePreview: React.FC<ReadmePreviewProps> = ({
             >
               {copiedMarkdown ? (
                 <>
-                  <Check className="h-3 w-3 text-emerald-400" />
+                  <Check
+                    className={`h-3 w-3 ${isDark ? 'text-[#b2dcc2]' : 'text-[#274e3b]'}`}
+                  />
                   Copied
                 </>
               ) : (

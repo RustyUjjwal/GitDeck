@@ -156,7 +156,7 @@ export const AccentOverrideSection: React.FC<AccentOverrideSectionProps> = ({
               handleSetAccentColor(withHash);
             }
           }}
-          className="flex-1 min-w-0 rounded-md border border-[#d6d6d0] bg-white px-2.5 py-1.5 font-mono text-xs text-[#171717] placeholder:text-[#96968e] hover:border-[#b9b9b1] focus:border-[#171717] focus:bg-white focus:outline-none dark:border-[#30302b] dark:bg-[#1c1c1a] dark:text-[#f0f0ec] dark:placeholder:text-[#6f6f68] dark:hover:border-[#474740] dark:focus:border-[#b4b4aa] dark:focus:bg-[#1f1f1c] transition-colors"
+          className="flex-1 min-w-0 rounded-md border border-[#d6d6d0] bg-white px-2.5 py-1.5 font-mono text-xs text-[#171717] placeholder:text-[#96968e] hover:border-[#b9b9b1] focus:border-[#171717] focus:bg-white focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-[#3f3f3a] dark:border-[#30302b] dark:bg-[#1c1c1a] dark:text-[#f0f0ec] dark:placeholder:text-[#6f6f68] dark:hover:border-[#474740] dark:focus:border-[#b4b4aa] dark:focus:bg-[#1f1f1c] dark:focus-visible:outline-[#d4d4cc] transition-colors"
         />
       </div>
 

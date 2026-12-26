@@ -115,7 +115,7 @@ export const ThemeGalleryModal: React.FC<ThemeGalleryModalProps> = ({
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className={`w-full max-w-6xl max-h-[92vh] sm:max-h-[88vh] flex flex-col rounded-xl border border-[#d6d6d0] bg-[#fafaf8] dark:border-[#30302b] dark:bg-[#151513] shadow-2xl overflow-hidden ${
+        className={`w-full max-w-6xl max-h-[92svh] sm:max-h-[88svh] flex flex-col rounded-xl border border-[#d6d6d0] bg-[#fafaf8] dark:border-[#30302b] dark:bg-[#151513] shadow-surface overflow-hidden ${
           isExiting ? 'anim-surface-exit' : 'anim-surface-enter'
         }`}
       >

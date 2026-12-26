@@ -119,7 +119,7 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
         : 'anim-tab-enter-backward';
 
   return (
-    <aside className="flex flex-col border-b lg:border-b-0 lg:border-r border-[#e2e2dd] bg-[#fafaf8] dark:border-[#2a2a26] dark:bg-[#151513] lg:w-[392px] xl:w-[412px] shrink-0 lg:sticky lg:top-[56px] lg:h-[calc(100vh-56px)] transition-colors">
+    <aside className="flex flex-col border-b lg:border-b-0 lg:border-r border-[#e2e2dd] bg-[#fafaf8] dark:border-[#2a2a26] dark:bg-[#151513] lg:w-[392px] xl:w-[412px] shrink-0 lg:sticky lg:top-[56px] lg:h-[calc(100svh-56px)] transition-colors">
       <GitHubSyncForm
         initialUsername={config.username}
         syncing={syncing}
@@ -168,13 +168,13 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
                 aria-selected={active}
                 type="button"
                 onClick={() => onChangeTab(tab.id)}
-                className={`relative z-10 flex items-center justify-center rounded-[4px] px-2 py-1.5 text-xs font-medium transition-colors text-center truncate cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-500 ${
+                className={`relative z-10 flex items-center justify-center rounded-[4px] px-2 py-1.5 text-xs font-medium whitespace-nowrap transition-colors text-center truncate cursor-pointer ${
                   active
                     ? 'text-[#171717] dark:text-[#f0f0ec]'
                     : 'text-[#6b6b66] hover:text-[#171717] dark:text-[#8c8c85] dark:hover:text-[#f0f0ec]'
                 }`}
               >
-                <span className="truncate">{tab.label}</span>
+                <span className="truncate whitespace-nowrap">{tab.label}</span>
               </button>
             );
           })}

@@ -51,13 +51,13 @@ export const GitHubSyncForm: React.FC<GitHubSyncFormProps> = ({
             value={syncInput}
             onChange={(e) => setSyncInput(e.target.value)}
             placeholder="GitHub username"
-            className="w-full rounded-md border border-[#d6d6d0] bg-white pl-6 pr-2.5 py-1.5 text-sm font-mono text-[#171717] placeholder:text-[#96968e] hover:border-[#b9b9b1] focus:border-[#171717] focus:bg-white focus:outline-none dark:border-[#30302b] dark:bg-[#1c1c1a] dark:text-[#f0f0ec] dark:placeholder:text-[#6f6f68] dark:hover:border-[#474740] dark:focus:border-[#b4b4aa] dark:focus:bg-[#1f1f1c] transition-colors"
+            className="w-full rounded-md border border-[#d6d6d0] bg-white pl-6 pr-2.5 py-1.5 text-sm font-mono text-[#171717] placeholder:text-[#96968e] hover:border-[#b9b9b1] focus:border-[#171717] focus:bg-white focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-[#3f3f3a] dark:border-[#30302b] dark:bg-[#1c1c1a] dark:text-[#f0f0ec] dark:placeholder:text-[#6f6f68] dark:hover:border-[#474740] dark:focus:border-[#b4b4aa] dark:focus:bg-[#1f1f1c] dark:focus-visible:outline-[#d4d4cc] transition-colors"
           />
         </div>
         <button
           type="submit"
           disabled={syncing || !syncInput.trim()}
-          className="inline-flex items-center justify-center gap-1.5 rounded-md border border-[#171717] bg-white px-3 py-2 text-xs font-medium text-[#171717] hover:bg-[#171717] hover:text-[#fafaf8] dark:border-[#52524a] dark:bg-[#232320] dark:text-[#f0f0ec] dark:hover:bg-[#f0f0ec] dark:hover:text-[#111110] disabled:opacity-45 disabled:pointer-events-none transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-500"
+          className="inline-flex items-center justify-center gap-1.5 rounded-md border border-[#171717] bg-white px-3 py-2 text-xs font-medium text-[#171717] hover:bg-[#171717] hover:text-[#fafaf8] dark:border-[#52524a] dark:bg-[#232320] dark:text-[#f0f0ec] dark:hover:bg-[#f0f0ec] dark:hover:text-[#111110] disabled:opacity-45 disabled:pointer-events-none transition-colors whitespace-nowrap shrink-0 cursor-pointer"
         >
           {syncing ? (
             <>
@@ -74,29 +74,44 @@ export const GitHubSyncForm: React.FC<GitHubSyncFormProps> = ({
       </form>
 
       {syncError && (
-        <div className="mt-2.5 flex items-start gap-2 rounded-md border border-rose-300/70 bg-rose-50 px-2.5 py-2 text-xs text-rose-800 dark:border-rose-500/30 dark:bg-rose-950/35 dark:text-rose-200">
+        <div
+          role="alert"
+          className="status-error mt-2.5 flex items-start gap-2 rounded-md border px-2.5 py-2 text-xs"
+        >
           <AlertCircle className="h-3.5 w-3.5 mt-0.5 shrink-0" />
-          <span>{syncError}</span>
+          <span className="wrap-url min-w-0 leading-snug">
+            <strong className="font-semibold">Sync failed:</strong> {syncError}
+          </span>
         </div>
       )}
       {syncSuccess && !syncError && (
-        <div className="mt-2.5 flex items-start gap-2 rounded-md border border-emerald-300/70 bg-emerald-50 px-2.5 py-2 text-xs text-emerald-800 dark:border-emerald-500/30 dark:bg-emerald-950/35 dark:text-emerald-200">
+        <div
+          role="status"
+          className="status-success mt-2.5 flex items-start gap-2 rounded-md border px-2.5 py-2 text-xs"
+        >
           <CheckCircle2 className="h-3.5 w-3.5 mt-0.5 shrink-0" />
-          <span>{syncSuccess}</span>
+          <span className="wrap-url min-w-0 leading-snug">
+            <strong className="font-semibold">Synced:</strong> {syncSuccess}
+          </span>
         </div>
       )}
       {syncWarning && !syncError && (
-        <div className="mt-2 flex items-start gap-2 rounded-md border border-amber-300/70 bg-amber-50 px-2.5 py-2 text-xs text-amber-900 dark:border-amber-500/30 dark:bg-amber-950/30 dark:text-amber-200">
+        <div
+          role="status"
+          className="status-warning mt-2 flex items-start gap-2 rounded-md border px-2.5 py-2 text-xs"
+        >
           <AlertTriangle className="h-3.5 w-3.5 mt-0.5 shrink-0" />
           <div className="space-y-1.5 min-w-0">
-            <p className="leading-snug">{syncWarning}</p>
+            <p className="wrap-url leading-snug">
+              <strong className="font-semibold">Limited data:</strong> {syncWarning}
+            </p>
             {onHideActivityCards && (
               <button
                 type="button"
                 onClick={onHideActivityCards}
-                className="inline-flex items-center gap-1 rounded border border-amber-400/60 bg-white px-2 py-1 text-[11px] font-medium text-amber-900 hover:bg-amber-100/70 dark:border-amber-500/40 dark:bg-amber-500/15 dark:text-amber-100 dark:hover:bg-amber-500/25 transition-colors cursor-pointer"
+                className="status-warning inline-flex items-center gap-1 rounded border bg-white/75 px-2 py-1 text-[11px] font-medium whitespace-nowrap hover:bg-white dark:bg-black/20 dark:hover:bg-black/35 transition-colors cursor-pointer"
               >
-                <EyeOff className="h-3 w-3" />
+                <EyeOff className="h-3 w-3 shrink-0" />
                 Hide activity card
               </button>
             )}

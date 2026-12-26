@@ -34,11 +34,11 @@ export const MarkdownExportView: React.FC<MarkdownExportViewProps> = ({
             <button
               type="button"
               onClick={onCopyMarkdown}
-              className="inline-flex items-center gap-1.5 rounded-md border border-[#d6d6d0] bg-white px-3 py-1.5 text-xs font-medium text-[#171717] hover:bg-[#efefeb] dark:border-[#383832] dark:bg-[#242420] dark:text-[#f0f0ec] dark:hover:bg-[#2e2e29] transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-md border border-[#d6d6d0] bg-white px-3 py-1.5 text-xs font-medium text-[#171717] whitespace-nowrap hover:bg-[#efefeb] dark:border-[#383832] dark:bg-[#242420] dark:text-[#f0f0ec] dark:hover:bg-[#2e2e29] transition-colors cursor-pointer"
             >
               {copiedMarkdown ? (
                 <>
-                  <Check className="h-3.5 w-3.5 text-emerald-700 dark:text-emerald-400" />
+                  <Check className="h-3.5 w-3.5 status-success-text" />
                   Copied
                 </>
               ) : (

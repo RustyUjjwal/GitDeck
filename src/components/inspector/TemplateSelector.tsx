@@ -239,7 +239,7 @@ export const TemplateSelector: React.FC<TemplateSelectorProps> = ({
         <div
           role="listbox"
           aria-label="Choose README theme"
-          className={`absolute left-4 right-4 sm:left-5 sm:right-5 top-[calc(100%-2px)] z-30 rounded-lg border border-[#d6d6d0] bg-white shadow-lg shadow-black/8 dark:border-[#383832] dark:bg-[#171715] dark:shadow-2xl dark:shadow-black/50 overflow-hidden ${
+          className={`absolute left-4 right-4 sm:left-5 sm:right-5 top-[calc(100%-2px)] z-30 rounded-lg border border-[#d6d6d0] bg-white shadow-popover dark:border-[#383832] dark:bg-[#171715] overflow-hidden ${
             dropdownPresence.phase === 'exit' ? 'anim-popover-exit' : 'anim-popover-enter'
           }`}
         >

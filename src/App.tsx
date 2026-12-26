@@ -22,6 +22,7 @@ import { useAnimatedPresence, useViewTransition } from './hooks/useAnimatedPrese
 import { useConfigHistory } from './hooks/useConfigHistory';
 import { useFavoriteThemes } from './hooks/useFavoriteThemes';
 import { useUiTheme } from './hooks/useUiTheme';
+import { WipeOrigin, runThemeInkWipe } from './utils/themeTransition';
 import { fetchGitHubProfile, mergeGitHubSyncIntoConfig } from './services/githubClient';
 import {
   generateCachedTemplateSvgs,
@@ -73,7 +74,7 @@ function ViewLoadingFallback() {
 }
 
 export default function App() {
-  const { uiTheme, toggleUiTheme } = useUiTheme();
+  const { uiTheme, setUiTheme } = useUiTheme();
   const {
     config,
     setConfig,
@@ -426,14 +427,16 @@ export default function App() {
           ? 'SVG Files'
           : 'Auto-Update';
 
-  const handleToggleUiTheme = () => {
+  const handleToggleUiTheme = (origin?: WipeOrigin) => {
     const next = uiTheme === 'dark' ? 'light' : 'dark';
-    toggleUiTheme();
-    setGithubBackdrop(next);
+    runThemeInkWipe(() => {
+      setUiTheme(next);
+      setGithubBackdrop(next);
+    }, origin);
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#f6f6f4] text-[#171717] dark:bg-[#111110] dark:text-[#f0f0ec] transition-colors">
+    <div className="min-h-[100svh] overflow-x-clip flex flex-col bg-[#f6f6f4] text-[#171717] dark:bg-[#111110] dark:text-[#f0f0ec] transition-colors">
       <StudioHeader
         view={view}
         onChangeView={handleChangeView}
@@ -450,18 +453,25 @@ export default function App() {
 
       {(storageWarning || actionError) && (
         <div
-          role="status"
+          role={actionError ? 'alert' : 'status'}
           className={`flex items-center justify-between gap-3 px-3.5 sm:px-6 py-2 border-b text-xs ${
-            actionError
-              ? 'border-rose-200 bg-rose-50 text-rose-800 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-200'
-              : 'border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-200'
+            actionError ? 'status-error' : 'status-warning'
           }`}
         >
           <div className="flex items-center gap-2 min-w-0">
             <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
-            <span className="leading-snug">
-              {actionError ||
-                'Browser storage is full (often caused by a large custom font or avatar). Export your preset JSON or ZIP so changes are not lost on refresh.'}
+            <span className="leading-snug wrap-url">
+              {actionError ? (
+                <>
+                  <strong className="font-semibold">Action required:</strong> {actionError}
+                </>
+              ) : (
+                <>
+                  <strong className="font-semibold">Storage full:</strong> Browser storage is full
+                  (often caused by a large custom font or avatar). Export your preset JSON or ZIP so
+                  changes are not lost on refresh.
+                </>
+              )}
             </span>
           </div>
           <button
@@ -471,7 +481,7 @@ export default function App() {
               if (actionError) setActionError(null);
               else setStorageWarning(false);
             }}
-            className="p-1 rounded hover:bg-black/5 dark:hover:bg-white/10 transition-colors shrink-0 cursor-pointer"
+            className="p-1 rounded hover:bg-[#1f1e1a]/8 dark:hover:bg-[#f0f0ec]/10 transition-colors shrink-0 cursor-pointer"
           >
             <X className="h-3.5 w-3.5" />
           </button>
@@ -491,25 +501,25 @@ export default function App() {
           <button
             type="button"
             onClick={() => switchMobilePane('editor')}
-            className={`relative z-10 inline-flex items-center justify-center gap-1.5 rounded-[4px] py-1.5 text-xs font-medium transition-colors cursor-pointer ${
+            className={`relative z-10 inline-flex items-center justify-center gap-1.5 rounded-[4px] py-1.5 px-2 text-xs font-medium whitespace-nowrap transition-colors cursor-pointer ${
               mobilePane === 'editor'
                 ? 'text-[#171717] dark:text-[#f0f0ec]'
                 : 'text-[#6b6b66] hover:text-[#171717] dark:text-[#8c8c85] dark:hover:text-[#f0f0ec]'
             }`}
           >
-            <SlidersHorizontal className="h-3.5 w-3.5" />
+            <SlidersHorizontal className="h-3.5 w-3.5 shrink-0" />
             Customize
           </button>
           <button
             type="button"
             onClick={() => switchMobilePane('canvas')}
-            className={`relative z-10 inline-flex items-center justify-center gap-1.5 rounded-[4px] py-1.5 text-xs font-medium transition-colors cursor-pointer ${
+            className={`relative z-10 inline-flex items-center justify-center gap-1.5 rounded-[4px] py-1.5 px-2 text-xs font-medium whitespace-nowrap transition-colors cursor-pointer ${
               mobilePane === 'canvas'
                 ? 'text-[#171717] dark:text-[#f0f0ec]'
                 : 'text-[#6b6b66] hover:text-[#171717] dark:text-[#8c8c85] dark:hover:text-[#f0f0ec]'
             }`}
           >
-            <Eye className="h-3.5 w-3.5" />
+            <Eye className="h-3.5 w-3.5 shrink-0" />
             {canvasLabel}
           </button>
         </div>

@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Clock, GitBranch, Upload } from 'lucide-react';
+import { AlertCircle, CheckCircle2, Clock, GitBranch, Upload } from 'lucide-react';
 import { sanitizeConfig } from '../../config/defaults';
 import { TEMPLATE_REGISTRY } from '../../config/templates';
 import {
@@ -207,7 +207,7 @@ export const WorkflowView: React.FC<WorkflowViewProps> = ({
               <span>Import studio-config.json</span>
             </button>
 
-            <label className="inline-flex items-center gap-2.5 rounded-md border border-[#d6d6d0] bg-white px-3 py-1.5 text-xs font-medium text-[#171717] cursor-pointer select-none hover:bg-[#efefeb] dark:border-[#383832] dark:bg-[#1f1f1c] dark:text-[#f0f0ec] dark:hover:bg-[#2a2a25] transition-colors">
+            <label className="inline-flex items-center gap-2.5 rounded-md border border-[#d6d6d0] bg-white px-3 py-1.5 text-xs font-medium text-[#171717] whitespace-nowrap cursor-pointer select-none hover:bg-[#efefeb] dark:border-[#383832] dark:bg-[#1f1f1c] dark:text-[#f0f0ec] dark:hover:bg-[#2a2a25] transition-colors">
               <StudioSwitch
                 size="sm"
                 checked={workflow.enabled}
@@ -220,13 +220,22 @@ export const WorkflowView: React.FC<WorkflowViewProps> = ({
 
         {importFeedback && (
           <div
-            className={`rounded-md border px-3.5 py-2.5 text-xs ${
-              importFeedback.kind === 'err'
-                ? 'border-rose-300/70 bg-rose-50 text-rose-800 dark:border-rose-500/30 dark:bg-rose-950/35 dark:text-rose-200'
-                : 'border-emerald-300/70 bg-emerald-50 text-emerald-800 dark:border-emerald-500/30 dark:bg-emerald-950/35 dark:text-emerald-200'
+            role={importFeedback.kind === 'err' ? 'alert' : 'status'}
+            className={`flex items-start gap-2 rounded-md border px-3.5 py-2.5 text-xs ${
+              importFeedback.kind === 'err' ? 'status-error' : 'status-success'
             }`}
           >
-            {importFeedback.text}
+            {importFeedback.kind === 'err' ? (
+              <AlertCircle className="h-3.5 w-3.5 mt-0.5 shrink-0" />
+            ) : (
+              <CheckCircle2 className="h-3.5 w-3.5 mt-0.5 shrink-0" />
+            )}
+            <span className="wrap-url leading-snug">
+              <strong className="font-semibold">
+                {importFeedback.kind === 'err' ? 'Import failed:' : 'Imported:'}
+              </strong>{' '}
+              {importFeedback.text}
+            </span>
           </div>
         )}
 
@@ -336,7 +345,7 @@ export const WorkflowView: React.FC<WorkflowViewProps> = ({
                 value={workflow.branch}
                 onChange={(e) => updateWorkflow({ branch: e.target.value })}
                 placeholder="main"
-                className="w-full rounded-md border border-[#d6d6d0] bg-white px-3 py-2 font-mono text-xs text-[#171717] placeholder:text-[#96968e] hover:border-[#b9b9b1] focus:border-[#171717] focus:outline-none dark:border-[#30302b] dark:bg-[#1c1c1a] dark:text-[#f0f0ec] dark:placeholder:text-[#6f6f68] dark:hover:border-[#474740] dark:focus:border-[#b4b4aa] transition-colors"
+                className="w-full rounded-md border border-[#d6d6d0] bg-white px-3 py-2 font-mono text-xs text-[#171717] placeholder:text-[#96968e] hover:border-[#b9b9b1] focus:border-[#171717] focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-[#3f3f3a] dark:border-[#30302b] dark:bg-[#1c1c1a] dark:text-[#f0f0ec] dark:placeholder:text-[#6f6f68] dark:hover:border-[#474740] dark:focus:border-[#b4b4aa] dark:focus-visible:outline-[#d4d4cc] transition-colors"
               />
             </div>
 
@@ -353,7 +362,7 @@ export const WorkflowView: React.FC<WorkflowViewProps> = ({
                 value={workflow.commitMessage}
                 onChange={(e) => updateWorkflow({ commitMessage: e.target.value })}
                 placeholder="chore(readme): refresh live GitHub stats & SVGs"
-                className="w-full rounded-md border border-[#d6d6d0] bg-white px-3 py-2 font-mono text-xs text-[#171717] placeholder:text-[#96968e] hover:border-[#b9b9b1] focus:border-[#171717] focus:outline-none dark:border-[#30302b] dark:bg-[#1c1c1a] dark:text-[#f0f0ec] dark:placeholder:text-[#6f6f68] dark:hover:border-[#474740] dark:focus:border-[#b4b4aa] transition-colors"
+                className="w-full rounded-md border border-[#d6d6d0] bg-white px-3 py-2 font-mono text-xs text-[#171717] placeholder:text-[#96968e] hover:border-[#b9b9b1] focus:border-[#171717] focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-[#3f3f3a] dark:border-[#30302b] dark:bg-[#1c1c1a] dark:text-[#f0f0ec] dark:placeholder:text-[#6f6f68] dark:hover:border-[#474740] dark:focus:border-[#b4b4aa] dark:focus-visible:outline-[#d4d4cc] transition-colors"
               />
             </div>
           </div>
