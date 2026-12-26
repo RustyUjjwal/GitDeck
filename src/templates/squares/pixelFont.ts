@@ -1,4 +1,4 @@
-import { hashSeed } from '../../shared/svgUtils';
+import { escapeXml, hashSeed } from '../shared/svgUtils';
 import { SquaresPalette } from './palette';
 
 // Compact 5x7 bitmap font (5 columns wide x 7 rows tall per glyph)
@@ -129,7 +129,6 @@ export function renderPixelNameMatrix(opts: PixelNameMatrixOptions): {
     }
   }
 
-  const matrixW = totalCols * cellPitch;
   const matrixH = rows * cellPitch;
 
   const sweepOverlay = animate
@@ -153,7 +152,7 @@ export function renderPixelNameMatrix(opts: PixelNameMatrixOptions): {
 
   return {
     svg: `${sweepOverlay}
-    <g aria-label="${word}">
+    <g aria-label="${escapeXml(word)}">
       ${cells.join('\n      ')}
       ${sweepBar}
     </g>`,

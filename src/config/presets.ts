@@ -2,7 +2,9 @@ import {
   AnimeStyleId,
   AnimeStylePreset,
   ApolloStyleId,
+  AuroraStyleId,
   AviationStyleId,
+  BentoStyleId,
   BotanicalStyleId,
   BroadsheetStyleId,
   CadStyleId,
@@ -11,7 +13,9 @@ import {
   CircuitStyleId,
   CircuitStylePreset,
   ClassicOsStyleId,
+  CommitCityStyleId,
   ConcreteValorantRankId,
+  DossierStyleId,
   DualStylePreset,
   F1StyleId,
   GalaxyStyleId,
@@ -19,11 +23,16 @@ import {
   GtaViStyleId,
   GtaViStylePreset,
   HoloStyleId,
+  HorizonStyleId,
+  MatrixStyleId,
   MetroStyleId,
   MixtapeConfig,
   PixelStyleId,
   SignalStyleId,
+  SketchStyleId,
   SolarStyleId,
+  SquaresStyleId,
+  TerminalStyleId,
   ThemePalette,
   ThemePresetId,
   UkiyoeStyleId,
@@ -848,5 +857,143 @@ export const THEME_PRESETS: Record<ThemePresetId, ThemePalette> = {
     barTrack: '#e3ddd0',
     eqBarPrimary: '#2f659c',
     eqBarPeak: '#d48b28',
+  },
+};
+
+export const BENTO_STYLE_PRESETS: Record<BentoStyleId, DualStylePreset<BentoStyleId>> = {
+  'midnight-dark': {
+    id: 'midnight-dark',
+    label: 'Midnight Dark',
+    description: 'GitHub-dark modular bento cards with twilight horizon banner and sky/emerald accents',
+    swatches: ['#0d1117', '#161b22', '#58a6ff', '#3fb950'],
+  },
+  'clean-light': {
+    id: 'clean-light',
+    label: 'Clean Light',
+    description: 'Crisp GitHub-light bento panels with cobalt links and emerald contribution heat',
+    swatches: ['#f6f8fa', '#ffffff', '#0969da', '#1a7f37'],
+  },
+};
+
+export const DOSSIER_STYLE_PRESETS: Record<DossierStyleId, DualStylePreset<DossierStyleId>> = {
+  'midnight-radar': {
+    id: 'midnight-radar',
+    label: 'Midnight Radar',
+    description: 'Deep navy tactical intelligence grid with cyan telemetry and crimson section markers',
+    swatches: ['#070d18', '#0b1526', '#22d3ee', '#3b82f6'],
+  },
+  'daylight-blueprint': {
+    id: 'daylight-blueprint',
+    label: 'Daylight Blueprint',
+    description: 'Crisp architectural dossier paper with sky-cyan callouts and slate borders',
+    swatches: ['#f4f7fc', '#ffffff', '#0284c7', '#2563eb'],
+  },
+};
+
+export const HORIZON_STYLE_PRESETS: Record<HorizonStyleId, DualStylePreset<HorizonStyleId>> = {
+  'twilight-alpine': {
+    id: 'twilight-alpine',
+    label: 'Twilight Alpine',
+    description: 'Starlit mountain lake dusk with warm amber horizon glow and slate-blue cards',
+    swatches: ['#0a0f1f', '#10172b', '#60a5fa', '#f472b6'],
+  },
+  'alpine-sunrise': {
+    id: 'alpine-sunrise',
+    label: 'Alpine Sunrise',
+    description: 'Bright daylight cards paired with a sunrise ridge hero banner and cobalt bars',
+    swatches: ['#f5f6fa', '#ffffff', '#2563eb', '#d97706'],
+  },
+};
+
+export const MATRIX_STYLE_PRESETS: Record<MatrixStyleId, DualStylePreset<MatrixStyleId>> = {
+  'obsidian-matrix': {
+    id: 'obsidian-matrix',
+    label: 'Obsidian Matrix',
+    description: 'Halftone pop portrait over deep slate binary field with cyan, violet, and orange accents',
+    swatches: ['#080c17', '#0e1424', '#38bdf8', '#a855f7'],
+  },
+  'prism-blueprint': {
+    id: 'prism-blueprint',
+    label: 'Prism Blueprint',
+    description: 'Cool daylight grid with electric blue and violet sparkline accents',
+    swatches: ['#f2f5fb', '#ffffff', '#2563eb', '#7c3aed'],
+  },
+};
+
+export const SKETCH_STYLE_PRESETS: Record<SketchStyleId, DualStylePreset<SketchStyleId>> = {
+  'dot-grid-paper': {
+    id: 'dot-grid-paper',
+    label: 'Dot-Grid Paper',
+    description: 'Warm archival sketchbook paper with ink outlines, masking tape, and highlighter bars',
+    swatches: ['#fbf8f1', '#fffdf7', '#ea580c', '#0284c7'],
+  },
+  'chalkboard-dark': {
+    id: 'chalkboard-dark',
+    label: 'Chalkboard Dark',
+    description: 'Matte charcoal notebook page with chalk-white ink and luminous marker highlights',
+    swatches: ['#14171d', '#1c2028', '#fb923c', '#38bdf8'],
+  },
+};
+
+export const SQUARES_STYLE_PRESETS: Record<SquaresStyleId, DualStylePreset<SquaresStyleId>> = {
+  'crimson-dark': {
+    id: 'crimson-dark',
+    label: 'Crimson Dark',
+    description: 'Obsidian contribution-square grid with vivid crimson luminance portrait and animated cells',
+    swatches: ['#140a0b', '#1c0e10', '#e1141a', '#ff5a5e'],
+  },
+  'crimson-light': {
+    id: 'crimson-light',
+    label: 'Crimson Light',
+    description: 'Warm cream card stock with deep vermilion pixel squares and crisp hairline frames',
+    swatches: ['#fbf3ec', '#f6eae1', '#e1141a', '#9a0b10'],
+  },
+};
+
+export const TERMINAL_STYLE_PRESETS: Record<TerminalStyleId, DualStylePreset<TerminalStyleId>> = {
+  'crt-dark': {
+    id: 'crt-dark',
+    label: 'CRT Dark',
+    description: 'Classic dark shell window with blinking cursor, dot-matrix portrait, and emerald prompts',
+    swatches: ['#0b1017', '#111822', '#34d399', '#38bdf8'],
+  },
+  'paper-tty': {
+    id: 'paper-tty',
+    label: 'Paper TTY',
+    description: 'High-contrast teletype paper console with forest-green prompts and cobalt highlights',
+    swatches: ['#f6f3eb', '#fffdf8', '#15803d', '#1d4ed8'],
+  },
+};
+
+export const AURORA_STYLE_PRESETS: Record<AuroraStyleId, DualStylePreset<AuroraStyleId>> = {
+  'midnight-glass': {
+    id: 'midnight-glass',
+    label: 'Midnight Glass',
+    description: 'Midnight obsidian glass cards with cyan, violet, and pink aurora borders and subtle dot grids',
+    swatches: ['#0d0e16', '#141625', '#22d3ee', '#f472b6'],
+  },
+  'pearl-glass': {
+    id: 'pearl-glass',
+    label: 'Pearl Glass',
+    description: 'Crisp porcelain glass cards with translucent cyan, violet, and magenta hairline gradients',
+    swatches: ['#f4f6fb', '#ffffff', '#0891b2', '#db2777'],
+  },
+};
+
+export const COMMITCITY_STYLE_PRESETS: Record<
+  CommitCityStyleId,
+  DualStylePreset<CommitCityStyleId>
+> = {
+  'night-skyline': {
+    id: 'night-skyline',
+    label: 'Night Skyline',
+    description: 'Isometric midnight 3D skyline with glowing cyan, violet, and pink contribution towers',
+    swatches: ['#0b0f1e', '#13182e', '#22d3ee', '#a78bfa'],
+  },
+  'daylight-skyline': {
+    id: 'daylight-skyline',
+    label: 'Daylight Skyline',
+    description: 'Architectural daylight city diorama with crisp slate towers and sky-blue rooftop highlights',
+    swatches: ['#f1f5f9', '#ffffff', '#0284c7', '#6d28d9'],
   },
 };

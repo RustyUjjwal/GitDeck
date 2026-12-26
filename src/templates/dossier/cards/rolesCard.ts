@@ -1,4 +1,4 @@
-import { MixtapeConfig } from '../../../../types/studio';
+import { MixtapeConfig } from '../../../types/studio';
 import {
   escapeXml,
   getInitials,
@@ -6,20 +6,26 @@ import {
   SANS_STACK,
   sanitizeSvgAvatarDataUri,
   truncate,
-} from '../../../shared/svgUtils';
+  wrapAllLines,
+} from '../../shared/svgUtils';
 import { DossierPalette } from '../palette';
 import { renderCornerBrackets, renderDossierBackdrop, renderSignalBars } from './shared';
 
 export function generateDossierRolesSvg(config: MixtapeConfig, pal: DossierPalette): string {
+  const roleUpper = truncate((config.role || 'BUILDER').toUpperCase(), 20);
+  const footerLines = wrapAllLines(
+    config.bio || `${roleUpper} · Shipping thoughtful software in public`,
+    52
+  );
+  const extraBioH = Math.max(0, footerLines.length - 1) * 14;
   const W = 422;
-  const H = 364;
+  const H = 364 + extraBioH;
   const displayName = truncate(config.displayName || config.username || 'Developer', 22);
   const initials = getInitials(displayName, config.username);
   const safeUri = sanitizeSvgAvatarDataUri(config.avatarDataUri);
 
   const g1 = truncate((config.genres[0]?.name || 'SYSTEMS').toUpperCase(), 14);
   const g2 = truncate((config.genres[1]?.name || 'ARCHITECTURE').toUpperCase(), 14);
-  const roleUpper = truncate((config.role || 'BUILDER').toUpperCase(), 20);
 
   const items = [
     { num: '01', text: `${g1} ROADMAP` },
@@ -40,11 +46,6 @@ export function generateDossierRolesSvg(config: MixtapeConfig, pal: DossierPalet
       </g>`;
     })
     .join('');
-
-  const footerLine = truncate(
-    config.bio || `${roleUpper} · Shipping thoughtful software in public`,
-    48
-  );
 
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="More Than a Job Title">
   ${renderDossierBackdrop('dsRoles', W, H, pal, 12)}
@@ -78,10 +79,17 @@ export function generateDossierRolesSvg(config: MixtapeConfig, pal: DossierPalet
   ${checklist}
 
   <!-- Bottom Highlight Strip -->
-  <rect x="22" y="294" width="378" height="48" rx="8" fill="${pal.surfaceAlt}" stroke="${pal.borderStrong}" stroke-width="1.1" />
-  <rect x="22" y="294" width="4" height="48" rx="2" fill="${pal.cyan}" />
+  <rect x="22" y="294" width="378" height="${48 + extraBioH}" rx="8" fill="${pal.surfaceAlt}" stroke="${pal.borderStrong}" stroke-width="1.1" />
+  <rect x="22" y="294" width="4" height="${48 + extraBioH}" rx="2" fill="${pal.cyan}" />
   <text x="36" y="314" font-family="${SANS_STACK}" font-size="12" font-weight="800" fill="${pal.ink}">${escapeXml(truncate(config.role || 'Developer & Mentor', 34))}</text>
-  <text x="36" y="330" font-family="${MONO_STACK}" font-size="9.5" fill="${pal.inkMuted}">${escapeXml(footerLine)}</text>
-  <text x="386" y="323" text-anchor="end" font-family="${MONO_STACK}" font-size="12" font-weight="700" fill="${pal.cyan}">&#x203A;</text>
+  ${footerLines
+    .map(
+      (line, idx) =>
+        `<text x="36" y="${330 + idx * 14}" font-family="${MONO_STACK}" font-size="9.5" fill="${pal.inkMuted}">${escapeXml(
+          line
+        )}</text>`
+    )
+    .join('\n  ')}
+  <text x="386" y="${323 + extraBioH / 2}" text-anchor="end" font-family="${MONO_STACK}" font-size="12" font-weight="700" fill="${pal.cyan}">&#x203A;</text>
 </svg>`;
 }

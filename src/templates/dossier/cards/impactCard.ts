@@ -1,4 +1,4 @@
-import { MixtapeConfig } from '../../../../types/studio';
+import { MixtapeConfig } from '../../../types/studio';
 import {
   escapeXml,
   formatCompactCount,
@@ -8,7 +8,7 @@ import {
   SANS_STACK,
   sanitizeSvgAvatarDataUri,
   truncate,
-} from '../../../shared/svgUtils';
+} from '../../shared/svgUtils';
 import { DossierPalette } from '../palette';
 import { renderCornerBrackets, renderDossierBackdrop } from './shared';
 

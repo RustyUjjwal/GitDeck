@@ -18,6 +18,69 @@ async function importThemeGenerator(id: ReadmeTemplateId): Promise<ThemeGenerato
         generateHero: m.generateAviationHeroSvg,
       };
     }
+    case 'bento': {
+      const m = await import('./bento/generator');
+      return {
+        generateAll: (c) => ({ ...m.generateAllBentoSvgs(c) }),
+        generateHero: m.generateBentoHeroSvg,
+      };
+    }
+    case 'dossier': {
+      const m = await import('./dossier/generator');
+      return {
+        generateAll: (c) => ({ ...m.generateAllDossierSvgs(c) }),
+        generateHero: m.generateDossierHeroSvg,
+      };
+    }
+    case 'horizon': {
+      const m = await import('./horizon/generator');
+      return {
+        generateAll: (c) => ({ ...m.generateAllHorizonSvgs(c) }),
+        generateHero: m.generateHorizonHeroSvg,
+      };
+    }
+    case 'matrix': {
+      const m = await import('./matrix/generator');
+      return {
+        generateAll: (c) => ({ ...m.generateAllMatrixSvgs(c) }),
+        generateHero: m.generateMatrixHeroSvg,
+      };
+    }
+    case 'sketchbook': {
+      const m = await import('./sketchbook/generator');
+      return {
+        generateAll: (c) => ({ ...m.generateAllSketchSvgs(c) }),
+        generateHero: m.generateSketchHeroSvg,
+      };
+    }
+    case 'squares': {
+      const m = await import('./squares/generator');
+      return {
+        generateAll: (c) => ({ ...m.generateAllSquaresSvgs(c) }),
+        generateHero: m.generateSquaresHeroSvg,
+      };
+    }
+    case 'terminal': {
+      const m = await import('./terminal/generator');
+      return {
+        generateAll: (c) => ({ ...m.generateAllTerminalSvgs(c) }),
+        generateHero: m.generateTerminalHeroSvg,
+      };
+    }
+    case 'aurora': {
+      const m = await import('./aurora/generator');
+      return {
+        generateAll: (c) => ({ ...m.generateAllAuroraSvgs(c) }),
+        generateHero: m.generateAuroraHeroSvg,
+      };
+    }
+    case 'commitcity': {
+      const m = await import('./commitcity/generator');
+      return {
+        generateAll: (c) => ({ ...m.generateAllCommitCitySvgs(c) }),
+        generateHero: m.generateCommitCityHeroSvg,
+      };
+    }
     case 'cinema': {
       const m = await import('./cinema/generator');
       return {

@@ -177,7 +177,7 @@ export const WorkflowFileInspector: React.FC<WorkflowFileInspectorProps> = ({
                 {scriptSizeKb ? ` (${scriptSizeKb} KB)` : ''}
               </h3>
               <p className="mt-0.5 text-xs text-[#6b6b66] dark:text-[#8c8c85]">
-                Pre-bundled ESM module with all 23 GitDeck themes, GraphQL support, theme
+                Pre-bundled ESM module with all 32 GitDeck themes, GraphQL support, theme
                 rotation, and zero external npm dependencies.
               </p>
             </div>

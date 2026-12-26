@@ -1,10 +1,10 @@
-import { MixtapeConfig } from '../../../types/studio';
+import { MixtapeConfig } from '../../types/studio';
 import {
   hexToHsl,
   hslToHex,
   mixHex,
   resolveActiveAccentOverride,
-} from '../../shared/accentOverride';
+} from '../shared/accentOverride';
 
 export interface SquaresPalette {
   isLight: boolean;

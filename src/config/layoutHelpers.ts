@@ -44,6 +44,40 @@ export function getOrderedCardFilenames(
   return ordered;
 }
 
+/**
+ * Groups an ordered list of visible card filenames into display rows.
+ * Consecutive `halfWidth` cards are paired side by side (2 per row);
+ * full-width or unpaired cards occupy their own single-item row.
+ */
+export function groupCardRows(
+  filenames: string[],
+  svgMeta: Record<string, { halfWidth?: boolean }>
+): string[][] {
+  const rows: string[][] = [];
+  let pendingHalf: string | null = null;
+
+  for (const filename of filenames) {
+    if (svgMeta[filename]?.halfWidth) {
+      if (pendingHalf) {
+        rows.push([pendingHalf, filename]);
+        pendingHalf = null;
+      } else {
+        pendingHalf = filename;
+      }
+    } else {
+      if (pendingHalf) {
+        rows.push([pendingHalf]);
+        pendingHalf = null;
+      }
+      rows.push([filename]);
+    }
+  }
+  if (pendingHalf) {
+    rows.push([pendingHalf]);
+  }
+  return rows;
+}
+
 export function formatLastUpdatedLabel(config: MixtapeConfig): string {
   const parsed = config.lastUpdatedAt ? new Date(config.lastUpdatedAt) : new Date();
   const date = Number.isNaN(parsed.getTime()) ? new Date() : parsed;

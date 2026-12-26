@@ -2,17 +2,18 @@
   "name": "gitdeck",
   "private": true,
   "version": "1.0.0",
-  "description": "GitDeck — Interactive GitHub Profile README studio generating self-contained animated SVGs across 23 themes with live GitHub sync, adaptive Light/Dark export, and GitHub Actions auto-updating.",
+  "description": "GitDeck — Interactive GitHub Profile README studio generating self-contained animated SVGs across 32 themes with live GitHub sync, adaptive Light/Dark export, and GitHub Actions auto-updating.",
   "type": "module",
   "engines": {
     "node": ">=22.18.0"
   },
   "scripts": {
-    "dev": "NODE_ENV=development tsx server.ts",
+    "dev": "tsx server.ts --dev",
     "start": "node server.ts",
+    "start:prod": "node server.ts --prod",
     "build": "vite build",
     "preview": "vite preview",
-    "clean": "rm -rf dist server.js",
+    "clean": "node -e \"import('node:fs').then(fs=>{fs.rmSync('dist',{recursive:true,force:true});fs.rmSync('server.js',{force:true});})\"",
     "lint": "tsc --noEmit",
     "test": "node scripts/test-svgs.mjs && node --test scripts/tests/*.test.mjs"
   },

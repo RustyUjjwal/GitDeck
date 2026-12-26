@@ -77,7 +77,7 @@ export function postProcessSvg(svg: string, config: MixtapeConfig): string {
     return tinted;
   }
   // Valorant natively handles 'display' and 'all' with bespoke placement;
-  // for 'full' (All Text) and all other 22 themes, apply universal font injection.
+  // for 'full' (All Text) and all other 31 themes, apply universal font injection.
   if (config.templateId === 'valorant' && resolved.font.scope !== 'full') {
     return tinted;
   }

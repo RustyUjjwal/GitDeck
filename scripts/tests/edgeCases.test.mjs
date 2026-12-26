@@ -100,7 +100,7 @@ function assertStrictSvg(svg, label) {
   }
 }
 
-describe('extreme edge cases across all 23 themes', () => {
+describe('extreme edge cases across all 32 themes', () => {
   it('renders strictly valid SVGs across empty, zero, negative, NaN, huge, unicode, and control-char inputs', () => {
     const base = mod.DEFAULT_MIXTAPE_CONFIG;
     const scenarios = {
@@ -239,7 +239,7 @@ describe('extreme edge cases across all 23 themes', () => {
     }
   });
 
-  it('escapes HTML/XSS inside generated README markdown for all 23 themes', () => {
+  it('escapes HTML/XSS inside generated README markdown for all 32 themes', () => {
     const hostile = {
       ...mod.DEFAULT_MIXTAPE_CONFIG,
       displayName: '<script>alert(1)</script> & "Dev"',

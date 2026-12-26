@@ -69,6 +69,9 @@ export default defineConfig(() => {
       allowedHosts: true as const,
       hmr: !disableHmr,
       watch: disableHmr ? null : {},
+      proxy: {
+        '/api': `http://localhost:${Number(process.env.PORT) || 3000}`,
+      },
     },
   };
 });

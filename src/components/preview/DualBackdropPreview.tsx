@@ -1,7 +1,7 @@
 import React, { useMemo } from 'react';
 import { Moon, Sun } from 'lucide-react';
 import { getAdaptiveThemePair } from '../../config/adaptiveTheme';
-import { formatLastUpdatedLabel, isCardVisible } from '../../config/defaults';
+import { formatLastUpdatedLabel, groupCardRows, isCardVisible } from '../../config/defaults';
 import { TEMPLATE_REGISTRY } from '../../config/templates';
 import { toSvgDataUri } from '../../templates/shared/svgUtils';
 import {
@@ -53,6 +53,20 @@ const PreviewPane: React.FC<PaneProps> = ({
     [config, orderedFilenames, svgs, template.svgMeta]
   );
 
+  const entryMap = useMemo(
+    () => new Map(entries.map((item) => [item.filename, item])),
+    [entries]
+  );
+
+  const rows = useMemo(
+    () =>
+      groupCardRows(
+        entries.map((item) => item.filename),
+        template.svgMeta
+      ),
+    [entries, template.svgMeta]
+  );
+
   const linkButtonUris = useMemo(
     () =>
       Object.fromEntries(
@@ -98,15 +112,41 @@ const PreviewPane: React.FC<PaneProps> = ({
             All cards are hidden.
           </p>
         ) : (
-          entries.map((item) => (
-            <img
-              key={item.filename}
-              src={item.uri}
-              alt={`${item.alt} (${scheme})`}
-              referrerPolicy="no-referrer"
-              className="w-full h-auto block"
-            />
-          ))
+          rows.map((row) => {
+            if (row.length === 2) {
+              return (
+                <div
+                  key={row.join('+')}
+                  className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 items-start"
+                >
+                  {row.map((filename) => {
+                    const item = entryMap.get(filename);
+                    if (!item) return null;
+                    return (
+                      <img
+                        key={item.filename}
+                        src={item.uri}
+                        alt={`${item.alt} (${scheme})`}
+                        referrerPolicy="no-referrer"
+                        className="w-full h-auto block"
+                      />
+                    );
+                  })}
+                </div>
+              );
+            }
+            const item = entryMap.get(row[0]);
+            if (!item) return null;
+            return (
+              <img
+                key={item.filename}
+                src={item.uri}
+                alt={`${item.alt} (${scheme})`}
+                referrerPolicy="no-referrer"
+                className="w-full h-auto block"
+              />
+            );
+          })
         )}
 
         <div

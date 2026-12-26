@@ -1,4 +1,4 @@
-import { escapeXml, hashSeed } from '../../shared/svgUtils';
+import { escapeXml, hashSeed } from '../shared/svgUtils';
 import { hexToNormalizedRgb, SquaresPalette } from './palette';
 
 /**

@@ -52,11 +52,48 @@ function rgbToHex(r: number, g: number, b: number): string {
   );
 }
 
-function mixHex(hexA: string, hexB: string, ratioB: number): string {
+export function mixHex(hexA: string, hexB: string, ratioB: number): string {
   const [r1, g1, b1] = hexToRgb(hexA);
   const [r2, g2, b2] = hexToRgb(hexB);
   const ratioA = 1 - ratioB;
   return rgbToHex(r1 * ratioA + r2 * ratioB, g1 * ratioA + g2 * ratioB, b1 * ratioA + b2 * ratioB);
+}
+
+export function hexToHsl(hex: string): [number, number, number] {
+  const [rRaw, gRaw, bRaw] = hexToRgb(hex);
+  const r = rRaw / 255;
+  const g = gRaw / 255;
+  const b = bRaw / 255;
+  const max = Math.max(r, g, b);
+  const min = Math.min(r, g, b);
+  const l = (max + min) / 2;
+  if (max === min) return [0, 0, l * 100];
+  const d = max - min;
+  const s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+  let h = 0;
+  if (max === r) h = (g - b) / d + (g < b ? 6 : 0);
+  else if (max === g) h = (b - r) / d + 2;
+  else h = (r - g) / d + 4;
+  return [h * 60, s * 100, l * 100];
+}
+
+export function hslToHex(h: number, s: number, l: number): string {
+  const hNorm = ((h % 360) + 360) % 360;
+  const sNorm = Math.max(0, Math.min(100, s)) / 100;
+  const lNorm = Math.max(0, Math.min(100, l)) / 100;
+  const c = (1 - Math.abs(2 * lNorm - 1)) * sNorm;
+  const x = c * (1 - Math.abs(((hNorm / 60) % 2) - 1));
+  const m = lNorm - c / 2;
+  let r = 0;
+  let g = 0;
+  let b = 0;
+  if (hNorm < 60) [r, g, b] = [c, x, 0];
+  else if (hNorm < 120) [r, g, b] = [x, c, 0];
+  else if (hNorm < 180) [r, g, b] = [0, c, x];
+  else if (hNorm < 240) [r, g, b] = [0, x, c];
+  else if (hNorm < 300) [r, g, b] = [x, 0, c];
+  else [r, g, b] = [c, 0, x];
+  return rgbToHex((r + m) * 255, (g + m) * 255, (b + m) * 255);
 }
 
 interface ThemeAccentTokens {
@@ -208,6 +245,42 @@ function getThemeAccentTokens(config: MixtapeConfig): ThemeAccentTokens {
       return config.aviationStyleId === 'lounge-cream'
         ? { primary: ['#b85c38', '#b84239', '#a6362e'], bright: ['#d45f56'], dim: ['#2b557a'] }
         : { primary: ['#e09a4b', '#e2a848', '#4faea8'], bright: ['#f5c773', '#76d1cb', '#6ea8cf'] };
+    case 'bento':
+      return config.bentoStyleId === 'clean-light'
+        ? { primary: ['#0969da', '#1a7f37'], bright: ['#2da44e', '#8250df'], dim: ['#bc4c00'] }
+        : { primary: ['#58a6ff', '#3fb950'], bright: ['#a371f7', '#d29922'], dim: ['#26a641'] };
+    case 'dossier':
+      return config.dossierStyleId === 'daylight-blueprint'
+        ? { primary: ['#0284c7', '#2563eb'], bright: ['#0ea5e9', '#4f46e5'], dim: ['#dc2626'] }
+        : { primary: ['#22d3ee', '#3b82f6'], bright: ['#67e8f9', '#6366f1'], dim: ['#ef4444'] };
+    case 'horizon':
+      return config.horizonStyleId === 'alpine-sunrise'
+        ? { primary: ['#2563eb', '#d97706'], bright: ['#60a5fa', '#f59e0b'], dim: ['#1e3a8a'] }
+        : { primary: ['#60a5fa', '#f472b6'], bright: ['#93c5fd', '#fbbf24'], dim: ['#3b64b8'] };
+    case 'matrix':
+      return config.matrixStyleId === 'prism-blueprint'
+        ? { primary: ['#2563eb', '#7c3aed'], bright: ['#60a5fa', '#ea580c'], dim: ['#059669'] }
+        : { primary: ['#38bdf8', '#a855f7'], bright: ['#fb923c', '#34d399'], dim: ['#2563eb'] };
+    case 'sketchbook':
+      return config.sketchStyleId === 'chalkboard-dark'
+        ? { primary: ['#fb923c', '#38bdf8'], bright: ['#facc15', '#fb7185'], dim: ['#0284c7'] }
+        : { primary: ['#ea580c', '#0284c7'], bright: ['#f59e0b', '#e11d48'], dim: ['#38bdf8'] };
+    case 'squares':
+      return config.squaresStyleId === 'crimson-light'
+        ? { primary: ['#e1141a', '#9a0b10'], bright: ['#be1015', '#f08a80'], dim: ['#7a5e5a'] }
+        : { primary: ['#e1141a', '#ff5a5e'], bright: ['#ff7a7d'], dim: ['#9a1218'] };
+    case 'terminal':
+      return config.terminalStyleId === 'paper-tty'
+        ? { primary: ['#15803d', '#1d4ed8'], bright: ['#16a34a', '#d97706'], dim: ['#14532d'] }
+        : { primary: ['#34d399', '#38bdf8'], bright: ['#39d353', '#f59e0b'], dim: ['#006d32'] };
+    case 'aurora':
+      return config.auroraStyleId === 'pearl-glass'
+        ? { primary: ['#0891b2', '#7c3aed'], bright: ['#db2777'], dim: ['#e0f2fe'] }
+        : { primary: ['#22d3ee', '#a78bfa'], bright: ['#f472b6'], dim: ['#162738'] };
+    case 'commitcity':
+      return config.commitCityStyleId === 'daylight-skyline'
+        ? { primary: ['#0284c7', '#6d28d9'], bright: ['#be185d', '#38bdf8'], dim: ['#cbd5e1'] }
+        : { primary: ['#22d3ee', '#a78bfa'], bright: ['#f472b6', '#67e8f9'], dim: ['#1e2542'] };
     default:
       return { primary: ['#38bdf8'], bright: ['#7dd3fc'] };
   }

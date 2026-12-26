@@ -1,4 +1,4 @@
-import { MixtapeConfig } from '../../../types/studio';
+import { MixtapeConfig } from '../../types/studio';
 import {
   cleanDomain,
   escapeXml,
@@ -6,8 +6,8 @@ import {
   MONO_STACK,
   SANS_STACK,
   truncate,
-  wrapLines,
-} from '../../shared/svgUtils';
+  wrapAllLines,
+} from '../shared/svgUtils';
 import { renderSquareGridPortrait, renderStackToolIcon } from './icons';
 import { buildSquaresAnimationStyle, getSquaresPalette } from './palette';
 import { renderPixelNameMatrix } from './pixelFont';
@@ -21,16 +21,6 @@ export function generateSquaresHeroSvg(config: MixtapeConfig): string {
   const height = 420;
   const animCss = buildSquaresAnimationStyle(config.animateReels);
 
-  const portraitSvg = renderSquareGridPortrait({
-    x: 48,
-    y: 50,
-    size: 320,
-    avatarDataUri: config.avatarDataUri,
-    username: config.username,
-    pal,
-    animate: config.animateReels,
-  });
-
   const nameMatrix = renderPixelNameMatrix({
     x: 422,
     y: 66,
@@ -43,7 +33,7 @@ export function generateSquaresHeroSvg(config: MixtapeConfig): string {
 
   const roleText = truncate(config.role || 'Full Stack Developer', 74);
   const locationText = truncate(config.location || 'Earth', 44);
-  const bioLines = wrapLines(config.bio || '', 72, 2);
+  const bioLines = wrapAllLines(config.bio || '', 72);
   const domain = cleanDomain(config.website);
 
   const metaChips: string[] = [];
@@ -52,38 +42,54 @@ export function generateSquaresHeroSvg(config: MixtapeConfig): string {
   if (domain) metaChips.push(truncate(domain, 34));
 
   const roleY = Math.max(222, nameMatrix.bottomY + 34);
+  const bioBottomY = roleY + 32 + Math.max(0, bioLines.length - 1) * 23;
+  const extraH = Math.max(
+    Math.max(0, bioLines.length - 2) * 24,
+    Math.max(0, bioBottomY + 28 - 350)
+  );
+  const dividerY = 350 + extraH;
+  const finalHeight = height + extraH;
+
+  const portraitSvg = renderSquareGridPortrait({
+    x: 48,
+    y: Math.round((finalHeight - 320) / 2),
+    size: 320,
+    avatarDataUri: config.avatarDataUri,
+    username: config.username,
+    pal,
+    animate: config.animateReels,
+  });
 
   // Subtle bottom-right square accent motif
   const accentStrip = [0, 1, 2, 3, 4]
     .map(
       (lvl, i) =>
-        `<rect x="${1144 + i * 18}" y="370" width="12" height="12" rx="2.5" fill="${pal.squares[lvl]}" />`
+        `<rect x="${1144 + i * 18}" y="${370 + extraH}" width="12" height="12" rx="2.5" fill="${pal.squares[lvl]}" />`
     )
     .join('');
 
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img" aria-label="${escapeXml(
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${finalHeight}" viewBox="0 0 ${width} ${finalHeight}" role="img" aria-label="${escapeXml(
     config.displayName || config.username
   )} contribution square header">
   ${animCss}
-  <rect x="1" y="1" width="${width - 2}" height="${height - 2}" rx="16" fill="${pal.cardBg}" stroke="${pal.border}" stroke-width="2" />
+  <rect x="1" y="1" width="${width - 2}" height="${finalHeight - 2}" rx="16" fill="${pal.cardBg}" stroke="${pal.border}" stroke-width="2" />
   ${portraitSvg}
   ${nameMatrix.svg}
   <text x="422" y="${roleY}" font-family="${SANS_STACK}" font-size="23" font-weight="700" fill="${pal.textPrimary}">${escapeXml(
     roleText
   )}</text>
-  <text x="422" y="${roleY + 32}" font-family="${SANS_STACK}" font-size="16" font-weight="500" fill="${pal.textSecondary}">${escapeXml(
-    bioLines[0] || ''
-  )}</text>
-  ${
-    bioLines[1]
-      ? `<text x="422" y="${roleY + 55}" font-family="${SANS_STACK}" font-size="16" font-weight="500" fill="${pal.textSecondary}">${escapeXml(
-          bioLines[1]
+  ${bioLines
+    .filter(Boolean)
+    .map(
+      (line, idx) =>
+        `<text x="422" y="${roleY + 32 + idx * 23}" font-family="${SANS_STACK}" font-size="16" font-weight="500" fill="${pal.textSecondary}">${escapeXml(
+          line
         )}</text>`
-      : ''
-  }
-  <line x1="422" y1="350" x2="1224" y2="350" stroke="${pal.border}" stroke-width="1.5" />
-  <rect x="422" y="369" width="12" height="12" rx="2.5" fill="${pal.squares[3]}" />
-  <text x="444" y="380" font-family="${MONO_STACK}" font-size="13.5" font-weight="600" fill="${pal.textSecondary}">${escapeXml(
+    )
+    .join('\n  ')}
+  <line x1="422" y1="${dividerY}" x2="1224" y2="${dividerY}" stroke="${pal.border}" stroke-width="1.5" />
+  <rect x="422" y="${369 + extraH}" width="12" height="12" rx="2.5" fill="${pal.squares[3]}" />
+  <text x="444" y="${380 + extraH}" font-family="${MONO_STACK}" font-size="13.5" font-weight="600" fill="${pal.textSecondary}">${escapeXml(
     metaChips.join('  ·  ')
   )}</text>
   ${accentStrip}

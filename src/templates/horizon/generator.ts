@@ -1,4 +1,4 @@
-import { MixtapeConfig } from '../../../types/studio';
+import { MixtapeConfig } from '../../types/studio';
 import {
   escapeXml,
   formatCompactCount,
@@ -10,8 +10,9 @@ import {
   sanitizeSvgAvatarDataUri,
   sanitizeSvgColor,
   truncate,
+  wrapAllLines,
   wrapTwoLines,
-} from '../../shared/svgUtils';
+} from '../shared/svgUtils';
 import { getHorizonPalette } from './palette';
 
 /**
@@ -19,8 +20,13 @@ import { getHorizonPalette } from './palette';
  */
 export function generateHorizonHeroSvg(config: MixtapeConfig): string {
   const pal = getHorizonPalette(config);
+  const bioLines = wrapAllLines(
+    config.bio || 'I love building open-source tools and crafting clean interfaces.',
+    44
+  );
+  const extraBioH = Math.max(0, bioLines.length - 2) * 22;
   const width = 860;
-  const height = 384;
+  const height = 384 + extraBioH;
   const pad = 2;
 
   const fullName = truncate(config.displayName || config.username || 'Developer', 22).toUpperCase();
@@ -28,10 +34,6 @@ export function generateHorizonHeroSvg(config: MixtapeConfig): string {
   const firstWord = spaceIdx > 0 ? fullName.slice(0, spaceIdx) : fullName;
   const secondWord = spaceIdx > 0 ? fullName.slice(spaceIdx + 1) : '';
   const roleLine = truncate(config.role || 'Full Stack Developer', 36).toUpperCase();
-  const [bio1, bio2] = wrapTwoLines(
-    config.bio || 'I love building open-source tools and crafting clean interfaces.',
-    44
-  );
 
   // Night stars in upper sky
   const stars: string[] = [];
@@ -132,30 +134,32 @@ export function generateHorizonHeroSvg(config: MixtapeConfig): string {
     <circle cx="722" cy="72" r="16" fill="#fef3c7" opacity="0.92" />
     <circle cx="728" cy="68" r="14" fill="${pal.skyMid}" />
 
-    <!-- Far Mountain Silhouette -->
-    <path d="M0 245 L120 198 L245 224 L390 156 L515 196 L640 132 L765 184 L860 152 L860 270 L0 270 Z" fill="${pal.mountainFar}" opacity="0.85" />
-    <!-- Mid Ridge -->
-    <path d="M0 264 L190 218 L340 242 L485 182 L615 222 L755 196 L860 228 L860 278 L0 278 Z" fill="${pal.mountainMid}" />
-    <!-- Lake Reflection -->
-    <rect x="0" y="256" width="${width}" height="130" fill="url(#hzLakeGrad)" />
-    <line x1="420" y1="266" x2="720" y2="266" stroke="${pal.glowSun}" stroke-opacity="0.4" stroke-width="2" />
-    <line x1="470" y1="278" x2="660" y2="278" stroke="${pal.skyHorizon}" stroke-opacity="0.35" stroke-width="1.5" />
-    <line x1="510" y1="292" x2="625" y2="292" stroke="#ffffff" stroke-opacity="0.22" stroke-width="1.2" />
+    <!-- Far Mountain Silhouette & Landscape -->
+    <g transform="translate(0, ${extraBioH})">
+      <path d="M0 245 L120 198 L245 224 L390 156 L515 196 L640 132 L765 184 L860 152 L860 270 L0 270 Z" fill="${pal.mountainFar}" opacity="0.85" />
+      <!-- Mid Ridge -->
+      <path d="M0 264 L190 218 L340 242 L485 182 L615 222 L755 196 L860 228 L860 278 L0 278 Z" fill="${pal.mountainMid}" />
+      <!-- Lake Reflection -->
+      <rect x="0" y="256" width="${width}" height="130" fill="url(#hzLakeGrad)" />
+      <line x1="420" y1="266" x2="720" y2="266" stroke="${pal.glowSun}" stroke-opacity="0.4" stroke-width="2" />
+      <line x1="470" y1="278" x2="660" y2="278" stroke="${pal.skyHorizon}" stroke-opacity="0.35" stroke-width="1.5" />
+      <line x1="510" y1="292" x2="625" y2="292" stroke="#ffffff" stroke-opacity="0.22" stroke-width="1.2" />
 
-    <!-- Foreground Pine Silhouette & Cliff Rock -->
-    <path d="M475 384 L515 330 L640 318 L730 342 L860 320 L860 384 Z" fill="${pal.silhouette}" />
-    <path d="M770 324 L785 256 L800 324 M805 322 L824 226 L844 322 M834 324 L852 248 L868 324" fill="${pal.silhouette}" />
-    <path d="M268 258 L280 186 L292 258 M290 258 L306 160 L322 258 M316 258 L328 198 L340 258" fill="${pal.mountainNear}" opacity="0.82" />
+      <!-- Foreground Pine Silhouette & Cliff Rock -->
+      <path d="M475 384 L515 330 L640 318 L730 342 L860 320 L860 384 Z" fill="${pal.silhouette}" />
+      <path d="M770 324 L785 256 L800 324 M805 322 L824 226 L844 322 M834 324 L852 248 L868 324" fill="${pal.silhouette}" />
+      <path d="M268 258 L280 186 L292 258 M290 258 L306 160 L322 258 M316 258 L328 198 L340 258" fill="${pal.mountainNear}" opacity="0.82" />
 
-    <!-- Coder Silhouette with Glowing Laptop overlooking Horizon -->
-    <g transform="translate(558, 240)">
-      <ellipse cx="44" cy="84" rx="34" ry="12" fill="${pal.silhouette}" />
-      <path d="M24 84 C20 62, 26 42, 42 40 C58 38, 66 56, 62 84 Z" fill="${pal.silhouette}" />
-      <circle cx="43" cy="26" r="14" fill="${pal.silhouette}" />
-      <!-- Open Laptop -->
-      <polygon points="48,54 78,44 82,66 50,70" fill="#1e293b" stroke="#93c5fd" stroke-width="1.2" />
-      <rect x="46" y="69" width="38" height="4" rx="2" fill="#0f172a" />
-      <circle class="hz-glow" cx="65" cy="56" r="3.5" fill="#93c5fd" />
+      <!-- Coder Silhouette with Glowing Laptop overlooking Horizon -->
+      <g transform="translate(558, 240)">
+        <ellipse cx="44" cy="84" rx="34" ry="12" fill="${pal.silhouette}" />
+        <path d="M24 84 C20 62, 26 42, 42 40 C58 38, 66 56, 62 84 Z" fill="${pal.silhouette}" />
+        <circle cx="43" cy="26" r="14" fill="${pal.silhouette}" />
+        <!-- Open Laptop -->
+        <polygon points="48,54 78,44 82,66 50,70" fill="#1e293b" stroke="#93c5fd" stroke-width="1.2" />
+        <rect x="46" y="69" width="38" height="4" rx="2" fill="#0f172a" />
+        <circle class="hz-glow" cx="65" cy="56" r="3.5" fill="#93c5fd" />
+      </g>
     </g>
 
     <!-- Contrast gradient behind left typography -->
@@ -173,22 +177,22 @@ export function generateHorizonHeroSvg(config: MixtapeConfig): string {
     roleLine
   )}</text>
 
-    <text x="36" y="198" font-family="${SERIF_STACK}" font-style="italic" font-size="15.5" fill="#e2e8f0">${escapeXml(
-    bio1
-  )}</text>
-    ${
-      bio2
-        ? `<text x="36" y="220" font-family="${SERIF_STACK}" font-style="italic" font-size="15.5" fill="#e2e8f0">${escapeXml(
-            bio2
+    ${bioLines
+      .map(
+        (line, idx) =>
+          `<text x="36" y="${198 + idx * 22}" font-family="${SERIF_STACK}" font-style="italic" font-size="15.5" fill="#e2e8f0">${escapeXml(
+            line
           )}</text>`
-        : ''
-    }
+      )
+      .join('\n    ')}
 
-    ${chipsSvg}
+    <g transform="translate(0, ${extraBioH})">
+      ${chipsSvg}
 
-    <!-- Corner Motto -->
-    <text x="828" y="314" text-anchor="end" font-family="${SERIF_STACK}" font-style="italic" font-size="13" fill="#e2e8f0" opacity="0.9">Code · Explore</text>
-    <text x="828" y="334" text-anchor="end" font-family="${SERIF_STACK}" font-style="italic" font-size="13" fill="${pal.glowSun}" opacity="0.95">Build · Repeat</text>
+      <!-- Corner Motto -->
+      <text x="828" y="314" text-anchor="end" font-family="${SERIF_STACK}" font-style="italic" font-size="13" fill="#e2e8f0" opacity="0.9">Code · Explore</text>
+      <text x="828" y="334" text-anchor="end" font-family="${SERIF_STACK}" font-style="italic" font-size="13" fill="${pal.glowSun}" opacity="0.95">Build · Repeat</text>
+    </g>
   </g>
 
   <rect x="${pad}" y="${pad}" width="${width - pad * 2}" height="${height - pad * 2}" rx="16" fill="none" stroke="${pal.border}" stroke-width="1.4" />

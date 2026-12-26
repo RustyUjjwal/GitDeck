@@ -1,7 +1,9 @@
 import {
   ANIME_STYLE_PRESETS,
   APOLLO_STYLE_PRESETS,
+  AURORA_STYLE_PRESETS,
   AVIATION_STYLE_PRESETS,
+  BENTO_STYLE_PRESETS,
   BOTANICAL_STYLE_PRESETS,
   BROADSHEET_STYLE_PRESETS,
   CAD_STYLE_PRESETS,
@@ -9,16 +11,23 @@ import {
   CINEMA_STYLE_PRESETS,
   CIRCUIT_STYLE_PRESETS,
   CLASSICOS_STYLE_PRESETS,
+  COMMITCITY_STYLE_PRESETS,
+  DOSSIER_STYLE_PRESETS,
   F1_STYLE_PRESETS,
   GALAXY_STYLE_PRESETS,
   GRIMOIRE_STYLE_PRESETS,
   GTAVI_STYLE_PRESETS,
   HOLO_STYLE_PRESETS,
+  HORIZON_STYLE_PRESETS,
+  MATRIX_STYLE_PRESETS,
   METRO_STYLE_PRESETS,
   PIXEL_STYLE_PRESETS,
   resolveValorantRank,
   SIGNAL_STYLE_PRESETS,
+  SKETCH_STYLE_PRESETS,
   SOLAR_STYLE_PRESETS,
+  SQUARES_STYLE_PRESETS,
+  TERMINAL_STYLE_PRESETS,
   UKIYOE_STYLE_PRESETS,
   VALORANT_STYLE_PRESETS,
   VINYL_STYLE_PRESETS,
@@ -139,6 +148,132 @@ export function getDualStyleSpec(
           onChange((prev) => ({
             ...prev,
             aviationStyleId: id as MixtapeConfig['aviationStyleId'],
+          })),
+      };
+    case 'bento':
+      return {
+        heading: 'Bento Surface Theme',
+        motionHeading: 'Heatmap Motion',
+        accentCheckboxClass: 'accent-sky-500',
+        presets: BENTO_STYLE_PRESETS,
+        activeId: config.bentoStyleId || 'midnight-dark',
+        selectedClasses: ['border-sky-500 bg-sky-500/10', 'border-emerald-500 bg-emerald-500/10'],
+        onSelect: (id) =>
+          onChange((prev) => ({
+            ...prev,
+            bentoStyleId: id as MixtapeConfig['bentoStyleId'],
+          })),
+      };
+    case 'dossier':
+      return {
+        heading: 'Dossier Grid Edition',
+        motionHeading: 'Radar & Telemetry Motion',
+        accentCheckboxClass: 'accent-cyan-400',
+        presets: DOSSIER_STYLE_PRESETS,
+        activeId: config.dossierStyleId || 'midnight-radar',
+        selectedClasses: ['border-cyan-400 bg-cyan-400/10', 'border-blue-500 bg-blue-500/10'],
+        onSelect: (id) =>
+          onChange((prev) => ({
+            ...prev,
+            dossierStyleId: id as MixtapeConfig['dossierStyleId'],
+          })),
+      };
+    case 'horizon':
+      return {
+        heading: 'Horizon Sky Atmosphere',
+        motionHeading: 'Scenic Motion',
+        accentCheckboxClass: 'accent-blue-500',
+        presets: HORIZON_STYLE_PRESETS,
+        activeId: config.horizonStyleId || 'twilight-alpine',
+        selectedClasses: ['border-blue-500 bg-blue-500/10', 'border-amber-500 bg-amber-500/10'],
+        onSelect: (id) =>
+          onChange((prev) => ({
+            ...prev,
+            horizonStyleId: id as MixtapeConfig['horizonStyleId'],
+          })),
+      };
+    case 'matrix':
+      return {
+        heading: 'Matrix Pop Palette',
+        motionHeading: 'Halftone Motion',
+        accentCheckboxClass: 'accent-purple-500',
+        presets: MATRIX_STYLE_PRESETS,
+        activeId: config.matrixStyleId || 'obsidian-matrix',
+        selectedClasses: ['border-purple-500 bg-purple-500/10', 'border-sky-500 bg-sky-500/10'],
+        onSelect: (id) =>
+          onChange((prev) => ({
+            ...prev,
+            matrixStyleId: id as MixtapeConfig['matrixStyleId'],
+          })),
+      };
+    case 'sketchbook':
+      return {
+        heading: 'Notebook Paper Stock',
+        motionHeading: 'Illustration Motion',
+        accentCheckboxClass: 'accent-orange-500',
+        presets: SKETCH_STYLE_PRESETS,
+        activeId: config.sketchStyleId || 'dot-grid-paper',
+        selectedClasses: ['border-orange-500 bg-orange-500/10', 'border-sky-400 bg-sky-400/10'],
+        onSelect: (id) =>
+          onChange((prev) => ({
+            ...prev,
+            sketchStyleId: id as MixtapeConfig['sketchStyleId'],
+          })),
+      };
+    case 'squares':
+      return {
+        heading: 'Contribution Grid Edition',
+        motionHeading: 'Square Grid Motion',
+        accentCheckboxClass: 'accent-red-500',
+        presets: SQUARES_STYLE_PRESETS,
+        activeId: config.squaresStyleId || 'crimson-dark',
+        selectedClasses: ['border-red-500 bg-red-500/10', 'border-rose-400 bg-rose-400/10'],
+        onSelect: (id) =>
+          onChange((prev) => ({
+            ...prev,
+            squaresStyleId: id as MixtapeConfig['squaresStyleId'],
+          })),
+      };
+    case 'terminal':
+      return {
+        heading: 'Terminal Console Theme',
+        motionHeading: 'Shell Motion',
+        accentCheckboxClass: 'accent-emerald-400',
+        presets: TERMINAL_STYLE_PRESETS,
+        activeId: config.terminalStyleId || 'crt-dark',
+        selectedClasses: ['border-emerald-400 bg-emerald-400/10', 'border-green-600 bg-green-600/10'],
+        onSelect: (id) =>
+          onChange((prev) => ({
+            ...prev,
+            terminalStyleId: id as MixtapeConfig['terminalStyleId'],
+          })),
+      };
+    case 'aurora':
+      return {
+        heading: 'Aurora Glass Finish',
+        motionHeading: 'Glass & Orbit Motion',
+        accentCheckboxClass: 'accent-cyan-400',
+        presets: AURORA_STYLE_PRESETS,
+        activeId: config.auroraStyleId || 'midnight-glass',
+        selectedClasses: ['border-cyan-400 bg-cyan-400/10', 'border-fuchsia-400 bg-fuchsia-400/10'],
+        onSelect: (id) =>
+          onChange((prev) => ({
+            ...prev,
+            auroraStyleId: id as MixtapeConfig['auroraStyleId'],
+          })),
+      };
+    case 'commitcity':
+      return {
+        heading: 'Skyline Lighting',
+        motionHeading: 'Skyline Beacon Motion',
+        accentCheckboxClass: 'accent-violet-400',
+        presets: COMMITCITY_STYLE_PRESETS,
+        activeId: config.commitCityStyleId || 'night-skyline',
+        selectedClasses: ['border-violet-400 bg-violet-400/10', 'border-sky-400 bg-sky-400/10'],
+        onSelect: (id) =>
+          onChange((prev) => ({
+            ...prev,
+            commitCityStyleId: id as MixtapeConfig['commitCityStyleId'],
           })),
       };
     case 'holo':

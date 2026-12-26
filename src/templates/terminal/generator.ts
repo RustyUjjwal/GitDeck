@@ -1,4 +1,4 @@
-import { MixtapeConfig } from '../../../types/studio';
+import { MixtapeConfig } from '../../types/studio';
 import {
   escapeXml,
   formatCompactCount,
@@ -8,8 +8,9 @@ import {
   sanitizeSvgAvatarDataUri,
   sanitizeSvgColor,
   truncate,
+  wrapAllLines,
   wrapTwoLines,
-} from '../../shared/svgUtils';
+} from '../shared/svgUtils';
 import { getTerminalPalette, TerminalPalette } from './palette';
 
 function renderDotMatrixPortrait(
@@ -129,11 +130,12 @@ function renderDotMatrixPortrait(
  */
 export function generateTerminalHeroSvg(config: MixtapeConfig): string {
   const pal = getTerminalPalette(config);
+  const bioLines = wrapAllLines(config.bio || 'Building open-source software and tools.', 44);
+  const extraBioH = Math.max(0, bioLines.length - 2) * 20;
   const width = 860;
-  const height = 390;
+  const height = 390 + extraBioH;
   const pad = 2;
   const handle = truncate((config.username || 'developer').toLowerCase(), 14);
-  const [bio1, bio2] = wrapTwoLines(config.bio || 'Building open-source software and tools.', 44);
   const roleText = truncate(config.role || 'Software Engineer', 28);
   const locText = truncate(config.location || 'Worldwide', 24);
   const chips = config.genres.slice(0, 6);
@@ -180,13 +182,14 @@ export function generateTerminalHeroSvg(config: MixtapeConfig): string {
   const kpiRow = kpis
     .map((k, idx) => {
       const kx = 26 + idx * 204;
+      const ky = 294 + extraBioH;
       return `<g>
-        <rect x="${kx}" y="294" width="194" height="72" rx="8" fill="${pal.surfaceAlt}" stroke="${pal.border}" stroke-width="1.1" />
-        <circle cx="${kx + 18}" cy="322" r="5" fill="${k.color}" />
-        <text x="${kx + 32}" y="326" font-family="${SANS_STACK}" font-size="20" font-weight="800" fill="${pal.inkPrimary}">${escapeXml(
+        <rect x="${kx}" y="${ky}" width="194" height="72" rx="8" fill="${pal.surfaceAlt}" stroke="${pal.border}" stroke-width="1.1" />
+        <circle cx="${kx + 18}" cy="${ky + 28}" r="5" fill="${k.color}" />
+        <text x="${kx + 32}" y="${ky + 32}" font-family="${SANS_STACK}" font-size="20" font-weight="800" fill="${pal.inkPrimary}">${escapeXml(
         k.val
       )}</text>
-        <text x="${kx + 32}" y="347" font-family="${MONO_STACK}" font-size="10.5" fill="${pal.inkMuted}">${k.label}</text>
+        <text x="${kx + 32}" y="${ky + 53}" font-family="${MONO_STACK}" font-size="10.5" fill="${pal.inkMuted}">${k.label}</text>
       </g>`;
     })
     .join('');
@@ -224,16 +227,18 @@ export function generateTerminalHeroSvg(config: MixtapeConfig): string {
   <text x="258" y="152" font-family="${MONO_STACK}" font-size="13" font-weight="700" fill="${pal.prompt}">${escapeXml(
     handle
   )}@github:~$ <tspan fill="${pal.inkPrimary}">cat about.md</tspan></text>
-  <text x="258" y="178" font-family="${MONO_STACK}" font-size="12" fill="${pal.inkBody}">${escapeXml(bio1)}</text>
-  ${
-    bio2
-      ? `<text x="258" y="198" font-family="${MONO_STACK}" font-size="12" fill="${pal.inkBody}">${escapeXml(bio2)}</text>`
-      : ''
-  }
-  <rect class="tm-cursor" x="258" y="${bio2 ? '210' : '192'}" width="8" height="14" rx="1" fill="${pal.promptAccent}" />
+  ${bioLines
+    .map(
+      (line, idx) =>
+        `<text x="258" y="${178 + idx * 20}" font-family="${MONO_STACK}" font-size="12" fill="${pal.inkBody}">${escapeXml(
+          line
+        )}</text>`
+    )
+    .join('\n  ')}
+  <rect class="tm-cursor" x="258" y="${170 + bioLines.length * 20}" width="8" height="14" rx="1" fill="${pal.promptAccent}" />
 
   <!-- Right Metadata Sidebar -->
-  <line x1="600" y1="58" x2="600" y2="274" stroke="${pal.divider}" stroke-width="1" />
+  <line x1="600" y1="58" x2="600" y2="${274 + extraBioH}" stroke="${pal.divider}" stroke-width="1" />
   <text x="616" y="74" font-family="${MONO_STACK}" font-size="11" font-weight="700" fill="${pal.promptAccent}">SYS_INFO</text>
   <text x="616" y="98" font-family="${SANS_STACK}" font-size="12" font-weight="600" fill="${pal.inkBody}">${escapeXml(roleText)}</text>
   <text x="616" y="120" font-family="${SANS_STACK}" font-size="12" fill="${pal.inkMuted}">⌖ ${escapeXml(locText)}</text>

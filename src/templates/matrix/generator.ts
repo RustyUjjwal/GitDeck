@@ -1,4 +1,4 @@
-import { MixtapeConfig } from '../../../types/studio';
+import { MixtapeConfig } from '../../types/studio';
 import {
   escapeXml,
   formatCompactCount,
@@ -9,8 +9,9 @@ import {
   sanitizeSvgAvatarDataUri,
   sanitizeSvgColor,
   truncate,
+  wrapAllLines,
   wrapTwoLines,
-} from '../../shared/svgUtils';
+} from '../shared/svgUtils';
 import { getMatrixPalette, MatrixPalette } from './palette';
 
 function renderMatrixPortrait(
@@ -109,8 +110,13 @@ function renderMatrixPortrait(
  */
 export function generateMatrixHeroSvg(config: MixtapeConfig): string {
   const pal = getMatrixPalette(config);
+  const bioLines = wrapAllLines(
+    config.bio || 'Building useful things together and turning ideas into shipped work.',
+    46
+  );
+  const extraBioH = Math.max(0, bioLines.length - 2) * 22;
   const width = 860;
-  const height = 368;
+  const height = 368 + extraBioH;
   const pad = 2;
 
   const fullName = truncate(config.displayName || config.username || 'Developer', 18).toUpperCase();
@@ -118,10 +124,6 @@ export function generateMatrixHeroSvg(config: MixtapeConfig): string {
   const firstWord = spaceIdx > 0 ? fullName.slice(0, spaceIdx) : fullName;
   const secondWord = spaceIdx > 0 ? fullName.slice(spaceIdx + 1) : '';
   const roleLine = truncate(config.role || 'Software Engineer', 34);
-  const [bio1, bio2] = wrapTwoLines(
-    config.bio || 'Building useful things together and turning ideas into shipped work.',
-    46
-  );
 
   // Subtle deterministic binary code background field
   const glyphCols: string[] = [];
@@ -205,17 +207,21 @@ export function generateMatrixHeroSvg(config: MixtapeConfig): string {
   )}</text>
 
   <!-- Framed Quote Box -->
-  <rect x="296" y="176" width="534" height="96" rx="10" fill="${pal.surface}" stroke="${pal.border}" stroke-width="1.2" />
+  <rect x="296" y="176" width="534" height="${96 + extraBioH}" rx="10" fill="${pal.surface}" stroke="${pal.border}" stroke-width="1.2" />
   <text x="316" y="206" font-family="${MONO_STACK}" font-size="18" font-weight="900" fill="${pal.accent}">&#x201C;</text>
-  <text x="336" y="212" font-family="${MONO_STACK}" font-size="13" fill="${pal.inkBody}">${escapeXml(bio1)}</text>
-  ${
-    bio2
-      ? `<text x="336" y="236" font-family="${MONO_STACK}" font-size="13" fill="${pal.inkBody}">${escapeXml(bio2)}</text>`
-      : ''
-  }
-  <text x="808" y="256" text-anchor="end" font-family="${MONO_STACK}" font-size="18" font-weight="900" fill="${pal.accentOrange}">&#x201D;</text>
+  ${bioLines
+    .map(
+      (line, idx) =>
+        `<text x="336" y="${212 + idx * 22}" font-family="${MONO_STACK}" font-size="13" fill="${pal.inkBody}">${escapeXml(
+          line
+        )}</text>`
+    )
+    .join('\n  ')}
+  <text x="808" y="${256 + extraBioH}" text-anchor="end" font-family="${MONO_STACK}" font-size="18" font-weight="900" fill="${pal.accentOrange}">&#x201D;</text>
 
-  ${chipsSvg}
+  <g transform="translate(0, ${extraBioH})">
+    ${chipsSvg}
+  </g>
 </svg>`;
 }
 

@@ -34,6 +34,15 @@ const VALID_TEMPLATE_IDS: ReadonlySet<string> = new Set<ReadmeTemplateId>([
   'botanical',
   'cinema',
   'aviation',
+  'bento',
+  'dossier',
+  'horizon',
+  'matrix',
+  'sketchbook',
+  'squares',
+  'terminal',
+  'aurora',
+  'commitcity',
 ]);
 
 const HEX_COLOR_RE = /^#[0-9a-f]{6}$/i;
@@ -380,5 +389,14 @@ export function sanitizeConfig(rawInput: Partial<MixtapeConfig> | null | undefin
       defaults.cinemaStyleId
     ),
     aviationStyleId: pickValid(parsed.aviationStyleId, ['terminal-dark', 'lounge-cream'] as const, defaults.aviationStyleId),
+    bentoStyleId: pickValid(parsed.bentoStyleId, ['midnight-dark', 'clean-light'] as const, defaults.bentoStyleId),
+    dossierStyleId: pickValid(parsed.dossierStyleId, ['midnight-radar', 'daylight-blueprint'] as const, defaults.dossierStyleId),
+    horizonStyleId: pickValid(parsed.horizonStyleId, ['twilight-alpine', 'alpine-sunrise'] as const, defaults.horizonStyleId),
+    matrixStyleId: pickValid(parsed.matrixStyleId, ['obsidian-matrix', 'prism-blueprint'] as const, defaults.matrixStyleId),
+    sketchStyleId: pickValid(parsed.sketchStyleId, ['dot-grid-paper', 'chalkboard-dark'] as const, defaults.sketchStyleId),
+    squaresStyleId: pickValid(parsed.squaresStyleId, ['crimson-dark', 'crimson-light'] as const, defaults.squaresStyleId),
+    terminalStyleId: pickValid(parsed.terminalStyleId, ['crt-dark', 'paper-tty'] as const, defaults.terminalStyleId),
+    auroraStyleId: pickValid(parsed.auroraStyleId, ['midnight-glass', 'pearl-glass'] as const, defaults.auroraStyleId),
+    commitCityStyleId: pickValid(parsed.commitCityStyleId, ['night-skyline', 'daylight-skyline'] as const, defaults.commitCityStyleId),
   };
 }

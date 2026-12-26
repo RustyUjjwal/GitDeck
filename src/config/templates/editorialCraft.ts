@@ -347,4 +347,95 @@ export const EDITORIAL_CRAFT_TEMPLATES = {
       'Now boarding at Gate A1 — repositories are flight stubs, languages chart the routes, and commits fill the logbook.',
     footerCaption: 'Boarding Pass · aviation departure developer profile',
   }),
+
+  sketchbook: defineTemplate({
+    id: 'sketchbook',
+    label: 'Sketchbook Ink',
+    activeButtonClass: 'bg-orange-600 text-white shadow-xs',
+    tabs: ['Notebook', 'Builds', 'Stack', 'Ink Log'],
+    ui: {
+      bioLabel: 'Margin Note / Bio',
+      avatarLabel: 'Notebook Portrait',
+      avatarHelp: 'Embedded as base64 inside your dot-grid sketchbook hero card.',
+      tracksHint: 'Top 4 repositories pin as taped index cards.',
+      addTrackLabel: 'Add Sketch',
+      trackPrefix: 'PG ',
+      addGenreLabel: 'Add Tool',
+      streakLabel: 'Current Streak',
+      longestLabel: 'Best Streak',
+      totalLabel: 'Yearly Ink',
+      curveLabel: '52-Week Ink Log',
+      motionLabel: 'Animate watercolor sun float',
+    },
+    svgMeta: {
+      'sketch-hero.svg': {
+        title: 'Sketchbook Ink Hero',
+        subtitle: 'Dot-grid sketchbook banner with ink-drawn horizon, seated coder illustration, and handwritten motto',
+      },
+      'sketch-profile.svg': {
+        title: 'Taped Field Notes',
+        subtitle: 'Masking-taped profile note displaying your full bio alongside four hand-framed stat tiles',
+      },
+      'sketch-projects.svg': {
+        title: 'Sketchbook Builds (01–04)',
+        subtitle: '2x2 taped repository cards with language color swatches and star counters',
+      },
+      'sketch-stack.svg': {
+        title: 'Highlighter Tech Stack',
+        subtitle: 'Marker-style language bars with compact badges and percentage readouts',
+      },
+      'sketch-activity.svg': {
+        title: 'Ink Log — 26 Weeks',
+        subtitle: '26x7 hand-inked contribution grid with streak and yearly ink cards',
+      },
+    },
+    heroCaption: 'Sketched on dot-grid paper — builds taped down, stack highlighted, commits inked weekly.',
+    footerCaption: 'Sketchbook Ink · hand-drawn developer notebook',
+  }),
+
+  horizon: defineTemplate({
+    id: 'horizon',
+    label: 'Cinematic Horizon',
+    activeButtonClass: 'bg-blue-600 text-white shadow-xs',
+    tabs: ['Horizon', 'Projects', 'Stack', 'Activity'],
+    ui: {
+      bioLabel: 'Horizon Bio',
+      avatarLabel: 'Avatar Badge',
+      avatarHelp: 'Embedded as base64 inside your twilight mountain horizon hero card.',
+      showYearsActive: false,
+      tracksHint: 'Top 4 repositories appear in the Featured Projects grid.',
+      addTrackLabel: 'Add Build',
+      trackPrefix: 'BUILD ',
+      addGenreLabel: 'Add Tool',
+      streakLabel: 'Current Streak',
+      longestLabel: 'Best Streak',
+      totalLabel: 'Contributions',
+      curveLabel: '52-Week Contribution Horizon',
+      motionLabel: 'Animate twinkling stars, laptop glow & peak cells',
+    },
+    svgMeta: {
+      'horizon-hero.svg': {
+        title: 'Cinematic Horizon Banner',
+        subtitle: 'Mountain lake dusk landscape with crescent moon, coder silhouette, full bio, and quick chips',
+      },
+      'horizon-story.svg': {
+        title: 'Horizon Metrics Row',
+        subtitle: 'Four crisp KPI tiles summarizing followers, repositories, stars, and contributions',
+      },
+      'horizon-projects.svg': {
+        title: 'Featured Projects (01–04)',
+        subtitle: '2x2 scenic project cards with language badges, descriptions, and star counts',
+      },
+      'horizon-stack.svg': {
+        title: 'Tech Stack Badges & Bars',
+        subtitle: 'Top tool pills paired with horizontal language breakdown bars',
+      },
+      'horizon-activity.svg': {
+        title: 'Contribution Horizon — 26 Weeks',
+        subtitle: '26x7 activity matrix paired with streak and contribution cards',
+      },
+    },
+    heroCaption: 'Code, explore, build, repeat — layered dusk horizons frame your profile and stats.',
+    footerCaption: 'Cinematic Horizon · scenic developer edition',
+  }),
 } satisfies Record<string, TemplateDefinition>;

@@ -1,4 +1,4 @@
-import { MixtapeConfig } from '../../../types/studio';
+import { MixtapeConfig } from '../../types/studio';
 
 export interface TerminalPalette {
   isLight: boolean;

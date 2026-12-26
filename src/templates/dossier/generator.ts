@@ -1,4 +1,4 @@
-import { MixtapeConfig } from '../../../types/studio';
+import { MixtapeConfig } from '../../types/studio';
 import { generateDossierConnectSvg } from './cards/connectCard';
 import { generateDossierFocusSvg } from './cards/focusCard';
 import { generateDossierHeroSvg as renderDossierHero } from './cards/heroCard';

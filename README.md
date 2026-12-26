@@ -4,7 +4,7 @@
 
 # GitDeck — GitHub Profile README Studio
 
-An interactive full-stack studio for designing, previewing, and exporting **self-contained animated SVG GitHub Profile READMEs** across **23 distinct themes** — complete with live GitHub profile synchronization, embedded custom typography, drag-and-drop card ordering, and a zero-dependency **GitHub Actions** auto-updater.
+An interactive full-stack studio for designing, previewing, and exporting **self-contained animated SVG GitHub Profile READMEs** across **30 distinct themes** — complete with live GitHub profile synchronization, embedded custom typography, drag-and-drop card ordering, and a zero-dependency **GitHub Actions** auto-updater.
 
 All generated cards are pure, standalone SVGs with embedded CSS animations, base64 avatars, optional custom accent color overrides, and embedded `@font-face` typography — meaning zero external image servers, zero broken badges, and crisp vector rendering in both GitHub Dark and GitHub Light modes (supporting both `#gh-dark-mode-only`/`#gh-light-mode-only` and `<picture>` auto-switching).
 
@@ -48,7 +48,7 @@ All generated cards are pure, standalone SVGs with embedded CSS animations, base
 ## Table of Contents
 
 - [Features](#features)
-- [23 Themes & Style Variants](#23-themes--style-variants)
+- [30 Themes & Style Variants](#30-themes--style-variants)
 - [How It Works](#how-it-works)
 - [Tech Stack](#tech-stack)
 - [Project Structure](#project-structure)
@@ -63,8 +63,8 @@ All generated cards are pure, standalone SVGs with embedded CSS animations, base
 
 ## Features
 
-- **23 Bespoke Themes & 59 Style Variants (Full Dark & Light Coverage):** Browse all 23 themes (59 style variants, with true Dark and Light palettes on every theme) in a filterable modal gallery by category, Dark/Light pairing, live search, and a **Surprise Me** random theme picker — with live SVG thumbnails generated lazily as cards scroll into view.
-- **Adaptive GitHub Dark & Light Export:** Enable **Adaptive Light & Dark** in Style to export paired `dark/` and `light/` SVG bundles for any of the 23 themes across Markdown, ZIP bundles, and GitHub Actions — supporting both **GitHub Theme** (`#gh-dark-mode-only` / `#gh-light-mode-only` for unified card + clickable link switching) and **OS `<picture>`** media-query switching.
+- **32 Bespoke Themes & 77 Style Variants (Full Dark & Light Coverage):** Browse all 32 themes (77 style variants, with true Dark and Light palettes on every theme) in a filterable modal gallery by category, Dark/Light pairing, live search, and a **Surprise Me** random theme picker — with live SVG thumbnails generated lazily as cards scroll into view.
+- **Adaptive GitHub Dark & Light Export:** Enable **Adaptive Light & Dark** in Style to export paired `dark/` and `light/` SVG bundles for any of the 32 themes across Markdown, ZIP bundles, and GitHub Actions — supporting both **GitHub Theme** (`#gh-dark-mode-only` / `#gh-light-mode-only` for unified card + clickable link switching) and **OS `<picture>`** media-query switching.
 - **Light & Dark Studio UI with Custom Controls:** Switch the studio interface itself between Light and Dark themes right from the header (`localStorage`-persisted with OS preference fallback), paired with bespoke switches, checkboxes, selects, and color swatches across every inspector panel.
 - **Mobile-Ready Studio Workspace:** Responsive across desktop, tablet, and phone with a scrollable navigation bar, a dedicated **Customize / Live Preview** switcher, a symmetrical 3×2 editor tab grid, and touch-friendly card controls.
 - **Direct Preview Editing & Drag-and-Drop Reordering:** Click any card directly on the README canvas to jump straight to its inspector tab, drag cards to reorder them, or use the floating toolbar to move, hide, or download individual SVGs.
@@ -81,7 +81,7 @@ All generated cards are pure, standalone SVGs with embedded CSS animations, base
 
 ---
 
-## 23 Themes & Style Variants
+## 32 Themes & Style Variants
 
 | # | Theme | ID | Asset Folder | Cards | Style Variants |
 | :-: | :--- | :--- | :--- | :-: | :--- |
@@ -108,6 +108,15 @@ All generated cards are pure, standalone SVGs with embedded CSS animations, base
 | 21 | **Botanical Journal** | `botanical` | `./botanical/` | 5 | Archival Linen, Night Conservatory |
 | 22 | **35mm Film Reel** | `cinema` | `./cinema/` | 5 | Noir Silver, Warm Kodak, Daylight Contact |
 | 23 | **Boarding Pass** | `aviation` | `./aviation/` | 5 | Terminal Dark, Lounge Cream |
+| 24 | **Bento Grid** | `bento` | `./bento/` | 5 | Midnight Dark, Clean Light |
+| 25 | **Executive Dossier** | `dossier` | `./dossier/` | 7 | Midnight Radar, Daylight Blueprint |
+| 26 | **Alpine Horizon** | `horizon` | `./horizon/` | 5 | Twilight Alpine, Alpine Sunrise |
+| 27 | **Cyber Matrix** | `matrix` | `./matrix/` | 5 | Obsidian Matrix, Prism Blueprint |
+| 28 | **Sketchbook** | `sketchbook` | `./sketchbook/` | 5 | Dot-Grid Paper, Chalkboard Dark |
+| 29 | **Editorial Squares** | `squares` | `./squares/` | 12 | Crimson Dark, Crimson Light |
+| 30 | **CRT Terminal** | `terminal` | `./terminal/` | 5 | CRT Dark, Paper TTY |
+| 31 | **Aurora Glass** | `aurora` | `./aurora/` | 6 | Midnight Glass, Pearl Glass |
+| 32 | **3D Commit City** | `commitcity` | `./commitcity/` | 5 | Night Skyline, Daylight Skyline |
 
 ---
 
@@ -161,7 +170,7 @@ All generated cards are pure, standalone SVGs with embedded CSS animations, base
 2. **Universal Custom Font Injection (`src/templates/shared/customFont.ts`):**
    After a theme generates its raw SVGs, `generateActiveTemplateSvgs` checks `config.customFonts[templateId]` (or `config.customFonts.global`). When active, `applyCustomFontToSvg` embeds an inline `@font-face` block and rewrites matching `<text>` nodes according to the chosen scope (`display`, `all`, or `full`), optionally skipping link buttons (`skipLinkButtons`) to keep small badges lightweight.
 3. **Build-Time Bundling of the GitHub Actions Updater (`vite.config.ts`):**
-   A custom Vite plugin resolves `virtual:workflow-updater-script` by invoking `esbuild` on `scripts/github-action-entry.ts` — which reuses the same shared `server/github/syncProfile.ts` engine (including timeouts, GraphQL/pinned repos, repo ranking, language weighting, and error classification) alongside all 23 SVG generators and markdown generator. The resulting minified ESM bundle is embedded right inside the app so downloading a ZIP immediately delivers a zero-dependency `scripts/update-readme.mjs` ready for Node 20 in GitHub Actions.
+   A custom Vite plugin resolves `virtual:workflow-updater-script` by invoking `esbuild` on `scripts/github-action-entry.ts` — which reuses the same shared `server/github/syncProfile.ts` engine (including timeouts, GraphQL/pinned repos, repo ranking, language weighting, and error classification) alongside all 30 SVG generators and markdown generator. The resulting minified ESM bundle is embedded right inside the app so downloading a ZIP immediately delivers a zero-dependency `scripts/update-readme.mjs` ready for Node 20 in GitHub Actions.
 4. **Exact Contribution Parsing (`server/github/contributions.ts`):**
    Prefers GitHub's official GraphQL API (`server/github/graphql.ts`) when a token is configured, and falls back to parsing `/users/:username/contributions` HTML when unauthenticated. Active days strictly require exact counts from GitHub's tooltips (or `data-count`) — if GitHub's markup shifts so exact counts cannot be read, the parser returns `available: false` instead of guessing numbers from color levels.
 
@@ -206,7 +215,7 @@ All generated cards are pure, standalone SVGs with embedded CSS animations, base
 │   └── gitdeck-logo.svg               # Animated GitDeck SVG brand mark & favicon
 ├── scripts/
 │   ├── github-action-entry.ts         # Entry point bundled into zero-dep scripts/update-readme.mjs
-│   ├── test-svgs.mjs                  # Automated SVG regression suite across all 23 themes & 59 variants
+│   ├── test-svgs.mjs                  # Automated SVG regression suite across all 32 themes & 77 variants
 │   └── tests/                         # Node unit tests (contributions, sanitize, sync/cache/rate limit, workflow merge, security/CORS)
 ├── .github/
 │   └── workflows/
@@ -227,7 +236,7 @@ All generated cards are pure, standalone SVGs with embedded CSS animations, base
 │   │   ├── defaults.ts                # Barrel re-export for config modules
 │   │   ├── languageColors.ts          # Dependency-free canonical GitHub language colors (UI + server + Actions)
 │   │   ├── layoutHelpers.ts           # Card order, visibility, and strict social URL sanitization
-│   │   ├── presets.ts                 # Palette presets for all 23 themes & Valorant rank tiers
+│   │   ├── presets.ts                 # Palette presets for all 32 themes & Valorant rank tiers
 │   │   ├── sanitize.ts                # Defensive config sanitization for imports & storage loads
 │   │   ├── storage.ts                 # localStorage persistence & URL hash preset codec
 │   │   ├── templates.ts               # Barrel assembling TEMPLATE_REGISTRY & TEMPLATE_LIST from modular category files
@@ -242,11 +251,11 @@ All generated cards are pure, standalone SVGs with embedded CSS animations, base
 │   │   ├── asyncLoader.ts             # Per-theme dynamic chunk loader with in-memory caching for the browser studio
 │   │   ├── shared/
 │   │   │   ├── accentOverride.ts      # Theme-aware primary/bright/dim accent color remapper
-│   │   │   ├── customFont.ts          # Universal @font-face SVG injector across all 23 themes & buttons
+│   │   │   ├── customFont.ts          # Universal @font-face SVG injector across all 32 themes & buttons
 │   │   │   ├── linkButtons.ts         # Theme-matched SVG social link button generators & dimensions
 │   │   │   ├── postProcess.ts         # Shared SVG render sanitization, accent tinting & custom font pipeline
 │   │   │   └── svgUtils.ts            # Shared font stacks, XML escaping, color/avatar sanitization & formatting helpers
-│   │   └── <theme>/generator.ts       # 23 self-contained theme SVG generator modules (lazy-loaded per theme)
+│   │   └── <theme>/generator.ts       # 30 self-contained theme SVG generator modules (lazy-loaded per theme)
 │   ├── export/
 │   │   ├── markdown.ts                # Generates README.md (standard, GitHub Theme adaptive, or OS <picture>)
 │   │   ├── download.ts                # Lightweight single-file SVG & JSON/text download helpers
@@ -285,10 +294,10 @@ cd <your-repo-directory>
 # 2. Install dependencies
 npm install
 
-# 3. (Optional) Configure environment variables
+# 3. (Optional) Configure environment variables — auto-loaded from .env / .env.local
 cp .env.example .env
 
-# 4. Start the full-stack dev server on http://localhost:3000
+# 4. Start the full-stack dev server on http://localhost:3000 (works on Windows, macOS & Linux)
 npm run dev
 ```
 
@@ -301,30 +310,35 @@ In Node/Express production hosting, `server.ts` serves the compiled frontend fro
 npm run build
 
 # 2. Start the Express server serving dist/ and /api/* on PORT (default 3000)
-NODE_ENV=production npm start
+npm run start:prod
 ```
 
 ### Available Scripts
 
 | Command | Description |
 | :--- | :--- |
-| `npm run dev` | Starts Express (`server.ts`) with Vite middleware in development mode on port `3000`. |
+| `npm run dev` | Starts Express (`server.ts`) with Vite middleware on `http://localhost:3000` (cross-platform, auto-loads `.env` / `.env.local`). |
 | `npm run build` | Builds the production client bundle into `dist/` (and compiles the virtual workflow updater script). |
-| `npm start` | Runs `server.ts` directly with Node. With `NODE_ENV=production`, requires `npm run build` first so `dist/index.html` exists. |
+| `npm start` | Runs `server.ts` directly with Node (serves `dist/` when built, otherwise starts Vite dev middleware). |
+| `npm run start:prod` | Runs `server.ts --prod` strictly against `dist/` (cross-platform; run `npm run build` first). |
 | `npm run lint` | Runs strict TypeScript type-checking (`tsc --noEmit` with `"strict": true`). |
-| `npm test` | Runs the automated SVG regression & hostile-input XML escaping suite (all 23 themes / 59 variants) plus Node unit & Express HTTP route tests for contributions parsing, config sanitization, caching, rate limiting, `trust proxy`, client sync merge, and security/CORS headers. |
-| `npm run clean` | Removes `dist` and compiled server artifacts. |
+| `npm test` | Runs the automated SVG regression & hostile-input XML escaping suite (all 32 themes / 77 variants) plus Node unit & Express HTTP route tests for local env loading, contributions parsing, config sanitization, caching, rate limiting, `trust proxy`, client sync merge, and security/CORS headers. |
+| `npm run clean` | Removes `dist` and compiled server artifacts (cross-platform). |
 
 ---
 
 ## Environment Variables
 
-Copy `.env.example` to `.env` if you want higher GitHub API rate limits, cross-origin API access, or reverse-proxy IP resolution:
+Copy `.env.example` to `.env` (or `.env.local` for machine-specific overrides — both are automatically loaded on startup) if you want a custom port, higher GitHub API rate limits, cross-origin API access, or reverse-proxy IP resolution:
 
 ```env
 # Optional GitHub Personal Access Token to raise GitHub API rate limits
 # from 60 req/hr (unauthenticated) to 5,000 req/hr and enable GraphQL contribution lookups.
 GITHUB_TOKEN=""
+
+# Optional server bind address and port (defaults to 0.0.0.0 and 3000)
+HOST=""
+PORT=""
 
 # Optional comma-separated list of extra browser origins permitted to call /api/*
 # (same-origin requests are always allowed; arbitrary cross-origin requests are blocked).
@@ -432,7 +446,7 @@ When **Auto-Update** is enabled in the studio, the exported ZIP includes a stand
 
 ## Adding a New Theme
 
-To add a 24th theme to the studio:
+To add a 33rd theme to the studio:
 
 1. **Types (`src/types/studio.ts`):** Add the new `TemplateId`, its `<Theme>StyleId` union, and config field on `MixtapeConfig`.
 2. **Presets (`src/config/presets.ts`):** Define the theme's palette presets (`DualStylePreset` or custom preset record).

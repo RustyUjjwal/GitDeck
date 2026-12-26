@@ -1,4 +1,4 @@
-import { MixtapeConfig } from '../../../../types/studio';
+import { MixtapeConfig } from '../../../types/studio';
 import {
   escapeXml,
   formatCompactCount,
@@ -7,14 +7,19 @@ import {
   SANS_STACK,
   sanitizeSvgAvatarDataUri,
   truncate,
-  wrapTwoLines,
-} from '../../../shared/svgUtils';
+  wrapAllLines,
+} from '../../shared/svgUtils';
 import { DossierPalette } from '../palette';
 import { renderCornerBrackets, renderDossierBackdrop, renderSignalBars } from './shared';
 
 export function generateDossierHeroSvg(config: MixtapeConfig, pal: DossierPalette): string {
+  const bioLines = wrapAllLines(
+    config.bio || 'Engineering full-stack platforms, developer tools, and applied intelligence systems.',
+    54
+  );
+  const extraBioH = Math.max(0, bioLines.length - 2) * 18;
   const W = 860;
-  const H = 336;
+  const H = 336 + extraBioH;
   const displayNameRaw = (config.displayName || config.username || 'Developer').trim();
   const parts = displayNameRaw.split(/\s+/).filter(Boolean);
   const line1Raw = (parts[0] || 'DEVELOPER').toUpperCase();
@@ -29,11 +34,6 @@ export function generateDossierHeroSvg(config: MixtapeConfig, pal: DossierPalett
     .map((g) => truncate(g.name, 14))
     .filter(Boolean);
   const stackInline = topGenres.length > 0 ? topGenres.join(' · ') : 'TypeScript · React · AI';
-
-  const [bio1, bio2] = wrapTwoLines(
-    config.bio || 'Engineering full-stack platforms, developer tools, and applied intelligence systems.',
-    54
-  );
 
   const safeUri = sanitizeSvgAvatarDataUri(config.avatarDataUri);
   const initials = getInitials(displayNameRaw, config.username);
@@ -100,8 +100,14 @@ export function generateDossierHeroSvg(config: MixtapeConfig, pal: DossierPalett
   <text x="38" y="215" font-family="${SANS_STACK}" font-size="12" font-weight="800" fill="${pal.ink}">${escapeXml(truncate(role, 26))} <tspan fill="${pal.cyan}"> · </tspan> <tspan font-weight="600" fill="${pal.cyan}">${escapeXml(truncate(stackInline, 42))}</tspan></text>
 
   <!-- Bio -->
-  <text x="26" y="246" font-family="${SANS_STACK}" font-size="12.5" fill="${pal.inkBody}">${escapeXml(bio1)}</text>
-  ${bio2 ? `<text x="26" y="264" font-family="${SANS_STACK}" font-size="12.5" fill="${pal.inkMuted}">${escapeXml(bio2)}</text>` : ''}
+  ${bioLines
+    .map(
+      (line, idx) =>
+        `<text x="26" y="${246 + idx * 18}" font-family="${SANS_STACK}" font-size="12.5" fill="${
+          idx === 0 ? pal.inkBody : pal.inkMuted
+        }">${escapeXml(line)}</text>`
+    )
+    .join('\n  ')}
 
   <!-- Right Portrait Card -->
   <rect x="610" y="50" width="218" height="214" rx="12" fill="${pal.surface}" stroke="${pal.borderStrong}" stroke-width="1.3" />
@@ -125,8 +131,8 @@ export function generateDossierHeroSvg(config: MixtapeConfig, pal: DossierPalett
   <rect x="803" y="239" width="6" height="3.5" rx="1" fill="${pal.cyan}" />
 
   <!-- Bottom 4-Badge Telemetry Footer -->
-  <line x1="26" y1="286" x2="834" y2="286" stroke="${pal.border}" stroke-width="1" />
-  <g transform="translate(26, 297)">
+  <line x1="26" y1="${286 + extraBioH}" x2="834" y2="${286 + extraBioH}" stroke="${pal.border}" stroke-width="1" />
+  <g transform="translate(26, ${297 + extraBioH})">
     <rect x="0" y="0" width="188" height="26" rx="6" fill="${pal.surface}" stroke="${pal.border}" stroke-width="1" />
     <circle cx="13" cy="13" r="3.5" fill="${pal.crimson}" />
     <text x="24" y="16.5" font-family="${MONO_STACK}" font-size="10" font-weight="700" fill="${pal.inkBody}">${escapeXml(truncate(location, 18))}</text>

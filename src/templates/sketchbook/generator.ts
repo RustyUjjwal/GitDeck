@@ -1,4 +1,4 @@
-import { MixtapeConfig } from '../../../types/studio';
+import { MixtapeConfig } from '../../types/studio';
 import {
   escapeXml,
   formatCompactCount,
@@ -11,8 +11,9 @@ import {
   sanitizeSvgAvatarDataUri,
   sanitizeSvgColor,
   truncate,
+  wrapAllLines,
   wrapTwoLines,
-} from '../../shared/svgUtils';
+} from '../shared/svgUtils';
 import { getSketchPalette } from './palette';
 
 function buildDotPattern(dotColor: string, id: string): string {
@@ -117,10 +118,11 @@ export function generateSketchHeroSvg(config: MixtapeConfig): string {
  */
 export function generateSketchProfileSvg(config: MixtapeConfig): string {
   const pal = getSketchPalette(config);
+  const bioLines = wrapAllLines(config.bio || 'Crafting open-source tools with care.', 50);
+  const extraBioH = Math.max(0, bioLines.length - 2) * 22;
   const width = 860;
-  const height = 160;
+  const height = 160 + extraBioH;
   const pad = 4;
-  const [b1, b2] = wrapTwoLines(config.bio || 'Crafting open-source tools with care.', 54);
 
   const stats = [
     { label: 'Followers', val: formatCompactCount(config.followers), color: pal.markerBlue },
@@ -150,13 +152,21 @@ export function generateSketchProfileSvg(config: MixtapeConfig): string {
   <!-- Corner masking tape strip -->
   <rect x="30" y="14" width="76" height="14" rx="2" fill="${pal.tapeBg}" stroke="${pal.ink}" stroke-opacity="0.35" stroke-width="1" />
   <text x="32" y="48" font-family="${MONO_STACK}" font-size="11" font-weight="800" letter-spacing="1.4" fill="${pal.markerRed}">NOTE // ABOUT ME</text>
-  <text x="32" y="80" font-family="${SERIF_STACK}" font-style="italic" font-size="16" fill="${pal.ink}">${escapeXml(b1)}</text>
-  ${b2 ? `<text x="32" y="104" font-family="${SERIF_STACK}" font-style="italic" font-size="16" fill="${pal.ink}">${escapeXml(b2)}</text>` : ''}
-  <text x="32" y="134" font-family="${MONO_STACK}" font-size="11" fill="${pal.inkMuted}">@${escapeXml(
+  ${bioLines
+    .map(
+      (line, idx) =>
+        `<text x="32" y="${80 + idx * 22}" font-family="${SERIF_STACK}" font-style="italic" font-size="16" fill="${pal.ink}">${escapeXml(
+          line
+        )}</text>`
+    )
+    .join('\n  ')}
+  <text x="32" y="${134 + extraBioH}" font-family="${MONO_STACK}" font-size="11" fill="${pal.inkMuted}">@${escapeXml(
     truncate(config.username || 'dev', 18)
   )} · ${config.yearsActive} yrs crafting</text>
 
-  ${statBoxes}
+  <g transform="translate(0, ${Math.round(extraBioH / 2)})">
+    ${statBoxes}
+  </g>
 </svg>`;
 }
 

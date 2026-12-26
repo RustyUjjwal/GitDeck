@@ -54,6 +54,15 @@ export {
   BOTANICAL_STYLE_PRESETS,
   CINEMA_STYLE_PRESETS,
   AVIATION_STYLE_PRESETS,
+  BENTO_STYLE_PRESETS,
+  DOSSIER_STYLE_PRESETS,
+  HORIZON_STYLE_PRESETS,
+  MATRIX_STYLE_PRESETS,
+  SKETCH_STYLE_PRESETS,
+  SQUARES_STYLE_PRESETS,
+  TERMINAL_STYLE_PRESETS,
+  AURORA_STYLE_PRESETS,
+  COMMITCITY_STYLE_PRESETS,
 } from './src/config/presets.ts';
 export {
   generateActiveTemplateSvgs,
@@ -159,9 +168,18 @@ async function runTests() {
       botanical: { key: 'botanicalStyleId', ids: Object.keys(mod.BOTANICAL_STYLE_PRESETS) },
       cinema: { key: 'cinemaStyleId', ids: Object.keys(mod.CINEMA_STYLE_PRESETS) },
       aviation: { key: 'aviationStyleId', ids: Object.keys(mod.AVIATION_STYLE_PRESETS) },
+      bento: { key: 'bentoStyleId', ids: Object.keys(mod.BENTO_STYLE_PRESETS) },
+      dossier: { key: 'dossierStyleId', ids: Object.keys(mod.DOSSIER_STYLE_PRESETS) },
+      horizon: { key: 'horizonStyleId', ids: Object.keys(mod.HORIZON_STYLE_PRESETS) },
+      matrix: { key: 'matrixStyleId', ids: Object.keys(mod.MATRIX_STYLE_PRESETS) },
+      sketchbook: { key: 'sketchStyleId', ids: Object.keys(mod.SKETCH_STYLE_PRESETS) },
+      squares: { key: 'squaresStyleId', ids: Object.keys(mod.SQUARES_STYLE_PRESETS) },
+      terminal: { key: 'terminalStyleId', ids: Object.keys(mod.TERMINAL_STYLE_PRESETS) },
+      aurora: { key: 'auroraStyleId', ids: Object.keys(mod.AURORA_STYLE_PRESETS) },
+      commitcity: { key: 'commitCityStyleId', ids: Object.keys(mod.COMMITCITY_STYLE_PRESETS) },
     };
 
-    assert.equal(TEMPLATE_LIST.length, 23, 'Expected 23 registered themes');
+    assert.equal(TEMPLATE_LIST.length, 32, 'Expected 32 registered themes');
 
     let totalSvgsChecked = 0;
     let totalVariantsChecked = 0;
@@ -286,7 +304,7 @@ async function runTests() {
       }
     }
 
-    // Custom font injection check (headings scope across all 23 themes + full scope check)
+    // Custom font injection check (headings scope across all 32 themes + full scope check)
     for (const template of TEMPLATE_LIST) {
       const heroFontSvg = generateHeroPreviewSvg({
         ...DEFAULT_MIXTAPE_CONFIG,
@@ -346,7 +364,7 @@ async function runTests() {
       'mailto:user@example.com'
     );
 
-    // Custom accent override check across all 23 themes & 49 style variants (cards + link buttons)
+    // Custom accent override check across all 32 themes & 77 style variants (cards + link buttons)
     const testAccentHex = '#10b981';
     for (const template of TEMPLATE_LIST) {
       const spec = STYLE_VARIANTS[template.id];
@@ -384,7 +402,7 @@ async function runTests() {
       }
     }
 
-    // Hostile-input XML/XSS escaping check across all 23 themes (cards, hero preview, link buttons)
+    // Hostile-input XML/XSS escaping check across all 32 themes (cards, hero preview, link buttons)
     const hostileConfigBase = {
       ...DEFAULT_MIXTAPE_CONFIG,
       username: 'bad"><script>alert(1)</script>',
@@ -454,7 +472,7 @@ async function runTests() {
       }
     }
 
-    // Full-bio completeness check across all 22 SVG themes (no truncation, dynamic height expansion)
+    // Full-bio completeness check across all 31 SVG themes (no truncation, dynamic height expansion)
     const longBio =
       'sentinelStart building resilient developer tooling across distributed edge clusters, crafting clean modular architectures, mentoring engineering teams worldwide, and shipping open source packages every single week sentinelEnd';
     const bioTokens = longBio.toLowerCase().split(/\s+/);
@@ -508,6 +526,50 @@ async function runTests() {
       }
     }
 
+    // Side-by-side half-width card pairing check (dossier & squares)
+    const dossierMd = generateReadmeMarkdown({
+      ...DEFAULT_MIXTAPE_CONFIG,
+      templateId: 'dossier',
+      adaptiveColorScheme: false,
+    });
+    assert.ok(
+      dossierMd.includes('dossier-focus.svg" alt="01 // Core Focus" width="49%" align="top"') &&
+        dossierMd.includes('dossier-roles.svg" alt="02 // More Than a Job Title" width="49%" align="top"'),
+      'dossier: focus and roles cards must export side by side at 49% width'
+    );
+    const squaresMd = generateReadmeMarkdown({
+      ...DEFAULT_MIXTAPE_CONFIG,
+      templateId: 'squares',
+      adaptiveColorScheme: false,
+    });
+    assert.ok(
+      squaresMd.includes('squares-stats.svg" alt="GitHub Stats Squares" width="49%" align="top"') &&
+        squaresMd.includes('squares-languages.svg" alt="Top Languages Breakdown" width="49%" align="top"') &&
+        squaresMd.includes('squares-project-1.svg" alt="Featured Project Card 01" width="49%" align="top"') &&
+        squaresMd.includes('squares-project-4.svg" alt="Featured Project Card 04" width="49%" align="top"'),
+      'squares: stats/languages and project cards 1-4 must export side by side at 49% width'
+    );
+    const auroraMd = generateReadmeMarkdown({
+      ...DEFAULT_MIXTAPE_CONFIG,
+      templateId: 'aurora',
+      adaptiveColorScheme: false,
+    });
+    assert.ok(
+      auroraMd.includes('aurora-build.svg" alt="What I Build" width="49%" align="top"') &&
+        auroraMd.includes('aurora-life.svg" alt="Life &amp; Story Carousel" width="49%" align="top"'),
+      'aurora: build and life cards must export side by side at 49% width'
+    );
+    const cityMd = generateReadmeMarkdown({
+      ...DEFAULT_MIXTAPE_CONFIG,
+      templateId: 'commitcity',
+      adaptiveColorScheme: false,
+    });
+    assert.ok(
+      cityMd.includes('city-districts.svg" alt="Language Districts" width="49%" align="top"') &&
+        cityMd.includes('city-metrics.svg" alt="Elevation Metrics" width="49%" align="top"'),
+      'commitcity: districts and metrics cards must export side by side at 49% width'
+    );
+
     // Native Node ESM server smoke check
     const serverSyncMod = await import(
       pathToFileURL(path.join(ROOT_DIR, 'server/github/syncRoute.ts')).href
@@ -519,7 +581,7 @@ async function runTests() {
     );
 
     console.log(
-      `PASS: Verified ${TEMPLATE_LIST.length} themes, ${totalVariantsChecked} style variants, ${VALORANT_RANK_LIST.length} Valorant ranks, custom font (all 23 themes), accent override (all ${totalVariantsChecked} variants), hostile-input escaping (${totalHostileSvgsChecked} SVGs), full-bio rendering (${totalBioCardsChecked} SVG cards), adaptive export (${totalSvgsChecked} SVGs validated), and Express ESM.`
+      `PASS: Verified ${TEMPLATE_LIST.length} themes, ${totalVariantsChecked} style variants, ${VALORANT_RANK_LIST.length} Valorant ranks, custom font (all ${TEMPLATE_LIST.length} themes), accent override (all ${totalVariantsChecked} variants), hostile-input escaping (${totalHostileSvgsChecked} SVGs), full-bio rendering (${totalBioCardsChecked} SVG cards), adaptive export (${totalSvgsChecked} SVGs validated), and Express ESM.`
     );
   } finally {
     fs.rmSync(tempDir, { recursive: true, force: true });

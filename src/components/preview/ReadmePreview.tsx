@@ -3,6 +3,7 @@ import { BookOpen, Check, Columns2, Copy, Monitor, Moon, Smartphone, Sun } from 
 import {
   formatLastUpdatedLabel,
   getOrderedCardFilenames,
+  groupCardRows,
   isCardVisible,
 } from '../../config/defaults';
 import { TEMPLATE_REGISTRY } from '../../config/templates';
@@ -98,6 +99,21 @@ export const ReadmePreview: React.FC<ReadmePreviewProps> = ({
   );
 
   const hiddenCount = defaultFilenames.length - svgEntries.length;
+
+  const entryByFile = useMemo(
+    () =>
+      new Map(svgEntries.map((item, idx) => [item.filename, { item, idx }])),
+    [svgEntries]
+  );
+
+  const cardRows = useMemo(
+    () =>
+      groupCardRows(
+        svgEntries.map((item) => item.filename),
+        template.svgMeta
+      ),
+    [svgEntries, template.svgMeta]
+  );
 
   const svgUris = useMemo(
     () =>
@@ -395,17 +411,51 @@ export const ReadmePreview: React.FC<ReadmePreviewProps> = ({
               </button>
             </div>
           ) : (
-            svgEntries.map((item, visibleIdx) => (
-              <React.Fragment key={item.filename}>
-                <InteractivePreviewCard
-                  filename={item.filename}
-                  src={item.uri}
-                  alt={item.alt}
-                  title={item.title}
-                  canMoveUp={visibleIdx > 0}
-                  canMoveDown={visibleIdx < svgEntries.length - 1}
-                  actions={cardActions}
-                />
+            cardRows.map((row) => {
+              if (row.length === 2) {
+                return (
+                  <div
+                    key={row.join('+')}
+                    className={
+                      mobilePreview
+                        ? 'space-y-2.5'
+                        : 'grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 items-start'
+                    }
+                  >
+                    {row.map((filename) => {
+                      const entry = entryByFile.get(filename);
+                      if (!entry) return null;
+                      return (
+                        <InteractivePreviewCard
+                          key={entry.item.filename}
+                          filename={entry.item.filename}
+                          src={entry.item.uri}
+                          alt={entry.item.alt}
+                          title={entry.item.title}
+                          canMoveUp={entry.idx > 0}
+                          canMoveDown={entry.idx < svgEntries.length - 1}
+                          compact
+                          actions={cardActions}
+                        />
+                      );
+                    })}
+                  </div>
+                );
+              }
+              const entry = entryByFile.get(row[0]);
+              if (!entry) return null;
+              const { item, idx: visibleIdx } = entry;
+              return (
+                <React.Fragment key={item.filename}>
+                  <InteractivePreviewCard
+                    filename={item.filename}
+                    src={item.uri}
+                    alt={item.alt}
+                    title={item.title}
+                    canMoveUp={visibleIdx > 0}
+                    canMoveDown={visibleIdx < svgEntries.length - 1}
+                    actions={cardActions}
+                  />
                   {item.filename === firstHeroFile && heroCaption && (
                     <p
                       className={`text-xs pt-0.5 pb-1 ${
@@ -415,8 +465,9 @@ export const ReadmePreview: React.FC<ReadmePreviewProps> = ({
                       {heroCaption}
                     </p>
                   )}
-              </React.Fragment>
-            ))
+                </React.Fragment>
+              );
+            })
           )}
 
           {hiddenCount > 0 && svgEntries.length > 0 && (

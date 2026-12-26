@@ -730,6 +730,84 @@ function generateRawThemeLinkButtons(config: MixtapeConfig): GeneratedLinkButton
       secondaryAccent: cream ? '#2b557a' : '#6ea8cf',
     });
   }
+  if (config.templateId === 'bento') {
+    const light = config.bentoStyleId === 'clean-light';
+    return buildStyledBundle({
+      bg: light ? '#f6f8fa' : '#0d1117',
+      border: light ? '#d0d7de' : '#30363d',
+      ink: light ? '#1f2328' : '#f0f6fc',
+      rx: 7,
+      primaryAccent: light ? '#0969da' : '#58a6ff',
+      secondaryAccent: light ? '#1a7f37' : '#3fb950',
+    });
+  }
+  if (config.templateId === 'dossier') {
+    const light = config.dossierStyleId === 'daylight-blueprint';
+    return buildStyledBundle({
+      bg: light ? '#f4f7fc' : '#070d18',
+      border: light ? '#cbd5e1' : '#1a2f4f',
+      ink: light ? '#0b1324' : '#f8fafc',
+      rx: 5,
+      primaryAccent: light ? '#0284c7' : '#22d3ee',
+      secondaryAccent: light ? '#2563eb' : '#3b82f6',
+    });
+  }
+  if (config.templateId === 'horizon') {
+    const light = config.horizonStyleId === 'alpine-sunrise';
+    return buildStyledBundle({
+      bg: light ? '#f5f6fa' : '#0a0f1f',
+      border: light ? '#cfd8ea' : '#28365c',
+      ink: light ? '#0f172a' : '#f8fafc',
+      rx: 7,
+      primaryAccent: light ? '#2563eb' : '#60a5fa',
+      secondaryAccent: light ? '#d97706' : '#f472b6',
+    });
+  }
+  if (config.templateId === 'matrix') {
+    const light = config.matrixStyleId === 'prism-blueprint';
+    return buildStyledBundle({
+      bg: light ? '#f2f5fb' : '#080c17',
+      border: light ? '#c7d4eb' : '#253356',
+      ink: light ? '#0f172a' : '#f8fafc',
+      rx: 6,
+      primaryAccent: light ? '#2563eb' : '#38bdf8',
+      secondaryAccent: light ? '#7c3aed' : '#a855f7',
+    });
+  }
+  if (config.templateId === 'sketchbook') {
+    const dark = config.sketchStyleId === 'chalkboard-dark';
+    return buildStyledBundle({
+      bg: dark ? '#14171d' : '#fbf8f1',
+      border: dark ? '#2c3340' : '#18181b',
+      ink: dark ? '#f4f0e6' : '#18181b',
+      rx: 5,
+      borderWidth: 1.5,
+      primaryAccent: dark ? '#fb923c' : '#ea580c',
+      secondaryAccent: dark ? '#38bdf8' : '#0284c7',
+    });
+  }
+  if (config.templateId === 'squares') {
+    const light = config.squaresStyleId === 'crimson-light';
+    return buildStyledBundle({
+      bg: light ? '#fbf3ec' : '#140a0b',
+      border: light ? '#d9b9b0' : '#4a262a',
+      ink: light ? '#1e0b0c' : '#fbf3ec',
+      rx: 4,
+      primaryAccent: '#e1141a',
+      secondaryAccent: light ? '#9a0b10' : '#ff5a5e',
+    });
+  }
+  if (config.templateId === 'terminal') {
+    const light = config.terminalStyleId === 'paper-tty';
+    return buildStyledBundle({
+      bg: light ? '#f6f3eb' : '#0b1017',
+      border: light ? '#cfc5b4' : '#253142',
+      ink: light ? '#161b22' : '#f0f6fc',
+      rx: 4,
+      primaryAccent: light ? '#15803d' : '#34d399',
+      secondaryAccent: light ? '#1d4ed8' : '#38bdf8',
+    });
+  }
   if (config.templateId === 'f1') {
     const paddock = config.f1StyleId === 'paddock-white';
     const heritage = config.f1StyleId === 'heritage-racing';
@@ -799,6 +877,28 @@ function generateRawThemeLinkButtons(config: MixtapeConfig): GeneratedLinkButton
       rx: 6,
       primaryAccent: manual ? '#c2591e' : bp ? '#e07a47' : '#e09f45',
       secondaryAccent: manual ? '#1d5b7a' : bp ? '#7ec4e8' : '#52b2bf',
+    });
+  }
+  if (config.templateId === 'aurora') {
+    const light = config.auroraStyleId === 'pearl-glass';
+    return buildStyledBundle({
+      bg: light ? '#f4f6fb' : '#0d0e16',
+      border: light ? '#d6deec' : '#282d4a',
+      ink: light ? '#0f172a' : '#f4f6ff',
+      rx: 10,
+      primaryAccent: light ? '#0891b2' : '#22d3ee',
+      secondaryAccent: light ? '#7c3aed' : '#a78bfa',
+    });
+  }
+  if (config.templateId === 'commitcity') {
+    const light = config.commitCityStyleId === 'daylight-skyline';
+    return buildStyledBundle({
+      bg: light ? '#f1f5f9' : '#0b0f1e',
+      border: light ? '#cbd5e1' : '#252f52',
+      ink: light ? '#0f172a' : '#f4f7ff',
+      rx: 8,
+      primaryAccent: light ? '#0284c7' : '#22d3ee',
+      secondaryAccent: light ? '#6d28d9' : '#a78bfa',
     });
   }
   if (config.templateId === 'gtavi') {

@@ -38,4 +38,13 @@ export const TEMPLATE_LIST: TemplateDefinition[] = [
   TEMPLATE_REGISTRY.botanical,
   TEMPLATE_REGISTRY.cinema,
   TEMPLATE_REGISTRY.aviation,
+  TEMPLATE_REGISTRY.bento,
+  TEMPLATE_REGISTRY.dossier,
+  TEMPLATE_REGISTRY.horizon,
+  TEMPLATE_REGISTRY.matrix,
+  TEMPLATE_REGISTRY.sketchbook,
+  TEMPLATE_REGISTRY.squares,
+  TEMPLATE_REGISTRY.terminal,
+  TEMPLATE_REGISTRY.aurora,
+  TEMPLATE_REGISTRY.commitcity,
 ];

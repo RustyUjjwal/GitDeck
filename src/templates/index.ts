@@ -1,7 +1,9 @@
 import { GeneratedSvgMap, MixtapeConfig } from '../types/studio';
 import { generateAllAnimeSvgs } from './anime/generator';
 import { generateAllApolloSvgs, generateApolloHeroSvg } from './apollo/generator';
+import { generateAllAuroraSvgs, generateAuroraHeroSvg } from './aurora/generator';
 import { generateAllAviationSvgs, generateAviationHeroSvg } from './aviation/generator';
+import { generateAllBentoSvgs, generateBentoHeroSvg } from './bento/generator';
 import { generateAllBotanicalSvgs, generateBotanicalHeroSvg } from './botanical/generator';
 import { generateAllBroadsheetSvgs, generateBroadsheetHeroSvg } from './broadsheet/generator';
 import { generateAllCadSvgs, generateCadHeroSvg } from './cad/generator';
@@ -9,11 +11,15 @@ import { generateAllChronoSvgs, generateChronoHeroSvg } from './chrono/generator
 import { generateAllCinemaSvgs, generateCinemaHeroSvg } from './cinema/generator';
 import { generateAllCircuitSvgs } from './circuit/generator';
 import { generateAllClassicOsSvgs, generateClassicOsHeroSvg } from './classicos/generator';
+import { generateAllCommitCitySvgs, generateCommitCityHeroSvg } from './commitcity/generator';
+import { generateAllDossierSvgs, generateDossierHeroSvg } from './dossier/generator';
 import { generateAllF1Svgs, generateF1HeroSvg } from './f1/generator';
 import { generateAllGalaxySvgs, generateGalaxyHeroSvg } from './galaxy/generator';
 import { generateAllGrimoireSvgs, generateGrimoireHeroSvg } from './grimoire/generator';
 import { generateAllGtaViSvgs, generateGtaViHeroSvg } from './gtavi/generator';
 import { generateAllHoloSvgs, generateHoloHeroSvg } from './holo/generator';
+import { generateAllHorizonSvgs, generateHorizonHeroSvg } from './horizon/generator';
+import { generateAllMatrixSvgs, generateMatrixHeroSvg } from './matrix/generator';
 import { generateAllMetroSvgs, generateMetroHeroSvg } from './metro/generator';
 import {
   generateAllSvgs as generateAllMixtapeSvgs,
@@ -21,7 +27,10 @@ import {
 } from './mixtape/generator';
 import { generateAllPixelSvgs, generatePixelHeroSvg } from './pixel/generator';
 import { generateAllSignalSvgs, generateSignalHeroSvg } from './signal/generator';
+import { generateAllSketchSvgs, generateSketchHeroSvg } from './sketchbook/generator';
 import { generateAllSolarSvgs, generateSolarHeroSvg } from './solar/generator';
+import { generateAllSquaresSvgs, generateSquaresHeroSvg } from './squares/generator';
+import { generateAllTerminalSvgs, generateTerminalHeroSvg } from './terminal/generator';
 import { generateAllUkiyoeSvgs, generateUkiyoeHeroSvg } from './ukiyoe/generator';
 import { generateAllValorantSvgs, generateValorantHeroSvg } from './valorant/generator';
 import { generateAllVinylSvgs, generateVinylHeroSvg } from './vinyl/generator';
@@ -36,6 +45,24 @@ function generateRawTemplateSvgs(config: MixtapeConfig): GeneratedSvgMap {
   switch (config.templateId) {
     case 'aviation':
       return { ...generateAllAviationSvgs(config) };
+    case 'bento':
+      return { ...generateAllBentoSvgs(config) };
+    case 'dossier':
+      return { ...generateAllDossierSvgs(config) };
+    case 'horizon':
+      return { ...generateAllHorizonSvgs(config) };
+    case 'matrix':
+      return { ...generateAllMatrixSvgs(config) };
+    case 'sketchbook':
+      return { ...generateAllSketchSvgs(config) };
+    case 'squares':
+      return { ...generateAllSquaresSvgs(config) };
+    case 'terminal':
+      return { ...generateAllTerminalSvgs(config) };
+    case 'aurora':
+      return { ...generateAllAuroraSvgs(config) };
+    case 'commitcity':
+      return { ...generateAllCommitCitySvgs(config) };
     case 'cinema':
       return { ...generateAllCinemaSvgs(config) };
     case 'botanical':
@@ -88,6 +115,24 @@ function generateRawHeroSvg(config: MixtapeConfig): string {
   switch (config.templateId) {
     case 'aviation':
       return generateAviationHeroSvg(config);
+    case 'bento':
+      return generateBentoHeroSvg(config);
+    case 'dossier':
+      return generateDossierHeroSvg(config);
+    case 'horizon':
+      return generateHorizonHeroSvg(config);
+    case 'matrix':
+      return generateMatrixHeroSvg(config);
+    case 'sketchbook':
+      return generateSketchHeroSvg(config);
+    case 'squares':
+      return generateSquaresHeroSvg(config);
+    case 'terminal':
+      return generateTerminalHeroSvg(config);
+    case 'aurora':
+      return generateAuroraHeroSvg(config);
+    case 'commitcity':
+      return generateCommitCityHeroSvg(config);
     case 'cinema':
       return generateCinemaHeroSvg(config);
     case 'botanical':

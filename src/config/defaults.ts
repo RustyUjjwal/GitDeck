@@ -5,6 +5,7 @@ export {
   formatLastUpdatedLabel,
   formatSocialLinks,
   getOrderedCardFilenames,
+  groupCardRows,
   isCardVisible,
 } from './layoutHelpers';
 export type { FormattedSocialLink } from './layoutHelpers';

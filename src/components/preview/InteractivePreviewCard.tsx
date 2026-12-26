@@ -13,21 +13,21 @@ import { CardExportMenu } from '../export/CardExportMenu';
 export function inferEditorTabForCard(filename: string): EditorTab {
   const lower = filename.toLowerCase();
   if (
-    /(tracks|projects|missions|arcs|heists|circuits|folders|pressings|quests|dispatches|complications|plates|modules|specimens|reels|passes|stations|moons|cards|constellation|sequence|spine)\.svg$/.test(
+    /(tracks|projects|project-\d+|build|missions|arcs|heists|circuits|folders|pressings|quests|dispatches|complications|plates|modules|specimens|reels|passes|stations|moons|cards|constellation|sequence|spine)\.svg$/.test(
       lower
     )
   ) {
     return 'tracks';
   }
   if (
-    /(genres|loadout|abilities|skills|compounds|memory|grooves|attributes|index|subsystems|gears|pigments|materials|flora|grading|routes|lines|planets|powers|bus|spectrum|elements)\.svg$/.test(
+    /(genres|stack|languages|districts|loadout|abilities|skills|compounds|memory|grooves|attributes|index|subsystems|gears|pigments|materials|flora|grading|routes|lines|planets|powers|bus|spectrum|elements)\.svg$/.test(
       lower
     )
   ) {
     return 'genres';
   }
   if (
-    /(equalizer|activity|stats|career|wanted|season|disk|spins|chronicle|almanac|telemetry|chronograph|seasons|schedule|bloom|cuts|logbook|timetable|orbit-log|pulse|episodes|momentum|energy)\.svg$/.test(
+    /(equalizer|activity|stats|streak|impact|career|wanted|season|disk|spins|chronicle|almanac|telemetry|chronograph|seasons|schedule|bloom|cuts|logbook|timetable|orbit-log|pulse|episodes|momentum|energy|life|metrics)\.svg$/.test(
       lower
     )
   ) {
@@ -57,6 +57,7 @@ interface InteractivePreviewCardProps {
   title: string;
   canMoveUp: boolean;
   canMoveDown: boolean;
+  compact?: boolean;
   actions: PreviewCardActions;
 }
 
@@ -67,6 +68,7 @@ export const InteractivePreviewCard: React.FC<InteractivePreviewCardProps> = ({
   title,
   canMoveUp,
   canMoveDown,
+  compact = false,
   actions,
 }) => {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -167,7 +169,7 @@ export const InteractivePreviewCard: React.FC<InteractivePreviewCardProps> = ({
             className="pointer-events-auto inline-flex items-center gap-1 rounded-[4px] px-1.5 py-1 text-[11px] font-medium text-[#171717] hover:bg-[#efefeb] dark:text-[#f0f0ec] dark:hover:bg-[#2a2a25] transition-colors cursor-pointer whitespace-nowrap"
           >
             <Pencil className="h-3 w-3" />
-            Edit
+            {!compact && <span>Edit</span>}
           </button>
 
           <CardExportMenu

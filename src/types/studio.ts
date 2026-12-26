@@ -37,7 +37,16 @@ export type ReadmeTemplateId =
   | 'cad'
   | 'botanical'
   | 'cinema'
-  | 'aviation';
+  | 'aviation'
+  | 'bento'
+  | 'dossier'
+  | 'horizon'
+  | 'matrix'
+  | 'sketchbook'
+  | 'squares'
+  | 'terminal'
+  | 'aurora'
+  | 'commitcity';
 
 export type CircuitStyleId = 'cyberpunk' | 'obsidian' | 'ceramic-pcb';
 
@@ -138,6 +147,15 @@ export type CadStyleId = 'prussian-blue' | 'graphite-vellum';
 export type BotanicalStyleId = 'archival-linen' | 'night-conservatory';
 export type CinemaStyleId = 'noir-silver' | 'warm-kodak' | 'daylight-contact';
 export type AviationStyleId = 'terminal-dark' | 'lounge-cream';
+export type BentoStyleId = 'midnight-dark' | 'clean-light';
+export type DossierStyleId = 'midnight-radar' | 'daylight-blueprint';
+export type HorizonStyleId = 'twilight-alpine' | 'alpine-sunrise';
+export type MatrixStyleId = 'obsidian-matrix' | 'prism-blueprint';
+export type SketchStyleId = 'dot-grid-paper' | 'chalkboard-dark';
+export type SquaresStyleId = 'crimson-dark' | 'crimson-light';
+export type TerminalStyleId = 'crt-dark' | 'paper-tty';
+export type AuroraStyleId = 'midnight-glass' | 'pearl-glass';
+export type CommitCityStyleId = 'night-skyline' | 'daylight-skyline';
 
 export type ThemePresetId = 'classic' | 'chrome' | 'crimson' | 'studio-mono' | 'daylight-deck';
 
@@ -234,6 +252,15 @@ export interface MixtapeConfig {
   botanicalStyleId: BotanicalStyleId;
   cinemaStyleId: CinemaStyleId;
   aviationStyleId: AviationStyleId;
+  bentoStyleId: BentoStyleId;
+  dossierStyleId: DossierStyleId;
+  horizonStyleId: HorizonStyleId;
+  matrixStyleId: MatrixStyleId;
+  sketchStyleId: SketchStyleId;
+  squaresStyleId: SquaresStyleId;
+  terminalStyleId: TerminalStyleId;
+  auroraStyleId: AuroraStyleId;
+  commitCityStyleId: CommitCityStyleId;
   hiddenCards: Record<string, boolean>;
   cardOrder: Partial<Record<ReadmeTemplateId, string[]>>;
   lastUpdatedAt?: string;
@@ -280,6 +307,7 @@ export interface GeneratedLinkButtonsBundle {
 export interface TemplateSvgFileMeta {
   title: string;
   subtitle: string;
+  halfWidth?: boolean;
 }
 
 export interface TemplateUiMeta {

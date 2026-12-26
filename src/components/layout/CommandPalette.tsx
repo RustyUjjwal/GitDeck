@@ -116,7 +116,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
         id: 'action-gallery',
         group: 'Actions',
         label: 'Open Theme Gallery',
-        subtitle: 'Visual previews across all 23 themes',
+        subtitle: 'Visual previews across all 32 themes',
         keywords: 'gallery browse all themes visual grid',
         icon: <LayoutGrid className="h-3.5 w-3.5" />,
         run: () => {

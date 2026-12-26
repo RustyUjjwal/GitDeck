@@ -1,5 +1,5 @@
-import { formatSocialLinks } from '../../../../config/defaults';
-import { MixtapeConfig } from '../../../../types/studio';
+import { formatSocialLinks } from '../../../config/defaults';
+import { MixtapeConfig } from '../../../types/studio';
 import {
   cleanDomain,
   escapeXml,
@@ -8,7 +8,7 @@ import {
   SANS_STACK,
   sanitizeSvgAvatarDataUri,
   truncate,
-} from '../../../shared/svgUtils';
+} from '../../shared/svgUtils';
 import { DossierPalette } from '../palette';
 import { renderCornerBrackets, renderDossierBackdrop, renderSignalBars } from './shared';
 

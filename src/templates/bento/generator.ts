@@ -1,4 +1,4 @@
-import { MixtapeConfig } from '../../../types/studio';
+import { MixtapeConfig } from '../../types/studio';
 import {
   escapeXml,
   formatCompactCount,
@@ -10,8 +10,9 @@ import {
   sanitizeSvgAvatarDataUri,
   sanitizeSvgColor,
   truncate,
+  wrapAllLines,
   wrapTwoLines,
-} from '../../shared/svgUtils';
+} from '../shared/svgUtils';
 import { renderStackToolIcon } from '../squares/icons';
 import { getBentoPalette } from './palette';
 
@@ -20,13 +21,15 @@ import { getBentoPalette } from './palette';
  */
 export function generateBentoHeroSvg(config: MixtapeConfig): string {
   const pal = getBentoPalette(config);
+  const bioLines = wrapAllLines(config.bio || 'Building useful tools together in public.', 30);
+  const extraBioH = Math.max(0, bioLines.length - 2) * 16;
   const width = 860;
-  const height = 276;
+  const height = 276 + extraBioH;
+  const innerH = 240 + extraBioH;
   const pad = 2;
 
   const displayName = truncate(config.displayName || config.username || 'Developer', 22);
   const handle = `@${truncate(config.username || 'developer', 18)}`;
-  const [bio1, bio2] = wrapTwoLines(config.bio || 'Building useful tools together in public.', 30);
   const role = truncate(config.role || 'Software Engineer', 24);
   const loc = truncate(config.location || 'Earth', 24);
   const safeUri = sanitizeSvgAvatarDataUri(config.avatarDataUri);
@@ -73,14 +76,14 @@ export function generateBentoHeroSvg(config: MixtapeConfig): string {
       <stop offset="100%" stop-color="#c96b4b" />
     </linearGradient>
     <clipPath id="bnBannerClip">
-      <rect x="262" y="18" width="580" height="240" rx="12" />
+      <rect x="262" y="18" width="580" height="${innerH}" rx="12" />
     </clipPath>
   </defs>
 
   <rect x="${pad}" y="${pad}" width="${width - pad * 2}" height="${height - pad * 2}" rx="14" fill="${pal.bg}" stroke="${pal.border}" stroke-width="1.3" />
 
   <!-- Left GitHub Profile Sidebar Card -->
-  <rect x="18" y="18" width="230" height="240" rx="12" fill="${pal.surface}" stroke="${pal.border}" stroke-width="1.2" />
+  <rect x="18" y="18" width="230" height="${innerH}" rx="12" fill="${pal.surface}" stroke="${pal.border}" stroke-width="1.2" />
   ${avatarNode}
   <circle cx="100" cy="100" r="8" fill="${pal.accentGreen}" stroke="${pal.surface}" stroke-width="2.5" />
 
@@ -88,22 +91,26 @@ export function generateBentoHeroSvg(config: MixtapeConfig): string {
     truncate(displayName, 19)
   )}</text>
   <text x="32" y="156" font-family="${MONO_STACK}" font-size="11.5" fill="${pal.inkMuted}">${escapeXml(handle)}</text>
-  <text x="32" y="180" font-family="${SANS_STACK}" font-size="11.5" fill="${pal.inkBody}">${escapeXml(bio1)}</text>
-  ${
-    bio2
-      ? `<text x="32" y="196" font-family="${SANS_STACK}" font-size="11.5" fill="${pal.inkBody}">${escapeXml(bio2)}</text>`
-      : ''
-  }
-  <text x="32" y="224" font-family="${SANS_STACK}" font-size="11" fill="${pal.inkMuted}">⌘ ${escapeXml(role)}</text>
-  <text x="32" y="242" font-family="${SANS_STACK}" font-size="11" fill="${pal.inkMuted}">⌖ ${escapeXml(loc)}</text>
+  ${bioLines
+    .map(
+      (line, idx) =>
+        `<text x="32" y="${180 + idx * 16}" font-family="${SANS_STACK}" font-size="11.5" fill="${pal.inkBody}">${escapeXml(
+          line
+        )}</text>`
+    )
+    .join('\n  ')}
+  <text x="32" y="${224 + extraBioH}" font-family="${SANS_STACK}" font-size="11" fill="${pal.inkMuted}">⌘ ${escapeXml(role)}</text>
+  <text x="32" y="${242 + extraBioH}" font-family="${SANS_STACK}" font-size="11" fill="${pal.inkMuted}">⌖ ${escapeXml(loc)}</text>
 
   <!-- Right Scenic Signature Banner -->
   <g clip-path="url(#bnBannerClip)">
-    <rect x="262" y="18" width="580" height="240" fill="url(#bnBannerGrad)" />
+    <rect x="262" y="18" width="580" height="${innerH}" fill="url(#bnBannerGrad)" />
     <!-- Layered Twilight Horizon Mountains -->
-    <path d="M262 195 L355 138 L448 172 L560 112 L675 154 L765 118 L842 152 L842 258 L262 258 Z" fill="#1e1b4b" opacity="0.65" />
-    <path d="M262 214 L385 170 L505 204 L625 148 L745 190 L842 162 L842 258 L262 258 Z" fill="#0f172a" opacity="0.78" />
-    <path d="M775 258 L788 192 L802 258 M800 258 L818 168 L836 258" fill="#090d16" opacity="0.85" />
+    <g transform="translate(0, ${extraBioH})">
+      <path d="M262 195 L355 138 L448 172 L560 112 L675 154 L765 118 L842 152 L842 258 L262 258 Z" fill="#1e1b4b" opacity="0.65" />
+      <path d="M262 214 L385 170 L505 204 L625 148 L745 190 L842 162 L842 258 L262 258 Z" fill="#0f172a" opacity="0.78" />
+      <path d="M775 258 L788 192 L802 258 M800 258 L818 168 L836 258" fill="#090d16" opacity="0.85" />
+    </g>
 
     <!-- Handwritten / Italic Signature Display Name -->
     <text x="282" y="54" font-family="${MONO_STACK}" font-size="11.5" font-weight="600" fill="#cbd5e1">&lt;/&gt; Hey, I&apos;m</text>
@@ -117,9 +124,11 @@ export function generateBentoHeroSvg(config: MixtapeConfig): string {
     truncate(`${role} · ${loc} · ${config.totalContributions.toLocaleString()} commits this year`, 64)
   )}</text>
 
-    ${tagChips}
+    <g transform="translate(0, ${extraBioH})">
+      ${tagChips}
+    </g>
   </g>
-  <rect x="262" y="18" width="580" height="240" rx="12" fill="none" stroke="${pal.border}" stroke-width="1" />
+  <rect x="262" y="18" width="580" height="${innerH}" rx="12" fill="none" stroke="${pal.border}" stroke-width="1" />
 </svg>`;
 }
 
@@ -128,8 +137,10 @@ export function generateBentoHeroSvg(config: MixtapeConfig): string {
  */
 export function generateBentoKpisSvg(config: MixtapeConfig): string {
   const pal = getBentoPalette(config);
+  const bioLines = wrapAllLines(config.bio || 'Open source builds better software.', 98);
+  const extraBioH = Math.max(0, bioLines.length - 1) * 16;
   const width = 860;
-  const height = 186;
+  const height = 186 + extraBioH;
   const pad = 2;
 
   const kpis = [
@@ -164,10 +175,11 @@ export function generateBentoKpisSvg(config: MixtapeConfig): string {
   ];
 
   let hx = 30;
+  const chipsY = 126 + extraBioH;
   const chips = highlights
     .map((h) => {
       const w = 188;
-      const el = `<g transform="translate(${hx}, 126)">
+      const el = `<g transform="translate(${hx}, ${chipsY})">
         <rect x="0" y="0" width="${w}" height="24" rx="6" fill="${pal.surfaceAlt}" stroke="${pal.border}" stroke-width="1" />
         <circle cx="13" cy="12" r="3.5" fill="${h.color}" />
         <text x="24" y="15.5" font-family="${SANS_STACK}" font-size="11" font-weight="600" fill="${pal.inkBody}">${escapeXml(
@@ -184,11 +196,23 @@ export function generateBentoKpisSvg(config: MixtapeConfig): string {
   ${kpiCards}
 
   <!-- Highlights & Quote Bento -->
-  <rect x="14" y="98" width="${width - 28}" height="74" rx="10" fill="${pal.surface}" stroke="${pal.border}" stroke-width="1.2" />
+  <rect x="14" y="98" width="${width - 28}" height="${74 + extraBioH}" rx="10" fill="${pal.surface}" stroke="${pal.border}" stroke-width="1.2" />
   <text x="30" y="118" font-family="${SANS_STACK}" font-size="12" font-weight="800" fill="${pal.inkPrimary}">✦ Highlights</text>
-  <text x="${width - 30}" y="118" text-anchor="end" font-family="${SERIF_STACK}" font-style="italic" font-size="11.5" fill="${pal.inkMuted}">&#x201C;${escapeXml(
-    truncate(config.bio || 'Open source builds better software.', 46)
-  )}&#x201D;</text>
+  ${bioLines
+    .map((line, idx) => {
+      const quoted =
+        bioLines.length === 1
+          ? `“${line}”`
+          : idx === 0
+            ? `“${line}`
+            : idx === bioLines.length - 1
+              ? `${line}”`
+              : line;
+      return `<text x="${width - 30}" y="${118 + idx * 16}" text-anchor="end" font-family="${SERIF_STACK}" font-style="italic" font-size="11.5" fill="${pal.inkMuted}">${escapeXml(
+        quoted
+      )}</text>`;
+    })
+    .join('\n  ')}
   ${chips}
 </svg>`;
 }

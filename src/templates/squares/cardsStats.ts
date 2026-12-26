@@ -1,4 +1,4 @@
-import { MixtapeConfig, TrackItem } from '../../../types/studio';
+import { MixtapeConfig, TrackItem } from '../../types/studio';
 import {
   escapeXml,
   formatCompactCount,
@@ -7,7 +7,7 @@ import {
   SANS_STACK,
   truncate,
   wrapLines,
-} from '../../shared/svgUtils';
+} from '../shared/svgUtils';
 import { buildSquaresAnimationStyle, getSquaresPalette } from './palette';
 
 /**

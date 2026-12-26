@@ -2,6 +2,7 @@ import {
   formatLastUpdatedLabel,
   formatSocialLinks,
   getOrderedCardFilenames,
+  groupCardRows,
   isCardVisible,
 } from '../config/defaults';
 import { TEMPLATE_REGISTRY } from '../config/templates';
@@ -30,23 +31,26 @@ function renderCardImgTag(
   file: string,
   alt: string,
   adaptive: boolean,
-  strategy: 'github-toggle' | 'os-picture'
+  strategy: 'github-toggle' | 'os-picture',
+  width = '100%',
+  align?: 'top'
 ): string {
   const safeAlt = escapeHtmlAttr(alt);
+  const extraAttrs = align ? ` align="${align}"` : '';
   if (!adaptive) {
-    return `  <img src="./${folder}/${file}" alt="${safeAlt}" width="100%" />`;
+    return `  <img src="./${folder}/${file}" alt="${safeAlt}" width="${width}"${extraAttrs} />`;
   }
   if (strategy === 'github-toggle') {
     return [
-      `  <img src="./${folder}/dark/${file}#gh-dark-mode-only" alt="${safeAlt}" width="100%" />`,
-      `  <img src="./${folder}/light/${file}#gh-light-mode-only" alt="${safeAlt}" width="100%" />`,
+      `  <img src="./${folder}/dark/${file}#gh-dark-mode-only" alt="${safeAlt}" width="${width}"${extraAttrs} />`,
+      `  <img src="./${folder}/light/${file}#gh-light-mode-only" alt="${safeAlt}" width="${width}"${extraAttrs} />`,
     ].join('\n');
   }
   return [
     `  <picture>`,
     `    <source media="(prefers-color-scheme: dark)" srcset="./${folder}/dark/${file}" />`,
     `    <source media="(prefers-color-scheme: light)" srcset="./${folder}/light/${file}" />`,
-    `    <img src="./${folder}/dark/${file}" alt="${safeAlt}" width="100%" />`,
+    `    <img src="./${folder}/dark/${file}" alt="${safeAlt}" width="${width}"${extraAttrs} />`,
     `  </picture>`,
   ].join('\n');
 }
@@ -73,14 +77,31 @@ function renderFooterLinkButtons(folder: string, config: MixtapeConfig): string 
 function renderStackedCards(
   folder: string,
   config: MixtapeConfig,
-  entries: { file: string; alt: string }[]
+  entries: { file: string; alt: string }[],
+  svgMeta: Record<string, { halfWidth?: boolean }>
 ): string {
   const visible = entries.filter((entry) => isCardVisible(config, entry.file));
   if (visible.length === 0) return '';
   const adaptive = Boolean(config.adaptiveColorScheme);
   const strategy = config.adaptiveColorStrategy ?? 'github-toggle';
-  return `<p align="center">\n${visible
-    .map((entry) => renderCardImgTag(folder, entry.file, entry.alt, adaptive, strategy))
+  const entryMap = new Map(visible.map((entry) => [entry.file, entry]));
+  const rows = groupCardRows(
+    visible.map((entry) => entry.file),
+    svgMeta
+  );
+  return `<p align="center">\n${rows
+    .map((row) => {
+      if (row.length === 2) {
+        return row
+          .map((file) => {
+            const entry = entryMap.get(file)!;
+            return renderCardImgTag(folder, entry.file, entry.alt, adaptive, strategy, '49%', 'top');
+          })
+          .join('\n');
+      }
+      const entry = entryMap.get(row[0])!;
+      return renderCardImgTag(folder, entry.file, entry.alt, adaptive, strategy);
+    })
     .join('<br /><br />\n')}\n</p>`;
 }
 
@@ -177,7 +198,7 @@ export function generateReadmeMarkdown(config: MixtapeConfig): string {
     return `${sections.join('\n\n')}\n`;
   }
 
-  // Unified stacked-card layout for all other 22 themes.
+  // Unified stacked-card layout for all other 31 themes.
   const defaultHeroFile = defaultFiles[0];
   const heroCaption = def.heroCaption ? def.heroCaption(config) : '';
   const footerCaption = def.footerCaption ? def.footerCaption(config) : '';
@@ -187,7 +208,7 @@ export function generateReadmeMarkdown(config: MixtapeConfig): string {
     let buffer: { file: string; alt: string }[] = [];
     const flushBuffer = () => {
       if (buffer.length === 0) return;
-      const block = renderStackedCards(folder, config, buffer);
+      const block = renderStackedCards(folder, config, buffer, def.svgMeta);
       if (block) sections.push(block);
       buffer = [];
     };
@@ -224,7 +245,8 @@ export function generateReadmeMarkdown(config: MixtapeConfig): string {
           file === defaultHeroFile
             ? `${config.displayName} ${def.svgMeta[file]?.title || def.label}`
             : def.svgMeta[file]?.title || file,
-      }))
+      })),
+      def.svgMeta
     );
     if (allBlock) sections.push(allBlock);
   }

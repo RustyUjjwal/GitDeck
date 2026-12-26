@@ -1,5 +1,5 @@
-import { MixtapeConfig } from '../../../../types/studio';
-import { escapeXml, MONO_STACK, SANS_STACK, truncate } from '../../../shared/svgUtils';
+import { MixtapeConfig } from '../../../types/studio';
+import { escapeXml, MONO_STACK, SANS_STACK, truncate } from '../../shared/svgUtils';
 import { DossierPalette } from '../palette';
 import { renderDossierBackdrop, renderSignalBars } from './shared';
 
