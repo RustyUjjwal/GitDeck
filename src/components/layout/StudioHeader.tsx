@@ -1,5 +1,17 @@
 import React, { useCallback, useLayoutEffect, useRef, useState } from 'react';
-import { Download, Loader2, Moon, Redo2, Search, Sun, Undo2 } from 'lucide-react';
+import {
+  Download,
+  Eye,
+  FileText,
+  GitBranch,
+  Images,
+  Loader2,
+  Moon,
+  Redo2,
+  Search,
+  Sun,
+  Undo2,
+} from 'lucide-react';
 import { UiTheme } from '../../hooks/useUiTheme';
 import { WorkspaceView } from '../../types/studio';
 import { WipeOrigin, getElementCenterOrigin } from '../../utils/themeTransition';
@@ -19,11 +31,15 @@ interface StudioHeaderProps {
   onOpenCommandPalette: () => void;
 }
 
-const NAV_ITEMS: ReadonlyArray<{ id: WorkspaceView; label: string }> = [
-  { id: 'preview', label: 'Preview' },
-  { id: 'markdown', label: 'Markdown' },
-  { id: 'svgs', label: 'SVG Files' },
-  { id: 'workflow', label: 'Auto-Update' },
+const NAV_ITEMS: ReadonlyArray<{
+  id: WorkspaceView;
+  label: string;
+  icon: React.ComponentType<{ className?: string; strokeWidth?: number }>;
+}> = [
+  { id: 'preview', label: 'Preview', icon: Eye },
+  { id: 'markdown', label: 'Markdown', icon: FileText },
+  { id: 'svgs', label: 'SVG Files', icon: Images },
+  { id: 'workflow', label: 'Auto-Update', icon: GitBranch },
 ];
 
 interface IndicatorStyle {
@@ -201,8 +217,8 @@ export const StudioHeader: React.FC<StudioHeaderProps> = ({
             ) : (
               <Download className="h-3.5 w-3.5" />
             )}
-            <span className="sm:hidden">Export</span>
-            <span className="hidden sm:inline">Download Bundle</span>
+            <span className="sm:hidden md:inline xl:hidden">Export</span>
+            <span className="hidden sm:inline md:hidden xl:inline">Download Bundle</span>
           </button>
         </div>
       </div>
@@ -211,10 +227,11 @@ export const StudioHeader: React.FC<StudioHeaderProps> = ({
       <nav
         ref={mobileNav.navRef}
         aria-label="Mobile workspace views"
-        className="relative md:hidden flex items-center gap-1 px-2 border-t border-[#e2e2dd] dark:border-[#2a2a26] overflow-x-auto no-scrollbar"
+        className="relative md:hidden flex items-stretch border-t border-[#e2e2dd] dark:border-[#2a2a26] overflow-x-auto no-scrollbar"
       >
         {NAV_ITEMS.map((item) => {
           const active = view === item.id;
+          const Icon = item.icon;
           return (
             <button
               key={item.id}
@@ -223,22 +240,23 @@ export const StudioHeader: React.FC<StudioHeaderProps> = ({
               }}
               type="button"
               onClick={() => onChangeView(item.id)}
-              className={`relative flex-1 min-w-fit px-3 py-2.5 text-xs font-medium text-center transition-colors whitespace-nowrap cursor-pointer ${
+              className={`relative flex-1 min-w-[72px] flex flex-col items-center justify-center gap-1.5 px-2 py-2.5 text-[11px] font-medium leading-none text-center transition-colors whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#171717] dark:focus-visible:ring-[#f0f0ec] ${
                 active
                   ? 'text-[#171717] dark:text-[#f0f0ec]'
                   : 'text-[#6b6b66] hover:text-[#171717] dark:text-[#8c8c85] dark:hover:text-[#f0f0ec]'
               }`}
             >
-              {item.label}
+              <Icon className="h-[18px] w-[18px] shrink-0" strokeWidth={1.75} />
+              <span>{item.label}</span>
             </button>
           );
         })}
         <span
           aria-hidden="true"
-          className="layout-glide pointer-events-none absolute left-0 bottom-0 h-[1.5px] bg-[#171717] dark:bg-[#f0f0ec]"
+          className="layout-glide pointer-events-none absolute left-0 bottom-0 h-[2px] bg-[#171717] dark:bg-[#f0f0ec]"
           style={{
-            width: Math.max(0, mobileNav.indicator.width - 16),
-            transform: `translate3d(${mobileNav.indicator.x + 8}px, 0, 0)`,
+            width: mobileNav.indicator.width,
+            transform: `translate3d(${mobileNav.indicator.x}px, 0, 0)`,
             opacity: mobileNav.indicator.visible ? 1 : 0,
           }}
         />
