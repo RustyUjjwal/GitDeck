@@ -2,6 +2,7 @@
   "name": "gitdeck",
   "private": true,
   "version": "1.0.0",
+  "license": "MIT",
   "description": "GitDeck — Interactive GitHub Profile README studio generating self-contained animated SVGs across 32 themes with live GitHub sync, adaptive Light/Dark export, and GitHub Actions auto-updating.",
   "type": "module",
   "engines": {

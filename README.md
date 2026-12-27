@@ -456,3 +456,10 @@ To add a 33rd theme to the studio:
 6. **Social Buttons (`src/templates/shared/linkButtons.ts`):** Add a matching `generate<Theme>LinkButton` implementation so footer link buttons match the theme's aesthetic.
 7. **Adaptive & Accent Support (`src/config/adaptiveTheme.ts` & `src/templates/shared/accentOverride.ts`):** Register the Dark/Light variant pair and primary accent hex tokens for the new theme.
 8. **Verify:** Run `npm test`, `npm run lint`, and `npm run build` — the new theme will automatically inherit custom font injection, accent overrides, adaptive Dark/Light export, lazy Theme Gallery previews, direct click-to-edit/drag reordering, ZIP export, and GitHub Actions auto-updating.
+
+---
+
+## License
+
+This project is licensed under the [MIT License](./LICENSE).
+
