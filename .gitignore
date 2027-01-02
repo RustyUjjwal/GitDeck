@@ -10,3 +10,4 @@ coverage/
 .aistudio
 public/assets/aistudio
 metadata.json
+.vscode/
