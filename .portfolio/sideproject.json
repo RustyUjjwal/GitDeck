@@ -5,7 +5,7 @@
   "year": "2026",
   "summary": "Interactive studio for designing animated, self-contained SVG GitHub Profile READMEs with 32 themes, live sync, and a GitHub Actions auto-updater.",
   "stack": ["React 19", "TypeScript", "Express", "JSZip"],
-  "image": "../figures/gitdeck_live.png",
+  "image": "../figures/gitdeck_live.webp",
   "imageAlt": "Live screenshot of GitDeck showing the dark theme studio editor and animated Mixtape GitHub profile README preview",
   "isLogoMark": false,
   "repoUrl": "https://github.com/RustyUjjwal/GitDeck",
